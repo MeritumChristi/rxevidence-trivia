@@ -7,19 +7,20 @@
   <meta name="description" content="Continuous evidence-verified clinical pharmacology trivia for US pharmacists: case-based MCQs, direct clinical MCQs, and true/false with manual discard/review and spaced recycling." />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Metal+Mania&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Bungee+Outline&display=swap" rel="stylesheet" />
   <script src="https://www.gstatic.com/antigravity/web/dev/tailwindcss.min.js"></script>
   <style>
     :root {
       --font-georgia: Georgia, 'Times New Roman', Times, serif;
-      --font-skill: 'Metal Mania', 'Avenir Next Condensed', 'Arial Narrow', Georgia, serif;
+      --font-skill: 'Bungee Outline', 'Arial Narrow', Georgia, serif;
     }
     html, body, button, input, select, textarea, code, pre, kbd, samp, .nav-tab, .home-eyebrow, .font-mono, .font-sans, .font-serif {
       font-family: var(--font-georgia) !important;
     }
     .skill-font, button .skill-font {
       font-family: var(--font-skill) !important;
-      letter-spacing: 0.03em;
+      letter-spacing: 0.015em;
+      font-weight: 400;
     }
     body {
       font-family: var(--font-georgia);
@@ -4635,11 +4636,11 @@ Return ONLY a JSON object with keys:
       const grid = document.getElementById('home-specialty-grid');
       const skillLabelFontPx = (name) => {
         const len = String(name || '').length;
-        if (len <= 10) return '15px';
-        if (len <= 13) return '13.5px';
-        if (len <= 15) return '12.5px';
-        if (len <= 19) return '11.5px';
-        return '10.75px';
+        if (len <= 10) return '12px';
+        if (len <= 13) return '10.5px';
+        if (len <= 15) return '9.75px';
+        if (len <= 19) return '9px';
+        return '8.25px';
       };
       const formatSkillNameHtml = (name) => esc(name).replace(/\//g, '/<wbr>');
       grid.innerHTML = prog.specialties.map(s => {
