@@ -272,53 +272,47 @@
       position: relative;
       overflow: hidden;
       border-radius: 26px;
+      padding: 3px;
+      background: var(--border);
+      box-shadow: 0 20px 44px -28px color-mix(in srgb, var(--foreground) 42%, transparent);
+    }
+    .home-hero::before {
+      content: '';
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      width: 200%;
+      aspect-ratio: 1 / 1;
+      transform: translate3d(-50%, -50%, 0) rotate(0deg);
+      background: conic-gradient(
+        from 0deg,
+        var(--chart-4) 0deg,
+        var(--chart-2) 52deg,
+        color-mix(in srgb, var(--chart-2) 0%, transparent) 96deg,
+        color-mix(in srgb, var(--primary) 0%, transparent) 264deg,
+        var(--primary) 308deg,
+        var(--chart-4) 360deg
+      );
+      opacity: 0.96;
+      will-change: transform;
+      backface-visibility: hidden;
+      -webkit-backface-visibility: hidden;
+      animation: heroRingSpin 5.5s linear infinite;
+      pointer-events: none;
+    }
+    .home-hero-inner {
+      position: relative;
+      z-index: 1;
+      border-radius: 23px;
       background:
         radial-gradient(ellipse 70% 62% at 96% -8%, color-mix(in srgb, var(--primary) 18%, transparent), transparent 72%),
         radial-gradient(ellipse 56% 52% at 4% 110%, color-mix(in srgb, var(--chart-4) 15%, transparent), transparent 70%),
-        color-mix(in srgb, var(--card) 92%, transparent);
-      box-shadow:
-        0 20px 44px -28px color-mix(in srgb, var(--foreground) 42%, transparent),
-        inset 0 1px 0 color-mix(in srgb, #ffffff 10%, transparent);
+        var(--card);
+      box-shadow: inset 0 1px 0 color-mix(in srgb, #ffffff 10%, transparent);
     }
-    .home-hero > :not(.home-hero-ring) {
-      position: relative;
-      z-index: 2;
-    }
-    .home-hero-ring {
-      position: absolute;
-      inset: 0;
-      width: 100%;
-      height: 100%;
-      pointer-events: none;
-      z-index: 1;
-    }
-    .hero-ring-stop-1 { stop-color: var(--primary); }
-    .hero-ring-stop-2 { stop-color: var(--chart-4); }
-    .hero-ring-stop-3 { stop-color: var(--chart-2); }
-    .home-hero-ring-glow {
-      fill: none;
-      stroke: url(#heroRingGrad);
-      stroke-width: 11;
-      stroke-linecap: round;
-      stroke-dasharray: 32 68;
-      stroke-dashoffset: 0;
-      opacity: 0.34;
-      filter: blur(4px);
-      animation: heroRingOrbit 6s linear infinite;
-    }
-    .home-hero-ring-core {
-      fill: none;
-      stroke: url(#heroRingGrad);
-      stroke-width: 6;
-      stroke-linecap: round;
-      stroke-dasharray: 32 68;
-      stroke-dashoffset: 0;
-      opacity: 0.92;
-      animation: heroRingOrbit 6s linear infinite;
-    }
-    @keyframes heroRingOrbit {
-      from { stroke-dashoffset: 0; }
-      to { stroke-dashoffset: -100; }
+    @keyframes heroRingSpin {
+      0%   { transform: translate3d(-50%, -50%, 0) rotate(0deg); }
+      100% { transform: translate3d(-50%, -50%, 0) rotate(360deg); }
     }
     .sleek-surface {
       border-radius: 24px;
@@ -410,43 +404,33 @@
 
       <!-- ==================== HOME TAB ==================== -->
       <section id="tab-home" class="space-y-4 sm:space-y-5 fade-in">
-        <div class="home-hero border border-[var(--border)] p-5 sm:p-8">
-          <div class="flex flex-col md:flex-row md:items-end justify-between gap-5">
-            <div class="space-y-3 max-w-2xl">
-              <h2 class="home-display text-3xl sm:text-5xl font-bold leading-[1.08]">
-                Pharmacotherapy.<br />
-                For Pharmacists.<br />
-                By Pharmacists.<br />
-                <span id="home-hero-count" class="home-accent">20 questions at a time.</span>
-              </h2>
-            </div>
+        <div class="home-hero">
+          <div class="home-hero-inner p-5 sm:p-8">
+            <div class="flex flex-col md:flex-row md:items-end justify-between gap-5">
+              <div class="space-y-3 max-w-2xl">
+                <h2 class="home-display text-3xl sm:text-5xl font-bold leading-[1.08]">
+                  Pharmacotherapy.<br />
+                  For Pharmacists.<br />
+                  By Pharmacists.<br />
+                  <span id="home-hero-count" class="home-accent">20 questions at a time.</span>
+                </h2>
+              </div>
 
-            <div class="flex flex-col sm:flex-row md:flex-col items-stretch sm:items-center md:items-end gap-2.5 shrink-0">
-              <button id="btn-start-session" type="button" class="cta-primary px-6 py-3.5 rounded-2xl text-sm font-semibold cursor-pointer whitespace-nowrap">
-                Start 20-Question Session →
-              </button>
-              <div class="flex items-center gap-2">
-                <button id="btn-resume-session" type="button" class="cta-ghost hidden px-3.5 py-2 rounded-xl border border-[var(--border)] text-xs font-medium cursor-pointer">
-                  Resume Session
+              <div class="flex flex-col sm:flex-row md:flex-col items-stretch sm:items-center md:items-end gap-2.5 shrink-0">
+                <button id="btn-start-session" type="button" class="cta-primary px-6 py-3.5 rounded-2xl text-sm font-semibold cursor-pointer whitespace-nowrap">
+                  Start 20-Question Session →
                 </button>
-                <button id="btn-open-stream" type="button" class="cta-ghost px-3.5 py-2 rounded-xl border border-[var(--border)] text-xs font-medium cursor-pointer text-[var(--muted-foreground)] hover:text-[var(--foreground)]">
-                  Continuous Stream
-                </button>
+                <div class="flex items-center gap-2">
+                  <button id="btn-resume-session" type="button" class="cta-ghost hidden px-3.5 py-2 rounded-xl border border-[var(--border)] text-xs font-medium cursor-pointer">
+                    Resume Session
+                  </button>
+                  <button id="btn-open-stream" type="button" class="cta-ghost px-3.5 py-2 rounded-xl border border-[var(--border)] text-xs font-medium cursor-pointer text-[var(--muted-foreground)] hover:text-[var(--foreground)]">
+                    Continuous Stream
+                  </button>
+                </div>
               </div>
             </div>
           </div>
-
-          <svg class="home-hero-ring m-0" aria-hidden="true">
-            <defs>
-              <linearGradient id="heroRingGrad" x1="0%" y1="0%" x2="100%" y2="0%">
-                <stop offset="0%" class="hero-ring-stop-1" />
-                <stop offset="50%" class="hero-ring-stop-2" />
-                <stop offset="100%" class="hero-ring-stop-3" />
-              </linearGradient>
-            </defs>
-            <rect class="home-hero-ring-glow" x="0" y="0" width="100%" height="100%" rx="25" ry="25" pathLength="100" />
-            <rect class="home-hero-ring-core" x="0" y="0" width="100%" height="100%" rx="25" ry="25" pathLength="100" />
-          </svg>
         </div>
 
         <!-- Cumulative Level & Specialty Launcher -->
