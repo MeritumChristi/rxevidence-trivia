@@ -150,8 +150,9 @@
       letter-spacing: -0.01em;
       color: var(--muted-foreground);
       background: transparent;
+      border: 1px solid transparent;
       border-radius: 16px;
-      transition: background-color 180ms ease, color 180ms ease, box-shadow 180ms ease, transform 130ms ease;
+      transition: background-color 180ms ease, color 180ms ease, border-color 180ms ease, box-shadow 180ms ease, transform 130ms ease;
     }
     @media (min-width: 640px) {
       .nav-tab {
@@ -164,11 +165,12 @@
       background: color-mix(in srgb, var(--foreground) 6%, transparent);
     }
     .nav-tab.is-active {
-      background: linear-gradient(135deg, var(--primary), color-mix(in srgb, var(--primary) 72%, var(--chart-4)));
-      color: var(--primary-foreground);
+      background: var(--btn-purple-bg);
+      color: var(--btn-purple-fg);
+      border-color: var(--btn-purple-border);
       box-shadow:
-        0 8px 20px -10px color-mix(in srgb, var(--primary) 82%, transparent),
-        inset 0 1px 0 rgba(255, 255, 255, 0.24);
+        0 8px 20px -10px rgba(24, 8, 48, 0.72),
+        inset 0 1px 0 rgba(255, 255, 255, 0.22);
     }
     .nav-tab.is-active .tab-badge {
       background: color-mix(in srgb, #ffffff 24%, transparent) !important;
@@ -205,6 +207,10 @@
       --chart-4: #7c3aed;
       --chart-5: #db2777;
       --chart-6: #4f46e5;
+      --btn-purple-bg: linear-gradient(135deg, #5c28a3 0%, #7639c7 100%);
+      --btn-purple-hover: linear-gradient(135deg, #6930b8 0%, #8445d6 100%);
+      --btn-purple-border: rgba(255, 255, 255, 0.96);
+      --btn-purple-fg: #ffffff;
     }
     html[data-theme="dark"] {
       color-scheme: dark;
@@ -227,6 +233,10 @@
       --chart-4: #a78bfa;
       --chart-5: #f472b6;
       --chart-6: #818cf8;
+      --btn-purple-bg: linear-gradient(135deg, #2d1254 0%, #481d80 100%);
+      --btn-purple-hover: linear-gradient(135deg, #3b186d 0%, #5a259e 100%);
+      --btn-purple-border: rgba(255, 255, 255, 0.86);
+      --btn-purple-fg: #ffffff;
     }
     html[data-font-scale="compact"] { font-size: 94%; }
     html[data-font-scale="default"] { font-size: 100%; }
@@ -259,23 +269,33 @@
       outline-offset: 2px;
     }
     .option-btn {
-      transition: border-color 150ms ease, background-color 150ms ease, transform 120ms ease, box-shadow 150ms ease;
+      background: var(--btn-purple-bg);
+      color: var(--btn-purple-fg);
+      border: 1px solid rgba(255, 255, 255, 0.8);
+      transition: border-color 150ms ease, background 150ms ease, transform 120ms ease, box-shadow 150ms ease;
     }
-    .option-btn:not(:disabled):hover {
-      border-color: var(--primary);
-      background-color: color-mix(in srgb, var(--primary) 7%, var(--card));
-      box-shadow: 0 8px 20px -14px color-mix(in srgb, var(--primary) 55%, transparent);
+    .option-btn:not(:disabled):not(.is-struck) .option-letter {
+      background: rgba(255, 255, 255, 0.14);
+      border-color: rgba(255, 255, 255, 0.68);
+      color: #ffffff;
+    }
+    .option-btn:not(:disabled):not(.is-struck):hover {
+      border-color: #ffffff;
+      background: var(--btn-purple-hover);
+      box-shadow: 0 8px 20px -14px rgba(255, 255, 255, 0.45);
     }
     .option-btn:not(:disabled):active { transform: scale(0.992); }
     .option-btn.is-struck {
       opacity: 0.52;
       border-style: dashed !important;
-      background-color: var(--content) !important;
+      border-color: rgba(255, 255, 255, 0.42) !important;
+      background: var(--content) !important;
+      color: var(--muted-foreground) !important;
       box-shadow: none !important;
     }
     .option-btn.is-struck:not(:disabled):hover {
       opacity: 0.72;
-      border-color: var(--border) !important;
+      border-color: rgba(255, 255, 255, 0.65) !important;
     }
     .option-btn.is-struck .option-text {
       text-decoration: line-through;
@@ -287,17 +307,19 @@
       opacity: 0.55;
     }
     .strike-btn {
-      transition: background-color 140ms ease, border-color 140ms ease, color 140ms ease, transform 120ms ease;
+      background: var(--btn-purple-bg);
+      color: var(--btn-purple-fg);
+      border: 1px solid rgba(255, 255, 255, 0.78);
+      transition: background 140ms ease, border-color 140ms ease, color 140ms ease, transform 120ms ease;
     }
     .strike-btn:hover {
-      border-color: color-mix(in srgb, var(--error) 45%, var(--border));
-      color: var(--error);
-      background: color-mix(in srgb, var(--error) 8%, var(--card));
+      border-color: #ffffff;
+      background: var(--btn-purple-hover);
     }
     .strike-btn.is-active {
-      border-color: color-mix(in srgb, var(--error) 42%, var(--border));
-      color: var(--error);
-      background: color-mix(in srgb, var(--error) 10%, var(--content));
+      border-color: #ffffff;
+      color: #fecaca;
+      background: color-mix(in srgb, var(--error) 28%, #2e1065);
     }
     .strike-btn:active { transform: scale(0.92); }
     .home-display, .home-display * {
@@ -368,6 +390,27 @@
         0 18px 38px -28px color-mix(in srgb, var(--foreground) 38%, transparent),
         inset 0 1px 0 color-mix(in srgb, #ffffff 8%, transparent);
     }
+    .white-gold-box {
+      border: 2px solid transparent !important;
+      background-image:
+        linear-gradient(color-mix(in srgb, var(--card) 93%, transparent), color-mix(in srgb, var(--card) 93%, transparent)),
+        linear-gradient(135deg, #ffffff 0%, #f5dc8c 22%, #fffef7 46%, #d9ae42 70%, #fff7db 88%, #ffffff 100%) !important;
+      background-origin: border-box !important;
+      background-clip: padding-box, border-box !important;
+      box-shadow:
+        0 0 0 1px rgba(255, 248, 224, 0.28),
+        0 16px 36px -24px rgba(245, 220, 140, 0.55),
+        inset 0 1px 0 rgba(255, 255, 255, 0.16) !important;
+    }
+    html[data-theme="light"] .white-gold-box {
+      background-image:
+        linear-gradient(color-mix(in srgb, var(--card) 95%, transparent), color-mix(in srgb, var(--card) 95%, transparent)),
+        linear-gradient(135deg, #fffdf7 0%, #e5b73b 24%, #ffffff 48%, #c9941c 74%, #fff6d9 100%) !important;
+      box-shadow:
+        0 0 0 1px rgba(212, 160, 36, 0.28),
+        0 14px 30px -22px rgba(180, 130, 20, 0.35),
+        inset 0 1px 0 rgba(255, 255, 255, 0.7) !important;
+    }
     .cum-glass-card {
       position: relative;
       overflow: hidden;
@@ -382,9 +425,26 @@
       position: relative;
       overflow: hidden;
       border-radius: 18px;
-      background: color-mix(in srgb, var(--content) 82%, var(--card));
-      border: 1px solid var(--border);
-      transition: transform 180ms cubic-bezier(0.2, 0.85, 0.3, 1), border-color 180ms ease, box-shadow 180ms ease, background 180ms ease;
+      border: 1.5px solid transparent !important;
+      background-image:
+        linear-gradient(color-mix(in srgb, var(--content) 84%, var(--card)), color-mix(in srgb, var(--content) 84%, var(--card))),
+        linear-gradient(135deg, #ffffff 0%, #f5dc8c 24%, #fffef8 50%, #d8ac3e 76%, #ffffff 100%);
+      background-origin: border-box;
+      background-clip: padding-box, border-box;
+      box-shadow:
+        0 0 0 1px rgba(255, 246, 214, 0.2),
+        0 8px 20px -16px rgba(245, 220, 140, 0.45),
+        inset 0 1px 0 rgba(255, 255, 255, 0.14);
+      transition: transform 180ms cubic-bezier(0.2, 0.85, 0.3, 1), box-shadow 180ms ease;
+    }
+    html[data-theme="light"] .spec-tile {
+      background-image:
+        linear-gradient(color-mix(in srgb, var(--content) 88%, var(--card)), color-mix(in srgb, var(--content) 88%, var(--card))),
+        linear-gradient(135deg, #fffdf7 0%, #e4b538 24%, #ffffff 50%, #c8921a 76%, #fff5d6 100%);
+      box-shadow:
+        0 0 0 1px rgba(200, 146, 26, 0.26),
+        0 8px 18px -14px rgba(180, 130, 20, 0.28),
+        inset 0 1px 0 rgba(255, 255, 255, 0.65);
     }
     .spec-tile::after {
       content: '';
@@ -397,36 +457,45 @@
     }
     .spec-tile:hover {
       transform: translateY(-2.5px);
-      border-color: color-mix(in srgb, var(--spec-color, var(--primary)) 58%, var(--border));
-      box-shadow: 0 12px 24px -16px color-mix(in srgb, var(--spec-color, var(--primary)) 65%, transparent);
+      box-shadow:
+        0 0 0 1px rgba(255, 248, 220, 0.5),
+        0 12px 24px -14px rgba(245, 220, 140, 0.68),
+        inset 0 1px 0 rgba(255, 255, 255, 0.24);
     }
     .spec-tile:hover::after { opacity: 1; }
     .spec-tile:active { transform: translateY(0) scale(0.985); }
-    .cta-primary {
-      background: linear-gradient(135deg, var(--primary), color-mix(in srgb, var(--primary) 72%, var(--chart-4)));
-      color: var(--primary-foreground);
+    button:not(.spec-tile):not(.nav-tab):not(.option-btn):not(.strike-btn),
+    .cta-primary,
+    .cta-ghost,
+    .btn-purple-ui {
+      background: var(--btn-purple-bg) !important;
+      color: var(--btn-purple-fg) !important;
+      border: 1px solid var(--btn-purple-border) !important;
       box-shadow:
-        0 12px 26px -12px color-mix(in srgb, var(--primary) 76%, transparent),
+        0 6px 18px -10px rgba(20, 6, 42, 0.72),
         inset 0 1px 0 rgba(255, 255, 255, 0.22);
-      transition: transform 150ms ease, opacity 150ms ease, box-shadow 150ms ease;
+      transition: transform 140ms ease, background 150ms ease, border-color 150ms ease, box-shadow 150ms ease, opacity 150ms ease;
     }
-    .cta-primary:hover {
-      transform: translateY(-1.5px);
-      opacity: 0.97;
+    button:not(.spec-tile):not(.nav-tab):not(.option-btn):not(.strike-btn):hover:not(:disabled),
+    .cta-primary:hover,
+    .cta-ghost:hover,
+    .btn-purple-ui:hover {
+      background: var(--btn-purple-hover) !important;
+      border-color: #ffffff !important;
+      transform: translateY(-1px);
       box-shadow:
-        0 16px 30px -12px color-mix(in srgb, var(--primary) 84%, transparent),
-        inset 0 1px 0 rgba(255, 255, 255, 0.26);
+        0 10px 22px -10px rgba(32, 10, 68, 0.85),
+        inset 0 1px 0 rgba(255, 255, 255, 0.3);
     }
-    .cta-primary:active { transform: translateY(0) scale(0.99); }
-    .cta-ghost {
-      background: color-mix(in srgb, var(--card) 82%, transparent);
-      backdrop-filter: blur(8px);
-      -webkit-backdrop-filter: blur(8px);
-      transition: border-color 150ms ease, background-color 150ms ease, transform 130ms ease;
+    button:not(.spec-tile):not(.nav-tab):not(.option-btn):not(.strike-btn):active:not(:disabled),
+    .cta-primary:active,
+    .cta-ghost:active,
+    .btn-purple-ui:active {
+      transform: translateY(0) scale(0.985);
     }
-    .cta-ghost:hover {
-      border-color: var(--primary);
-      background: color-mix(in srgb, var(--primary) 6%, var(--card));
+    button:not(.spec-tile):not(.nav-tab):not(.option-btn):not(.strike-btn):disabled {
+      opacity: 0.45 !important;
+      cursor: not-allowed;
     }
     .xp-pop { animation: xpPop 320ms cubic-bezier(0.2, 0.9, 0.3, 1.15); }
     @keyframes xpPop {
@@ -482,7 +551,7 @@
         </div>
 
         <!-- Cumulative Level & Specialty Launcher -->
-        <div class="sleek-surface border border-[var(--border)] p-4 sm:p-6 space-y-5">
+        <div class="sleek-surface white-gold-box p-4 sm:p-6 space-y-5">
           <div id="home-cum-level-panel"></div>
           <div class="space-y-3">
             <div class="flex flex-wrap items-center justify-between gap-2">
@@ -781,163 +850,13 @@
 
       <!-- ==================== SETTINGS TAB ==================== -->
       <section id="tab-settings" class="hidden space-y-4 fade-in">
-        <!-- Active Engine Banner -->
-        <div class="bg-[var(--card)] border border-[var(--border)] rounded-2xl p-4 sm:p-5 space-y-3">
-          <div class="flex flex-wrap items-center justify-between gap-3">
-            <div class="space-y-1">
-              <div class="flex flex-wrap items-center gap-2">
-                <h2 class="text-base font-semibold tracking-tight">Settings &amp; Live AI Engines</h2>
-                <span id="set-active-badge" class="px-2.5 py-0.5 rounded-full border text-xs font-semibold"
-                      style="background: color-mix(in srgb, var(--success) 13%, transparent); border-color: color-mix(in srgb, var(--success) 35%, transparent); color: var(--success);">
-                  Active: Free Local Engine (No Key)
-                </span>
-              </div>
-              <p class="text-xs text-[var(--muted-foreground)] leading-relaxed">
-                Defaults to the zero-cost, no-API-key Google-compatible free local engine (all 22 category-specific live engines). Optionally connect a live AI API with automatic failover.
-              </p>
+        <!-- Box 1 & 2: Preferences — Appearance & Practice -->
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4 items-stretch">
+          <div class="sleek-surface white-gold-box p-4 sm:p-5 space-y-4 flex flex-col">
+            <div class="border-b border-[var(--card-border)] pb-2.5">
+              <h2 class="text-sm sm:text-base font-semibold tracking-tight">Appearance &amp; Display</h2>
+              <p class="text-xs text-[var(--muted-foreground)] mt-0.5">Theme, scale, animations, and on-screen feedback cues.</p>
             </div>
-            <button id="btn-set-test" type="button" class="px-3.5 py-2 rounded-xl border border-[var(--border)] bg-[var(--content)] text-xs font-semibold cursor-pointer hover:border-[var(--primary)]">
-              Test Active Engine
-            </button>
-          </div>
-          <div id="set-failover-chain" class="flex flex-wrap items-center gap-1.5 text-xs"></div>
-          <div id="set-test-status" class="hidden rounded-xl border px-3 py-2 text-xs"></div>
-        </div>
-
-        <!-- Card 1: AI Provider & Auto-Failover -->
-        <div class="bg-[var(--card)] border border-[var(--border)] rounded-2xl p-4 sm:p-5 space-y-4">
-          <div class="flex flex-wrap items-start justify-between gap-2">
-            <div>
-              <h3 class="text-sm font-semibold">AI Live Engine Connection</h3>
-              <p class="text-xs text-[var(--muted-foreground)] mt-0.5">Choose a primary provider/model for fresh question generation, plus an optional backup provider.</p>
-            </div>
-            <button id="btn-set-try-gen" type="button" class="px-3 py-1.5 rounded-lg text-xs font-semibold cursor-pointer"
-                    style="background: var(--primary); color: var(--primary-foreground);">
-              Test Generate Question
-            </button>
-          </div>
-
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
-            <label class="block">
-              <span class="text-[var(--muted-foreground)] font-medium block mb-1">Primary Provider</span>
-              <select id="set-ai-provider" class="w-full rounded-lg border border-[var(--border)] bg-[var(--content)] text-[var(--foreground)] px-2.5 py-2 text-xs font-medium"></select>
-            </label>
-            <label class="block">
-              <span class="text-[var(--muted-foreground)] font-medium block mb-1">Primary Model</span>
-              <select id="set-ai-model" class="w-full rounded-lg border border-[var(--border)] bg-[var(--content)] text-[var(--foreground)] px-2.5 py-2 text-xs font-medium"></select>
-            </label>
-          </div>
-
-          <div id="set-primary-api-fields" class="hidden space-y-3 rounded-xl border border-[var(--border)] bg-[var(--content)] p-3.5 text-xs">
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-              <label class="block">
-                <span class="text-[var(--muted-foreground)] font-medium block mb-1">API Key <span id="set-key-hint" class="font-normal"></span></span>
-                <div class="flex gap-1.5">
-                  <input id="set-ai-key" type="password" autocomplete="off" placeholder="Paste API key (stored locally only)..." class="flex-1 min-w-0 rounded-lg border border-[var(--border)] bg-[var(--card)] text-[var(--foreground)] px-2.5 py-2 text-xs" />
-                  <button id="btn-toggle-key" type="button" class="px-2.5 py-2 rounded-lg border border-[var(--border)] bg-[var(--card)] text-xs font-medium cursor-pointer hover:border-[var(--primary)]">Show</button>
-                </div>
-              </label>
-              <label class="block">
-                <span class="text-[var(--muted-foreground)] font-medium block mb-1">Custom Model ID (optional override)</span>
-                <input id="set-ai-custom-model" type="text" placeholder="Leave blank to use dropdown model" class="w-full rounded-lg border border-[var(--border)] bg-[var(--card)] text-[var(--foreground)] px-2.5 py-2 text-xs" />
-              </label>
-            </div>
-            <label id="set-custom-url-wrap" class="hidden block">
-              <span class="text-[var(--muted-foreground)] font-medium block mb-1">Endpoint Base URL (OpenAI-compatible)</span>
-              <input id="set-ai-base-url" type="url" placeholder="http://localhost:11434/v1/chat/completions" class="w-full rounded-lg border border-[var(--border)] bg-[var(--card)] text-[var(--foreground)] px-2.5 py-2 text-xs" />
-            </label>
-            <p class="text-xs text-[var(--muted-foreground)] leading-relaxed">
-              Keys stay inside your browser only and are excluded from Backup JSON exports. Some sandboxed viewers or browsers may block direct cross-origin API calls; when that happens, auto-failover seamlessly switches to your backup or built-in free engines.
-            </p>
-          </div>
-
-          <!-- Auto-Failover Settings -->
-          <div class="pt-3 border-t border-[var(--card-border)] space-y-3">
-            <div class="flex items-center justify-between gap-3">
-              <div>
-                <div class="text-xs font-semibold">Auto-Failover Chain</div>
-                <div class="text-xs text-[var(--muted-foreground)]">Automatically falls back to backup provider, then built-in 22 free engines, then oldest-first recycling on error, timeout, rate limit, or offline mode.</div>
-              </div>
-              <label class="toggle-switch" aria-label="Enable auto-failover">
-                <input id="set-failover-enabled" type="checkbox" checked />
-                <span class="toggle-track"></span>
-                <span class="toggle-thumb"></span>
-              </label>
-            </div>
-
-            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
-              <label class="block">
-                <span class="text-[var(--muted-foreground)] font-medium block mb-1">Backup Provider</span>
-                <select id="set-backup-provider" class="w-full rounded-lg border border-[var(--border)] bg-[var(--content)] text-[var(--foreground)] px-2.5 py-2 text-xs font-medium"></select>
-              </label>
-              <label class="block">
-                <span class="text-[var(--muted-foreground)] font-medium block mb-1">Backup Model</span>
-                <select id="set-backup-model" class="w-full rounded-lg border border-[var(--border)] bg-[var(--content)] text-[var(--foreground)] px-2.5 py-2 text-xs font-medium"></select>
-              </label>
-              <label class="block">
-                <span class="text-[var(--muted-foreground)] font-medium block mb-1">Request Timeout</span>
-                <select id="set-ai-timeout" class="w-full rounded-lg border border-[var(--border)] bg-[var(--content)] text-[var(--foreground)] px-2.5 py-2 text-xs font-medium">
-                  <option value="6">6 seconds (fast failover)</option>
-                  <option value="10">10 seconds</option>
-                  <option value="12">12 seconds (recommended)</option>
-                  <option value="20">20 seconds</option>
-                  <option value="30">30 seconds</option>
-                </select>
-              </label>
-            </div>
-
-            <div id="set-backup-key-wrap" class="hidden text-xs">
-              <label class="block">
-                <span class="text-[var(--muted-foreground)] font-medium block mb-1">Backup API Key</span>
-                <input id="set-backup-key" type="password" autocomplete="off" placeholder="Optional separate key for backup provider..." class="w-full sm:max-w-md rounded-lg border border-[var(--border)] bg-[var(--content)] text-[var(--foreground)] px-2.5 py-2 text-xs" />
-              </label>
-            </div>
-
-            <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
-              <div class="flex items-center gap-2 text-xs">
-                <label class="toggle-switch" aria-label="Remember API keys locally">
-                  <input id="set-remember-keys" type="checkbox" checked />
-                  <span class="toggle-track"></span>
-                  <span class="toggle-thumb"></span>
-                </label>
-                <span class="text-[var(--muted-foreground)]">Remember API keys in this browser</span>
-              </div>
-              <button id="btn-clear-keys" type="button" class="px-2.5 py-1 rounded-lg border border-[var(--border)] bg-[var(--content)] text-xs font-medium cursor-pointer hover:border-[var(--error)]" style="color: var(--error);">
-                Clear Saved Keys
-              </button>
-            </div>
-          </div>
-
-          <!-- Automated Quality Gate & Prefetch Queue -->
-          <div class="pt-3 border-t border-[var(--card-border)] space-y-2.5">
-            <div class="flex flex-wrap items-center justify-between gap-2">
-              <div class="flex flex-wrap items-center gap-1.5 text-xs">
-                <span class="px-2 py-0.5 rounded-full border font-semibold" style="background: color-mix(in srgb, var(--success) 12%, transparent); border-color: color-mix(in srgb, var(--success) 35%, transparent); color: var(--success);">Quality Gate: Active</span>
-                <span id="set-ai-queue-badge" class="px-2 py-0.5 rounded-full border border-[var(--border)] bg-[var(--content)] text-[var(--muted-foreground)] font-medium tabular-nums">AI Queue: 0 ready</span>
-              </div>
-              <button id="btn-prefetch-now" type="button" class="px-2.5 py-1 rounded-lg border border-[var(--border)] bg-[var(--content)] text-xs font-medium cursor-pointer hover:border-[var(--primary)]">
-                Refill AI Queue
-              </button>
-            </div>
-            <p class="text-[11px] text-[var(--muted-foreground)] leading-snug">
-              Every live AI question is automatically vetted client-side before display (4 options, no T/F, no blocked topics, balanced option lengths, Hem/Onc <code class="text-[10.5px]">-mab/-nib</code> mechanisms, no stem or subgroup giveaways) with auto-retry and failover. Fresh AI questions queue automatically in the background when ≤ 5 fresh Core/missed items remain.
-            </p>
-          </div>
-
-          <!-- Engine Failover Log -->
-          <div class="pt-3 border-t border-[var(--card-border)] space-y-2">
-            <div class="flex items-center justify-between gap-2">
-              <span class="text-xs font-semibold">Recent Engine, Gate &amp; Failover Log</span>
-              <button id="btn-clear-engine-log" type="button" class="text-xs underline text-[var(--muted-foreground)] cursor-pointer hover:text-[var(--foreground)]">Clear</button>
-            </div>
-            <div id="set-engine-log" class="text-xs text-[var(--muted-foreground)] rounded-xl border border-[var(--border)] bg-[var(--content)] p-3">No live generation requests logged yet.</div>
-          </div>
-        </div>
-
-        <!-- Card 2: Quality of Life — Appearance & Practice -->
-        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-          <div class="bg-[var(--card)] border border-[var(--border)] rounded-2xl p-4 sm:p-5 space-y-4">
-            <h3 class="text-sm font-semibold">Appearance &amp; Display</h3>
             <div class="grid grid-cols-2 gap-3 text-xs">
               <label class="block">
                 <span class="text-[var(--muted-foreground)] font-medium block mb-1">Theme</span>
@@ -957,44 +876,47 @@
                 </select>
               </label>
             </div>
-            <div class="space-y-3 pt-1 text-xs">
-              <div class="flex items-center justify-between gap-3">
+            <div class="divide-y divide-[var(--card-border)] text-xs flex-1">
+              <div class="flex items-center justify-between gap-3 py-2.5">
                 <div>
                   <div class="font-medium">Reduced Motion</div>
                   <div class="text-[var(--muted-foreground)]">Disable pop-in and transition animations</div>
                 </div>
                 <label class="toggle-switch" aria-label="Reduced motion"><input id="set-reduced-motion" type="checkbox" /><span class="toggle-track"></span><span class="toggle-thumb"></span></label>
               </div>
-              <div class="flex items-center justify-between gap-3">
+              <div class="flex items-center justify-between gap-3 py-2.5">
                 <div>
                   <div class="font-medium">Show XP &amp; Level Card</div>
-                  <div class="text-[var(--muted-foreground)]">Display prominent XP bars after each answer</div>
+                  <div class="text-[var(--muted-foreground)]">Display XP summary after each answer</div>
                 </div>
                 <label class="toggle-switch" aria-label="Show XP card"><input id="set-show-xp" type="checkbox" checked /><span class="toggle-track"></span><span class="toggle-thumb"></span></label>
               </div>
-              <div class="flex items-center justify-between gap-3">
+              <div class="flex items-center justify-between gap-3 py-2.5">
                 <div>
                   <div class="font-medium">Level-Up Notifications</div>
-                  <div class="text-[var(--muted-foreground)]">Show toast alert when leveling up a specialty</div>
+                  <div class="text-[var(--muted-foreground)]">Toast alert on specialty level-up</div>
                 </div>
                 <label class="toggle-switch" aria-label="Level-up notifications"><input id="set-level-toasts" type="checkbox" checked /><span class="toggle-track"></span><span class="toggle-thumb"></span></label>
               </div>
-              <div class="flex items-center justify-between gap-3">
+              <div class="flex items-center justify-between gap-3 pt-2.5">
                 <div>
-                  <div class="font-medium">Show Keyboard Hint Footer</div>
-                  <div class="text-[var(--muted-foreground)]">Display shortcut legend at bottom of screen</div>
+                  <div class="font-medium">Keyboard Hint Footer</div>
+                  <div class="text-[var(--muted-foreground)]">Show shortcut legend at screen bottom</div>
                 </div>
                 <label class="toggle-switch" aria-label="Show keyboard hints"><input id="set-show-hints" type="checkbox" checked /><span class="toggle-track"></span><span class="toggle-thumb"></span></label>
               </div>
             </div>
           </div>
 
-          <div class="bg-[var(--card)] border border-[var(--border)] rounded-2xl p-4 sm:p-5 space-y-4">
-            <h3 class="text-sm font-semibold">Practice &amp; Study Flow</h3>
-            <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 text-xs">
+          <div class="sleek-surface white-gold-box p-4 sm:p-5 space-y-4 flex flex-col">
+            <div class="border-b border-[var(--card-border)] pb-2.5">
+              <h2 class="text-sm sm:text-base font-semibold tracking-tight">Practice &amp; Study Flow</h2>
+              <p class="text-xs text-[var(--muted-foreground)] mt-0.5">Session pacing, spaced recycling, audio, and mobile haptics.</p>
+            </div>
+            <div class="grid grid-cols-3 gap-2 text-xs">
               <label class="block">
                 <span class="text-[var(--muted-foreground)] font-medium block mb-1">Session Size</span>
-                <select id="set-session-len" class="w-full rounded-lg border border-[var(--border)] bg-[var(--content)] text-[var(--foreground)] px-2.5 py-2 text-xs">
+                <select id="set-session-len" class="w-full rounded-lg border border-[var(--border)] bg-[var(--content)] text-[var(--foreground)] px-2 py-2 text-xs">
                   <option value="10">10 Qs</option>
                   <option value="15">15 Qs</option>
                   <option value="20">20 Qs</option>
@@ -1005,7 +927,7 @@
               </label>
               <label class="block">
                 <span class="text-[var(--muted-foreground)] font-medium block mb-1">Recycle Target</span>
-                <select id="set-cooldown-days" class="w-full rounded-lg border border-[var(--border)] bg-[var(--content)] text-[var(--foreground)] px-2.5 py-2 text-xs">
+                <select id="set-cooldown-days" class="w-full rounded-lg border border-[var(--border)] bg-[var(--content)] text-[var(--foreground)] px-2 py-2 text-xs">
                   <option value="7">7 days</option>
                   <option value="14">14 days</option>
                   <option value="30">30 days</option>
@@ -1015,7 +937,7 @@
               </label>
               <label class="block">
                 <span class="text-[var(--muted-foreground)] font-medium block mb-1">Recycle Mix</span>
-                <select id="set-recycle-rate" class="w-full rounded-lg border border-[var(--border)] bg-[var(--content)] text-[var(--foreground)] px-2.5 py-2 text-xs">
+                <select id="set-recycle-rate" class="w-full rounded-lg border border-[var(--border)] bg-[var(--content)] text-[var(--foreground)] px-2 py-2 text-xs">
                   <option value="0">0% (New)</option>
                   <option value="0.20">20%</option>
                   <option value="0.35">35%</option>
@@ -1023,50 +945,50 @@
                 </select>
               </label>
             </div>
-            <div class="space-y-3 pt-1 text-xs">
-              <div class="flex items-center justify-between gap-3">
+            <div class="divide-y divide-[var(--card-border)] text-xs flex-1">
+              <div class="flex items-center justify-between gap-3 py-2">
                 <div>
                   <div class="font-medium">Soft Cooldown Fallback</div>
-                  <div class="text-[var(--muted-foreground)]">Recycle oldest-first when no new items exist</div>
+                  <div class="text-[var(--muted-foreground)]">Recycle oldest-first when fresh items run out</div>
                 </div>
                 <label class="toggle-switch" aria-label="Soft cooldown fallback"><input id="set-soft-fallback" type="checkbox" checked /><span class="toggle-track"></span><span class="toggle-thumb"></span></label>
               </div>
-              <div class="flex items-center justify-between gap-3">
+              <div class="flex items-center justify-between gap-3 py-2">
                 <div>
                   <div class="font-medium">Keyboard Shortcuts</div>
-                  <div class="text-[var(--muted-foreground)]">Enable A–D, 1–4, arrows, Enter &amp; R</div>
+                  <div class="text-[var(--muted-foreground)]">A–D, 1–4, arrows, Enter &amp; R</div>
                 </div>
                 <label class="toggle-switch" aria-label="Keyboard shortcuts"><input id="set-kbd" type="checkbox" checked /><span class="toggle-track"></span><span class="toggle-thumb"></span></label>
               </div>
-              <div class="flex items-center justify-between gap-3">
+              <div class="flex items-center justify-between gap-3 py-2">
                 <div>
                   <div class="font-medium">Auto-Advance on Correct</div>
-                  <div class="text-[var(--muted-foreground)]">Automatically advance 2.5s after a right answer</div>
+                  <div class="text-[var(--muted-foreground)]">Advance 2.5s after a right answer</div>
                 </div>
                 <label class="toggle-switch" aria-label="Auto advance on correct"><input id="set-auto-advance" type="checkbox" /><span class="toggle-track"></span><span class="toggle-thumb"></span></label>
               </div>
-              <div class="flex items-center justify-between gap-3">
+              <div class="flex items-center justify-between gap-3 py-2">
                 <div>
                   <div class="font-medium">Auto-Add Live Questions to Core</div>
-                  <div class="text-[var(--muted-foreground)]">Automatically keep answered live engine questions in Core</div>
+                  <div class="text-[var(--muted-foreground)]">Save answered live items to Core bank</div>
                 </div>
                 <label class="toggle-switch" aria-label="Auto add live questions to core"><input id="set-auto-keep-core" type="checkbox" /><span class="toggle-track"></span><span class="toggle-thumb"></span></label>
               </div>
-              <div class="flex items-center justify-between gap-3">
+              <div class="flex items-center justify-between gap-3 py-2">
                 <div>
-                  <div class="font-medium">Sound Chimes (Offline Audio)</div>
-                  <div class="text-[var(--muted-foreground)]">Gentle tone on correct answer &amp; level-up</div>
+                  <div class="font-medium">Sound Chimes</div>
+                  <div class="text-[var(--muted-foreground)]">Offline tone on correct answers &amp; level-up</div>
                 </div>
                 <label class="toggle-switch" aria-label="Sound chimes"><input id="set-sound" type="checkbox" /><span class="toggle-track"></span><span class="toggle-thumb"></span></label>
               </div>
-              <div class="flex items-center justify-between gap-3">
+              <div class="flex items-center justify-between gap-3 py-2">
                 <div>
                   <div class="font-medium">Haptic Feedback (Mobile)</div>
-                  <div class="text-[var(--muted-foreground)]">Subtle pulse on correct answers, double pulse on misses &amp; strike-outs</div>
+                  <div class="text-[var(--muted-foreground)]">Pulse on correct, double pulse on miss/strike</div>
                 </div>
                 <label class="toggle-switch" aria-label="Haptic feedback"><input id="set-haptics" type="checkbox" /><span class="toggle-track"></span><span class="toggle-thumb"></span></label>
               </div>
-              <div class="flex items-center justify-between gap-3">
+              <div class="flex items-center justify-between gap-3 pt-2">
                 <div>
                   <div class="font-medium">Confirm Before Discard</div>
                   <div class="text-[var(--muted-foreground)]">Prompt confirmation on one-click Discard</div>
@@ -1077,27 +999,181 @@
           </div>
         </div>
 
-        <!-- Card 3: Data, Backup & Reset -->
-        <div class="bg-[var(--card)] border border-[var(--border)] rounded-2xl p-4 sm:p-5 space-y-3">
-          <div>
-            <h3 class="text-sm font-semibold">Data &amp; Backup</h3>
-            <p class="text-xs text-[var(--muted-foreground)] mt-0.5">Export or restore your progress, flags, and preferences (API keys are never included in exports).</p>
+        <!-- Box 3: Live AI & Question Engine -->
+        <div class="sleek-surface white-gold-box p-4 sm:p-5 space-y-4">
+          <div class="flex flex-wrap items-start justify-between gap-3 border-b border-[var(--card-border)] pb-3">
+            <div class="space-y-1">
+              <div class="flex flex-wrap items-center gap-2">
+                <h3 class="text-sm sm:text-base font-semibold tracking-tight">Live AI &amp; Question Engine</h3>
+                <span id="set-active-badge" class="px-2.5 py-0.5 rounded-full border text-xs font-semibold"
+                      style="background: color-mix(in srgb, var(--success) 13%, transparent); border-color: color-mix(in srgb, var(--success) 35%, transparent); color: var(--success);">
+                  Active: Free Local Engine (No Key)
+                </span>
+              </div>
+              <p class="text-xs text-[var(--muted-foreground)]">
+                Runs on the zero-cost 22-specialty local engine by default, with optional live AI API + automatic failover.
+              </p>
+            </div>
+            <div class="flex flex-wrap items-center gap-2 shrink-0">
+              <button id="btn-set-test" type="button" class="px-3 py-1.5 rounded-xl text-xs font-semibold cursor-pointer">
+                Test Engine
+              </button>
+              <button id="btn-set-try-gen" type="button" class="px-3 py-1.5 rounded-xl text-xs font-semibold cursor-pointer">
+                Test Generate
+              </button>
+            </div>
           </div>
-          <div class="flex flex-wrap items-center gap-2 text-xs">
-            <button id="btn-backup-export" type="button" class="px-3.5 py-2 rounded-lg border border-[var(--border)] bg-[var(--content)] font-medium cursor-pointer hover:border-[var(--primary)]">Export Full Backup (JSON)</button>
-            <label class="px-3.5 py-2 rounded-lg border border-[var(--border)] bg-[var(--content)] font-medium cursor-pointer hover:border-[var(--primary)]">
-              Import Backup (JSON)
-              <input id="input-backup-import" type="file" accept=".json,application/json" class="hidden" />
+
+          <div id="set-failover-chain" class="flex flex-wrap items-center gap-1.5 text-xs"></div>
+          <div id="set-test-status" class="hidden rounded-xl border px-3 py-2 text-xs"></div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+            <label class="block">
+              <span class="text-[var(--muted-foreground)] font-medium block mb-1">Primary Provider</span>
+              <select id="set-ai-provider" class="w-full rounded-lg border border-[var(--border)] bg-[var(--content)] text-[var(--foreground)] px-2.5 py-2 text-xs font-medium"></select>
             </label>
-            <button id="btn-reset-settings" type="button" class="px-3.5 py-2 rounded-lg border border-[var(--border)] bg-[var(--content)] font-medium cursor-pointer hover:border-[var(--warning)]" style="color: var(--warning);">Reset Settings to Defaults</button>
-            <button id="btn-set-reset-progress" type="button" class="px-3.5 py-2 rounded-lg border border-[var(--border)] bg-[var(--content)] font-medium cursor-pointer hover:border-[var(--error)]" style="color: var(--error);">Reset Progress &amp; XP</button>
+            <label class="block">
+              <span class="text-[var(--muted-foreground)] font-medium block mb-1">Primary Model</span>
+              <select id="set-ai-model" class="w-full rounded-lg border border-[var(--border)] bg-[var(--content)] text-[var(--foreground)] px-2.5 py-2 text-xs font-medium"></select>
+            </label>
+          </div>
+
+          <div id="set-primary-api-fields" class="hidden space-y-3 rounded-xl border border-[var(--border)] bg-[var(--content)] p-3.5 text-xs">
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <label class="block">
+                <span class="text-[var(--muted-foreground)] font-medium block mb-1">API Key <span id="set-key-hint" class="font-normal"></span></span>
+                <div class="flex gap-1.5">
+                  <input id="set-ai-key" type="password" autocomplete="off" placeholder="Paste API key (stored locally only)..." class="flex-1 min-w-0 rounded-lg border border-[var(--border)] bg-[var(--card)] text-[var(--foreground)] px-2.5 py-2 text-xs" />
+                  <button id="btn-toggle-key" type="button" class="px-2.5 py-2 rounded-lg text-xs font-medium cursor-pointer">Show</button>
+                </div>
+              </label>
+              <label class="block">
+                <span class="text-[var(--muted-foreground)] font-medium block mb-1">Custom Model ID (optional)</span>
+                <input id="set-ai-custom-model" type="text" placeholder="Leave blank to use dropdown model" class="w-full rounded-lg border border-[var(--border)] bg-[var(--card)] text-[var(--foreground)] px-2.5 py-2 text-xs" />
+              </label>
+            </div>
+            <label id="set-custom-url-wrap" class="hidden block">
+              <span class="text-[var(--muted-foreground)] font-medium block mb-1">Endpoint Base URL (OpenAI-compatible)</span>
+              <input id="set-ai-base-url" type="url" placeholder="http://localhost:11434/v1/chat/completions" class="w-full rounded-lg border border-[var(--border)] bg-[var(--card)] text-[var(--foreground)] px-2.5 py-2 text-xs" />
+            </label>
+            <p class="text-[11px] text-[var(--muted-foreground)] leading-snug">
+              Keys stay in your browser only and are excluded from backups. Auto-failover handles blocked cross-origin calls or timeouts seamlessly.
+            </p>
+          </div>
+
+          <details class="pearl-acc rounded-xl border border-[var(--border)] bg-[var(--content)]/60 p-3 space-y-3">
+            <summary class="flex flex-wrap items-center justify-between gap-2 cursor-pointer select-none text-xs font-semibold">
+              <span class="inline-flex items-center gap-1.5">
+                <svg class="pearl-chev w-3.5 h-3.5 text-[var(--muted-foreground)]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg>
+                <span>Backup Failover, Quality Gate &amp; Engine Log</span>
+              </span>
+              <div class="flex items-center gap-1.5">
+                <span class="px-2 py-0.5 rounded-full border text-[11px] font-semibold" style="background: color-mix(in srgb, var(--success) 12%, transparent); border-color: color-mix(in srgb, var(--success) 35%, transparent); color: var(--success);">Quality Gate: Active</span>
+                <span id="set-ai-queue-badge" class="px-2 py-0.5 rounded-full border border-[var(--border)] bg-[var(--content)] text-[var(--muted-foreground)] text-[11px] font-medium tabular-nums">AI Queue: 0 ready</span>
+              </div>
+            </summary>
+
+            <div class="pt-3 border-t border-[var(--card-border)] space-y-3">
+              <div class="flex items-center justify-between gap-3">
+                <div>
+                  <div class="text-xs font-semibold">Auto-Failover Chain</div>
+                  <div class="text-xs text-[var(--muted-foreground)]">Fallback to backup provider, built-in free engines, then oldest-first recycling on error or offline mode.</div>
+                </div>
+                <label class="toggle-switch" aria-label="Enable auto-failover">
+                  <input id="set-failover-enabled" type="checkbox" checked />
+                  <span class="toggle-track"></span>
+                  <span class="toggle-thumb"></span>
+                </label>
+              </div>
+
+              <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
+                <label class="block">
+                  <span class="text-[var(--muted-foreground)] font-medium block mb-1">Backup Provider</span>
+                  <select id="set-backup-provider" class="w-full rounded-lg border border-[var(--border)] bg-[var(--content)] text-[var(--foreground)] px-2.5 py-2 text-xs font-medium"></select>
+                </label>
+                <label class="block">
+                  <span class="text-[var(--muted-foreground)] font-medium block mb-1">Backup Model</span>
+                  <select id="set-backup-model" class="w-full rounded-lg border border-[var(--border)] bg-[var(--content)] text-[var(--foreground)] px-2.5 py-2 text-xs font-medium"></select>
+                </label>
+                <label class="block">
+                  <span class="text-[var(--muted-foreground)] font-medium block mb-1">Request Timeout</span>
+                  <select id="set-ai-timeout" class="w-full rounded-lg border border-[var(--border)] bg-[var(--content)] text-[var(--foreground)] px-2.5 py-2 text-xs font-medium">
+                    <option value="6">6 seconds (fast failover)</option>
+                    <option value="10">10 seconds</option>
+                    <option value="12">12 seconds (recommended)</option>
+                    <option value="20">20 seconds</option>
+                    <option value="30">30 seconds</option>
+                  </select>
+                </label>
+              </div>
+
+              <div id="set-backup-key-wrap" class="hidden text-xs">
+                <label class="block">
+                  <span class="text-[var(--muted-foreground)] font-medium block mb-1">Backup API Key</span>
+                  <input id="set-backup-key" type="password" autocomplete="off" placeholder="Optional separate key for backup provider..." class="w-full sm:max-w-md rounded-lg border border-[var(--border)] bg-[var(--content)] text-[var(--foreground)] px-2.5 py-2 text-xs" />
+                </label>
+              </div>
+
+              <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
+                <div class="flex items-center gap-2 text-xs">
+                  <label class="toggle-switch" aria-label="Remember API keys locally">
+                    <input id="set-remember-keys" type="checkbox" checked />
+                    <span class="toggle-track"></span>
+                    <span class="toggle-thumb"></span>
+                  </label>
+                  <span class="text-[var(--muted-foreground)]">Remember API keys in this browser</span>
+                </div>
+                <div class="flex flex-wrap items-center gap-2">
+                  <button id="btn-prefetch-now" type="button" class="px-2.5 py-1 rounded-lg text-xs font-medium cursor-pointer">
+                    Refill AI Queue
+                  </button>
+                  <button id="btn-clear-keys" type="button" class="px-2.5 py-1 rounded-lg text-xs font-medium cursor-pointer">
+                    Clear Saved Keys
+                  </button>
+                </div>
+              </div>
+
+              <p class="text-[11px] text-[var(--muted-foreground)] leading-snug">
+                Live AI questions pass automated client-side gating (4 options, zero T/F, no blocked topics, balanced lengths, Hem/Onc <code class="text-[10.5px]">-mab/-nib</code> mechanisms, no giveaways) with background prefetching when ≤ 5 fresh items remain.
+              </p>
+
+              <div class="pt-2 border-t border-[var(--card-border)] space-y-2">
+                <div class="flex items-center justify-between gap-2">
+                  <span class="text-xs font-semibold">Recent Engine &amp; Gate Log</span>
+                  <button id="btn-clear-engine-log" type="button" class="px-2 py-0.5 rounded-md text-[11px] font-medium cursor-pointer">Clear</button>
+                </div>
+                <div id="set-engine-log" class="text-xs text-[var(--muted-foreground)] rounded-xl border border-[var(--border)] bg-[var(--content)] p-3">No live generation requests logged yet.</div>
+              </div>
+            </div>
+          </details>
+        </div>
+
+        <!-- Box 4: Data, Backup & Reset -->
+        <div class="sleek-surface white-gold-box p-4 sm:p-5 space-y-3">
+          <div class="border-b border-[var(--card-border)] pb-2.5">
+            <h3 class="text-sm sm:text-base font-semibold tracking-tight">Data, Backup &amp; Reset</h3>
+            <p class="text-xs text-[var(--muted-foreground)] mt-0.5">Export or restore study progress, flags, and preferences (API keys are never exported).</p>
+          </div>
+          <div class="flex flex-wrap items-center justify-between gap-3 text-xs">
+            <div class="flex flex-wrap items-center gap-2">
+              <button id="btn-backup-export" type="button" class="px-3.5 py-2 rounded-xl font-medium cursor-pointer">Export Full Backup (JSON)</button>
+              <label class="btn-purple-ui inline-flex items-center px-3.5 py-2 rounded-xl font-medium cursor-pointer">
+                Import Backup (JSON)
+                <input id="input-backup-import" type="file" accept=".json,application/json" class="hidden" />
+              </label>
+            </div>
+            <div class="flex flex-wrap items-center gap-2">
+              <button id="btn-reset-settings" type="button" class="px-3.5 py-2 rounded-xl font-medium cursor-pointer">Reset Settings</button>
+              <button id="btn-set-reset-progress" type="button" class="px-3.5 py-2 rounded-xl font-medium cursor-pointer">Reset Progress &amp; XP</button>
+            </div>
           </div>
         </div>
-        <!-- Card 4: Feedback & Issues -->
-        <div id="settings-feedback-card" class="sleek-surface border border-[var(--border)] p-4 sm:p-5 space-y-3">
+
+        <!-- Box 5: Feedback & Project -->
+        <div id="settings-feedback-card" class="sleek-surface white-gold-box p-4 sm:p-5 space-y-3">
           <div class="flex flex-wrap items-start justify-between gap-2">
             <div>
-              <h3 class="text-sm font-semibold">Feedback &amp; Issues</h3>
+              <h3 class="text-sm sm:text-base font-semibold tracking-tight">Feedback &amp; Project</h3>
               <p class="text-xs text-[var(--muted-foreground)] mt-0.5">Report clinical inaccuracies, bugs, or feature ideas on GitHub.</p>
             </div>
             <span id="github-link-status" class="px-2.5 py-0.5 rounded-full border text-xs font-medium"
@@ -1107,16 +1183,16 @@
           </div>
           <div class="flex flex-wrap items-center gap-2 text-xs">
             <a id="link-github-issues" href="https://github.com/MeritumChristi/rxevidence-trivia/issues" target="_blank" rel="noopener noreferrer"
-               class="cta-primary inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl font-semibold">
+               class="btn-purple-ui inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl font-semibold">
               <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2C6.477 2 2 6.484 2 12.017c0 4.425 2.865 8.18 6.839 9.504.5.092.682-.217.682-.483 0-.237-.008-.868-.013-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.53 1.032 1.53 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.029-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0 1 12 6.844a9.59 9.59 0 0 1 2.504.337c1.909-1.296 2.747-1.027 2.747-1.027.546 1.379.202 2.398.1 2.651.64.7 1.028 1.595 1.028 2.688 0 3.848-2.339 4.695-4.566 4.943.359.309.678.92.678 1.855 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.02 10.02 0 0 0 22 12.017C22 6.484 17.522 2 12 2Z"/></svg>
               <span>Feedback &amp; Issues ↗</span>
             </a>
             <a id="link-github-pages" href="https://meritumchristi.github.io/rxevidence-trivia/" target="_blank" rel="noopener noreferrer"
-               class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl border border-[var(--border)] bg-[var(--content)] font-medium hover:border-[var(--primary)]">
+               class="btn-purple-ui inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl font-medium">
               <span>Live GitHub Page ↗</span>
             </a>
             <a href="https://github.com/MeritumChristi/rxevidence-trivia" target="_blank" rel="noopener noreferrer"
-               class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl border border-[var(--border)] bg-[var(--content)] font-medium hover:border-[var(--primary)]">
+               class="btn-purple-ui inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl font-medium">
               <span>Repository ↗</span>
             </a>
           </div>
@@ -5776,8 +5852,8 @@ Return ONLY a JSON object with keys:
         ? (rec.selectedOptionText && q.options.includes(rec.selectedOptionText) ? q.options.indexOf(rec.selectedOptionText) : rec.selectedIndex)
         : -1;
       const optsHtml = q.options.map((opt, idx) => {
-        let styleStr = 'background: var(--content); border-color: var(--border); color: var(--foreground);';
-        let badge = `<span class="option-letter shrink-0 w-5 h-5 sm:w-6 sm:h-6 rounded-md border border-[var(--border)] flex items-center justify-center text-[11px] sm:text-xs font-semibold bg-[var(--card)]">${letters[idx]}</span>`;
+        let styleStr = '';
+        let badge = `<span class="option-letter shrink-0 w-5 h-5 sm:w-6 sm:h-6 rounded-md border flex items-center justify-center text-[11px] sm:text-xs font-semibold">${letters[idx]}</span>`;
         let note = '';
         let inlineXpBadge = '';
         const struck = !rec && isOptionStruck(q.id, opt);
