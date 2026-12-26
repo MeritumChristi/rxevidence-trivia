@@ -271,18 +271,100 @@
     .option-btn {
       background: var(--btn-purple-bg);
       color: var(--btn-purple-fg);
-      border: 1px solid rgba(255, 255, 255, 0.8);
+      border: 1.5px solid rgba(255, 255, 255, 0.8);
       transition: border-color 150ms ease, background 150ms ease, transform 120ms ease, box-shadow 150ms ease;
     }
-    .option-btn:not(:disabled):not(.is-struck) .option-letter {
-      background: rgba(255, 255, 255, 0.14);
-      border-color: rgba(255, 255, 255, 0.68);
+    .option-btn:not(:disabled):not(.is-struck)[data-option="0"] {
+      background: linear-gradient(135deg, rgba(185, 28, 28, 0.44), rgba(127, 29, 29, 0.58));
+      border-color: rgba(248, 113, 113, 0.9);
+      color: #fff5f5;
+    }
+    .option-btn:not(:disabled):not(.is-struck)[data-option="0"] .option-letter {
+      background: rgba(239, 68, 68, 0.34);
+      border-color: rgba(254, 202, 202, 0.85);
       color: #ffffff;
     }
-    .option-btn:not(:disabled):not(.is-struck):hover {
-      border-color: #ffffff;
-      background: var(--btn-purple-hover);
-      box-shadow: 0 8px 20px -14px rgba(255, 255, 255, 0.45);
+    .option-btn:not(:disabled):not(.is-struck)[data-option="0"]:hover {
+      background: linear-gradient(135deg, rgba(220, 38, 38, 0.56), rgba(153, 27, 27, 0.68));
+      border-color: #fecaca;
+      box-shadow: 0 8px 20px -12px rgba(239, 68, 68, 0.65);
+    }
+    .option-btn:not(:disabled):not(.is-struck)[data-option="1"] {
+      background: linear-gradient(135deg, rgba(29, 78, 216, 0.44), rgba(30, 58, 138, 0.58));
+      border-color: rgba(96, 165, 250, 0.9);
+      color: #eff6ff;
+    }
+    .option-btn:not(:disabled):not(.is-struck)[data-option="1"] .option-letter {
+      background: rgba(59, 130, 246, 0.34);
+      border-color: rgba(191, 219, 254, 0.85);
+      color: #ffffff;
+    }
+    .option-btn:not(:disabled):not(.is-struck)[data-option="1"]:hover {
+      background: linear-gradient(135deg, rgba(37, 99, 235, 0.56), rgba(30, 64, 175, 0.68));
+      border-color: #bfdbfe;
+      box-shadow: 0 8px 20px -12px rgba(59, 130, 246, 0.65);
+    }
+    .option-btn:not(:disabled):not(.is-struck)[data-option="2"] {
+      background: linear-gradient(135deg, rgba(4, 120, 87, 0.44), rgba(6, 78, 59, 0.58));
+      border-color: rgba(52, 211, 153, 0.9);
+      color: #ecfdf5;
+    }
+    .option-btn:not(:disabled):not(.is-struck)[data-option="2"] .option-letter {
+      background: rgba(16, 185, 129, 0.34);
+      border-color: rgba(167, 243, 208, 0.85);
+      color: #ffffff;
+    }
+    .option-btn:not(:disabled):not(.is-struck)[data-option="2"]:hover {
+      background: linear-gradient(135deg, rgba(5, 150, 105, 0.56), rgba(6, 95, 70, 0.68));
+      border-color: #a7f3d0;
+      box-shadow: 0 8px 20px -12px rgba(16, 185, 129, 0.65);
+    }
+    .option-btn:not(:disabled):not(.is-struck)[data-option="3"] {
+      background: linear-gradient(135deg, rgba(109, 40, 217, 0.46), rgba(76, 29, 149, 0.6));
+      border-color: rgba(192, 132, 252, 0.9);
+      color: #f5f3ff;
+    }
+    .option-btn:not(:disabled):not(.is-struck)[data-option="3"] .option-letter {
+      background: rgba(139, 92, 246, 0.34);
+      border-color: rgba(233, 213, 255, 0.85);
+      color: #ffffff;
+    }
+    .option-btn:not(:disabled):not(.is-struck)[data-option="3"]:hover {
+      background: linear-gradient(135deg, rgba(124, 58, 237, 0.58), rgba(91, 33, 182, 0.7));
+      border-color: #e9d5ff;
+      box-shadow: 0 8px 20px -12px rgba(168, 85, 247, 0.65);
+    }
+    html[data-theme="light"] .option-btn:not(:disabled):not(.is-struck)[data-option="0"] {
+      background: linear-gradient(135deg, #fee2e2, #fecaca);
+      border-color: #dc2626;
+      color: #7f1d1d;
+    }
+    html[data-theme="light"] .option-btn:not(:disabled):not(.is-struck)[data-option="0"] .option-letter {
+      background: #dc2626; border-color: #b91c1c; color: #ffffff;
+    }
+    html[data-theme="light"] .option-btn:not(:disabled):not(.is-struck)[data-option="1"] {
+      background: linear-gradient(135deg, #dbeafe, #bfdbfe);
+      border-color: #2563eb;
+      color: #1e3a8a;
+    }
+    html[data-theme="light"] .option-btn:not(:disabled):not(.is-struck)[data-option="1"] .option-letter {
+      background: #2563eb; border-color: #1d4ed8; color: #ffffff;
+    }
+    html[data-theme="light"] .option-btn:not(:disabled):not(.is-struck)[data-option="2"] {
+      background: linear-gradient(135deg, #d1fae5, #a7f3d0);
+      border-color: #059669;
+      color: #064e3b;
+    }
+    html[data-theme="light"] .option-btn:not(:disabled):not(.is-struck)[data-option="2"] .option-letter {
+      background: #059669; border-color: #047857; color: #ffffff;
+    }
+    html[data-theme="light"] .option-btn:not(:disabled):not(.is-struck)[data-option="3"] {
+      background: linear-gradient(135deg, #ede9fe, #ddd6fe);
+      border-color: #7c3aed;
+      color: #4c1d95;
+    }
+    html[data-theme="light"] .option-btn:not(:disabled):not(.is-struck)[data-option="3"] .option-letter {
+      background: #7c3aed; border-color: #6d28d9; color: #ffffff;
     }
     .option-btn:not(:disabled):active { transform: scale(0.992); }
     .option-btn.is-struck {
@@ -394,22 +476,22 @@
       border: 2px solid transparent !important;
       background-image:
         linear-gradient(color-mix(in srgb, var(--card) 93%, transparent), color-mix(in srgb, var(--card) 93%, transparent)),
-        linear-gradient(135deg, #ffffff 0%, #f5dc8c 22%, #fffef7 46%, #d9ae42 70%, #fff7db 88%, #ffffff 100%) !important;
+        linear-gradient(135deg, #ffffff 0%, #fae49e 20%, #fffef9 42%, #e6bc4e 66%, #fff8dc 86%, #ffffff 100%) !important;
       background-origin: border-box !important;
       background-clip: padding-box, border-box !important;
       box-shadow:
-        0 0 0 1px rgba(255, 248, 224, 0.28),
-        0 16px 36px -24px rgba(245, 220, 140, 0.55),
-        inset 0 1px 0 rgba(255, 255, 255, 0.16) !important;
+        0 0 0 1px rgba(255, 249, 224, 0.42),
+        0 16px 36px -22px rgba(248, 224, 146, 0.68),
+        inset 0 1px 0 rgba(255, 255, 255, 0.24) !important;
     }
     html[data-theme="light"] .white-gold-box {
       background-image:
         linear-gradient(color-mix(in srgb, var(--card) 95%, transparent), color-mix(in srgb, var(--card) 95%, transparent)),
-        linear-gradient(135deg, #fffdf7 0%, #e5b73b 24%, #ffffff 48%, #c9941c 74%, #fff6d9 100%) !important;
+        linear-gradient(135deg, #ffffff 0%, #eec24c 22%, #fffef8 46%, #d49f22 72%, #fff6d9 100%) !important;
       box-shadow:
-        0 0 0 1px rgba(212, 160, 36, 0.28),
-        0 14px 30px -22px rgba(180, 130, 20, 0.35),
-        inset 0 1px 0 rgba(255, 255, 255, 0.7) !important;
+        0 0 0 1px rgba(224, 174, 48, 0.42),
+        0 14px 30px -20px rgba(200, 146, 26, 0.42),
+        inset 0 1px 0 rgba(255, 255, 255, 0.8) !important;
     }
     .cum-glass-card {
       position: relative;
@@ -428,23 +510,23 @@
       border: 1.5px solid transparent !important;
       background-image:
         linear-gradient(color-mix(in srgb, var(--content) 84%, var(--card)), color-mix(in srgb, var(--content) 84%, var(--card))),
-        linear-gradient(135deg, #ffffff 0%, #f5dc8c 24%, #fffef8 50%, #d8ac3e 76%, #ffffff 100%);
+        linear-gradient(135deg, #ffffff 0%, #fae49e 24%, #fffef8 50%, #e4b84a 76%, #ffffff 100%);
       background-origin: border-box;
       background-clip: padding-box, border-box;
       box-shadow:
-        0 0 0 1px rgba(255, 246, 214, 0.2),
-        0 8px 20px -16px rgba(245, 220, 140, 0.45),
-        inset 0 1px 0 rgba(255, 255, 255, 0.14);
+        0 0 0 1px rgba(255, 248, 220, 0.28),
+        0 8px 20px -16px rgba(248, 224, 146, 0.52),
+        inset 0 1px 0 rgba(255, 255, 255, 0.16);
       transition: transform 180ms cubic-bezier(0.2, 0.85, 0.3, 1), box-shadow 180ms ease;
     }
     html[data-theme="light"] .spec-tile {
       background-image:
         linear-gradient(color-mix(in srgb, var(--content) 88%, var(--card)), color-mix(in srgb, var(--content) 88%, var(--card))),
-        linear-gradient(135deg, #fffdf7 0%, #e4b538 24%, #ffffff 50%, #c8921a 76%, #fff5d6 100%);
+        linear-gradient(135deg, #ffffff 0%, #ecc048 24%, #fffef8 50%, #d09b20 76%, #fff5d6 100%);
       box-shadow:
-        0 0 0 1px rgba(200, 146, 26, 0.26),
-        0 8px 18px -14px rgba(180, 130, 20, 0.28),
-        inset 0 1px 0 rgba(255, 255, 255, 0.65);
+        0 0 0 1px rgba(212, 160, 36, 0.34),
+        0 8px 18px -14px rgba(180, 130, 20, 0.34),
+        inset 0 1px 0 rgba(255, 255, 255, 0.7);
     }
     .spec-tile::after {
       content: '';
@@ -458,8 +540,8 @@
     .spec-tile:hover {
       transform: translateY(-2.5px);
       box-shadow:
-        0 0 0 1px rgba(255, 248, 220, 0.5),
-        0 12px 24px -14px rgba(245, 220, 140, 0.68),
+        0 0 0 1px rgba(255, 248, 220, 0.55),
+        0 12px 24px -14px rgba(245, 220, 140, 0.72),
         inset 0 1px 0 rgba(255, 255, 255, 0.24);
     }
     .spec-tile:hover::after { opacity: 1; }
@@ -496,6 +578,34 @@
     button:not(.spec-tile):not(.nav-tab):not(.option-btn):not(.strike-btn):disabled {
       opacity: 0.45 !important;
       cursor: not-allowed;
+    }
+    .home-hero button {
+      border-top: 1.5px solid rgba(255, 255, 255, 0.76) !important;
+      border-left: 1.5px solid rgba(255, 255, 255, 0.56) !important;
+      border-right: 1.5px solid rgba(24, 6, 48, 0.68) !important;
+      border-bottom: 3px solid rgba(16, 4, 34, 0.88) !important;
+      box-shadow:
+        inset 0 2px 1px rgba(255, 255, 255, 0.42),
+        inset 0 -3px 5px rgba(14, 3, 30, 0.55),
+        0 4px 0 rgba(20, 6, 44, 0.94),
+        0 10px 20px -4px rgba(10, 2, 24, 0.75) !important;
+      text-shadow: 0 1px 1px rgba(0, 0, 0, 0.55);
+    }
+    .home-hero button:hover:not(:disabled) {
+      transform: translateY(-1px) !important;
+      box-shadow:
+        inset 0 2px 1px rgba(255, 255, 255, 0.52),
+        inset 0 -3px 5px rgba(14, 3, 30, 0.5),
+        0 5px 0 rgba(20, 6, 44, 0.94),
+        0 12px 24px -4px rgba(16, 4, 36, 0.82) !important;
+    }
+    .home-hero button:active:not(:disabled) {
+      transform: translateY(2px) !important;
+      box-shadow:
+        inset 0 2px 3px rgba(14, 3, 30, 0.55),
+        inset 0 -1px 1px rgba(255, 255, 255, 0.25),
+        0 2px 0 rgba(20, 6, 44, 0.94),
+        0 4px 10px -2px rgba(10, 2, 24, 0.65) !important;
     }
     .xp-pop { animation: xpPop 320ms cubic-bezier(0.2, 0.9, 0.3, 1.15); }
     @keyframes xpPop {
@@ -557,7 +667,7 @@
             <div class="flex flex-wrap items-center justify-between gap-2">
               <div class="flex items-center gap-2">
                 <h3 class="text-sm sm:text-base font-semibold tracking-tight">Specialties</h3>
-                <span id="home-spec-count-pill" class="px-2.5 py-0.5 rounded-full border border-[var(--border)] bg-[var(--content)] text-xs font-medium text-[var(--muted-foreground)] tabular-nums">22 areas</span>
+                <span id="home-spec-count-pill" class="px-2.5 py-0.5 rounded-full border text-xs font-semibold tabular-nums" style="background: color-mix(in srgb, var(--chart-4) 14%, transparent); border-color: color-mix(in srgb, var(--chart-4) 42%, transparent); color: var(--chart-4);">22 areas</span>
               </div>
               <span class="text-xs text-[var(--muted-foreground)]">Tap any specialty to start</span>
             </div>
@@ -570,11 +680,11 @@
       <!-- ==================== QUIZ TAB ==================== -->
       <section id="tab-quiz" class="hidden space-y-2.5 sm:space-y-3.5 fade-in">
         <!-- 20-Question Session Progress Banner -->
-        <div id="session-progress-banner" class="hidden bg-[var(--card)] border border-[var(--border)] rounded-xl px-2.5 py-2 sm:px-4 sm:py-2.5 space-y-1.5">
+        <div id="session-progress-banner" class="hidden bg-[var(--card)] white-gold-box rounded-xl px-2.5 py-2 sm:px-4 sm:py-2.5 space-y-1.5">
           <div class="flex items-center justify-between gap-1.5 flex-nowrap text-[11.5px] sm:text-[13px]">
             <div class="flex items-center gap-1.5 min-w-0 whitespace-nowrap overflow-hidden">
               <span id="session-badge-label" class="px-1.5 sm:px-2 py-0.5 rounded-full border font-semibold shrink-0"
-                    style="background: color-mix(in srgb, var(--primary) 12%, transparent); border-color: color-mix(in srgb, var(--primary) 35%, transparent); color: var(--primary);">
+                    style="background: color-mix(in srgb, var(--chart-1) 14%, transparent); border-color: color-mix(in srgb, var(--chart-1) 42%, transparent); color: var(--chart-1);">
                 20Q Session
               </span>
               <span id="session-step-label" class="font-semibold tabular-nums shrink-0">Q 1/20</span>
@@ -591,7 +701,7 @@
           </div>
         </div>
 
-        <div id="quiz-controls-card" class="bg-[var(--card)] border border-[var(--border)] rounded-xl px-2.5 py-2 sm:px-4 sm:py-2.5 space-y-2">
+        <div id="quiz-controls-card" class="bg-[var(--card)] white-gold-box rounded-xl px-2.5 py-2 sm:px-4 sm:py-2.5 space-y-2">
           <div class="flex items-center justify-between gap-1.5 flex-nowrap">
             <div class="text-[11px] sm:text-xs font-medium text-[var(--muted-foreground)] truncate">Clinical Pharmacology</div>
 
@@ -658,25 +768,25 @@
       <!-- ==================== REVIEW & DISCARD TAB ==================== -->
       <section id="tab-review" class="hidden space-y-4 fade-in">
         <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
-          <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-3.5">
+          <div class="bg-[var(--card)] white-gold-box rounded-xl p-3.5">
             <div class="text-xs text-[var(--muted-foreground)]">Flagged (Open)</div>
             <div id="rq-open" class="text-xl font-semibold tabular-nums mt-1">0</div>
           </div>
-          <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-3.5">
+          <div class="bg-[var(--card)] white-gold-box rounded-xl p-3.5">
             <div class="text-xs text-[var(--muted-foreground)]">Under Review (Paused)</div>
             <div id="rq-reviewing" class="text-xl font-semibold tabular-nums mt-1" style="color: var(--primary);">0</div>
           </div>
-          <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-3.5">
+          <div class="bg-[var(--card)] white-gold-box rounded-xl p-3.5">
             <div class="text-xs text-[var(--muted-foreground)]">Discarded (Excluded)</div>
             <div id="rq-discarded" class="text-xl font-semibold tabular-nums mt-1" style="color: var(--error);">0</div>
           </div>
-          <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-3.5">
+          <div class="bg-[var(--card)] white-gold-box rounded-xl p-3.5">
             <div class="text-xs text-[var(--muted-foreground)]">Resolved (Active)</div>
             <div id="rq-resolved" class="text-xl font-semibold tabular-nums mt-1" style="color: var(--success);">0</div>
           </div>
         </div>
 
-        <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-3 sm:p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div class="bg-[var(--card)] white-gold-box rounded-xl p-3 sm:p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div class="flex flex-wrap items-center gap-2">
             <select id="rq-status-filter" class="rounded-lg border border-[var(--border)] bg-[var(--content)] text-[var(--foreground)] px-2.5 py-1.5 text-xs">
               <option value="All">All Statuses</option>
@@ -706,7 +816,7 @@
 
       <!-- ==================== EVIDENCE LIBRARY TAB ==================== -->
       <section id="tab-audit" class="hidden space-y-4 fade-in">
-        <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-3">
+        <div class="bg-[var(--card)] white-gold-box rounded-xl p-4 space-y-3">
           <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
             <h2 class="text-sm font-semibold">Evidence Hierarchy Standard (Audited Dec 2026)</h2>
             <span class="shrink-0 px-2.5 py-1 rounded-full text-xs font-medium border self-start"
@@ -731,7 +841,7 @@
         </div>
 
         <!-- Per-Specialty Quick-Reference Pearls -->
-        <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-3">
+        <div class="bg-[var(--card)] white-gold-box rounded-xl p-4 space-y-3">
           <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
             <div>
               <h3 class="text-sm font-semibold">High-Yield Pearls by Specialty</h3>
@@ -746,12 +856,12 @@
           <div id="pearls-accordion-list" class="grid grid-cols-1 md:grid-cols-2 gap-2.5"></div>
         </div>
 
-        <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-3">
+        <div class="bg-[var(--card)] white-gold-box rounded-xl p-4 space-y-3">
           <h3 class="text-sm font-semibold">Live Evidence-Locked Generators (22 Engines)</h3>
           <div id="generator-audit-grid" class="grid grid-cols-1 md:grid-cols-2 gap-2.5 text-xs"></div>
         </div>
 
-        <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-3 sm:p-4 flex flex-col sm:flex-row gap-2 sm:items-center justify-between">
+        <div class="bg-[var(--card)] white-gold-box rounded-xl p-3 sm:p-4 flex flex-col sm:flex-row gap-2 sm:items-center justify-between">
           <input id="audit-search" type="search" placeholder="Search core questions, drugs, guidelines, or notes..." class="flex-1 rounded-lg border border-[var(--border)] bg-[var(--content)] text-[var(--foreground)] px-3 py-1.5 text-xs" />
         </div>
 
@@ -762,41 +872,41 @@
       <section id="tab-analytics" class="hidden space-y-4 fade-in">
         <!-- Advanced KPI Strip -->
         <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
-          <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-3.5">
+          <div class="bg-[var(--card)] white-gold-box rounded-xl p-3.5">
             <div class="text-xs text-[var(--muted-foreground)]">Total Attempts</div>
             <div id="an-attempted" class="text-xl font-semibold tabular-nums mt-1">0</div>
           </div>
-          <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-3.5">
+          <div class="bg-[var(--card)] white-gold-box rounded-xl p-3.5">
             <div class="text-xs text-[var(--muted-foreground)]">Accuracy (95% CI)</div>
             <div id="an-accuracy" class="text-xl font-semibold tabular-nums mt-1">—</div>
             <div id="an-ci" class="text-xs text-[var(--muted-foreground)] tabular-nums mt-0.5"></div>
           </div>
-          <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-3.5">
+          <div class="bg-[var(--card)] white-gold-box rounded-xl p-3.5">
             <div class="text-xs text-[var(--muted-foreground)]">Avg Time / Q</div>
             <div id="an-avg-time" class="text-xl font-semibold tabular-nums mt-1">—</div>
           </div>
-          <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-3.5">
+          <div class="bg-[var(--card)] white-gold-box rounded-xl p-3.5">
             <div class="text-xs text-[var(--muted-foreground)]">Best Streak</div>
             <div id="an-best-streak" class="text-xl font-semibold tabular-nums mt-1">0</div>
           </div>
-          <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-3.5">
+          <div class="bg-[var(--card)] white-gold-box rounded-xl p-3.5">
             <div class="text-xs text-[var(--muted-foreground)]">Core Seen / Gen</div>
             <div id="an-core-seen" class="text-lg font-semibold tabular-nums mt-1">0/110 &middot; 0</div>
           </div>
-          <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-3.5">
+          <div class="bg-[var(--card)] white-gold-box rounded-xl p-3.5">
             <div class="text-xs text-[var(--muted-foreground)]">Eligible (≥30d)</div>
             <div id="an-eligible" class="text-xl font-semibold tabular-nums mt-1" style="color: var(--chart-4);">0</div>
           </div>
         </div>
 
         <!-- Format Breakdown Card -->
-        <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-3">
+        <div class="bg-[var(--card)] white-gold-box rounded-xl p-4 space-y-3">
           <h3 class="text-sm font-semibold">By Question Format</h3>
           <div id="an-format-bars" class="grid grid-cols-1 sm:grid-cols-3 gap-4"></div>
         </div>
 
         <!-- Specialty Levels (1-99) -->
-        <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-4">
+        <div class="bg-[var(--card)] white-gold-box rounded-xl p-4 space-y-4">
           <div id="an-cum-level-panel"></div>
           <div class="space-y-2">
             <div class="flex flex-wrap items-center justify-between gap-2">
@@ -808,7 +918,7 @@
         </div>
 
         <!-- Domain Bars -->
-        <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-3">
+        <div class="bg-[var(--card)] white-gold-box rounded-xl p-4 space-y-3">
           <div class="flex flex-wrap items-center justify-between gap-2">
             <h3 class="text-sm font-semibold">Performance by Therapeutic Domain</h3>
             <div class="flex flex-wrap items-center gap-2">
@@ -824,7 +934,7 @@
         </div>
 
         <!-- Sub-Category Granular Stats -->
-        <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-3">
+        <div class="bg-[var(--card)] white-gold-box rounded-xl p-4 space-y-3">
           <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
             <div>
               <h3 class="text-sm font-semibold">Sub-Category Mastery Breakdown</h3>
@@ -842,7 +952,7 @@
         </div>
 
         <!-- Recent Attempts Log -->
-        <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-3">
+        <div class="bg-[var(--card)] white-gold-box rounded-xl p-4 space-y-3">
           <h3 class="text-sm font-semibold">Recent Attempt History (Last 10)</h3>
           <div id="an-recent-log" class="text-xs"></div>
         </div>
@@ -1069,7 +1179,7 @@
               </span>
               <div class="flex items-center gap-1.5">
                 <span class="px-2 py-0.5 rounded-full border text-[11px] font-semibold" style="background: color-mix(in srgb, var(--success) 12%, transparent); border-color: color-mix(in srgb, var(--success) 35%, transparent); color: var(--success);">Quality Gate: Active</span>
-                <span id="set-ai-queue-badge" class="px-2 py-0.5 rounded-full border border-[var(--border)] bg-[var(--content)] text-[var(--muted-foreground)] text-[11px] font-medium tabular-nums">AI Queue: 0 ready</span>
+                <span id="set-ai-queue-badge" class="px-2 py-0.5 rounded-full border text-[11px] font-semibold tabular-nums" style="background: color-mix(in srgb, var(--chart-1) 13%, transparent); border-color: color-mix(in srgb, var(--chart-1) 40%, transparent); color: var(--chart-1);">AI Queue: 0 ready</span>
               </div>
             </summary>
 
@@ -1208,7 +1318,7 @@
 
   <!-- ==================== FLAG / DISCARD MODAL ==================== -->
   <div id="flag-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-3 sm:p-4" role="dialog" aria-modal="true" aria-labelledby="flag-modal-title" style="background: rgba(0,0,0,0.52);">
-    <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl w-full max-w-lg max-h-[90vh] overflow-y-auto p-4 sm:p-5 space-y-4 fade-in">
+    <div class="bg-[var(--card)] white-gold-box rounded-xl w-full max-w-lg max-h-[90vh] overflow-y-auto p-4 sm:p-5 space-y-4 fade-in">
       <div class="flex items-start justify-between gap-3">
         <div>
           <h2 id="flag-modal-title" class="text-base font-semibold">Flag or Discard Question</h2>
@@ -1294,7 +1404,7 @@
 
   <!-- ==================== FEEDBACK & DISCARD POPUP ==================== -->
   <div id="feedback-github-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-3 sm:p-4" role="dialog" aria-modal="true" aria-labelledby="feedback-modal-title" style="background: rgba(0,0,0,0.56);">
-    <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl w-full max-w-md p-4 sm:p-5 space-y-3.5 fade-in">
+    <div class="bg-[var(--card)] white-gold-box rounded-xl w-full max-w-md p-4 sm:p-5 space-y-3.5 fade-in">
       <div class="flex items-start justify-between gap-3">
         <div>
           <h2 id="feedback-modal-title" class="text-sm sm:text-base font-semibold">Send Feedback &amp; Discard Question?</h2>
@@ -4993,7 +5103,7 @@ Return ONLY a JSON object with keys:
       if (reason === 'recycled-missed') return `<span class="px-1.5 py-0.5 rounded-full border font-medium text-[10.5px] sm:text-[12px] whitespace-nowrap shrink-0" style="background: color-mix(in srgb, var(--warning) 14%, transparent); color: var(--warning); border-color: color-mix(in srgb, var(--warning) 35%, transparent);">↻ Missed</span>`;
       if (reason === 'recycled-spaced') return `<span class="px-1.5 py-0.5 rounded-full border font-medium text-[10.5px] sm:text-[12px] whitespace-nowrap shrink-0" style="background: color-mix(in srgb, var(--chart-4) 14%, transparent); color: var(--chart-4); border-color: color-mix(in srgb, var(--chart-4) 35%, transparent);">↻ Recycled</span>`;
       if (reason === 'recycled-oldest') return `<span class="px-1.5 py-0.5 rounded-full border font-medium text-[10.5px] sm:text-[12px] whitespace-nowrap shrink-0" style="background: color-mix(in srgb, var(--chart-3) 14%, transparent); color: var(--chart-3); border-color: color-mix(in srgb, var(--chart-3) 35%, transparent);">↻ Oldest</span>`;
-      return `<span class="px-1.5 py-0.5 rounded-full border border-[var(--border)] bg-[var(--content)] text-[var(--muted-foreground)] font-medium text-[10.5px] sm:text-[12px] whitespace-nowrap shrink-0">${q.origin === 'generated' ? 'Live' : 'Core'}</span>`;
+      return `<span class="px-1.5 py-0.5 rounded-full border font-semibold text-[10.5px] sm:text-[12px] whitespace-nowrap shrink-0" style="background: color-mix(in srgb, var(--chart-3) 14%, transparent); border-color: color-mix(in srgb, var(--chart-3) 42%, transparent); color: var(--chart-3);">${q.origin === 'generated' ? 'Live' : 'Core'}</span>`;
     }
 
     let feedbackModalQuestionObj = null;
@@ -5504,7 +5614,7 @@ Return ONLY a JSON object with keys:
         : (isUnfilteredCfg(ses.filters) ? 'Start New 20-Question Session →' : `New ${esc(describeFilters(ses.filters))} Session →`);
 
       stage.innerHTML = `
-        <article class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-5 sm:p-6 space-y-5 fade-in">
+        <article class="bg-[var(--card)] white-gold-box rounded-xl p-5 sm:p-6 space-y-5 fade-in">
           <div class="space-y-4 pb-4 border-b border-[var(--card-border)]">
             <div class="space-y-1">
               <span class="inline-block px-2.5 py-0.5 rounded-full border text-xs font-semibold" style="background: color-mix(in srgb, ${tone} 13%, transparent); border-color: color-mix(in srgb, ${tone} 35%, transparent); color: ${tone};">
@@ -5784,7 +5894,7 @@ Return ONLY a JSON object with keys:
           const f = ses.filters || { setting: 'All', domain: 'All' };
           const pills = [];
           if (f.domain && f.domain !== 'All') pills.push(f.domain);
-          fp.innerHTML = pills.map(p => `<span class="px-2 py-0.5 rounded-full border border-[var(--border)] bg-[var(--content)] text-[var(--muted-foreground)]">${esc(p)}</span>`).join('');
+          fp.innerHTML = pills.map((p, idx) => { const c = ['var(--chart-4)', 'var(--chart-2)', 'var(--chart-5)'][idx % 3]; return `<span class="px-2 py-0.5 rounded-full border font-medium" style="background: color-mix(in srgb, ${c} 13%, transparent); border-color: color-mix(in srgb, ${c} 40%, transparent); color: ${c};">${esc(p)}</span>`; }).join('');
         }
         document.getElementById('session-progress-bar').style.width = `${total ? Math.round((answeredCount / total) * 100) : 0}%`;
 
@@ -5813,7 +5923,7 @@ Return ONLY a JSON object with keys:
         const e = (cur && cur.q && matchesFilters(cur.q)) ? cur : pushNextStreamCard();
         if (!e) {
           document.getElementById('deck-progress').textContent = '0 match';
-          stage.innerHTML = `<div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-8 text-center space-y-3"><div class="text-sm font-semibold">No active questions match ${esc(describeFilters(filters))}</div><p class="text-xs text-[var(--muted-foreground)]">Try selecting a different specialty or setting.</p><button id="empty-rst" type="button" class="px-4 py-1.5 rounded-lg text-xs font-medium cursor-pointer" style="background: var(--primary); color: var(--primary-foreground);">Reset Filters</button></div>`;
+          stage.innerHTML = `<div class="bg-[var(--card)] white-gold-box rounded-xl p-8 text-center space-y-3"><div class="text-sm font-semibold">No active questions match ${esc(describeFilters(filters))}</div><p class="text-xs text-[var(--muted-foreground)]">Try selecting a different specialty or setting.</p><button id="empty-rst" type="button" class="px-4 py-1.5 rounded-lg text-xs font-medium cursor-pointer" style="background: var(--primary); color: var(--primary-foreground);">Reset Filters</button></div>`;
           document.getElementById('empty-rst').addEventListener('click', () => { filters = { setting: 'All', domain: 'All' }; syncFilterControls(); bankIndex = 0; pushNextStreamCard(); renderQuiz(); });
           return;
         }
@@ -5825,7 +5935,7 @@ Return ONLY a JSON object with keys:
         deckLen = bank.length;
         if (deckLen === 0) {
           document.getElementById('deck-progress').textContent = '0 / 0';
-          stage.innerHTML = `<div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-8 text-center space-y-3"><div class="text-sm font-semibold">No active core questions match ${esc(describeFilters(filters))}</div><button id="empty-rst" type="button" class="px-4 py-1.5 rounded-lg text-xs font-medium cursor-pointer" style="background: var(--primary); color: var(--primary-foreground);">Reset Filters</button></div>`;
+          stage.innerHTML = `<div class="bg-[var(--card)] white-gold-box rounded-xl p-8 text-center space-y-3"><div class="text-sm font-semibold">No active core questions match ${esc(describeFilters(filters))}</div><button id="empty-rst" type="button" class="px-4 py-1.5 rounded-lg text-xs font-medium cursor-pointer" style="background: var(--primary); color: var(--primary-foreground);">Reset Filters</button></div>`;
           document.getElementById('empty-rst').addEventListener('click', () => { filters = { setting: 'All', domain: 'All' }; syncFilterControls(); bankIndex = 0; renderQuiz(); });
           return;
         }
@@ -5928,10 +6038,10 @@ Return ONLY a JSON object with keys:
         : (quizMode === 'stream' ? (state.streamPos < state.streamHistory.length - 1 ? 'Forward →' : 'Next Question →') : 'Next Question →');
 
       stage.innerHTML = `
-        <article class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-3 sm:p-5 space-y-2.5 sm:space-y-3.5 fade-in">
+        <article class="bg-[var(--card)] white-gold-box rounded-xl p-3 sm:p-5 space-y-2.5 sm:space-y-3.5 fade-in">
           <div class="flex items-center gap-1 sm:gap-1.5 flex-nowrap w-full min-w-0">
             ${originBadgeHtml((isSession || quizMode === 'stream') ? reason : 'core', q)}
-            <span title="${esc(q.domain)}" class="inline-flex items-center gap-1 px-1.5 sm:px-2 py-0.5 rounded-full border border-[var(--border)] bg-[var(--content)] text-[10.5px] sm:text-[12px] min-w-0 flex-1 sm:flex-initial overflow-hidden">
+            <span title="${esc(q.domain)}" class="inline-flex items-center gap-1 px-1.5 sm:px-2 py-0.5 rounded-full border text-[10.5px] sm:text-[12px] min-w-0 flex-1 sm:flex-initial overflow-hidden" style="background: color-mix(in srgb, ${(SPECIALTY_META[q.domain]?.color || 'var(--chart-4)')} 14%, transparent); border-color: color-mix(in srgb, ${(SPECIALTY_META[q.domain]?.color || 'var(--chart-4)')} 45%, transparent); color: ${(SPECIALTY_META[q.domain]?.color || 'var(--chart-4)')};">
               <span class="shrink-0">${specialtyIconInline(q.domain, 13)}</span><span class="skill-font text-[12px] sm:text-[13.5px] truncate">${esc(q.domain)}</span>
             </span>
             <button id="btn-feedback-current" type="button" class="sm:ml-auto px-1.5 sm:px-2 py-0.5 sm:py-1 rounded-md border text-[10.5px] sm:text-[12px] font-medium cursor-pointer whitespace-nowrap shrink-0" title="Discard and send feedback on GitHub" style="background: color-mix(in srgb, var(--primary) 10%, transparent); border-color: color-mix(in srgb, var(--primary) 32%, transparent); color: var(--primary);">
@@ -6163,20 +6273,20 @@ Return ONLY a JSON object with keys:
 
       const list = document.getElementById('review-queue-list');
       if (all.length === 0) {
-        list.innerHTML = `<div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-8 text-center space-y-2.5"><div class="text-sm font-semibold">No flagged or discarded questions</div><p class="text-xs text-[var(--muted-foreground)] max-w-md mx-auto">All questions are assumed valid and eligible to recycle until you manually flag, pause, or discard them here.</p></div>`;
+        list.innerHTML = `<div class="bg-[var(--card)] white-gold-box rounded-xl p-8 text-center space-y-2.5"><div class="text-sm font-semibold">No flagged or discarded questions</div><p class="text-xs text-[var(--muted-foreground)] max-w-md mx-auto">All questions are assumed valid and eligible to recycle until you manually flag, pause, or discard them here.</p></div>`;
         return;
       }
-      if (filtered.length === 0) { list.innerHTML = `<div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-6 text-center text-xs text-[var(--muted-foreground)]">No items match this filter.</div>`; return; }
+      if (filtered.length === 0) { list.innerHTML = `<div class="bg-[var(--card)] white-gold-box rounded-xl p-6 text-center text-xs text-[var(--muted-foreground)]">No items match this filter.</div>`; return; }
 
       list.innerHTML = filtered.map(f => {
         const q = f.snapshot || findQuestionById(f.id);
-        return `<div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-2.5 text-xs">
+        return `<div class="bg-[var(--card)] white-gold-box rounded-xl p-4 space-y-2.5 text-xs">
           <div class="flex flex-wrap items-center justify-between gap-2">
             <div class="flex flex-wrap items-center gap-1.5">
               <span class="font-mono font-semibold px-2 py-0.5 rounded border border-[var(--border)] bg-[var(--content)]">${esc(f.id)}</span>
               ${q ? `<span class="px-1.5 py-0.5 rounded-full border" style="${formatBadgeStyle(q.format)}">${formatLabel(q.format)}</span>` : ''}
               <span class="px-2 py-0.5 rounded-full border font-medium" style="${severityStyle(f.severity)}">${esc(f.severity)}</span>
-              <span class="px-2 py-0.5 rounded-full border border-[var(--border)] bg-[var(--content)]">${esc(f.category)}</span>
+              <span class="px-2 py-0.5 rounded-full border font-medium" style="background: color-mix(in srgb, var(--chart-5) 13%, transparent); border-color: color-mix(in srgb, var(--chart-5) 38%, transparent); color: var(--chart-5);">${esc(f.category)}</span>
             </div>
             <select data-rq-st="${esc(f.id)}" class="rounded-lg border px-2 py-1 text-xs font-medium cursor-pointer" style="${statusStyle(f.status)}">
               ${['Open', 'Under Review', 'Discarded', 'Resolved'].map(s => `<option value="${s}" ${f.status === s ? 'selected' : ''}>${s}</option>`).join('')}
@@ -6262,14 +6372,14 @@ Return ONLY a JSON object with keys:
           </li>`;
         }).join('');
 
-        return `<details class="pearl-acc rounded-xl border border-[var(--border)] bg-[var(--content)] overflow-hidden" ${qtxt ? 'open' : ''}>
+        return `<details class="pearl-acc rounded-xl white-gold-box bg-[var(--content)] overflow-hidden" ${qtxt ? 'open' : ''}>
           <summary class="px-3 py-2.5 flex items-center justify-between gap-2 cursor-pointer select-none hover:bg-[var(--card)] transition-colors">
             <div class="flex items-center gap-2 min-w-0">
               ${specialtyIconHtml(dom, 30, 17)}
               <span class="skill-font text-[13.5px] leading-tight text-[var(--foreground)] break-words">${esc(dom).replace(/\//g, '/<wbr>')}</span>
             </div>
             <div class="flex items-center gap-1.5 shrink-0">
-              <span class="px-1.5 py-0.5 rounded-full border border-[var(--border)] bg-[var(--card)] text-[10.5px] text-[var(--muted-foreground)] tabular-nums">${list.length} pearl${list.length === 1 ? '' : 's'}</span>
+              <span class="px-1.5 py-0.5 rounded-full border text-[10.5px] font-semibold tabular-nums" style="background: color-mix(in srgb, ${(SPECIALTY_META[dom]?.color || 'var(--chart-2)')} 14%, transparent); border-color: color-mix(in srgb, ${(SPECIALTY_META[dom]?.color || 'var(--chart-2)')} 40%, transparent); color: ${(SPECIALTY_META[dom]?.color || 'var(--chart-2)')};">${list.length} pearl${list.length === 1 ? '' : 's'}</span>
               <svg class="pearl-chev text-[var(--muted-foreground)]" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg>
             </div>
           </summary>
@@ -6295,10 +6405,10 @@ Return ONLY a JSON object with keys:
     function renderAudit() {
       renderPearlsSheet();
       document.getElementById('generator-audit-grid').innerHTML = GENERATORS.map(g => `
-        <div class="p-3 rounded-lg border border-[var(--border)] bg-[var(--content)] space-y-1.5">
+        <div class="p-3 rounded-xl white-gold-box bg-[var(--content)] space-y-1.5">
           <div class="flex flex-wrap items-center justify-between gap-1.5">
             <span class="font-semibold">${esc(g.name)}</span>
-            <span class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-full border border-[var(--border)] bg-[var(--card)] text-xs">${specialtyIconInline(g.domain, 15)}${esc(g.domain)}</span>
+            <span class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-full border text-xs font-medium" style="background: color-mix(in srgb, ${(SPECIALTY_META[g.domain]?.color || 'var(--chart-1)')} 13%, transparent); border-color: color-mix(in srgb, ${(SPECIALTY_META[g.domain]?.color || 'var(--chart-1)')} 40%, transparent); color: ${(SPECIALTY_META[g.domain]?.color || 'var(--chart-1)')};">${specialtyIconInline(g.domain, 15)}${esc(g.domain)}</span>
           </div>
           <p class="text-[var(--muted-foreground)] leading-snug">${esc(g.ruleSummary)}</p>
           <div class="flex items-center justify-between gap-2">
@@ -6324,12 +6434,12 @@ Return ONLY a JSON object with keys:
         <div class="grid grid-cols-1 md:grid-cols-2 gap-2.5 text-xs">
           ${items.map(q => {
             const f = state.flags[q.id];
-            return `<div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-3.5 space-y-2">
+            return `<div class="bg-[var(--card)] white-gold-box rounded-xl p-3.5 space-y-2">
               <div class="flex flex-wrap items-center justify-between gap-1.5">
                 <div class="flex flex-wrap gap-1 items-center">
                   <span class="font-mono font-semibold px-1.5 py-0.5 rounded border border-[var(--border)] bg-[var(--content)]">${esc(q.id)}</span>
                   <span class="px-1.5 py-0.5 rounded-full border" style="${formatBadgeStyle(q.format)}">${formatLabel(q.format)}</span>
-                  <span class="px-1.5 py-0.5 rounded-full border border-[var(--border)] bg-[var(--content)] text-[var(--muted-foreground)]">${esc(getSubCategory(q))}</span>
+                  <span class="px-1.5 py-0.5 rounded-full border font-medium" style="background: color-mix(in srgb, var(--chart-2) 13%, transparent); border-color: color-mix(in srgb, var(--chart-2) 38%, transparent); color: var(--chart-2);">${esc(getSubCategory(q))}</span>
                   <span class="px-1.5 py-0.5 rounded-full border font-medium" style="${tierBadgeStyle(q.evidenceTier)}">L${q.evidenceTier}</span>
                   ${(q.promotedFromLive && !BASE_CORE_IDS.has(q.id)) ? `<span class="px-1.5 py-0.5 rounded-full border font-medium" style="background: color-mix(in srgb, var(--success) 12%, transparent); border-color: color-mix(in srgb, var(--success) 35%, transparent); color: var(--success);">Added from Live</span>` : ''}
                 </div>
@@ -6344,7 +6454,7 @@ Return ONLY a JSON object with keys:
               </div>
             </div>`;
           }).join('')}
-        </div>` : `<div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-6 text-center text-xs text-[var(--muted-foreground)]">No core questions match.</div>`;
+        </div>` : `<div class="bg-[var(--card)] white-gold-box rounded-xl p-6 text-center text-xs text-[var(--muted-foreground)]">No core questions match.</div>`;
 
       document.querySelectorAll('[data-aud-go]').forEach(b => b.addEventListener('click', () => {
         quizMode = 'bank'; document.getElementById('filter-mode').value = 'bank';
@@ -6841,7 +6951,7 @@ Return ONLY a JSON object with keys:
       const chain = getFailoverChain();
       document.getElementById('set-failover-chain').innerHTML =
         '<span class="text-[var(--muted-foreground)] font-medium">Chain:</span>' +
-        chain.map((n, idx) => `<span class="px-2 py-0.5 rounded-full border border-[var(--border)] bg-[var(--content)] font-medium">${idx + 1}. ${esc(n.label)}</span>`).join('<span class="text-[var(--muted-foreground)]">→</span>') +
+        chain.map((n, idx) => { const c = ['var(--chart-1)', 'var(--chart-4)', 'var(--chart-2)', 'var(--chart-3)'][idx % 4]; return `<span class="px-2 py-0.5 rounded-full border font-semibold" style="background: color-mix(in srgb, ${c} 13%, transparent); border-color: color-mix(in srgb, ${c} 40%, transparent); color: ${c};">${idx + 1}. ${esc(n.label)}</span>`; }).join('<span class="text-[var(--muted-foreground)]">→</span>') +
         (settings.softCooldownFallback ? '<span class="text-[var(--muted-foreground)]">→</span><span class="px-2 py-0.5 rounded-full border border-[var(--border)] bg-[var(--content)] text-[var(--muted-foreground)]">Oldest Recycle</span>' : '');
       updateAiQueueIndicator();
       renderEngineLog();
