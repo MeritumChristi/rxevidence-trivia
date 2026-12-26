@@ -5,13 +5,21 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>RxEvidence Trivia — Continuous US Clinical Pharmacology</title>
   <meta name="description" content="Continuous evidence-verified clinical pharmacology trivia for US pharmacists: case-based MCQs, direct clinical MCQs, and true/false with manual discard/review and spaced recycling." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Unica+One&display=swap" rel="stylesheet" />
   <script src="https://www.gstatic.com/antigravity/web/dev/tailwindcss.min.js"></script>
   <style>
     :root {
       --font-georgia: Georgia, 'Times New Roman', Times, serif;
+      --font-skill: 'Unica One', 'Avenir Next Condensed', 'Arial Narrow', Georgia, serif;
     }
     html, body, button, input, select, textarea, code, pre, kbd, samp, .nav-tab, .home-eyebrow, .font-mono, .font-sans, .font-serif {
       font-family: var(--font-georgia) !important;
+    }
+    .skill-font, button .skill-font {
+      font-family: var(--font-skill) !important;
+      letter-spacing: 0.025em;
     }
     body {
       font-family: var(--font-georgia);
@@ -4627,11 +4635,11 @@ Return ONLY a JSON object with keys:
       const grid = document.getElementById('home-specialty-grid');
       const skillLabelFontPx = (name) => {
         const len = String(name || '').length;
-        if (len <= 10) return '12.5px';
-        if (len <= 13) return '11px';
-        if (len <= 15) return '10.25px';
-        if (len <= 19) return '9.75px';
-        return '9.25px';
+        if (len <= 10) return '15px';
+        if (len <= 13) return '13.5px';
+        if (len <= 15) return '12.5px';
+        if (len <= 19) return '11.5px';
+        return '10.75px';
       };
       const formatSkillNameHtml = (name) => esc(name).replace(/\//g, '/<wbr>');
       grid.innerHTML = prog.specialties.map(s => {
@@ -4642,7 +4650,7 @@ Return ONLY a JSON object with keys:
                 class="spec-tile group text-left p-2.5 sm:p-3.5 cursor-pointer flex items-center gap-2 sm:gap-2.5 min-w-0 ${av.totalAvailable ? '' : 'opacity-65'}">
           <span class="relative z-10 shrink-0">${specialtyIconHtml(s.domain, 34, 20)}</span>
           <div class="relative z-10 min-w-0 flex-1 space-y-1.5">
-            <span class="block font-semibold leading-[1.15] text-[var(--foreground)] break-words" style="font-size:${fsPx};">${formatSkillNameHtml(s.domain)}</span>
+            <span class="skill-font block font-normal leading-[1.08] text-[var(--foreground)] break-words" style="font-size:${fsPx};">${formatSkillNameHtml(s.domain)}</span>
             <div class="flex items-center gap-1.5 min-w-0">
               <div class="flex-1 h-1 rounded-full overflow-hidden min-w-0" style="background: color-mix(in srgb, ${s.color} 18%, var(--content));">
                 <div class="h-full rounded-full" style="width:${s.pct}%; background:${s.color};"></div>
@@ -4965,7 +4973,7 @@ Return ONLY a JSON object with keys:
           const sp = prog.specialties.find(s => s.domain === dom) || { domain: dom, level: 1, pct: 0, toNext: 83, isMax: false, color: getSpecialtyMeta(dom).color };
           return `<div class="rounded-lg border border-[var(--border)] bg-[var(--content)] p-2.5 space-y-1.5">
             <div class="flex items-center justify-between gap-2 text-xs">
-              <span class="inline-flex items-center gap-1.5 font-medium min-w-0 leading-tight">${specialtyIconInline(dom, 16)}<span class="break-words">${esc(dom).replace(/\//g, '/<wbr>')}</span></span>
+              <span class="inline-flex items-center gap-1.5 font-medium min-w-0 leading-tight">${specialtyIconInline(dom, 16)}<span class="skill-font text-[13.5px] break-words">${esc(dom).replace(/\//g, '/<wbr>')}</span></span>
               <span class="shrink-0 tabular-nums font-semibold" style="color: var(--chart-4);">+${fmtXp(xp)} XP <span class="text-[var(--muted-foreground)] font-normal">&middot; Lv ${sp.level}/99</span></span>
             </div>
             <div class="w-full h-1.5 rounded-full overflow-hidden" style="background: var(--card);">
@@ -5425,7 +5433,7 @@ Return ONLY a JSON object with keys:
           <div class="flex items-center gap-1 sm:gap-1.5 flex-nowrap w-full min-w-0">
             ${originBadgeHtml((isSession || quizMode === 'stream') ? reason : 'core', q)}
             <span title="${esc(q.domain)}" class="inline-flex items-center gap-1 px-1.5 sm:px-2 py-0.5 rounded-full border border-[var(--border)] bg-[var(--content)] text-[9.5px] sm:text-[11px] min-w-0 flex-1 sm:flex-initial overflow-hidden">
-              <span class="shrink-0">${specialtyIconInline(q.domain, 13)}</span><span class="truncate">${esc(q.domain)}</span>
+              <span class="shrink-0">${specialtyIconInline(q.domain, 13)}</span><span class="skill-font text-[11px] sm:text-[12.5px] truncate">${esc(q.domain)}</span>
             </span>
             <button id="btn-feedback-current" type="button" class="sm:ml-auto px-1.5 sm:px-2 py-0.5 sm:py-1 rounded-md border text-[9.5px] sm:text-[11px] font-medium cursor-pointer whitespace-nowrap shrink-0" title="Discard and send feedback on GitHub" style="background: color-mix(in srgb, var(--primary) 10%, transparent); border-color: color-mix(in srgb, var(--primary) 32%, transparent); color: var(--primary);">
               Feedback
@@ -5731,8 +5739,8 @@ Return ONLY a JSON object with keys:
     }
 
     // Analytics
-    function bar(label, sub, pct, col) {
-      return `<div class="space-y-1"><div class="flex justify-between text-xs gap-2"><span class="font-medium leading-tight break-words">${esc(label).replace(/\//g, '/<wbr>')}</span><span class="text-[var(--muted-foreground)] tabular-nums shrink-0">${esc(sub)}</span></div><div class="w-full h-2 rounded-full overflow-hidden" style="background: var(--content);"><div class="h-full rounded-full" style="width:${pct}%; background:${col};"></div></div></div>`;
+    function bar(label, sub, pct, col, labelClass = '') {
+      return `<div class="space-y-1"><div class="flex justify-between text-xs gap-2"><span class="font-medium leading-tight break-words ${labelClass}">${esc(label).replace(/\//g, '/<wbr>')}</span><span class="text-[var(--muted-foreground)] tabular-nums shrink-0">${esc(sub)}</span></div><div class="w-full h-2 rounded-full overflow-hidden" style="background: var(--content);"><div class="h-full rounded-full" style="width:${pct}%; background:${col};"></div></div></div>`;
     }
 
     function wilsonCI(k, n, z = 1.96) {
@@ -5853,7 +5861,7 @@ Return ONLY a JSON object with keys:
             <div class="flex items-center gap-2 min-w-0">
               ${specialtyIconHtml(s.domain, 36, 21)}
               <div class="min-w-0">
-                <div class="font-semibold leading-tight break-words">${esc(s.domain).replace(/\//g, '/<wbr>')}</div>
+                <div class="skill-font text-[14px] leading-tight break-words">${esc(s.domain).replace(/\//g, '/<wbr>')}</div>
                 <div class="text-[var(--muted-foreground)] tabular-nums">${fmtXp(s.xp)} XP &middot; ${s.attempts} attempt${s.attempts === 1 ? '' : 's'}</div>
               </div>
             </div>
@@ -5870,7 +5878,7 @@ Return ONLY a JSON object with keys:
       const domains = getAllSpecialties();
       document.getElementById('an-domain-bars').innerHTML = domains.map((d, i) => {
         const a = attempts.filter(v => v.domain === d), c = a.filter(v => v.correct).length, p = a.length ? Math.round((c / a.length) * 100) : 0;
-        return bar(d, a.length ? `${c}/${a.length} (${p}%)` : '0', p, `var(--chart-${(i % 6) + 1})`);
+        return bar(d, a.length ? `${c}/${a.length} (${p}%)` : '0', p, `var(--chart-${(i % 6) + 1})`, 'skill-font text-[13px]');
       }).join('');
 
       // Sub-Category Mastery Table
