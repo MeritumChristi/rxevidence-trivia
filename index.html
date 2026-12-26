@@ -503,6 +503,22 @@
         color-mix(in srgb, var(--content) 90%, var(--card));
       box-shadow: inset 0 1px 0 color-mix(in srgb, #ffffff 9%, transparent);
     }
+    .cum-glass-card.white-gold-box {
+      background-image:
+        radial-gradient(ellipse 58% 90% at 0% 50%, color-mix(in srgb, var(--primary) 13%, transparent), transparent 65%),
+        radial-gradient(ellipse 46% 90% at 100% 50%, color-mix(in srgb, var(--chart-4) 12%, transparent), transparent 68%),
+        linear-gradient(color-mix(in srgb, var(--content) 90%, var(--card)), color-mix(in srgb, var(--content) 90%, var(--card))),
+        linear-gradient(135deg, #ffffff 0%, #fae49e 20%, #fffef9 42%, #e6bc4e 66%, #fff8dc 86%, #ffffff 100%) !important;
+      background-origin: padding-box, padding-box, padding-box, border-box !important;
+      background-clip: padding-box, padding-box, padding-box, border-box !important;
+    }
+    html[data-theme="light"] .cum-glass-card.white-gold-box {
+      background-image:
+        radial-gradient(ellipse 58% 90% at 0% 50%, color-mix(in srgb, var(--primary) 13%, transparent), transparent 65%),
+        radial-gradient(ellipse 46% 90% at 100% 50%, color-mix(in srgb, var(--chart-4) 12%, transparent), transparent 68%),
+        linear-gradient(color-mix(in srgb, var(--content) 92%, var(--card)), color-mix(in srgb, var(--content) 92%, var(--card))),
+        linear-gradient(135deg, #ffffff 0%, #eec24c 22%, #fffef8 46%, #d49f22 72%, #fff6d9 100%) !important;
+    }
     .spec-tile {
       position: relative;
       overflow: hidden;
@@ -3617,10 +3633,10 @@
       const dashOffset = circ - (Math.max(0, Math.min(100, c.pct || 0)) / 100) * circ;
       const gradId = `cum-ring-grad-${Math.floor(Math.random() * 1e6)}`;
       return `
-        <div class="cum-glass-card border border-[var(--border)] p-4 sm:p-5 space-y-3">
+        <div class="cum-glass-card white-gold-box p-4 sm:p-5 space-y-3">
           <div class="flex flex-wrap items-center justify-between gap-3">
             <div class="flex items-center gap-3.5 min-w-0">
-              <div class="relative w-14 h-14 shrink-0 flex items-center justify-center" aria-hidden="true">
+              <div class="relative w-14 h-14 shrink-0 flex items-center justify-center rounded-full" style="border: 1px solid rgba(255, 255, 255, 0.78); box-shadow: 0 0 8px rgba(255, 255, 255, 0.14);" aria-hidden="true">
                 <svg width="56" height="56" viewBox="0 0 56 56" class="-rotate-90">
                   <defs>
                     <linearGradient id="${gradId}" x1="0%" y1="0%" x2="100%" y2="100%">
@@ -3632,8 +3648,8 @@
                   <circle cx="28" cy="28" r="${r}" fill="none" stroke="url(#${gradId})" stroke-width="5" stroke-linecap="round"
                           stroke-dasharray="${circ.toFixed(2)}" stroke-dashoffset="${dashOffset.toFixed(2)}"/>
                 </svg>
-                <div class="absolute inset-0 flex flex-col items-center justify-center leading-none tabular-nums">
-                  <span class="text-[10px] font-medium text-[var(--muted-foreground)] uppercase tracking-wider">Lv</span>
+                <div class="absolute inset-0 flex flex-col items-center justify-center leading-none tabular-nums" style="font-family: var(--font-body);">
+                  <span class="text-[10px] font-semibold text-[var(--muted-foreground)] tracking-wider">LVL</span>
                   <span class="text-base font-bold text-[var(--foreground)]">${c.level}</span>
                 </div>
               </div>
@@ -3642,8 +3658,8 @@
                 <div class="text-xs text-[var(--muted-foreground)] tabular-nums mt-0.5">${fmtXp(c.xp)} total XP &middot; ${c.pct}% to next level</div>
               </div>
             </div>
-            <div class="text-xs font-semibold tabular-nums px-3 py-1 rounded-full border border-[var(--border)] bg-[var(--card)]/70" style="color: ${c.isMax ? 'var(--success)' : 'var(--primary)'};">
-              ${c.isMax ? 'Max Level Reached' : `${fmtXp(c.toNext)} XP to Lv ${c.level + 1}`}
+            <div class="text-xs font-semibold tabular-nums px-3 py-1 rounded-full border border-[var(--border)] bg-[var(--card)]/70" style="color: ${c.isMax ? 'var(--success)' : 'var(--primary)'}; font-family: var(--font-body);">
+              ${c.isMax ? 'Max Level Reached' : `${fmtXp(c.toNext)} XP to LVL ${c.level + 1}`}
             </div>
           </div>
           <div class="w-full h-2 rounded-full overflow-hidden" style="background: color-mix(in srgb, var(--card) 85%, transparent);">
@@ -5154,14 +5170,14 @@ Return ONLY a JSON object with keys:
         const av = getDomainAvailability(s.domain);
         return `
         <button type="button" data-home-spec="${esc(s.domain)}" style="--spec-color:${s.color};"
-                class="spec-tile group text-left w-full h-full min-h-[78px] sm:min-h-[86px] p-2.5 sm:p-3.5 cursor-pointer flex items-center gap-2 sm:gap-2.5 min-w-0 ${av.totalAvailable ? '' : 'opacity-65'}">
+                class="spec-tile group text-left w-full h-full min-h-[82px] sm:min-h-[90px] p-2.5 sm:p-3.5 pb-6 sm:pb-6 cursor-pointer flex items-center gap-2 sm:gap-2.5 min-w-0 ${av.totalAvailable ? '' : 'opacity-65'}">
           <span class="relative z-10 shrink-0">${specialtyIconHtml(s.domain, 34, 20)}</span>
-          <div class="relative z-10 min-w-0 flex-1 space-y-1">
+          <div class="relative z-10 min-w-0 flex-1">
             <span class="skill-font block font-normal text-[15px] sm:text-[17.5px] lg:text-[18.5px] leading-[1.1] text-[var(--foreground)] line-clamp-2">${formatSkillNameHtml(s.domain)}</span>
-            <span class="block text-[10.5px] font-semibold tabular-nums whitespace-nowrap" style="color:${s.color};">Lv ${s.level}</span>
           </div>
           <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"
                class="hidden sm:block relative z-10 shrink-0 text-[var(--muted-foreground)] opacity-55 transition-transform duration-150 group-hover:translate-x-0.5 group-hover:opacity-100" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg>
+          <span class="absolute bottom-1.5 left-3 z-10 text-[11px] font-semibold tabular-nums whitespace-nowrap leading-none" style="color:${s.color}; font-family: var(--font-body);">LVL ${s.level}</span>
         </button>`;
       }).join('');
       grid.querySelectorAll('[data-home-spec]').forEach(btn => {
@@ -5379,8 +5395,8 @@ Return ONLY a JSON object with keys:
       const lus = aggregateSessionLevelUps(answered);
       if (!lus.length) return;
       const msg = lus.map(lu => lu.type === 'cumulative'
-        ? `Cumulative Lv ${lu.oldLevel}→${lu.newLevel}`
-        : `${lu.domain} Lv ${lu.oldLevel}→${lu.newLevel}`
+        ? `Cumulative LVL ${lu.oldLevel}→${lu.newLevel}`
+        : `${lu.domain} LVL ${lu.oldLevel}→${lu.newLevel}`
       ).join(' · ');
       if (settings.showLevelUpToasts) showToast(`Levels Gained: ${msg}`);
       playChime('levelup');
@@ -5467,14 +5483,14 @@ Return ONLY a JSON object with keys:
           </div>
           <div class="flex flex-wrap items-center gap-2">
             ${sessionLevelUps.map(lu => lu.type === 'cumulative'
-              ? `<span class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full border text-xs font-semibold tabular-nums" style="background: color-mix(in srgb, var(--primary) 13%, var(--card)); border-color: color-mix(in srgb, var(--primary) 38%, transparent); color: var(--primary);">↑ Cumulative Lv ${lu.oldLevel} → ${lu.newLevel}${lu.delta > 1 ? ` (+${lu.delta})` : ''}</span>`
-              : `<span class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full border text-xs font-semibold tabular-nums" style="background: color-mix(in srgb, var(--success) 13%, var(--card)); border-color: color-mix(in srgb, var(--success) 38%, transparent); color: var(--success);">${specialtyIconInline(lu.domain, 16)} ${esc(lu.domain)} Lv ${lu.oldLevel} → ${lu.newLevel}${lu.delta > 1 ? ` (+${lu.delta})` : ''}</span>`
+              ? `<span class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full border text-xs font-semibold tabular-nums" style="background: color-mix(in srgb, var(--primary) 13%, var(--card)); border-color: color-mix(in srgb, var(--primary) 38%, transparent); color: var(--primary);">↑ Cumulative LVL ${lu.oldLevel} → ${lu.newLevel}${lu.delta > 1 ? ` (+${lu.delta})` : ''}</span>`
+              : `<span class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full border text-xs font-semibold tabular-nums" style="background: color-mix(in srgb, var(--success) 13%, var(--card)); border-color: color-mix(in srgb, var(--success) 38%, transparent); color: var(--success);">${specialtyIconInline(lu.domain, 16)} ${esc(lu.domain)} LVL ${lu.oldLevel} → ${lu.newLevel}${lu.delta > 1 ? ` (+${lu.delta})` : ''}</span>`
             ).join('')}
           </div>
         </div>`
         : `<div class="rounded-xl border border-[var(--border)] bg-[var(--content)] px-4 py-3 flex flex-wrap items-center justify-between gap-2 text-xs">
             <span class="font-medium text-[var(--foreground)]">Levels Gained This Session: <strong>None yet</strong></span>
-            <span class="text-[var(--muted-foreground)] tabular-nums">${prog.cumulative.isMax ? 'Cumulative Max Level 99 reached' : `${fmtXp(prog.cumulative.toNext)} XP to Cumulative Lv ${prog.cumulative.level + 1}`}</span>
+            <span class="text-[var(--muted-foreground)] tabular-nums">${prog.cumulative.isMax ? 'Cumulative Max Level 99 reached' : `${fmtXp(prog.cumulative.toNext)} XP to Cumulative LVL ${prog.cumulative.level + 1}`}</span>
           </div>`;
 
       const specXpRows = [...specXpMap.entries()]
@@ -5484,7 +5500,7 @@ Return ONLY a JSON object with keys:
           return `<div class="rounded-lg border border-[var(--border)] bg-[var(--content)] p-2.5 space-y-1.5">
             <div class="flex items-center justify-between gap-2 text-xs">
               <span class="inline-flex items-center gap-1.5 font-medium min-w-0 leading-tight">${specialtyIconInline(dom, 16)}<span class="skill-font text-[13.5px] break-words">${esc(dom).replace(/\//g, '/<wbr>')}</span></span>
-              <span class="shrink-0 tabular-nums font-semibold" style="color: var(--chart-4);">+${fmtXp(xp)} XP <span class="text-[var(--muted-foreground)] font-normal">&middot; Lv ${sp.level}/99</span></span>
+              <span class="shrink-0 tabular-nums font-semibold" style="color: var(--chart-4);">+${fmtXp(xp)} XP <span class="text-[var(--muted-foreground)] font-normal">&middot; LVL ${sp.level}/99</span></span>
             </div>
             <div class="w-full h-1.5 rounded-full overflow-hidden" style="background: var(--card);">
               <div class="h-full rounded-full" style="width:${sp.pct}%; background:${sp.color};"></div>
@@ -5556,7 +5572,7 @@ Return ONLY a JSON object with keys:
                   <span class="text-xs font-semibold tabular-nums text-[var(--muted-foreground)]">XP</span>
                 </div>
                 <div class="text-xs text-[var(--muted-foreground)] tabular-nums mt-1">
-                  ${sessionStreakXp > 0 ? `+${fmtXp(sessionBaseXp)} base &middot; +${fmtXp(sessionStreakXp)} streak &middot; ` : ''}Cum Lv ${prog.cumulative.level}/99
+                  ${sessionStreakXp > 0 ? `+${fmtXp(sessionBaseXp)} base &middot; +${fmtXp(sessionStreakXp)} streak &middot; ` : ''}Cum LVL ${prog.cumulative.level}/99
                 </div>
               </div>
             </div>
@@ -6079,7 +6095,7 @@ Return ONLY a JSON object with keys:
         if (lastLog) lastLog.levelUps = rec.levelUps;
         // In session and continuous stream modes, show all levels gained together at the end of the session
         if (quizMode === 'bank') {
-          const msg = rec.levelUps.map(lu => lu.type === 'cumulative' ? `Cumulative Lv ${lu.newLevel}` : `${lu.domain} Lv ${lu.newLevel}`).join(' & ');
+          const msg = rec.levelUps.map(lu => lu.type === 'cumulative' ? `Cumulative LVL ${lu.newLevel}` : `${lu.domain} LVL ${lu.newLevel}`).join(' & ');
           if (settings.showLevelUpToasts) showToast(`Level Up! ${msg}`);
           playChime('levelup');
         }
@@ -6428,8 +6444,8 @@ Return ONLY a JSON object with keys:
               </div>
             </div>
             <div class="text-right shrink-0 tabular-nums">
-              <div class="font-semibold" style="color: ${s.color};">Lv ${s.level} <span class="font-normal text-[var(--muted-foreground)]">/ ${MAX_LEVEL}</span></div>
-              <div class="text-[var(--muted-foreground)]">${s.isMax ? 'Max' : `${fmtXp(s.toNext)} to Lv ${s.level + 1}`}</div>
+              <div class="font-semibold" style="color: ${s.color};">LVL ${s.level} <span class="font-normal text-[var(--muted-foreground)]">/ ${MAX_LEVEL}</span></div>
+              <div class="text-[var(--muted-foreground)]">${s.isMax ? 'Max' : `${fmtXp(s.toNext)} to LVL ${s.level + 1}`}</div>
             </div>
           </div>
           <div class="w-full h-1.5 rounded-full overflow-hidden" style="background: var(--card);">
