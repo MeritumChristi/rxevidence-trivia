@@ -711,18 +711,12 @@
         </div>
 
         <div id="quiz-controls-card" class="bg-[var(--card)] white-gold-box rounded-xl px-2.5 py-2 sm:px-4 sm:py-2.5 space-y-2">
-          <div class="flex items-center justify-between gap-1.5 flex-nowrap">
-            <div class="text-[11px] sm:text-xs font-medium text-[var(--muted-foreground)] truncate">Clinical Pharmacology</div>
-
+          <div class="flex items-center justify-end gap-1.5 flex-nowrap">
             <div class="flex items-center gap-1.5 shrink-0">
-              <span id="deck-progress" class="text-[11px] sm:text-xs text-[var(--muted-foreground)] tabular-nums whitespace-nowrap">Stream #1</span>
               <button id="btn-shuffle-bank" type="button" class="hidden px-2 py-0.5 sm:px-2.5 sm:py-1 rounded-lg border text-[10.5px] sm:text-xs font-semibold cursor-pointer whitespace-nowrap" style="background: color-mix(in srgb, var(--primary) 10%, transparent); border-color: color-mix(in srgb, var(--primary) 30%, transparent); color: var(--primary);" title="Randomize Core question order & answer choices">Shuffle Core</button>
               <button id="btn-stream-end" type="button" class="px-2 py-0.5 sm:px-2.5 sm:py-1 rounded-lg border text-[10.5px] sm:text-xs font-semibold cursor-pointer whitespace-nowrap"
                       style="background: color-mix(in srgb, var(--primary) 12%, transparent); border-color: color-mix(in srgb, var(--primary) 35%, transparent); color: var(--primary);">
                 End Session
-              </button>
-              <button id="toggle-filters-btn" type="button" class="sm:hidden px-2 py-0.5 rounded-md border border-[var(--border)] bg-[var(--content)] text-[10.5px] font-medium cursor-pointer whitespace-nowrap">
-                Controls
               </button>
             </div>
           </div>
@@ -759,15 +753,12 @@
             </div>
           </div>
 
-          <div class="flex flex-wrap items-center justify-between gap-2 text-xs text-[var(--muted-foreground)] pt-0.5">
-            <div class="flex flex-wrap items-center gap-x-3 gap-y-1 tabular-nums">
-              <span>Core unseen: <strong id="meta-core-unseen" class="text-[var(--foreground)]">110</strong>/<span id="meta-core-total">110</span></span>
-              <span>Generated: <strong id="meta-gen-count" class="text-[var(--foreground)]">0</strong></span>
-              <span>Eligible (≥30d): <strong id="meta-eligible-count" class="text-[var(--foreground)]">0</strong></span>
-              <span>Recycled: <strong id="meta-recycled-count" class="text-[var(--foreground)]">0</strong></span>
-              <span>Excluded: <strong id="meta-excluded-count" class="text-[var(--foreground)]">0</strong></span>
-            </div>
-            <span>No calculations &middot; 30-day target cooldown (oldest-first fallback) &middot; Manual flag/discard.</span>
+          <div class="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-[var(--muted-foreground)] tabular-nums pt-0.5">
+            <span>Core unseen: <strong id="meta-core-unseen" class="text-[var(--foreground)]">110</strong>/<span id="meta-core-total">110</span></span>
+            <span>Generated: <strong id="meta-gen-count" class="text-[var(--foreground)]">0</strong></span>
+            <span>Eligible (≥30d): <strong id="meta-eligible-count" class="text-[var(--foreground)]">0</strong></span>
+            <span>Recycled: <strong id="meta-recycled-count" class="text-[var(--foreground)]">0</strong></span>
+            <span>Excluded: <strong id="meta-excluded-count" class="text-[var(--foreground)]">0</strong></span>
           </div>
         </div>
 
@@ -776,7 +767,7 @@
 
       <!-- ==================== REVIEW & DISCARD TAB ==================== -->
       <section id="tab-review" class="hidden space-y-4 fade-in">
-        <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 items-stretch">
           <div class="bg-[var(--card)] white-gold-box rounded-xl p-3.5">
             <div class="text-xs text-[var(--muted-foreground)]">Flagged (Open)</div>
             <div id="rq-open" class="text-xl font-semibold tabular-nums mt-1">0</div>
@@ -840,7 +831,7 @@
       <!-- ==================== ANALYTICS TAB ==================== -->
       <section id="tab-analytics" class="hidden space-y-4 fade-in">
         <!-- Advanced KPI Strip -->
-        <div class="grid grid-cols-2 lg:grid-cols-4 gap-3">
+        <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 items-stretch">
           <div class="bg-[var(--card)] white-gold-box rounded-xl p-3.5">
             <div class="text-xs text-[var(--muted-foreground)]">Total Attempts</div>
             <div id="an-attempted" class="text-xl font-semibold tabular-nums mt-1">0</div>
@@ -885,24 +876,6 @@
             </div>
           </div>
           <div id="an-domain-bars" class="grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-3"></div>
-        </div>
-
-        <!-- Sub-Category Granular Stats -->
-        <div class="bg-[var(--card)] white-gold-box rounded-xl p-4 space-y-3">
-          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-            <div>
-              <h3 class="text-sm font-semibold">Sub-Category Mastery Breakdown</h3>
-              <p class="text-xs text-[var(--muted-foreground)]">Granular topic accuracy, attempt count, avg response time, and study status.</p>
-            </div>
-            <div class="flex flex-wrap items-center gap-2">
-              <select id="an-sub-sort" class="rounded-lg border border-[var(--border)] bg-[var(--content)] text-[var(--foreground)] px-2.5 py-1.5 text-xs">
-                <option value="weakest">Sort: Weakest First</option>
-                <option value="attempts">Sort: Most Attempted</option>
-                <option value="domain">Sort: Domain (A–Z)</option>
-              </select>
-            </div>
-          </div>
-          <div id="an-subcategory-table"></div>
         </div>
 
         <!-- Recent Attempts Log -->
@@ -5855,14 +5828,12 @@ Return ONLY a JSON object with keys:
       } else if (quizMode === 'stream') {
         if (state.streamSession?.showSummary) {
           const sc = (state.streamSession.items || []).filter(it => it.answerRecord).length;
-          document.getElementById('deck-progress').textContent = `Summary (${sc} answered)`;
           renderSessionSummary(stage, 'stream');
           return;
         }
         const cur = state.streamHistory[state.streamPos];
         const e = (cur && cur.q && matchesFilters(cur.q)) ? cur : pushNextStreamCard();
         if (!e) {
-          document.getElementById('deck-progress').textContent = '0 match';
           stage.innerHTML = `<div class="bg-[var(--card)] white-gold-box rounded-xl p-8 text-center space-y-3"><div class="text-sm font-semibold">No active questions match ${esc(describeFilters(filters))}</div><p class="text-xs text-[var(--muted-foreground)]">Try selecting a different specialty or setting.</p><button id="empty-rst" type="button" class="px-4 py-1.5 rounded-lg text-xs font-medium cursor-pointer" style="background: var(--primary); color: var(--primary-foreground);">Reset Filters</button></div>`;
           document.getElementById('empty-rst').addEventListener('click', () => { filters = { setting: 'All', domain: 'All' }; syncFilterControls(); bankIndex = 0; pushNextStreamCard(); renderQuiz(); });
           return;
@@ -5874,7 +5845,6 @@ Return ONLY a JSON object with keys:
         const bank = getOrderedActiveCoreBank();
         deckLen = bank.length;
         if (deckLen === 0) {
-          document.getElementById('deck-progress').textContent = '0 / 0';
           stage.innerHTML = `<div class="bg-[var(--card)] white-gold-box rounded-xl p-8 text-center space-y-3"><div class="text-sm font-semibold">No active core questions match ${esc(describeFilters(filters))}</div><button id="empty-rst" type="button" class="px-4 py-1.5 rounded-lg text-xs font-medium cursor-pointer" style="background: var(--primary); color: var(--primary-foreground);">Reset Filters</button></div>`;
           document.getElementById('empty-rst').addEventListener('click', () => { filters = { setting: 'All', domain: 'All' }; syncFilterControls(); bankIndex = 0; renderQuiz(); });
           return;
@@ -5884,7 +5854,6 @@ Return ONLY a JSON object with keys:
         label = `Core ${bankIndex + 1} / ${deckLen}`;
       }
 
-      document.getElementById('deck-progress').textContent = label;
       const subCat = getSubCategory(q);
       if (!rec && cardShownId !== q.id) {
         cardShownAt = Date.now();
@@ -6474,63 +6443,6 @@ Return ONLY a JSON object with keys:
         return bar(d, a.length ? `${c}/${a.length} (${p}%)` : '0', p, `var(--chart-${(i % 6) + 1})`, 'skill-font text-[13px]');
       }).join('');
 
-      // Sub-Category Mastery Table
-      const subSort = document.getElementById('an-sub-sort').value;
-      const rows = computeSubCategoryRows(attempts, 'All');
-      rows.sort((a, b) => {
-        if (subSort === 'attempts') return b.attempts - a.attempts || a.subCategory.localeCompare(b.subCategory);
-        if (subSort === 'domain') return a.domain.localeCompare(b.domain) || a.subCategory.localeCompare(b.subCategory);
-        // weakest first: attempted items sorted ascending by accuracy, then unattempted alphabetically
-        if (a.attempts > 0 && b.attempts === 0) return -1;
-        if (a.attempts === 0 && b.attempts > 0) return 1;
-        if (a.attempts > 0 && b.attempts > 0 && a.accPct !== b.accPct) return a.accPct - b.accPct;
-        return a.subCategory.localeCompare(b.subCategory);
-      });
-
-      document.getElementById('an-subcategory-table').innerHTML = rows.length ? `
-        <div class="hidden sm:block overflow-x-auto">
-          <table class="w-full text-xs text-left border-collapse">
-            <thead>
-              <tr class="border-b border-[var(--border)] text-[var(--muted-foreground)]">
-                <th class="py-2 pr-3 font-medium">Sub-Category</th>
-                <th class="py-2 pr-3 font-medium">Domain</th>
-                <th class="py-2 pr-3 font-medium text-right">Attempts</th>
-                <th class="py-2 pr-3 font-medium text-right">Accuracy</th>
-                <th class="py-2 pr-3 font-medium text-right">Avg Time</th>
-                <th class="py-2 font-medium text-right">Status</th>
-              </tr>
-            </thead>
-            <tbody>
-              ${rows.map(r => `
-                <tr class="border-b border-[var(--card-border)]">
-                  <td class="py-2 pr-3 font-medium">${esc(r.subCategory)}</td>
-                  <td class="py-2 pr-3 text-[var(--muted-foreground)]">${esc(r.domain)}</td>
-                  <td class="py-2 pr-3 text-right tabular-nums">${r.attempts}</td>
-                  <td class="py-2 pr-3 text-right tabular-nums">${r.attempts ? `${r.correct}/${r.attempts} (${r.accPct}%)` : '—'}</td>
-                  <td class="py-2 pr-3 text-right tabular-nums">${fmtDuration(r.avgTime)}</td>
-                  <td class="py-2 text-right">${masteryBadge(r)}</td>
-                </tr>`).join('')}
-            </tbody>
-          </table>
-        </div>
-        <div class="sm:hidden space-y-2 text-xs">
-          ${rows.map(r => `
-            <div class="rounded-lg border border-[var(--border)] bg-[var(--content)] p-3 space-y-1.5">
-              <div class="flex items-start justify-between gap-2">
-                <div>
-                  <div class="font-medium leading-snug">${esc(r.subCategory)}</div>
-                  <div class="text-[var(--muted-foreground)]">${esc(r.domain)}</div>
-                </div>
-                ${masteryBadge(r)}
-              </div>
-              <div class="flex items-center justify-between text-[var(--muted-foreground)] tabular-nums">
-                <span>Attempts: <strong class="text-[var(--foreground)]">${r.attempts}</strong></span>
-                <span>Acc: <strong class="text-[var(--foreground)]">${r.attempts ? `${r.accPct}%` : '—'}</strong></span>
-                <span>Time: <strong class="text-[var(--foreground)]">${fmtDuration(r.avgTime)}</strong></span>
-              </div>
-            </div>`).join('')}
-        </div>` : `<div class="rounded-lg border border-[var(--border)] bg-[var(--content)] p-4 text-center text-xs text-[var(--muted-foreground)]">No sub-categories match this setting filter.</div>`;
-
       // Recent Attempt History (Last 10)
       const recent = attempts.slice(-10).reverse();
       document.getElementById('an-recent-log').innerHTML = recent.length ? `
@@ -6569,7 +6481,6 @@ Return ONLY a JSON object with keys:
       else if (quizMode === 'session') { startTwentyQuestionSession({ ...filters }); return; }
       renderQuiz();
     };
-    document.getElementById('toggle-filters-btn').addEventListener('click', () => { const el = document.getElementById('secondary-filters'); el.classList.toggle('hidden'); el.classList.toggle('grid'); });
     document.getElementById('btn-shuffle-bank').addEventListener('click', () => {
       shuffleCoreBankOrder(true);
       renderQuiz();
@@ -6632,7 +6543,6 @@ Return ONLY a JSON object with keys:
     });
     document.getElementById('btn-clear-flags').addEventListener('click', () => { state.flags = {}; saveState(); updateHeaderMetrics(); renderReviewQueue(); showToast('Cleared review queue'); });
     document.getElementById('audit-search').addEventListener('input', renderAudit);
-    document.getElementById('an-sub-sort').addEventListener('change', renderAnalytics);
     document.getElementById('btn-export-stats-csv').addEventListener('click', () => {
       const c = v => `"${String(v ?? '').replace(/"/g, '""')}"`;
       const attempts = getAttemptsArray();
