@@ -86,8 +86,8 @@ const coreStart = js.indexOf('const CORE_QUESTIONS = [');
 const settingsStart = js.indexOf('const DEFAULT_SETTINGS = {');
 assert(coreStart !== -1 && settingsStart > coreStart, 'Could not locate CORE_QUESTIONS / GENERATORS block');
 
-const { CORE_QUESTIONS, GENERATORS } = new Function(
-  js.slice(coreStart, settingsStart) + '\nreturn { CORE_QUESTIONS, GENERATORS };'
+const { CORE_QUESTIONS, GENERATORS, SPECIALTY_SUBTOPICS } = new Function(
+  js.slice(coreStart, settingsStart) + '\nreturn { CORE_QUESTIONS, GENERATORS, SPECIALTY_SUBTOPICS };'
 )();
 
 const byDomain = {};
@@ -108,9 +108,14 @@ assert(CORE_QUESTIONS.length === 110, `Expected 110 Core questions (22x5), found
 const imbalanced = domains.filter(d => byDomain[d].length !== 5);
 assert(imbalanced.length === 0, `Domains not equal to 5 Core questions: ${imbalanced.map(d => `${d}=${byDomain[d].length}`).join(', ')}`);
 assert(GENERATORS.length === 22, `Expected 22 Live Engines, found ${GENERATORS.length}`);
+for (const g of GENERATORS) {
+  assert(Array.isArray(g.subtopics) && g.subtopics.length === 10 && new Set(g.subtopics).size === 10, `Engine ${g.code} must have 10 unique subtopics`);
+  assert(Array.isArray(g.items) && g.items.length === 10, `Engine ${g.code} must have 10 subtopic templates`);
+  assert(Array.isArray(SPECIALTY_SUBTOPICS[g.domain]) && SPECIALTY_SUBTOPICS[g.domain].length === 10, `SPECIALTY_SUBTOPICS missing 10 subtopics for ${g.domain}`);
+}
 assert(domains.includes('Evidence-Based Medicine'), 'Missing Evidence-Based Medicine specialty');
 assert(!domains.includes('Evidence Based Pharmacotherapy'), 'Old Evidence Based Pharmacotherapy domain still present');
-console.log(`  [PASS 3/8] 22 x 5 = 110 unique Core questions & 22 Live Engines (${GENERATORS.reduce((s, g) => s + g.items.length, 0)} templates)`);
+console.log(`  [PASS 3/8] 22 x 5 = 110 unique Core questions & 22 Live Engines (22 x 10 = ${GENERATORS.reduce((s, g) => s + g.items.length, 0)} subtopics/templates)`);
 
 // 4. Zero True/False
 const tfCore = CORE_QUESTIONS.filter(q => q.format === 'tf' || !Array.isArray(q.options) || q.options.length !== 4);
@@ -204,10 +209,11 @@ const sandbox = {
 vm.createContext(sandbox);
 vm.runInContext(
   js + `\nthis.__QA__ = {
-    CORE_QUESTIONS, GENERATORS,
+    CORE_QUESTIONS, GENERATORS, SPECIALTY_SUBTOPICS,
     getState: () => state,
     getSettings: () => settings,
     getEngineLog: () => engineLog,
+    buildClinicalPrompt,
     validateLiveAiQuestion,
     generateWithFailover,
     maybePrefetchAiQueue,
@@ -228,19 +234,46 @@ vm.runInContext(
 );
 const QA = sandbox.__QA__;
 
-// 7. Validate EVERY Core & Live Engine item passes client-side quality gate cleanly
+// 7. Validate EVERY Core & ALL 220 Live Engine subtopics pass client-side quality gate cleanly
 for (const q of QA.CORE_QUESTIONS) {
   const res = QA.validateLiveAiQuestion(q, { checkDuplicate: false });
   assert(res.ok, `Core ${q.id} failed client-side quality gate: ${res.reasons.join('; ')}`);
 }
+let totalTemplatesChecked = 0;
 for (const g of QA.GENERATORS) {
-  for (let i = 0; i < 20; i++) {
-    const q = g.generate(String(i));
-    const res = QA.validateLiveAiQuestion(q, { checkDuplicate: false });
-    assert(res.ok, `Generator ${g.code} failed client-side quality gate: ${res.reasons.join('; ')}`);
+  for (const subtopic of g.subtopics) {
+    const matching = g.items.filter(it => it.subCategory === subtopic);
+    assert(matching.length >= 1, `Generator ${g.code} missing item for subtopic "${subtopic}"`);
+    const draws = matching.some(it => typeof it.build === 'function') ? 20 : 1;
+    for (let i = 0; i < draws; i++) {
+      const q = g.generate(String(i), { domain: g.domain, subtopic });
+      assert(q && q.subCategory === subtopic, `Generator ${g.code} failed to build subtopic "${subtopic}"`);
+      const res = QA.validateLiveAiQuestion(q, { checkDuplicate: false });
+      assert(res.ok, `Generator ${g.code} [${subtopic}] failed client-side quality gate: ${res.reasons.join('; ')}`);
+    }
+    totalTemplatesChecked += 1;
   }
 }
-console.log('  [PASS 7/8] All 110 Core + 22 Live Engines pass balanced-length & anti-giveaway gate');
+assert(totalTemplatesChecked === 220, `Expected 220 subtopics checked, got ${totalTemplatesChecked}`);
+
+// Verify buildClinicalPrompt randomly picks among 22 skills and 10 subtopics
+const seenPromptSkills = new Set();
+const seenNephSubs = new Set();
+for (let i = 0; i < 400; i++) {
+  const spec = QA.buildClinicalPrompt({ setting: 'All', domain: 'All' });
+  assert(QA.SPECIALTY_SUBTOPICS[spec.domain], `Prompt picked unknown skill: ${spec.domain}`);
+  assert(QA.SPECIALTY_SUBTOPICS[spec.domain].includes(spec.subtopic), `Prompt picked invalid subtopic "${spec.subtopic}" for ${spec.domain}`);
+  assert(spec.user.includes(spec.domain) && spec.user.includes(spec.subtopic), `Prompt text missing assigned skill/subtopic`);
+  seenPromptSkills.add(spec.domain);
+}
+assert(seenPromptSkills.size === 22, `Expected random skill prompt to cover all 22 skills over 400 draws (got ${seenPromptSkills.size})`);
+for (let i = 0; i < 120; i++) {
+  const spec = QA.buildClinicalPrompt({ setting: 'All', domain: 'Nephrology' });
+  assert(spec.domain === 'Nephrology' && QA.SPECIALTY_SUBTOPICS['Nephrology'].includes(spec.subtopic), 'Focused Nephrology prompt picked invalid skill/subtopic');
+  seenNephSubs.add(spec.subtopic);
+}
+assert(seenNephSubs.size === 10, `Expected focused Nephrology prompt to cover all 10 subtopics over 120 draws (got ${seenNephSubs.size})`);
+console.log('  [PASS 7/8] All 110 Core + all 220 Live Engine subtopics & random 22x10 AI prompt routing pass quality gate');
 
 // 8A. AI Quality Gate negative tests (must REJECT every bad pattern!)
 const validSample = {
