@@ -363,6 +363,10 @@
       0% { opacity: 0; transform: scale(0.95) translateY(6px); }
       100% { opacity: 1; transform: scale(1) translateY(0); }
     }
+    details.pearl-acc > summary { list-style: none; }
+    details.pearl-acc > summary::-webkit-details-marker { display: none; }
+    details.pearl-acc[open] .pearl-chev { transform: rotate(90deg); }
+    .pearl-chev { transition: transform 160ms ease; }
     .level-up-banner {
       background: linear-gradient(120deg, color-mix(in srgb, var(--success) 16%, var(--card)), color-mix(in srgb, var(--primary) 14%, var(--card)));
       border-color: color-mix(in srgb, var(--success) 45%, transparent);
@@ -592,6 +596,22 @@
               <div class="font-semibold">4. Case Reports</div>
             </div>
           </div>
+        </div>
+
+        <!-- Per-Specialty Quick-Reference Pearls -->
+        <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-3">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+            <div>
+              <h3 class="text-sm font-semibold">High-Yield Pearls by Specialty</h3>
+              <p class="text-xs text-[var(--muted-foreground)]">Quick-reference thresholds, washout windows, boxed warnings &amp; antidotes distilled from vetted Core facts</p>
+            </div>
+            <div class="flex items-center gap-1.5 shrink-0">
+              <button id="btn-pearls-expand" type="button" class="px-2.5 py-1 rounded-lg border border-[var(--border)] bg-[var(--content)] text-xs font-medium cursor-pointer hover:border-[var(--primary)]">Expand All</button>
+              <button id="btn-pearls-collapse" type="button" class="px-2.5 py-1 rounded-lg border border-[var(--border)] bg-[var(--content)] text-xs font-medium cursor-pointer hover:border-[var(--primary)]">Collapse All</button>
+            </div>
+          </div>
+          <input id="pearls-search" type="search" placeholder="Filter pearls by drug, threshold, washout, boxed warning, or specialty..." class="w-full rounded-lg border border-[var(--border)] bg-[var(--content)] text-[var(--foreground)] px-3 py-1.5 text-xs" />
+          <div id="pearls-accordion-list" class="grid grid-cols-1 md:grid-cols-2 gap-2.5"></div>
         </div>
 
         <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-3">
@@ -825,10 +845,26 @@
             </div>
           </div>
 
+          <!-- Automated Quality Gate & Prefetch Queue -->
+          <div class="pt-3 border-t border-[var(--card-border)] space-y-2.5">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div class="flex flex-wrap items-center gap-1.5 text-xs">
+                <span class="px-2 py-0.5 rounded-full border font-semibold" style="background: color-mix(in srgb, var(--success) 12%, transparent); border-color: color-mix(in srgb, var(--success) 35%, transparent); color: var(--success);">Quality Gate: Active</span>
+                <span id="set-ai-queue-badge" class="px-2 py-0.5 rounded-full border border-[var(--border)] bg-[var(--content)] text-[var(--muted-foreground)] font-medium tabular-nums">AI Queue: 0 ready</span>
+              </div>
+              <button id="btn-prefetch-now" type="button" class="px-2.5 py-1 rounded-lg border border-[var(--border)] bg-[var(--content)] text-xs font-medium cursor-pointer hover:border-[var(--primary)]">
+                Refill AI Queue
+              </button>
+            </div>
+            <p class="text-[11px] text-[var(--muted-foreground)] leading-snug">
+              Every live AI question is automatically vetted client-side before display (4 options, no T/F, no blocked topics, balanced option lengths, Hem/Onc <code class="text-[10.5px]">-mab/-nib</code> mechanisms, no stem or subgroup giveaways) with auto-retry and failover. Fresh AI questions queue automatically in the background when ≤ 5 fresh Core/missed items remain.
+            </p>
+          </div>
+
           <!-- Engine Failover Log -->
           <div class="pt-3 border-t border-[var(--card-border)] space-y-2">
             <div class="flex items-center justify-between gap-2">
-              <span class="text-xs font-semibold">Recent Engine &amp; Failover Log</span>
+              <span class="text-xs font-semibold">Recent Engine, Gate &amp; Failover Log</span>
               <button id="btn-clear-engine-log" type="button" class="text-xs underline text-[var(--muted-foreground)] cursor-pointer hover:text-[var(--foreground)]">Clear</button>
             </div>
             <div id="set-engine-log" class="text-xs text-[var(--muted-foreground)] rounded-xl border border-[var(--border)] bg-[var(--content)] p-3">No live generation requests logged yet.</div>
@@ -3754,19 +3790,103 @@ Return ONLY a JSON object with keys:
       };
     }
 
+    const AI_GATE_CALC_RE = /\b(calculate|compute|determine the exact|what is the exact (?:dose|creatinine clearance|crcl|infusion rate|drip rate|ibw|adjbw|corrected calcium|anion gap|osmolar gap))\b/i;
+    const AI_GATE_BRAND_RE = /\b(what is the (?:brand|generic|trade) name (?:of|for)|brand name of\b)/i;
+    const AI_GATE_TF_STEM_RE = /(?:^\s*true\s*(?:or|\/)\s*false\b|\btrue\s+or\s+false\s*[:?])/i;
+    const AI_GATE_STEM_GIVEAWAY_RE = /\b(with\s+the\s+exception\s+of|except\s+for\s+[a-z]{4,}|benign\s+(?:rise|elevation|increase|creatinine)|harmless\s+(?:rise|elevation))\b/i;
+    const AI_GATE_SUBGROUP_OPT_RE = /\b(cardioselective\s+beta-?1|non-selective\s+beta-?blocker|nondihydropyridine\s+calcium\s+channel|non-sedating\s+second-generation|beta-?3\s+adrenergic\s+agonist\s*\(|central\s+dopamine\s+d2\s+(?:receptor\s+)?antagonist)\b/i;
+    const AI_GATE_MAB_NIB_NO_MECH_RE = /\b([a-z]{4,}(?:mab|nib))\b(?!\s*\([^)]{3,}\))/gi;
+    const AI_GATE_UNILATERAL_RX_RE = /^(?:switch|change|discontinue|stop|prescribe|order|increase|decrease|double|triple)\s+(?:the\s+patient(?:'s)?\s+)?(?:to\s+)?(?:oral|iv|intravenous|subcutaneous|topical|warfarin|apixaban|rivaroxaban|dabigatran|lisinopril|metformin|insulin|clopidogrel|allopurinol|vancomycin|cefepime|meropenem|levothyroxine|statin)/i;
+
+    function validateLiveAiQuestion(q, opts = {}) {
+      const reasons = [];
+      if (!q || typeof q.stem !== 'string' || q.stem.trim().length < 25) {
+        reasons.push('Stem missing or too short (< 25 chars)');
+      }
+      const stem = String(q?.stem || '').trim();
+      if (q?.format === 'tf' || AI_GATE_TF_STEM_RE.test(stem)) {
+        reasons.push('True/False format rejected');
+      }
+      if (!Array.isArray(q?.options) || q.options.length !== 4) {
+        reasons.push(`Must have exactly 4 options (got ${Array.isArray(q?.options) ? q.options.length : 0})`);
+      } else {
+        const cleanOpts = q.options.map(o => String(o || '').trim());
+        if (cleanOpts.some(o => o.length < 2)) reasons.push('Contains empty option');
+        if (new Set(cleanOpts.map(o => o.toLowerCase())).size < 4) reasons.push('Duplicate answer options');
+        const lcSet = new Set(cleanOpts.map(o => o.toLowerCase().replace(/[^a-z]/g, '')));
+        if (lcSet.has('true') && lcSet.has('false')) reasons.push('True/False options rejected');
+
+        if (!Number.isInteger(q.answer) || q.answer < 0 || q.answer >= 4) {
+          reasons.push('Invalid answer index');
+        } else {
+          const ansText = cleanOpts[q.answer];
+          const ansLen = ansText.length;
+          const wrongLens = cleanOpts.filter((_, i) => i !== q.answer).map(o => o.length).sort((a, b) => b - a);
+          if (ansLen >= 45 && wrongLens[1] < ansLen * 0.62 && (ansLen - wrongLens[1]) > 24) {
+            reasons.push(`Unbalanced option lengths (correct ${ansLen}c vs 2nd-longest distractor ${wrongLens[1]}c)`);
+          }
+          if (ansLen >= 45 && ansLen > wrongLens[0] * 1.32 && (ansLen - wrongLens[0]) > 24) {
+            reasons.push(`Correct option significantly longer than all distractors (${ansLen}c vs max ${wrongLens[0]}c)`);
+          }
+          // Direct short-answer leak in "Which drug/class..." stems
+          if (/^which\s+(?:drug|medication|agent|antibiotic|class|anticoagulant|antiarrhythmic|allele)/i.test(stem) && ansText.length >= 6 && ansText.length <= 28) {
+            const ansWordRe = new RegExp('\\b' + ansText.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '\\b', 'i');
+            const alsoInDistractor = cleanOpts.some((o, i) => i !== q.answer && ansWordRe.test(o));
+            if (ansWordRe.test(stem) && !alsoInDistractor) {
+              reasons.push('Correct answer directly leaked in stem');
+            }
+          }
+        }
+        cleanOpts.forEach((o) => {
+          if (AI_GATE_SUBGROUP_OPT_RE.test(o)) reasons.push('Therapeutic subgroup giveaway in option');
+          if (AI_GATE_UNILATERAL_RX_RE.test(o) && !/\b(ask the provider|contact the prescriber|contact the provider|discuss with|recommend to|hold dispensing)\b/i.test(o)) {
+            reasons.push('Option implies unilateral pharmacist prescribing');
+          }
+        });
+      }
+
+      const fullHay = `${q?.id || ''} ${q?.domain || ''} ${q?.subCategory || ''} ${stem} ${(q?.options || []).join(' ')} ${q?.rationale || ''} ${q?.citation || ''}`;
+      if (isBlockedTopic(q) || BLOCKED_TOPIC_REGEX.test(fullHay)) {
+        reasons.push('Blocked topic (immunization/vaccine)');
+      }
+      if (q?.domain === "Women's Health" && BLOCKED_WH_CONTRACEPTION_REGEX.test(fullHay)) {
+        reasons.push("Blocked topic (Women's Health contraception)");
+      }
+      if (AI_GATE_CALC_RE.test(stem)) reasons.push('Calculation question rejected');
+      if (AI_GATE_BRAND_RE.test(stem)) reasons.push('Trivial brand-name recall rejected');
+      if (AI_GATE_STEM_GIVEAWAY_RE.test(stem)) reasons.push('Obvious stem giveaway detected');
+
+      if (q?.domain === 'Hematology/Oncology') {
+        const oncText = `${stem} ${(q?.options || []).join(' ')}`;
+        AI_GATE_MAB_NIB_NO_MECH_RE.lastIndex = 0;
+        const m = AI_GATE_MAB_NIB_NO_MECH_RE.exec(oncText);
+        if (m) reasons.push(`Hem/Onc drug "${m[1]}" missing (pharmacologic mechanism)`);
+      }
+
+      if (opts.checkDuplicate !== false && stem && typeof normalizeCoreStem === 'function') {
+        const norm = normalizeCoreStem(stem);
+        const dupCore = CORE_QUESTIONS.some(x => normalizeCoreStem(x.stem) === norm);
+        const dupQueue = Array.isArray(state?.aiQueue) && state.aiQueue.some(x => x.id !== q.id && normalizeCoreStem(x.stem) === norm);
+        const dupRecent = Array.isArray(state?.streamHistory) && state.streamHistory.slice(-20).some(e => e?.q?.id !== q.id && normalizeCoreStem(e?.q?.stem) === norm);
+        if (dupCore || dupQueue || dupRecent) reasons.push('Duplicate question stem');
+      }
+
+      return { ok: reasons.length === 0, reasons: Array.from(new Set(reasons)) };
+    }
+
     function parseAndValidateAiQuestion(rawText, spec, node) {
-      const cleaned = String(rawText || '').trim().replace(/^```(?:json)?s*/i, '').replace(/s*```$/i, '').trim();
+      const cleaned = String(rawText || '').trim().replace(/^```(?:json)?\s*/i, '').replace(/\s*```$/i, '').trim();
       const firstBrace = cleaned.indexOf('{');
       const lastBrace = cleaned.lastIndexOf('}');
-      if (firstBrace === -1 || lastBrace <= firstBrace) throw new Error('Model returned non-JSON output');
+      if (firstBrace === -1 || lastBrace <= firstBrace) {
+        const e = new Error('Model returned non-JSON output'); e.isQualityGate = true; throw e;
+      }
       const obj = JSON.parse(cleaned.slice(firstBrace, lastBrace + 1));
-      if (!obj || typeof obj.stem !== 'string' || !Array.isArray(obj.options)) throw new Error('Missing stem or options');
-      if (/^true\s+or\s+false\b/i.test(obj.stem.trim())) throw new Error('True/False format rejected');
-      const expLen = 4;
-      if (obj.options.length !== expLen) throw new Error(`Expected ${expLen} options, got ${obj.options.length}`);
+      if (!obj || typeof obj.stem !== 'string' || !Array.isArray(obj.options)) {
+        const e = new Error('Missing stem or options'); e.isQualityGate = true; throw e;
+      }
       const ans = Number(obj.answer);
-      if (!Number.isInteger(ans) || ans < 0 || ans >= expLen) throw new Error('Invalid answer index');
-      const notes = Array.isArray(obj.optionNotes) && obj.optionNotes.length === expLen
+      const notes = Array.isArray(obj.optionNotes) && obj.optionNotes.length === obj.options.length
         ? obj.optionNotes.map(String)
         : obj.options.map((_, i) => i === ans ? 'Correct.' : 'Incorrect.');
       const q = {
@@ -3774,7 +3894,8 @@ Return ONLY a JSON object with keys:
         origin: 'generated',
         aiProvider: node.label,
         aiModel: node.model,
-        format: spec.format,
+        qualityGatePassed: true,
+        format: spec.format === 'case' ? 'case' : 'mcq',
         generatorCode: 'AI',
         setting: spec.setting === 'Hospital' ? 'Hospital' : 'Community',
         domain: spec.domain,
@@ -3783,16 +3904,22 @@ Return ONLY a JSON object with keys:
         evidenceLabel: obj.evidenceLabel || 'Clinical Practice Guideline',
         subCategory: obj.subCategory || spec.domain,
         stem: obj.stem.trim(),
-        options: obj.options.map(String),
+        options: obj.options.map(o => String(o || '').trim()),
         answer: ans,
         optionNotes: notes,
         rationale: String(obj.rationale || '').trim() || 'Review the referenced US guideline.',
         citation: String(obj.citation || 'US Clinical Practice Guideline').trim(),
         sourceUrl: /^https?:\/\//.test(String(obj.sourceUrl || '')) ? String(obj.sourceUrl) : 'https://pubmed.ncbi.nlm.nih.gov/',
-        auditNote: `Generated live via ${node.label} (${node.model}). Verify clinically before patient use.`,
+        auditNote: `Generated live via ${node.label} (${node.model}) · Passed automated client-side quality gate.`,
         verifiedDate: 'AI Live'
       };
-      if (isBlockedTopic(q)) throw new Error('Blocked topic (immunization/vaccine) rejected by safety filter');
+      const gate = validateLiveAiQuestion(q);
+      if (!gate.ok) {
+        const err = new Error(`Quality gate rejected: ${gate.reasons.join('; ')}`);
+        err.isQualityGate = true;
+        err.gateReasons = gate.reasons;
+        throw err;
+      }
       return shuffleQuestionOptions(q);
     }
 
@@ -3864,10 +3991,17 @@ Return ONLY a JSON object with keys:
       }
     }
 
-    async function generateWithFailover(cfg = filters, bypassCooldown = false) {
-      const chain = getFailoverChain();
+    const AI_GATE_MAX_RETRIES = 1;
+    const AI_QUEUE_TARGET = 5;
+    const AI_QUEUE_LOW_WATER = 3;
+    const AI_QUEUE_MAX = 12;
+    const PREFETCH_FRESH_THRESHOLD = 5;
+    let aiPrefetchInFlight = false;
+
+    async function generateWithFailover(cfg = filters, bypassCooldown = false, opts = {}) {
+      const chain = getFailoverChain().filter(n => !opts.cloudOnly || n.provId !== 'google-free');
       const timeoutMs = Math.max(4, Number(settings.aiTimeoutSec) || 12) * 1000;
-      const spec = buildClinicalPrompt(cfg);
+      const baseSpec = buildClinicalPrompt(cfg);
       let triedFailed = false;
       for (let i = 0; i < chain.length; i++) {
         const node = chain[i];
@@ -3888,21 +4022,43 @@ Return ONLY a JSON object with keys:
           triedFailed = true;
           continue;
         }
-        try {
-          const raw = await callCloudProvider(node, spec, timeoutMs);
-          const q = parseAndValidateAiQuestion(raw, spec, node);
-          state.genSeq += 1;
-          state.generatedCount += 1;
-          providerHealth[node.provId] = { failures: 0, pausedUntil: 0 };
-          logEngineEvent({ provider: node.label, model: node.model, status: 'OK', ms: Date.now() - t0, detail: triedFailed ? 'Succeeded via backup failover' : 'Live AI generated', failedOver: triedFailed });
-          return { q, provider: node.label, failedOver: triedFailed };
-        } catch (err) {
-          const msg = err?.name === 'AbortError' ? `Timed out (${Math.round(timeoutMs / 1000)}s)` : String(err?.message || err);
-          h.failures = (h.failures || 0) + 1;
-          if (h.failures >= 2) h.pausedUntil = Date.now() + 5 * 60 * 1000;
-          providerHealth[node.provId] = h;
-          triedFailed = true;
-          logEngineEvent({ provider: node.label, model: node.model, status: 'FAIL', ms: Date.now() - t0, detail: msg, failedOver: i < chain.length - 1 });
+        let attemptSpec = baseSpec;
+        let lastErr = null;
+        for (let retry = 0; retry <= AI_GATE_MAX_RETRIES; retry++) {
+          const a0 = Date.now();
+          try {
+            const raw = await callCloudProvider(node, attemptSpec, timeoutMs);
+            const q = parseAndValidateAiQuestion(raw, attemptSpec, node);
+            state.genSeq += 1;
+            state.generatedCount += 1;
+            providerHealth[node.provId] = { failures: 0, pausedUntil: 0 };
+            const note = retry > 0
+              ? 'Passed quality gate on retry'
+              : (triedFailed ? 'Succeeded via backup failover (gate OK)' : 'Live AI generated (gate OK)');
+            logEngineEvent({ provider: node.label, model: node.model, status: 'OK', ms: Date.now() - a0, detail: note, failedOver: triedFailed });
+            return { q, provider: node.label, failedOver: triedFailed, retried: retry > 0 };
+          } catch (err) {
+            lastErr = err;
+            const msg = err?.name === 'AbortError' ? `Timed out (${Math.round(timeoutMs / 1000)}s)` : String(err?.message || err);
+            if (err?.isQualityGate && retry < AI_GATE_MAX_RETRIES) {
+              logEngineEvent({ provider: node.label, model: node.model, status: 'GATE', ms: Date.now() - a0, detail: `${msg} (retrying)`, failedOver: false });
+              const fixLines = (err.gateReasons || [msg]).map(r => `- ${r}`).join('\n');
+              attemptSpec = {
+                ...baseSpec,
+                user: `${baseSpec.user}\n\nIMPORTANT — PREVIOUS DRAFT FAILED CLIENT QUALITY GATE. FIX EVERY ISSUE BELOW AND WRITE A FRESH QUESTION:\n${fixLines}`
+              };
+              continue;
+            }
+            const status = err?.isQualityGate ? 'GATE' : 'FAIL';
+            if (!err?.isQualityGate) {
+              h.failures = (h.failures || 0) + 1;
+              if (h.failures >= 2) h.pausedUntil = Date.now() + 5 * 60 * 1000;
+              providerHealth[node.provId] = h;
+            }
+            triedFailed = true;
+            logEngineEvent({ provider: node.label, model: node.model, status, ms: Date.now() - a0, detail: msg, failedOver: i < chain.length - 1 });
+            break;
+          }
         }
       }
       return { q: null, provider: 'none', failedOver: triedFailed };
@@ -3925,7 +4081,8 @@ Return ONLY a JSON object with keys:
       streak: 0,
       bestStreak: 0,
       flags: {},         // { [qid]: { id, status: 'Open'|'Under Review'|'Discarded'|'Resolved', category, severity, role, notes, suggestion, createdAt, updatedAt, snapshot } }
-      customCore: []     // User-promoted live engine / AI questions persisted in Core bank
+      customCore: [],    // User-promoted live engine / AI questions persisted in Core bank
+      aiQueue: []        // Pre-validated live AI questions queued ahead of exhaustion
     };
 
     const BLOCKED_TOPIC_REGEX = /\b(immuniz\w*|vaccin\w*|pcv\d*|ppsv\d*|prevnar|capvaxive|vaxneuvance|pneumococc\w*|acip|shingrix|zoster|tdap|mmr|influenza|rsv|hpv|meningococc\w*|booster|inoculat\w*|toxoid|com-05)\b/i;
@@ -4038,6 +4195,20 @@ Return ONLY a JSON object with keys:
       } else {
         s.customCore = [];
       }
+      if (Array.isArray(s.aiQueue)) {
+        const qStems = new Set();
+        s.aiQueue = s.aiQueue.filter(q => {
+          if (!q || typeof q.stem !== 'string') return false;
+          const gate = validateLiveAiQuestion(q, { checkDuplicate: false });
+          if (!gate.ok) return false;
+          const k = q.stem.trim().toLowerCase().replace(/\s+/g, ' ');
+          if (qStems.has(k)) return false;
+          qStems.add(k);
+          return true;
+        }).slice(0, AI_QUEUE_MAX);
+      } else {
+        s.aiQueue = [];
+      }
       return s;
     }
 
@@ -4046,7 +4217,7 @@ Return ONLY a JSON object with keys:
         const raw = localStorage.getItem(STORAGE_KEY);
         if (!raw) return structuredClone(DEFAULT_STATE);
         const p = JSON.parse(raw);
-        return scrubBlockedState({ ...structuredClone(DEFAULT_STATE), ...p, attemptLog: Array.isArray(p.attemptLog) ? p.attemptLog : [], customCore: Array.isArray(p.customCore) ? p.customCore : [], session: p.session || null, streamSession: p.streamSession || null });
+        return scrubBlockedState({ ...structuredClone(DEFAULT_STATE), ...p, attemptLog: Array.isArray(p.attemptLog) ? p.attemptLog : [], customCore: Array.isArray(p.customCore) ? p.customCore : [], aiQueue: Array.isArray(p.aiQueue) ? p.aiQueue : [], session: p.session || null, streamSession: p.streamSession || null });
       } catch { return structuredClone(DEFAULT_STATE); }
     }
     function saveState() {
@@ -4251,6 +4422,106 @@ Return ONLY a JSON object with keys:
     }
 
     syncCustomCoreIntoBank();
+
+    function hasConfiguredCloudProvider() {
+      const chain = getFailoverChain();
+      return chain.some(n => {
+        if (n.provId === 'google-free') return false;
+        const meta = AI_PROVIDERS[n.provId];
+        return meta && (!meta.needsKey || Boolean(n.apiKey));
+      });
+    }
+
+    function getQueuedAiCount(cfg = { setting: 'All', domain: 'All' }) {
+      if (!Array.isArray(state.aiQueue)) return 0;
+      return state.aiQueue.filter(q => q && !isBlockedTopic(q) && !isExcludedFromRotation(q.id) && itemMatchesCfg(q, cfg)).length;
+    }
+
+    function getFreshRemainingCount(cfg = { setting: 'All', domain: 'All' }) {
+      const coreLeft = CORE_QUESTIONS.filter(q => !isBlockedTopic(q) && !isExcludedFromRotation(q.id) && itemMatchesCfg(q, cfg) && !isCoreAnswered(q.id)).length;
+      const missedLeft = getPendingMissedPool(cfg).length;
+      return coreLeft + missedLeft;
+    }
+
+    function dequeueAiQuestion(cfg = filters, excludeStems = new Set()) {
+      if (!Array.isArray(state.aiQueue) || !state.aiQueue.length) return null;
+      for (let i = 0; i < state.aiQueue.length; i++) {
+        const cand = state.aiQueue[i];
+        if (!cand || !itemMatchesCfg(cand, cfg)) continue;
+        if (excludeStems && excludeStems.has(cand.stem)) continue;
+        const gate = validateLiveAiQuestion(cand, { checkDuplicate: false });
+        if (!gate.ok) {
+          state.aiQueue.splice(i, 1);
+          i--;
+          continue;
+        }
+        state.aiQueue.splice(i, 1);
+        saveState();
+        updateAiQueueIndicator();
+        // Proactively refill if running low
+        if (getQueuedAiCount(cfg) < AI_QUEUE_LOW_WATER) {
+          maybePrefetchAiQueue(cfg);
+        }
+        return shuffleQuestionOptions(cand);
+      }
+      return null;
+    }
+
+    function updateAiQueueIndicator() {
+      const badge = document.getElementById('set-ai-queue-badge');
+      if (!badge) return;
+      const n = Array.isArray(state.aiQueue) ? state.aiQueue.length : 0;
+      badge.textContent = aiPrefetchInFlight
+        ? `AI Queue: ${n} ready (refilling…)`
+        : `AI Queue: ${n} ready`;
+    }
+
+    async function maybePrefetchAiQueue(cfg = filters, opts = {}) {
+      if (aiPrefetchInFlight) return 0;
+      if (!hasConfiguredCloudProvider()) return 0;
+      if (typeof navigator !== 'undefined' && navigator.onLine === false) return 0;
+      if (!Array.isArray(state.aiQueue)) state.aiQueue = [];
+
+      const targetCfg = { setting: 'All', domain: cfg?.domain || 'All' };
+      const freshLeft = getFreshRemainingCount(targetCfg);
+      const queuedNow = getQueuedAiCount(targetCfg);
+      const sessionNearEnd = Boolean(
+        quizMode === 'session' && state.session && !state.session.showSummary &&
+        ((state.session.items?.length || 0) - (state.session.items?.filter(it => it.answerRecord).length || 0)) <= PREFETCH_FRESH_THRESHOLD
+      );
+
+      const shouldPrefetch = opts.force || (
+        queuedNow < AI_QUEUE_TARGET &&
+        state.aiQueue.length < AI_QUEUE_MAX &&
+        (freshLeft <= PREFETCH_FRESH_THRESHOLD || (sessionNearEnd && freshLeft <= PREFETCH_FRESH_THRESHOLD * 2) || queuedNow < AI_QUEUE_LOW_WATER && freshLeft === 0)
+      );
+      if (!shouldPrefetch) return 0;
+
+      aiPrefetchInFlight = true;
+      updateAiQueueIndicator();
+      let added = 0;
+      const maxBurst = opts.force ? Math.min(3, AI_QUEUE_TARGET - queuedNow) : Math.min(2, AI_QUEUE_TARGET - queuedNow);
+      try {
+        for (let i = 0; i < Math.max(1, maxBurst); i++) {
+          if (state.aiQueue.length >= AI_QUEUE_MAX || getQueuedAiCount(targetCfg) >= AI_QUEUE_TARGET) break;
+          const res = await generateWithFailover(targetCfg, Boolean(opts.force), { cloudOnly: true });
+          if (!res.q) break;
+          const gate = validateLiveAiQuestion(res.q);
+          if (gate.ok) {
+            res.q.subCategory = getSubCategory(res.q);
+            state.aiQueue.push(res.q);
+            added += 1;
+            saveState();
+            updateAiQueueIndicator();
+          }
+        }
+      } finally {
+        aiPrefetchInFlight = false;
+        updateAiQueueIndicator();
+      }
+      return added;
+    }
+
     let flagModalQuestionObj = null;
     let cardShownAt = Date.now();
     let cardShownId = null;
@@ -4495,6 +4766,12 @@ Return ONLY a JSON object with keys:
         if (rec) { state.recycledCount += 1; chosen = rec; }
       }
 
+      if (!chosen && canGenerate) {
+        const recentStems = new Set(state.streamHistory.slice(-15).map(e => e?.q?.stem));
+        const queuedQ = dequeueAiQuestion(cfg, recentStems);
+        if (queuedQ) chosen = { q: queuedQ, reason: 'generated' };
+      }
+
       if (!chosen && matchingGens.length) {
         const gq = generateNewQuestion(false, cfg);
         if (gq) chosen = { q: gq, reason: 'generated' };
@@ -4526,6 +4803,7 @@ Return ONLY a JSON object with keys:
       state.streamHistory.push({ q: chosen.q, meta: { reason: chosen.reason, timestamp: Date.now(), answerRecord: null } });
       state.streamPos = state.streamHistory.length - 1;
       saveState();
+      maybePrefetchAiQueue(cfg);
       return state.streamHistory[state.streamPos];
     }
 
@@ -4810,7 +5088,14 @@ Return ONLY a JSON object with keys:
         }
       }
 
-      // 3. Priority 3: Once Core is answered and no missed questions remain, move to Live Engine questions
+      // 3. Priority 3: Once Core is answered and no missed questions remain, serve pre-validated AI Queue first, then Live Engine
+      if (items.length < targetLen && canGenerate) {
+        while (items.length < targetLen) {
+          const queuedQ = dequeueAiQuestion(cfg, usedStems);
+          if (!queuedQ) break;
+          addItem(queuedQ, 'generated');
+        }
+      }
       if (items.length < targetLen && canGenerate && matchingGens.length > 0) {
         let attempts = 0;
         let staleCount = 0;
@@ -4889,6 +5174,7 @@ Return ONLY a JSON object with keys:
       cardShownId = null;
       saveState();
       switchTab('quiz');
+      maybePrefetchAiQueue(cfg);
       showToast(items.length < getEffectiveSessionLength()
         ? `Started ${items.length}-question session (${describeFilters(cfg)} — all available matching items)`
         : `Started ${items.length}-question session (${describeFilters(cfg)})`);
@@ -5678,6 +5964,7 @@ Return ONLY a JSON object with keys:
       triggerHaptic(correct ? 'correct' : 'incorrect');
       cardShownId = null;
       saveState(); renderQuiz();
+      maybePrefetchAiQueue(quizMode === 'session' ? (state.session?.filters || filters) : filters);
       clearAutoAdvance();
       if (correct && settings.autoAdvanceOnCorrect) {
         autoAdvanceTimer = setTimeout(() => { if (activeTab === 'quiz') handleNext(); }, 2500);
@@ -5795,8 +6082,93 @@ Return ONLY a JSON object with keys:
       document.body.appendChild(a); a.click(); a.remove();
     }
 
+    // Per-Specialty Quick-Reference Pearls (derived directly from vetted Core bank)
+    function classifyPearlTag(q) {
+      const hay = `${q.stem || ''} ${q.rationale || ''} ${getSubCategory(q)}`;
+      if (/boxed warning|rems|agranulocytosis|reye|botulism|teratogenic|cleft|malignancy/i.test(hay)) {
+        return { label: 'Boxed Warning / Safety', color: 'var(--error)' };
+      }
+      if (/washout|apart|36 hours|4 hours|5 weeks|30–60 minutes|before conception/i.test(hay)) {
+        return { label: 'Timing / Washout', color: 'var(--chart-4)' };
+      }
+      if (/antidote|reversal|4f-pcc|vitamin k|fomepizole|naloxone|rasburicase/i.test(hay)) {
+        return { label: 'Antidote / Reversal', color: 'var(--chart-5)' };
+      }
+      if (/hla-b|screen|allele|hbv|hbsag|monitor|lvef|qtc|tsh|b12|auc\/mic|trough|< 1\.2|k⁺|egfr|≥ 50 mme|≥ 7\.5%|≥ 30 g/i.test(hay)) {
+        return { label: 'Threshold / Monitoring', color: 'var(--chart-1)' };
+      }
+      if (/contraindicated|avoid|strictly|hold dispensing/i.test(hay)) {
+        return { label: 'Contraindication', color: 'var(--warning)' };
+      }
+      return { label: 'First-Line / Pearl', color: 'var(--success)' };
+    }
+
+    function renderPearlsSheet() {
+      const container = document.getElementById('pearls-accordion-list');
+      if (!container) return;
+      const searchEl = document.getElementById('pearls-search');
+      const qtxt = (searchEl ? searchEl.value : '').trim().toLowerCase();
+      const specs = getAllSpecialties();
+
+      const blocks = specs.map(dom => {
+        const meta = getSpecialtyMeta(dom);
+        const coreItems = CORE_QUESTIONS.filter(q => q.domain === dom && !isBlockedTopic(q));
+        const filteredItems = coreItems.filter(q => {
+          if (!qtxt) return true;
+          const hay = `${dom} ${q.id} ${getSubCategory(q)} ${q.rationale || ''} ${q.options?.[q.answer] || ''} ${q.citation || ''}`.toLowerCase();
+          return hay.includes(qtxt);
+        });
+        if (qtxt && filteredItems.length === 0) return '';
+        const list = qtxt ? filteredItems : coreItems;
+        const pearlsHtml = list.map(q => {
+          const tag = classifyPearlTag(q);
+          const sub = getSubCategory(q);
+          const pearlText = expandClinicalShorthand(stripFeedbackPrefix(q.rationale || q.options?.[q.answer] || ''));
+          return `<li class="rounded-lg border border-[var(--border)] bg-[var(--card)] p-2.5 space-y-1.5 text-xs">
+            <div class="flex flex-wrap items-center justify-between gap-1.5">
+              <div class="flex flex-wrap items-center gap-1.5 min-w-0">
+                <span class="font-semibold text-[var(--foreground)] leading-tight">${esc(sub)}</span>
+                <span class="px-1.5 py-0.5 rounded-full border text-[10px] font-medium whitespace-nowrap" style="background: color-mix(in srgb, ${tag.color} 12%, transparent); border-color: color-mix(in srgb, ${tag.color} 34%, transparent); color: ${tag.color};">${esc(tag.label)}</span>
+              </div>
+              <button type="button" data-pearl-open="${esc(q.id)}" class="shrink-0 px-2 py-0.5 rounded border border-[var(--border)] bg-[var(--content)] text-[10.5px] font-medium cursor-pointer hover:border-[var(--primary)]">Practice</button>
+            </div>
+            <p class="text-[var(--muted-foreground)] leading-snug">${esc(pearlText)}</p>
+            <div class="text-[10.5px] truncate"><a href="${esc(q.sourceUrl)}" target="_blank" rel="noopener noreferrer" class="underline" style="color: var(--link);">${esc(q.citation)} ↗</a></div>
+          </li>`;
+        }).join('');
+
+        return `<details class="pearl-acc rounded-xl border border-[var(--border)] bg-[var(--content)] overflow-hidden" ${qtxt ? 'open' : ''}>
+          <summary class="px-3 py-2.5 flex items-center justify-between gap-2 cursor-pointer select-none hover:bg-[var(--card)] transition-colors">
+            <div class="flex items-center gap-2 min-w-0">
+              ${specialtyIconHtml(dom, 30, 17)}
+              <span class="skill-font text-[13.5px] leading-tight text-[var(--foreground)] break-words">${esc(dom).replace(/\//g, '/<wbr>')}</span>
+            </div>
+            <div class="flex items-center gap-1.5 shrink-0">
+              <span class="px-1.5 py-0.5 rounded-full border border-[var(--border)] bg-[var(--card)] text-[10.5px] text-[var(--muted-foreground)] tabular-nums">${list.length} pearl${list.length === 1 ? '' : 's'}</span>
+              <svg class="pearl-chev text-[var(--muted-foreground)]" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg>
+            </div>
+          </summary>
+          <ul class="p-2.5 pt-1 space-y-2 border-t border-[var(--card-border)] list-none m-0">${pearlsHtml}</ul>
+        </details>`;
+      }).filter(Boolean).join('');
+
+      container.innerHTML = blocks || `<div class="md:col-span-2 rounded-xl border border-[var(--border)] bg-[var(--content)] p-5 text-center text-xs text-[var(--muted-foreground)]">No specialty pearls match "${esc(qtxt)}".</div>`;
+
+      container.querySelectorAll('[data-pearl-open]').forEach(btn => btn.addEventListener('click', () => {
+        quizMode = 'bank';
+        document.getElementById('filter-mode').value = 'bank';
+        filters = { setting: 'All', domain: 'All' };
+        syncFilterControls();
+        const activeBank = getOrderedActiveCoreBank();
+        const idx = activeBank.findIndex(x => x.id === btn.dataset.pearlOpen);
+        bankIndex = Math.max(0, idx);
+        switchTab('quiz');
+      }));
+    }
+
     // Library
     function renderAudit() {
+      renderPearlsSheet();
       document.getElementById('generator-audit-grid').innerHTML = GENERATORS.map(g => `
         <div class="p-3 rounded-lg border border-[var(--border)] bg-[var(--content)] space-y-1.5">
           <div class="flex flex-wrap items-center justify-between gap-1.5">
@@ -6132,6 +6504,17 @@ Return ONLY a JSON object with keys:
     document.getElementById('btn-gen-fresh').addEventListener('click', async () => {
       quizMode = 'stream'; document.getElementById('filter-mode').value = 'stream';
       if (settings.aiProvider !== 'google-free') {
+        const recentStems = new Set(state.streamHistory.slice(-15).map(e => e?.q?.stem));
+        const preQueued = dequeueAiQuestion({ ...filters }, recentStems);
+        if (preQueued) {
+          preQueued.subCategory = getSubCategory(preQueued);
+          recordSeen(preQueued);
+          state.streamHistory.push({ q: preQueued, meta: { reason: 'generated', timestamp: Date.now(), answerRecord: null } });
+          state.streamPos = state.streamHistory.length - 1;
+          saveState(); renderQuiz();
+          showToast(`Served pre-vetted AI question (${preQueued.aiProvider || 'AI Queue'})`);
+          return;
+        }
         const btn = document.getElementById('btn-gen-fresh');
         const oldTxt = btn.textContent;
         btn.textContent = 'Generating…'; btn.disabled = true;
@@ -6167,6 +6550,12 @@ Return ONLY a JSON object with keys:
     });
     document.getElementById('btn-clear-flags').addEventListener('click', () => { state.flags = {}; saveState(); updateHeaderMetrics(); renderReviewQueue(); showToast('Cleared review queue'); });
     document.getElementById('audit-search').addEventListener('input', renderAudit);
+    const pSearch = document.getElementById('pearls-search');
+    if (pSearch) pSearch.addEventListener('input', renderPearlsSheet);
+    const pExp = document.getElementById('btn-pearls-expand');
+    if (pExp) pExp.addEventListener('click', () => { document.querySelectorAll('#pearls-accordion-list details.pearl-acc').forEach(d => { d.open = true; }); });
+    const pCol = document.getElementById('btn-pearls-collapse');
+    if (pCol) pCol.addEventListener('click', () => { document.querySelectorAll('#pearls-accordion-list details.pearl-acc').forEach(d => { d.open = false; }); });
     document.getElementById('an-sub-sort').addEventListener('change', renderAnalytics);
     document.getElementById('btn-export-stats-csv').addEventListener('click', () => {
       const c = v => `"${String(v ?? '').replace(/"/g, '""')}"`;
@@ -6265,7 +6654,7 @@ Return ONLY a JSON object with keys:
         return;
       }
       box.innerHTML = `<div class="space-y-1.5">${engineLog.slice(0, 8).map(e => {
-        const col = e.status === 'OK' ? 'var(--success)' : e.status === 'FAIL' ? 'var(--error)' : 'var(--warning)';
+        const col = e.status === 'OK' ? 'var(--success)' : e.status === 'FAIL' ? 'var(--error)' : e.status === 'GATE' ? 'var(--chart-4)' : 'var(--warning)';
         return `<div class="flex flex-wrap items-center justify-between gap-2 text-xs">
           <div class="flex flex-wrap items-center gap-1.5 min-w-0">
             <span class="px-1.5 py-0.5 rounded font-semibold" style="background: color-mix(in srgb, ${col} 14%, transparent); color: ${col};">${esc(e.status)}</span>
@@ -6329,6 +6718,7 @@ Return ONLY a JSON object with keys:
         '<span class="text-[var(--muted-foreground)] font-medium">Chain:</span>' +
         chain.map((n, idx) => `<span class="px-2 py-0.5 rounded-full border border-[var(--border)] bg-[var(--content)] font-medium">${idx + 1}. ${esc(n.label)}</span>`).join('<span class="text-[var(--muted-foreground)]">→</span>') +
         (settings.softCooldownFallback ? '<span class="text-[var(--muted-foreground)]">→</span><span class="px-2 py-0.5 rounded-full border border-[var(--border)] bg-[var(--content)] text-[var(--muted-foreground)]">Oldest Recycle</span>' : '');
+      updateAiQueueIndicator();
       renderEngineLog();
     }
 
@@ -6375,6 +6765,21 @@ Return ONLY a JSON object with keys:
         showToast('Cleared saved API keys');
       }));
       document.getElementById('btn-clear-engine-log').addEventListener('click', () => { engineLog = []; renderEngineLog(); });
+      const pfBtn = document.getElementById('btn-prefetch-now');
+      if (pfBtn) pfBtn.addEventListener('click', async () => {
+        if (!hasConfiguredCloudProvider()) {
+          showToast('Select a cloud AI provider with an API key to queue AI questions');
+          return;
+        }
+        pfBtn.disabled = true; pfBtn.textContent = 'Queueing…';
+        try {
+          const added = await maybePrefetchAiQueue({ setting: 'All', domain: 'All' }, { force: true });
+          showToast(added > 0 ? `Added ${added} quality-vetted question${added === 1 ? '' : 's'} to AI Queue` : 'Could not queue AI questions — check Engine Log');
+        } finally {
+          pfBtn.disabled = false; pfBtn.textContent = 'Refill AI Queue';
+          updateAiQueueIndicator();
+        }
+      });
       document.getElementById('btn-set-test').addEventListener('click', async () => {
         showSetStatus(true, 'Testing active engine chain…');
         const res = await generateWithFailover({ setting: 'All', domain: 'All' }, true);
