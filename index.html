@@ -35,43 +35,72 @@
       font-family: var(--font-georgia);
       font-variant-numeric: lining-nums;
       letter-spacing: 0;
-      background-color: #160a2c;
-      background-image:
-        radial-gradient(color-mix(in srgb, var(--foreground) 5.5%, transparent) 1px, transparent 1px),
-        linear-gradient(130deg, #120824, #25114a, #3b1766, #2c1350, #190b33);
-      background-size: 26px 26px, 320% 320%;
-      background-attachment: fixed;
-      animation: purpleShiftDark 18s ease-in-out infinite;
+      position: relative;
+      isolation: isolate;
+      overflow-x: hidden;
+      background-color: #15092b;
     }
     html[data-theme="dark"] body {
-      background-color: #160a2c;
-      background-image:
-        radial-gradient(color-mix(in srgb, var(--foreground) 5.5%, transparent) 1px, transparent 1px),
-        linear-gradient(130deg, #120824, #25114a, #3b1766, #2c1350, #190b33);
-      background-size: 26px 26px, 320% 320%;
-      animation: purpleShiftDark 18s ease-in-out infinite;
+      background-color: #15092b;
     }
     html[data-theme="light"] body {
-      background-color: #efe6ff;
+      background-color: #efe4ff;
+    }
+    body::before,
+    body::after {
+      content: '';
+      position: fixed;
+      pointer-events: none;
+      backface-visibility: hidden;
+      -webkit-backface-visibility: hidden;
+    }
+    body::before {
+      inset: -25%;
+      z-index: -3;
+      background-image: linear-gradient(135deg, #120824 0%, #241047 32%, #3a1765 62%, #1d0c3a 100%);
+      will-change: transform;
+      animation: purpleDrift 20s ease-in-out infinite alternate;
+    }
+    body::after {
+      inset: 0;
+      z-index: -2;
       background-image:
-        radial-gradient(color-mix(in srgb, var(--foreground) 5%, transparent) 1px, transparent 1px),
-        linear-gradient(130deg, #f5efff, #e6d4ff, #f3e0ff, #dfd5ff, #ede4ff);
-      background-size: 26px 26px, 320% 320%;
-      animation: purpleShiftLight 18s ease-in-out infinite;
+        radial-gradient(ellipse 80% 70% at 15% 20%, #4b1d7f 0%, transparent 65%),
+        radial-gradient(ellipse 75% 65% at 85% 80%, #2e1065 0%, transparent 65%),
+        radial-gradient(ellipse 60% 55% at 55% 45%, #3b0f5e 0%, transparent 70%);
+      will-change: opacity;
+      animation: purplePulse 14s ease-in-out infinite alternate;
     }
-    @keyframes purpleShiftDark {
-      0%   { background-color: #120824; background-position: 0 0, 0% 50%; }
-      25%  { background-color: #210e42; background-position: 0 0, 50% 0%; }
-      50%  { background-color: #321559; background-position: 0 0, 100% 50%; }
-      75%  { background-color: #261146; background-position: 0 0, 50% 100%; }
-      100% { background-color: #120824; background-position: 0 0, 0% 50%; }
+    html[data-theme="light"] body::before {
+      background-image: linear-gradient(135deg, #f5efff 0%, #e7d5ff 35%, #f3ddff 65%, #e3d7ff 100%);
     }
-    @keyframes purpleShiftLight {
-      0%   { background-color: #f3ecff; background-position: 0 0, 0% 50%; }
-      25%  { background-color: #e6d4ff; background-position: 0 0, 50% 0%; }
-      50%  { background-color: #f2dcff; background-position: 0 0, 100% 50%; }
-      75%  { background-color: #e2d8ff; background-position: 0 0, 50% 100%; }
-      100% { background-color: #f3ecff; background-position: 0 0, 0% 50%; }
+    html[data-theme="light"] body::after {
+      background-image:
+        radial-gradient(ellipse 80% 70% at 15% 20%, #dcc0ff 0%, transparent 65%),
+        radial-gradient(ellipse 75% 65% at 85% 80%, #e8ceff 0%, transparent 65%),
+        radial-gradient(ellipse 60% 55% at 55% 45%, #d6ccff 0%, transparent 70%);
+    }
+    .bg-dots {
+      position: fixed;
+      inset: 0;
+      z-index: -1;
+      pointer-events: none;
+      background-image: radial-gradient(color-mix(in srgb, var(--foreground) 5.5%, transparent) 1px, transparent 1px);
+      background-size: 26px 26px;
+    }
+    #app {
+      position: relative;
+      z-index: 1;
+    }
+    @keyframes purpleDrift {
+      0%   { transform: translate3d(-4%, -3%, 0) scale(1.04); }
+      50%  { transform: translate3d(4%, 2%, 0) scale(1.08); }
+      100% { transform: translate3d(-2%, 4%, 0) scale(1.05); }
+    }
+    @keyframes purplePulse {
+      0%   { opacity: 0.12; }
+      50%  { opacity: 0.85; }
+      100% { opacity: 0.28; }
     }
     .bottom-dock {
       position: fixed;
@@ -396,7 +425,8 @@
     }
   </style>
 </head>
-<body class="bg-[var(--background)] text-[var(--foreground)] antialiased m-0 p-0 min-h-screen">
+<body class="text-[var(--foreground)] antialiased m-0 p-0 min-h-screen">
+  <div class="bg-dots" aria-hidden="true"></div>
   <div id="app" class="max-w-5xl mx-auto px-2 sm:px-6 pt-2 sm:pt-5 pb-24 space-y-2.5 sm:space-y-4">
 
     <!-- MAIN CONTENT -->
