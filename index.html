@@ -5800,15 +5800,15 @@ Return ONLY a JSON object with keys:
             noteText = getIncorrectOptionNote(q, idx, rec, correctExp);
           }
           if (noteText) {
-            note = `<div class="text-[11px] sm:text-xs mt-1 leading-snug" style="color: ${idx === q.answer ? 'var(--success)' : 'var(--error)'};">${esc(noteText)}</div>`;
+            note = `<div class="text-[13px] sm:text-[14px] mt-1 leading-snug" style="color: ${idx === q.answer ? 'var(--success)' : 'var(--error)'};">${esc(noteText)}</div>`;
           }
-          return `<button type="button" data-option="${idx}" disabled class="option-btn w-full text-left rounded-xl border px-2.5 py-2 sm:p-2.5 flex items-start gap-2 cursor-default" style="${styleStr}">${badge}<div class="min-w-0 flex-1"><div class="flex items-start justify-between gap-2"><div class="option-text text-[11.5px] sm:text-[13px] leading-snug font-medium">${esc(opt)}</div>${inlineXpBadge}</div>${note}</div></button>`;
+          return `<button type="button" data-option="${idx}" disabled class="option-btn w-full text-left rounded-xl border px-2.5 py-2 sm:p-2.5 flex items-start gap-2 cursor-default" style="${styleStr}">${badge}<div class="min-w-0 flex-1"><div class="flex items-start justify-between gap-2"><div class="option-text text-[13.5px] sm:text-[15px] leading-snug font-medium">${esc(opt)}</div>${inlineXpBadge}</div>${note}</div></button>`;
         }
         const strikeIcon = struck
           ? `<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg>`
           : `<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>`;
         return `<div class="flex items-stretch gap-1.5 min-w-0">
-          <button type="button" data-option="${idx}" data-struck="${struck ? 'true' : 'false'}" aria-disabled="${struck ? 'true' : 'false'}" class="option-btn ${struck ? 'is-struck' : ''} flex-1 min-w-0 text-left rounded-xl border px-2.5 py-2 sm:p-2.5 flex items-start gap-2 cursor-pointer" style="${styleStr}">${badge}<div class="min-w-0 flex-1"><div class="option-text text-[11.5px] sm:text-[13px] leading-snug font-medium">${esc(opt)}</div></div></button>
+          <button type="button" data-option="${idx}" data-struck="${struck ? 'true' : 'false'}" aria-disabled="${struck ? 'true' : 'false'}" class="option-btn ${struck ? 'is-struck' : ''} flex-1 min-w-0 text-left rounded-xl border px-2.5 py-2 sm:p-2.5 flex items-start gap-2 cursor-pointer" style="${styleStr}">${badge}<div class="min-w-0 flex-1"><div class="option-text text-[13.5px] sm:text-[15px] leading-snug font-medium">${esc(opt)}</div></div></button>
           <button type="button" data-strike="${idx}" class="strike-btn ${struck ? 'is-active' : ''} shrink-0 w-7 sm:w-8 rounded-xl border border-[var(--border)] bg-[var(--content)] text-[var(--muted-foreground)] flex items-center justify-center cursor-pointer" aria-label="${struck ? 'Restore option' : 'Cross out option'}" title="${struck ? 'Restore eliminated choice' : 'Cross out choice (or long-press / right-click)'}">${strikeIcon}</button>
         </div>`;
       }).join('');
@@ -5871,7 +5871,7 @@ Return ONLY a JSON object with keys:
 
           ${flag ? `<div class="rounded-lg border px-2.5 py-1.5 text-[11px] sm:text-xs flex flex-wrap items-center justify-between gap-2" style="${statusStyle(flag.status)}"><span><strong>${esc(flag.status === 'Open' ? 'Marked for Review' : flag.status)}:</strong> ${esc(flag.category)} — ${esc(flag.notes)}</span><button id="btn-edit-flag-banner" type="button" class="underline font-medium cursor-pointer">Edit / Restore</button></div>` : ''}
 
-          <h2 class="text-[13px] sm:text-[15px] font-medium leading-snug">${formatRich(q.stem)}</h2>
+          <h2 class="text-[15px] sm:text-[17px] font-medium leading-snug">${formatRich(q.stem)}</h2>
           <div class="space-y-1.5 sm:space-y-2">${optsHtml}</div>
           ${debrief}
 
