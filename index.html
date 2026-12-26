@@ -492,7 +492,7 @@
               </div>
               <span class="text-xs text-[var(--muted-foreground)]">Tap any specialty to start</span>
             </div>
-            <div id="home-specialty-grid" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-2.5 sm:gap-3"></div>
+            <div id="home-specialty-grid" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-2.5 sm:gap-3 items-stretch"></div>
           </div>
         </div>
 
@@ -5054,24 +5054,15 @@ Return ONLY a JSON object with keys:
       const prog = getSpecialtyProgression(attempts);
       document.getElementById('home-cum-level-panel').innerHTML = renderCumulativeLevelPanel(prog);
       const grid = document.getElementById('home-specialty-grid');
-      const skillLabelFontPx = (name) => {
-        const len = String(name || '').length;
-        if (len <= 10) return '17px';
-        if (len <= 13) return '15.5px';
-        if (len <= 15) return '14px';
-        if (len <= 19) return '13px';
-        return '12px';
-      };
       const formatSkillNameHtml = (name) => esc(name).replace(/\//g, '/<wbr>');
       grid.innerHTML = prog.specialties.map(s => {
         const av = getDomainAvailability(s.domain);
-        const fsPx = skillLabelFontPx(s.domain);
         return `
         <button type="button" data-home-spec="${esc(s.domain)}" style="--spec-color:${s.color};"
-                class="spec-tile group text-left p-2.5 sm:p-3.5 cursor-pointer flex items-center gap-2 sm:gap-2.5 min-w-0 ${av.totalAvailable ? '' : 'opacity-65'}">
+                class="spec-tile group text-left w-full h-full min-h-[78px] sm:min-h-[86px] p-2.5 sm:p-3.5 cursor-pointer flex items-center gap-2 sm:gap-2.5 min-w-0 ${av.totalAvailable ? '' : 'opacity-65'}">
           <span class="relative z-10 shrink-0">${specialtyIconHtml(s.domain, 34, 20)}</span>
           <div class="relative z-10 min-w-0 flex-1 space-y-1">
-            <span class="skill-font block font-normal leading-[1.08] text-[var(--foreground)] break-words" style="font-size:${fsPx};">${formatSkillNameHtml(s.domain)}</span>
+            <span class="skill-font block font-normal text-[15px] sm:text-[17.5px] lg:text-[18.5px] leading-[1.1] text-[var(--foreground)] line-clamp-2">${formatSkillNameHtml(s.domain)}</span>
             <span class="block text-[10.5px] font-semibold tabular-nums whitespace-nowrap" style="color:${s.color};">Lv ${s.level}</span>
           </div>
           <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"
