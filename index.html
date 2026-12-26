@@ -962,6 +962,13 @@
               </div>
               <div class="flex items-center justify-between gap-3">
                 <div>
+                  <div class="font-medium">Haptic Feedback (Mobile)</div>
+                  <div class="text-[var(--muted-foreground)]">Subtle pulse on correct answers, double pulse on misses &amp; strike-outs</div>
+                </div>
+                <label class="toggle-switch" aria-label="Haptic feedback"><input id="set-haptics" type="checkbox" /><span class="toggle-track"></span><span class="toggle-thumb"></span></label>
+              </div>
+              <div class="flex items-center justify-between gap-3">
+                <div>
                   <div class="font-medium">Confirm Before Discard</div>
                   <div class="text-[var(--muted-foreground)]">Prompt confirmation on one-click Discard</div>
                 </div>
@@ -3573,6 +3580,7 @@
       autoAdvanceOnCorrect: false,
       autoKeepLiveToCore: false,
       soundEffects: false,
+      hapticFeedback: true,
       confirmBeforeDiscard: false
     };
 
@@ -3625,6 +3633,16 @@
       engineLog.unshift({ ts: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' }), ...entry });
       if (engineLog.length > 25) engineLog = engineLog.slice(0, 25);
       if (activeTab === 'settings') renderEngineLog();
+    }
+
+    function triggerHaptic(kind = 'correct') {
+      if (!settings.hapticFeedback) return;
+      if (typeof navigator === 'undefined' || typeof navigator.vibrate !== 'function') return;
+      try {
+        if (kind === 'incorrect') navigator.vibrate([15, 45, 15]);
+        else if (kind === 'strike') navigator.vibrate(10);
+        else navigator.vibrate(15);
+      } catch {}
     }
 
     function playChime(kind = 'correct') {
@@ -5532,7 +5550,7 @@ Return ONLY a JSON object with keys:
         e.stopPropagation();
         const optIdx = Number(btn.dataset.strike);
         toggleOptionStrike(q.id, q.options[optIdx]);
-        if (navigator.vibrate) try { navigator.vibrate(10); } catch {}
+        triggerHaptic('strike');
         renderQuiz();
       }));
       stage.querySelectorAll('[data-option]').forEach(btn => {
@@ -5546,7 +5564,7 @@ Return ONLY a JSON object with keys:
             lpTimer = null;
             suppressOptionClickUntil = Date.now() + 450;
             toggleOptionStrike(q.id, q.options[optIdx]);
-            if (navigator.vibrate) try { navigator.vibrate(14); } catch {}
+            triggerHaptic('strike');
             renderQuiz();
           }, 420);
         }, { passive: true });
@@ -5657,6 +5675,7 @@ Return ONLY a JSON object with keys:
         keepLiveQuestionInCore(q, { silent: true });
       }
       if (correct && (quizMode !== 'bank' || !rec.levelUps.length)) playChime('correct');
+      triggerHaptic(correct ? 'correct' : 'incorrect');
       cardShownId = null;
       saveState(); renderQuiz();
       clearAutoAdvance();
@@ -6292,6 +6311,8 @@ Return ONLY a JSON object with keys:
       document.getElementById('set-kbd').checked = Boolean(settings.keyboardShortcuts);
       document.getElementById('set-auto-advance').checked = Boolean(settings.autoAdvanceOnCorrect);
       document.getElementById('set-sound').checked = Boolean(settings.soundEffects);
+      const hapEl = document.getElementById('set-haptics');
+      if (hapEl) hapEl.checked = Boolean(settings.hapticFeedback);
       document.getElementById('set-confirm-discard').checked = Boolean(settings.confirmBeforeDiscard);
       const akc = document.getElementById('set-auto-keep-core');
       if (akc) akc.checked = Boolean(settings.autoKeepLiveToCore);
@@ -6396,6 +6417,8 @@ Return ONLY a JSON object with keys:
       document.getElementById('set-kbd').addEventListener('change', e => sync(() => { settings.keyboardShortcuts = e.target.checked; }));
       document.getElementById('set-auto-advance').addEventListener('change', e => sync(() => { settings.autoAdvanceOnCorrect = e.target.checked; }));
       document.getElementById('set-sound').addEventListener('change', e => sync(() => { settings.soundEffects = e.target.checked; if (settings.soundEffects) playChime('correct'); }));
+      const hapToggle = document.getElementById('set-haptics');
+      if (hapToggle) hapToggle.addEventListener('change', e => sync(() => { settings.hapticFeedback = e.target.checked; if (settings.hapticFeedback) triggerHaptic('correct'); }));
       document.getElementById('set-confirm-discard').addEventListener('change', e => sync(() => { settings.confirmBeforeDiscard = e.target.checked; }));
       const akcEl = document.getElementById('set-auto-keep-core');
       if (akcEl) akcEl.addEventListener('change', e => sync(() => { settings.autoKeepLiveToCore = e.target.checked; }));
