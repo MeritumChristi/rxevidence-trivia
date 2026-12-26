@@ -191,6 +191,39 @@
       box-shadow: 0 8px 20px -14px color-mix(in srgb, var(--primary) 55%, transparent);
     }
     .option-btn:not(:disabled):active { transform: scale(0.992); }
+    .option-btn.is-struck {
+      opacity: 0.52;
+      border-style: dashed !important;
+      background-color: var(--content) !important;
+      box-shadow: none !important;
+    }
+    .option-btn.is-struck:not(:disabled):hover {
+      opacity: 0.72;
+      border-color: var(--border) !important;
+    }
+    .option-btn.is-struck .option-text {
+      text-decoration: line-through;
+      text-decoration-thickness: 1.5px;
+      text-decoration-color: color-mix(in srgb, var(--error) 62%, var(--muted-foreground));
+      color: var(--muted-foreground);
+    }
+    .option-btn.is-struck .option-letter {
+      opacity: 0.55;
+    }
+    .strike-btn {
+      transition: background-color 140ms ease, border-color 140ms ease, color 140ms ease, transform 120ms ease;
+    }
+    .strike-btn:hover {
+      border-color: color-mix(in srgb, var(--error) 45%, var(--border));
+      color: var(--error);
+      background: color-mix(in srgb, var(--error) 8%, var(--card));
+    }
+    .strike-btn.is-active {
+      border-color: color-mix(in srgb, var(--error) 42%, var(--border));
+      color: var(--error);
+      background: color-mix(in srgb, var(--error) 10%, var(--content));
+    }
+    .strike-btn:active { transform: scale(0.92); }
     .home-display, .home-display * {
       font-family: 'Avenir Next', 'SF Pro Display', 'Futura', 'Segoe UI Variable Display', 'Trebuchet MS', system-ui, -apple-system, sans-serif !important;
       letter-spacing: -0.035em;
@@ -4203,6 +4236,25 @@ Return ONLY a JSON object with keys:
     let flagModalQuestionObj = null;
     let cardShownAt = Date.now();
     let cardShownId = null;
+    let struckOptions = {};
+    let suppressOptionClickUntil = 0;
+
+    function isOptionStruck(qid, optText) {
+      const set = struckOptions[qid];
+      return Boolean(set && set.has(optText));
+    }
+
+    function toggleOptionStrike(qid, optText) {
+      if (!qid) return;
+      if (!struckOptions[qid]) struckOptions[qid] = new Set();
+      if (struckOptions[qid].has(optText)) struckOptions[qid].delete(optText);
+      else struckOptions[qid].add(optText);
+      if (struckOptions[qid].size === 0) delete struckOptions[qid];
+    }
+
+    function clearStruckForQuestion(qid) {
+      if (qid && struckOptions[qid]) delete struckOptions[qid];
+    }
 
     // Older questions are ASSUMED VALID unless manually marked Discarded or Under Review (immunizations permanently blocked)
     const isExcludedFromRotation = (qid) => {
@@ -5372,9 +5424,10 @@ Return ONLY a JSON object with keys:
         : -1;
       const optsHtml = q.options.map((opt, idx) => {
         let styleStr = 'background: var(--content); border-color: var(--border); color: var(--foreground);';
-        let badge = `<span class="shrink-0 w-5 h-5 sm:w-6 sm:h-6 rounded-md border border-[var(--border)] flex items-center justify-center text-[11px] sm:text-xs font-semibold bg-[var(--card)]">${letters[idx]}</span>`;
+        let badge = `<span class="option-letter shrink-0 w-5 h-5 sm:w-6 sm:h-6 rounded-md border border-[var(--border)] flex items-center justify-center text-[11px] sm:text-xs font-semibold bg-[var(--card)]">${letters[idx]}</span>`;
         let note = '';
         let inlineXpBadge = '';
+        const struck = !rec && isOptionStruck(q.id, opt);
         if (rec) {
           let noteText = '';
           if (idx === q.answer) {
@@ -5396,8 +5449,15 @@ Return ONLY a JSON object with keys:
           if (noteText) {
             note = `<div class="text-[11px] sm:text-xs mt-1 leading-snug" style="color: ${idx === q.answer ? 'var(--success)' : 'var(--error)'};">${esc(noteText)}</div>`;
           }
+          return `<button type="button" data-option="${idx}" disabled class="option-btn w-full text-left rounded-xl border px-2.5 py-2 sm:p-2.5 flex items-start gap-2 cursor-default" style="${styleStr}">${badge}<div class="min-w-0 flex-1"><div class="flex items-start justify-between gap-2"><div class="option-text text-[11.5px] sm:text-[13px] leading-snug font-medium">${esc(opt)}</div>${inlineXpBadge}</div>${note}</div></button>`;
         }
-        return `<button type="button" data-option="${idx}" ${rec ? 'disabled' : ''} class="option-btn w-full text-left rounded-xl border px-2.5 py-2 sm:p-2.5 flex items-start gap-2 ${rec ? 'cursor-default' : 'cursor-pointer'}" style="${styleStr}">${badge}<div class="min-w-0 flex-1"><div class="flex items-start justify-between gap-2"><div class="text-[11.5px] sm:text-[13px] leading-snug font-medium">${esc(opt)}</div>${inlineXpBadge}</div>${note}</div></button>`;
+        const strikeIcon = struck
+          ? `<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg>`
+          : `<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>`;
+        return `<div class="flex items-stretch gap-1.5 min-w-0">
+          <button type="button" data-option="${idx}" data-struck="${struck ? 'true' : 'false'}" aria-disabled="${struck ? 'true' : 'false'}" class="option-btn ${struck ? 'is-struck' : ''} flex-1 min-w-0 text-left rounded-xl border px-2.5 py-2 sm:p-2.5 flex items-start gap-2 cursor-pointer" style="${styleStr}">${badge}<div class="min-w-0 flex-1"><div class="option-text text-[11.5px] sm:text-[13px] leading-snug font-medium">${esc(opt)}</div></div></button>
+          <button type="button" data-strike="${idx}" class="strike-btn ${struck ? 'is-active' : ''} shrink-0 w-7 sm:w-8 rounded-xl border border-[var(--border)] bg-[var(--content)] text-[var(--muted-foreground)] flex items-center justify-center cursor-pointer" aria-label="${struck ? 'Restore option' : 'Cross out option'}" title="${struck ? 'Restore eliminated choice' : 'Cross out choice (or long-press / right-click)'}">${strikeIcon}</button>
+        </div>`;
       }).join('');
 
       const savedCoreEntry = rec ? findInCustomCore(q) : null;
@@ -5468,7 +5528,43 @@ Return ONLY a JSON object with keys:
           </div>
         </article>`;
 
-      stage.querySelectorAll('[data-option]').forEach(btn => btn.addEventListener('click', () => handleAnswer(q, Number(btn.dataset.option))));
+      stage.querySelectorAll('[data-strike]').forEach(btn => btn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        const optIdx = Number(btn.dataset.strike);
+        toggleOptionStrike(q.id, q.options[optIdx]);
+        if (navigator.vibrate) try { navigator.vibrate(10); } catch {}
+        renderQuiz();
+      }));
+      stage.querySelectorAll('[data-option]').forEach(btn => {
+        const optIdx = Number(btn.dataset.option);
+        let lpTimer = null;
+        const cancelLP = () => { if (lpTimer) { clearTimeout(lpTimer); lpTimer = null; } };
+        btn.addEventListener('touchstart', () => {
+          if (rec) return;
+          cancelLP();
+          lpTimer = setTimeout(() => {
+            lpTimer = null;
+            suppressOptionClickUntil = Date.now() + 450;
+            toggleOptionStrike(q.id, q.options[optIdx]);
+            if (navigator.vibrate) try { navigator.vibrate(14); } catch {}
+            renderQuiz();
+          }, 420);
+        }, { passive: true });
+        btn.addEventListener('touchmove', cancelLP, { passive: true });
+        btn.addEventListener('touchend', cancelLP);
+        btn.addEventListener('touchcancel', cancelLP);
+        btn.addEventListener('contextmenu', (e) => {
+          if (rec) return;
+          e.preventDefault();
+          toggleOptionStrike(q.id, q.options[optIdx]);
+          renderQuiz();
+        });
+        btn.addEventListener('click', () => {
+          if (Date.now() < suppressOptionClickUntil) return;
+          if (btn.dataset.struck === 'true') return;
+          handleAnswer(q, optIdx);
+        });
+      });
       document.getElementById('btn-feedback-current').addEventListener('click', () => openFeedbackModal(q));
       document.getElementById('btn-flag-current').addEventListener('click', () => quickMarkForReview(q));
       document.getElementById('btn-discard-quick').addEventListener('click', () => quickDiscard(q));
@@ -5488,6 +5584,7 @@ Return ONLY a JSON object with keys:
       if (quizMode === 'session' && state.session?.items?.[state.session.index]?.answerRecord) return;
       if (quizMode === 'stream' && state.streamHistory[state.streamPos]?.meta?.answerRecord) return;
       if (quizMode === 'bank' && state.answers[q.id]) return;
+      clearStruckForQuestion(q.id);
       const correct = idx === q.answer;
       const subCategory = getSubCategory(q);
       const difficulty = q.difficulty || 'Intermediate';
