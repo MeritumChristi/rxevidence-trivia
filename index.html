@@ -367,12 +367,6 @@
                       style="background: color-mix(in srgb, var(--primary) 12%, transparent); border-color: color-mix(in srgb, var(--primary) 35%, transparent); color: var(--primary);">
                 End Session
               </button>
-              <button id="btn-session-home" type="button" class="px-2.5 py-1 rounded-lg border border-[var(--border)] bg-[var(--content)] text-xs font-medium cursor-pointer hover:border-[var(--primary)]">
-                Home
-              </button>
-              <button id="btn-session-restart" type="button" class="px-2.5 py-1 rounded-lg border border-[var(--border)] bg-[var(--card)] text-xs font-medium cursor-pointer hover:border-[var(--primary)]">
-                New 20
-              </button>
             </div>
           </div>
           <div class="w-full h-2 rounded-full overflow-hidden" style="background: var(--content);">
@@ -4803,9 +4797,6 @@ Return ONLY a JSON object with keys:
         return `<button type="button" data-option="${idx}" ${rec ? 'disabled' : ''} class="option-btn w-full text-left rounded-xl border p-2.5 sm:p-3 flex items-start gap-2.5 ${rec ? 'cursor-default' : 'cursor-pointer'}" style="${styleStr}">${badge}<div class="min-w-0 flex-1"><div class="flex items-start justify-between gap-2"><div class="text-xs sm:text-[13px] leading-snug font-medium">${esc(opt)}</div>${inlineXpBadge}</div>${note}</div></button>`;
       }).join('');
 
-      const pyramid = [{ t: 1, n: 'Guidelines' }, { t: 2, n: 'SR / MA' }, { t: 3, n: 'RCTs' }, { t: 4, n: 'Case Reports' }]
-        .map(s => `<span class="px-2 py-0.5 rounded border text-xs whitespace-nowrap" style="${s.t === q.evidenceTier ? 'background: var(--primary); color: var(--primary-foreground); border-color: var(--primary); font-weight: 600;' : 'background: var(--card); color: var(--muted-foreground); border-color: var(--border);'}">${s.t}. ${s.n}</span>`).join('<span class="text-[var(--muted-foreground)] text-xs">&gt;</span>');
-
       const debrief = rec ? `
         <div class="mt-4 pt-4 border-t border-[var(--card-border)] space-y-3 fade-in">
           <div class="rounded-xl border px-3.5 py-2.5" style="${rec.correct ? 'background: color-mix(in srgb, var(--success) 10%, transparent); border-color: color-mix(in srgb, var(--success) 35%, transparent);' : 'background: color-mix(in srgb, var(--error) 10%, transparent); border-color: color-mix(in srgb, var(--error) 35%, transparent);'}">
@@ -4822,7 +4813,6 @@ Return ONLY a JSON object with keys:
               <span class="font-semibold">Evidence Basis &amp; Source</span>
               <span class="text-[var(--muted-foreground)]">Baseline verified ${esc(q.verifiedDate)}</span>
             </div>
-            <div class="flex flex-wrap items-center gap-1">${pyramid}</div>
             <div><span class="font-medium">Primary Source:</span> <a href="${esc(q.sourceUrl)}" target="_blank" rel="noopener noreferrer" class="underline" style="color: var(--link);">${esc(q.citation)} ↗</a></div>
             <div class="text-[var(--muted-foreground)]"><span class="font-medium text-[var(--foreground)]">Note:</span> ${esc(q.auditNote)}</div>
           </div>
@@ -5369,8 +5359,6 @@ Return ONLY a JSON object with keys:
     });
     document.getElementById('btn-session-end').addEventListener('click', endActiveSession);
     document.getElementById('btn-stream-end').addEventListener('click', endActiveSession);
-    document.getElementById('btn-session-home').addEventListener('click', () => switchTab('home'));
-    document.getElementById('btn-session-restart').addEventListener('click', () => startTwentyQuestionSession(state.session?.filters));
     const applyFilterChange = () => {
       syncFilterControls();
       bankIndex = 0;
