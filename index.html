@@ -817,46 +817,6 @@
       <!-- ==================== EVIDENCE LIBRARY TAB ==================== -->
       <section id="tab-audit" class="hidden space-y-4 fade-in">
         <div class="bg-[var(--card)] white-gold-box rounded-xl p-4 space-y-3">
-          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-            <h2 class="text-sm font-semibold">Evidence Hierarchy Standard (Audited Dec 2026)</h2>
-            <span class="shrink-0 px-2.5 py-1 rounded-full text-xs font-medium border self-start"
-                  style="background: color-mix(in srgb, var(--success) 12%, transparent); color: var(--success); border-color: color-mix(in srgb, var(--success) 35%, transparent);">
-              <span id="lib-core-badge">110 Core + 22 Category Engines</span>
-            </span>
-          </div>
-          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2 text-xs">
-            <div class="p-2.5 rounded-lg border border-[var(--border)] bg-[var(--content)]">
-              <div class="font-semibold">1. Clinical Guidelines</div>
-            </div>
-            <div class="p-2.5 rounded-lg border border-[var(--border)] bg-[var(--content)]">
-              <div class="font-semibold">2. Systematic Reviews / MA</div>
-            </div>
-            <div class="p-2.5 rounded-lg border border-[var(--border)] bg-[var(--content)]">
-              <div class="font-semibold">3. Randomized Trials</div>
-            </div>
-            <div class="p-2.5 rounded-lg border border-[var(--border)] bg-[var(--content)]">
-              <div class="font-semibold">4. Case Reports</div>
-            </div>
-          </div>
-        </div>
-
-        <!-- Per-Specialty Quick-Reference Pearls -->
-        <div class="bg-[var(--card)] white-gold-box rounded-xl p-4 space-y-3">
-          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-            <div>
-              <h3 class="text-sm font-semibold">High-Yield Pearls by Specialty</h3>
-              <p class="text-xs text-[var(--muted-foreground)]">Quick-reference thresholds, washout windows, boxed warnings &amp; antidotes distilled from vetted Core facts</p>
-            </div>
-            <div class="flex items-center gap-1.5 shrink-0">
-              <button id="btn-pearls-expand" type="button" class="px-2.5 py-1 rounded-lg border border-[var(--border)] bg-[var(--content)] text-xs font-medium cursor-pointer hover:border-[var(--primary)]">Expand All</button>
-              <button id="btn-pearls-collapse" type="button" class="px-2.5 py-1 rounded-lg border border-[var(--border)] bg-[var(--content)] text-xs font-medium cursor-pointer hover:border-[var(--primary)]">Collapse All</button>
-            </div>
-          </div>
-          <input id="pearls-search" type="search" placeholder="Filter pearls by drug, threshold, washout, boxed warning, or specialty..." class="w-full rounded-lg border border-[var(--border)] bg-[var(--content)] text-[var(--foreground)] px-3 py-1.5 text-xs" />
-          <div id="pearls-accordion-list" class="grid grid-cols-1 md:grid-cols-2 gap-2.5"></div>
-        </div>
-
-        <div class="bg-[var(--card)] white-gold-box rounded-xl p-4 space-y-3">
           <h3 class="text-sm font-semibold">Live Evidence-Locked Generators (22 Engines)</h3>
           <div id="generator-audit-grid" class="grid grid-cols-1 md:grid-cols-2 gap-2.5 text-xs"></div>
         </div>
@@ -871,7 +831,7 @@
       <!-- ==================== ANALYTICS TAB ==================== -->
       <section id="tab-analytics" class="hidden space-y-4 fade-in">
         <!-- Advanced KPI Strip -->
-        <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
+        <div class="grid grid-cols-2 lg:grid-cols-4 gap-3">
           <div class="bg-[var(--card)] white-gold-box rounded-xl p-3.5">
             <div class="text-xs text-[var(--muted-foreground)]">Total Attempts</div>
             <div id="an-attempted" class="text-xl font-semibold tabular-nums mt-1">0</div>
@@ -889,20 +849,6 @@
             <div class="text-xs text-[var(--muted-foreground)]">Best Streak</div>
             <div id="an-best-streak" class="text-xl font-semibold tabular-nums mt-1">0</div>
           </div>
-          <div class="bg-[var(--card)] white-gold-box rounded-xl p-3.5">
-            <div class="text-xs text-[var(--muted-foreground)]">Core Seen / Gen</div>
-            <div id="an-core-seen" class="text-lg font-semibold tabular-nums mt-1">0/110 &middot; 0</div>
-          </div>
-          <div class="bg-[var(--card)] white-gold-box rounded-xl p-3.5">
-            <div class="text-xs text-[var(--muted-foreground)]">Eligible (≥30d)</div>
-            <div id="an-eligible" class="text-xl font-semibold tabular-nums mt-1" style="color: var(--chart-4);">0</div>
-          </div>
-        </div>
-
-        <!-- Format Breakdown Card -->
-        <div class="bg-[var(--card)] white-gold-box rounded-xl p-4 space-y-3">
-          <h3 class="text-sm font-semibold">By Question Format</h3>
-          <div id="an-format-bars" class="grid grid-cols-1 sm:grid-cols-3 gap-4"></div>
         </div>
 
         <!-- Specialty Levels (1-99) -->
@@ -911,7 +857,6 @@
           <div class="space-y-2">
             <div class="flex flex-wrap items-center justify-between gap-2">
               <h3 class="text-sm font-semibold">Specialty Levels &amp; XP Breakdown (1–99)</h3>
-              <span class="text-xs text-[var(--muted-foreground)]">Exponential scaling (doubles every 7 levels; Lv 92 = 50% of Lv 99 XP)</span>
             </div>
             <div id="an-specialty-levels" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5"></div>
           </div>
@@ -965,7 +910,6 @@
           <div class="sleek-surface white-gold-box p-4 sm:p-5 space-y-4 flex flex-col">
             <div class="border-b border-[var(--card-border)] pb-2.5">
               <h2 class="text-sm sm:text-base font-semibold tracking-tight">Appearance &amp; Display</h2>
-              <p class="text-xs text-[var(--muted-foreground)] mt-0.5">Theme, scale, animations, and on-screen feedback cues.</p>
             </div>
             <div class="grid grid-cols-2 gap-3 text-xs">
               <label class="block">
@@ -1021,7 +965,6 @@
           <div class="sleek-surface white-gold-box p-4 sm:p-5 space-y-4 flex flex-col">
             <div class="border-b border-[var(--card-border)] pb-2.5">
               <h2 class="text-sm sm:text-base font-semibold tracking-tight">Practice &amp; Study Flow</h2>
-              <p class="text-xs text-[var(--muted-foreground)] mt-0.5">Session pacing, spaced recycling, audio, and mobile haptics.</p>
             </div>
             <div class="grid grid-cols-3 gap-2 text-xs">
               <label class="block">
@@ -1056,20 +999,6 @@
               </label>
             </div>
             <div class="divide-y divide-[var(--card-border)] text-xs flex-1">
-              <div class="flex items-center justify-between gap-3 py-2">
-                <div>
-                  <div class="font-medium">Soft Cooldown Fallback</div>
-                  <div class="text-[var(--muted-foreground)]">Recycle oldest-first when fresh items run out</div>
-                </div>
-                <label class="toggle-switch" aria-label="Soft cooldown fallback"><input id="set-soft-fallback" type="checkbox" checked /><span class="toggle-track"></span><span class="toggle-thumb"></span></label>
-              </div>
-              <div class="flex items-center justify-between gap-3 py-2">
-                <div>
-                  <div class="font-medium">Keyboard Shortcuts</div>
-                  <div class="text-[var(--muted-foreground)]">A–D, 1–4, arrows, Enter &amp; R</div>
-                </div>
-                <label class="toggle-switch" aria-label="Keyboard shortcuts"><input id="set-kbd" type="checkbox" checked /><span class="toggle-track"></span><span class="toggle-thumb"></span></label>
-              </div>
               <div class="flex items-center justify-between gap-3 py-2">
                 <div>
                   <div class="font-medium">Auto-Advance on Correct</div>
@@ -1243,10 +1172,6 @@
                 </div>
               </div>
 
-              <p class="text-[11px] text-[var(--muted-foreground)] leading-snug">
-                Live AI questions pass automated client-side gating (4 options, zero T/F, no blocked topics, balanced lengths, Hem/Onc <code class="text-[10.5px]">-mab/-nib</code> mechanisms, no giveaways) with background prefetching when ≤ 5 fresh items remain.
-              </p>
-
               <div class="pt-2 border-t border-[var(--card-border)] space-y-2">
                 <div class="flex items-center justify-between gap-2">
                   <span class="text-xs font-semibold">Recent Engine &amp; Gate Log</span>
@@ -1279,31 +1204,17 @@
           </div>
         </div>
 
-        <!-- Box 5: Feedback & Project -->
+        <!-- Box 5: Feedback -->
         <div id="settings-feedback-card" class="sleek-surface white-gold-box p-4 sm:p-5 space-y-3">
-          <div class="flex flex-wrap items-start justify-between gap-2">
-            <div>
-              <h3 class="text-sm sm:text-base font-semibold tracking-tight">Feedback &amp; Project</h3>
-              <p class="text-xs text-[var(--muted-foreground)] mt-0.5">Report clinical inaccuracies, bugs, or feature ideas on GitHub.</p>
-            </div>
-            <span id="github-link-status" class="px-2.5 py-0.5 rounded-full border text-xs font-medium"
-                  style="background: color-mix(in srgb, var(--success) 12%, transparent); border-color: color-mix(in srgb, var(--success) 35%, transparent); color: var(--success);">
-              MeritumChristi/rxevidence-trivia
-            </span>
+          <div>
+            <h3 class="text-sm sm:text-base font-semibold tracking-tight">Feedback</h3>
+            <p class="text-xs text-[var(--muted-foreground)] mt-0.5">Report inaccuracies, bugs, or feature ideas on GitHub.</p>
           </div>
           <div class="flex flex-wrap items-center gap-2 text-xs">
             <a id="link-github-issues" href="https://github.com/MeritumChristi/rxevidence-trivia/issues" target="_blank" rel="noopener noreferrer"
                class="btn-purple-ui inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl font-semibold">
               <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2C6.477 2 2 6.484 2 12.017c0 4.425 2.865 8.18 6.839 9.504.5.092.682-.217.682-.483 0-.237-.008-.868-.013-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.53 1.032 1.53 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.029-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0 1 12 6.844a9.59 9.59 0 0 1 2.504.337c1.909-1.296 2.747-1.027 2.747-1.027.546 1.379.202 2.398.1 2.651.64.7 1.028 1.595 1.028 2.688 0 3.848-2.339 4.695-4.566 4.943.359.309.678.92.678 1.855 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.02 10.02 0 0 0 22 12.017C22 6.484 17.522 2 12 2Z"/></svg>
               <span>Feedback &amp; Issues ↗</span>
-            </a>
-            <a id="link-github-pages" href="https://meritumchristi.github.io/rxevidence-trivia/" target="_blank" rel="noopener noreferrer"
-               class="btn-purple-ui inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl font-medium">
-              <span>Live GitHub Page ↗</span>
-            </a>
-            <a href="https://github.com/MeritumChristi/rxevidence-trivia" target="_blank" rel="noopener noreferrer"
-               class="btn-purple-ui inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl font-medium">
-              <span>Repository ↗</span>
             </a>
           </div>
         </div>
@@ -5191,8 +5102,6 @@ Return ONLY a JSON object with keys:
       if (mct) mct.textContent = String(CORE_QUESTIONS.length);
       const fm = document.getElementById('filter-mode');
       if (fm && fm.options && fm.options[2]) fm.options[2].textContent = `Browse Core Bank (${CORE_QUESTIONS.length})`;
-      const lcb = document.getElementById('lib-core-badge');
-      if (lcb) lcb.textContent = `${CORE_QUESTIONS.length} Core + ${GENERATORS.length} Category Engines`;
       document.getElementById('meta-gen-count').textContent = String(state.generatedCount);
       document.getElementById('meta-eligible-count').textContent = String(eligibleCount);
       document.getElementById('meta-recycled-count').textContent = String(state.recycledCount);
@@ -6338,72 +6247,8 @@ Return ONLY a JSON object with keys:
       return { label: 'First-Line / Pearl', color: 'var(--success)' };
     }
 
-    function renderPearlsSheet() {
-      const container = document.getElementById('pearls-accordion-list');
-      if (!container) return;
-      const searchEl = document.getElementById('pearls-search');
-      const qtxt = (searchEl ? searchEl.value : '').trim().toLowerCase();
-      const specs = getAllSpecialties();
-
-      const blocks = specs.map(dom => {
-        const meta = getSpecialtyMeta(dom);
-        const coreItems = CORE_QUESTIONS.filter(q => q.domain === dom && !isBlockedTopic(q));
-        const filteredItems = coreItems.filter(q => {
-          if (!qtxt) return true;
-          const hay = `${dom} ${q.id} ${getSubCategory(q)} ${q.rationale || ''} ${q.options?.[q.answer] || ''} ${q.citation || ''}`.toLowerCase();
-          return hay.includes(qtxt);
-        });
-        if (qtxt && filteredItems.length === 0) return '';
-        const list = qtxt ? filteredItems : coreItems;
-        const pearlsHtml = list.map(q => {
-          const tag = classifyPearlTag(q);
-          const sub = getSubCategory(q);
-          const pearlText = expandClinicalShorthand(stripFeedbackPrefix(q.rationale || q.options?.[q.answer] || ''));
-          return `<li class="rounded-lg border border-[var(--border)] bg-[var(--card)] p-2.5 space-y-1.5 text-xs">
-            <div class="flex flex-wrap items-center justify-between gap-1.5">
-              <div class="flex flex-wrap items-center gap-1.5 min-w-0">
-                <span class="font-semibold text-[var(--foreground)] leading-tight">${esc(sub)}</span>
-                <span class="px-1.5 py-0.5 rounded-full border text-[10px] font-medium whitespace-nowrap" style="background: color-mix(in srgb, ${tag.color} 12%, transparent); border-color: color-mix(in srgb, ${tag.color} 34%, transparent); color: ${tag.color};">${esc(tag.label)}</span>
-              </div>
-              <button type="button" data-pearl-open="${esc(q.id)}" class="shrink-0 px-2 py-0.5 rounded border border-[var(--border)] bg-[var(--content)] text-[10.5px] font-medium cursor-pointer hover:border-[var(--primary)]">Practice</button>
-            </div>
-            <p class="text-[var(--muted-foreground)] leading-snug">${esc(pearlText)}</p>
-            <div class="text-[10.5px] truncate"><a href="${esc(q.sourceUrl)}" target="_blank" rel="noopener noreferrer" class="underline" style="color: var(--link);">${esc(q.citation)} ↗</a></div>
-          </li>`;
-        }).join('');
-
-        return `<details class="pearl-acc rounded-xl white-gold-box bg-[var(--content)] overflow-hidden" ${qtxt ? 'open' : ''}>
-          <summary class="px-3 py-2.5 flex items-center justify-between gap-2 cursor-pointer select-none hover:bg-[var(--card)] transition-colors">
-            <div class="flex items-center gap-2 min-w-0">
-              ${specialtyIconHtml(dom, 30, 17)}
-              <span class="skill-font text-[13.5px] leading-tight text-[var(--foreground)] break-words">${esc(dom).replace(/\//g, '/<wbr>')}</span>
-            </div>
-            <div class="flex items-center gap-1.5 shrink-0">
-              <span class="px-1.5 py-0.5 rounded-full border text-[10.5px] font-semibold tabular-nums" style="background: color-mix(in srgb, ${(SPECIALTY_META[dom]?.color || 'var(--chart-2)')} 14%, transparent); border-color: color-mix(in srgb, ${(SPECIALTY_META[dom]?.color || 'var(--chart-2)')} 40%, transparent); color: ${(SPECIALTY_META[dom]?.color || 'var(--chart-2)')};">${list.length} pearl${list.length === 1 ? '' : 's'}</span>
-              <svg class="pearl-chev text-[var(--muted-foreground)]" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg>
-            </div>
-          </summary>
-          <ul class="p-2.5 pt-1 space-y-2 border-t border-[var(--card-border)] list-none m-0">${pearlsHtml}</ul>
-        </details>`;
-      }).filter(Boolean).join('');
-
-      container.innerHTML = blocks || `<div class="md:col-span-2 rounded-xl border border-[var(--border)] bg-[var(--content)] p-5 text-center text-xs text-[var(--muted-foreground)]">No specialty pearls match "${esc(qtxt)}".</div>`;
-
-      container.querySelectorAll('[data-pearl-open]').forEach(btn => btn.addEventListener('click', () => {
-        quizMode = 'bank';
-        document.getElementById('filter-mode').value = 'bank';
-        filters = { setting: 'All', domain: 'All' };
-        syncFilterControls();
-        const activeBank = getOrderedActiveCoreBank();
-        const idx = activeBank.findIndex(x => x.id === btn.dataset.pearlOpen);
-        bankIndex = Math.max(0, idx);
-        switchTab('quiz');
-      }));
-    }
-
     // Library
     function renderAudit() {
-      renderPearlsSheet();
       document.getElementById('generator-audit-grid').innerHTML = GENERATORS.map(g => `
         <div class="p-3 rounded-xl white-gold-box bg-[var(--content)] space-y-1.5">
           <div class="flex flex-wrap items-center justify-between gap-1.5">
@@ -6562,27 +6407,11 @@ Return ONLY a JSON object with keys:
       const avgSec = timed.length ? timed.reduce((s, v) => s + v.durationSec, 0) / timed.length : null;
       const now = Date.now();
 
-      const itemEntries = Object.entries(state.itemStats);
-      const eligibleCount = itemEntries.filter(([id, st]) => isEligibleForRecycle(st, now) && !isExcludedFromRotation(id)).length;
-      const coreSeen = CORE_QUESTIONS.filter(q => state.itemStats[q.id]).length;
-
       document.getElementById('an-attempted').textContent = String(total);
       document.getElementById('an-accuracy').textContent = total ? `${Math.round((cor / total) * 100)}%` : '—';
       document.getElementById('an-ci').textContent = ci ? `95% CI: ${ci.lo}–${ci.hi}% (${cor}/${total})` : 'No attempts yet';
       document.getElementById('an-avg-time').textContent = fmtDuration(avgSec);
       document.getElementById('an-best-streak').textContent = String(state.bestStreak);
-      document.getElementById('an-core-seen').textContent = `${coreSeen}/${CORE_QUESTIONS.length} · ${state.generatedCount}`;
-      document.getElementById('an-eligible').textContent = String(eligibleCount);
-
-
-
-      document.getElementById('an-format-bars').innerHTML = [
-        { k: 'case', l: 'Case-Based MCQ', c: 'var(--primary)' },
-        { k: 'mcq', l: 'Direct Clinical MCQ', c: 'var(--chart-6)' }
-      ].map(f => {
-        const a = attempts.filter(v => v.format === f.k), c = a.filter(v => v.correct).length, p = a.length ? Math.round((c / a.length) * 100) : 0;
-        return bar(f.l, a.length ? `${c}/${a.length} (${p}%)` : '0', p, f.c);
-      }).join('');
 
       // Specialty Levels (1-99)
       const prog = getSpecialtyProgression(attempts);
@@ -6785,12 +6614,6 @@ Return ONLY a JSON object with keys:
     });
     document.getElementById('btn-clear-flags').addEventListener('click', () => { state.flags = {}; saveState(); updateHeaderMetrics(); renderReviewQueue(); showToast('Cleared review queue'); });
     document.getElementById('audit-search').addEventListener('input', renderAudit);
-    const pSearch = document.getElementById('pearls-search');
-    if (pSearch) pSearch.addEventListener('input', renderPearlsSheet);
-    const pExp = document.getElementById('btn-pearls-expand');
-    if (pExp) pExp.addEventListener('click', () => { document.querySelectorAll('#pearls-accordion-list details.pearl-acc').forEach(d => { d.open = true; }); });
-    const pCol = document.getElementById('btn-pearls-collapse');
-    if (pCol) pCol.addEventListener('click', () => { document.querySelectorAll('#pearls-accordion-list details.pearl-acc').forEach(d => { d.open = false; }); });
     document.getElementById('an-sub-sort').addEventListener('change', renderAnalytics);
     document.getElementById('btn-export-stats-csv').addEventListener('click', () => {
       const c = v => `"${String(v ?? '').replace(/"/g, '""')}"`;
@@ -6931,8 +6754,6 @@ Return ONLY a JSON object with keys:
       document.getElementById('set-session-len').value = String(getEffectiveSessionLength());
       document.getElementById('set-cooldown-days').value = String(settings.cooldownDays || 30);
       document.getElementById('set-recycle-rate').value = String(settings.defaultRecycleRate);
-      document.getElementById('set-soft-fallback').checked = Boolean(settings.softCooldownFallback);
-      document.getElementById('set-kbd').checked = Boolean(settings.keyboardShortcuts);
       document.getElementById('set-auto-advance').checked = Boolean(settings.autoAdvanceOnCorrect);
       document.getElementById('set-sound').checked = Boolean(settings.soundEffects);
       const hapEl = document.getElementById('set-haptics');
@@ -7053,8 +6874,6 @@ Return ONLY a JSON object with keys:
       document.getElementById('set-session-len').addEventListener('change', e => sync(() => { settings.sessionLength = Number(e.target.value) || 20; }));
       document.getElementById('set-cooldown-days').addEventListener('change', e => sync(() => { settings.cooldownDays = Number(e.target.value) || 30; }));
       document.getElementById('set-recycle-rate').addEventListener('change', e => sync(() => { settings.defaultRecycleRate = Number(e.target.value); }));
-      document.getElementById('set-soft-fallback').addEventListener('change', e => sync(() => { settings.softCooldownFallback = e.target.checked; }));
-      document.getElementById('set-kbd').addEventListener('change', e => sync(() => { settings.keyboardShortcuts = e.target.checked; }));
       document.getElementById('set-auto-advance').addEventListener('change', e => sync(() => { settings.autoAdvanceOnCorrect = e.target.checked; }));
       document.getElementById('set-sound').addEventListener('change', e => sync(() => { settings.soundEffects = e.target.checked; if (settings.soundEffects) playChime('correct'); }));
       const hapToggle = document.getElementById('set-haptics');

@@ -212,7 +212,6 @@ vm.runInContext(
     generateWithFailover,
     maybePrefetchAiQueue,
     dequeueAiQuestion,
-    renderPearlsSheet,
     shuffleQuestionOptions,
     shuffleCoreBankOrder,
     getBankOrder: () => bankOrder,
@@ -367,12 +366,6 @@ const runAsyncTests = async () => {
   const dequeued = QA.dequeueAiQuestion({ setting: 'All', domain: 'All' });
   assert(dequeued && dequeued.qualityGatePassed, 'Expected dequeueAiQuestion to return pre-vetted AI question');
 
-  // 8C. Pearls sheet test (all 22 specialties rendered)
-  QA.renderPearlsSheet();
-  const pearlsHtml = elCache['pearls-accordion-list'].innerHTML;
-  const detailsCount = (pearlsHtml.match(/<details /g) || []).length;
-  assert(detailsCount === 22, `Expected 22 collapsible specialty pearl sheets, got ${detailsCount}`);
-
   // 8D. Strike-through & Haptics quick check
   QA.toggleOptionStrike('Q-TEST', 'Option A');
   assert(QA.isOptionStruck('Q-TEST', 'Option A'), 'Strike-through toggle failed');
@@ -383,7 +376,7 @@ const runAsyncTests = async () => {
   QA.triggerHaptic('incorrect');
   assert(JSON.stringify(pulses) === JSON.stringify([15, [15, 45, 15]]), 'Haptic pulses mismatch');
 
-  console.log('  [PASS 8/8] Runtime VM tests: AI Quality Gate, Auto-Retry/Failover, Prefetch Queue, 22-Specialty Pearls, Strike-Through & Haptics ALL PASSED');
+  console.log('  [PASS 8/8] Runtime VM tests: AI Quality Gate, Auto-Retry/Failover, Prefetch Queue, Strike-Through & Haptics ALL PASSED');
   console.log('\nALL 8 QA CHECKS PASSED.');
 };
 
