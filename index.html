@@ -652,7 +652,7 @@
             <div class="flex flex-col md:flex-row md:items-end justify-between gap-5">
               <div class="space-y-3 max-w-2xl">
                 <h2 class="home-display text-3xl sm:text-5xl font-bold leading-[1.08]">
-                  Pharmacotherapy.<br />
+                  Master Pharmacotherapy.<br />
                   For Pharmacists.<br />
                   By Pharmacists.<br />
                   <span id="home-hero-count" class="home-accent">20 questions at a time.</span>
@@ -667,9 +667,6 @@
                   <button id="btn-resume-session" type="button" class="cta-ghost hidden px-3.5 py-2 rounded-xl border border-[var(--border)] text-xs font-medium cursor-pointer">
                     Resume Session
                   </button>
-                  <button id="btn-open-stream" type="button" class="cta-ghost px-3.5 py-2 rounded-xl border border-[var(--border)] text-xs font-medium cursor-pointer text-[var(--muted-foreground)] hover:text-[var(--foreground)]">
-                    Continuous Stream
-                  </button>
                 </div>
               </div>
             </div>
@@ -681,11 +678,7 @@
           <div id="home-cum-level-panel"></div>
           <div class="space-y-3">
             <div class="flex flex-wrap items-center justify-between gap-2">
-              <div class="flex items-center gap-2">
-                <h3 class="text-sm sm:text-base font-semibold tracking-tight">Specialties</h3>
-                <span id="home-spec-count-pill" class="px-2.5 py-0.5 rounded-full border text-xs font-semibold tabular-nums" style="background: color-mix(in srgb, var(--chart-4) 14%, transparent); border-color: color-mix(in srgb, var(--chart-4) 42%, transparent); color: var(--chart-4);">22 areas</span>
-              </div>
-              <span class="text-xs text-[var(--muted-foreground)]">Tap any specialty to start</span>
+              <span class="text-xs font-medium text-[var(--muted-foreground)]">Tap any specialty to do a focused session</span>
             </div>
             <div id="home-specialty-grid" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-2.5 sm:gap-3 items-stretch"></div>
           </div>
@@ -1353,6 +1346,32 @@
            class="cta-primary inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg text-xs font-semibold cursor-pointer">
           <span>Discard &amp; Post on GitHub ↗</span>
         </a>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== RESET PROGRESS & XP CONFIRMATION MODAL ==================== -->
+  <div id="reset-confirm-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-3 sm:p-4" role="dialog" aria-modal="true" aria-labelledby="reset-modal-title" style="background: rgba(0,0,0,0.58);">
+    <div class="bg-[var(--card)] white-gold-box rounded-xl w-full max-w-md p-4 sm:p-5 space-y-3.5 fade-in">
+      <div class="flex items-start justify-between gap-3">
+        <div>
+          <h2 id="reset-modal-title" class="text-sm sm:text-base font-semibold">Reset Progress &amp; XP?</h2>
+          <p class="text-xs text-[var(--muted-foreground)] mt-0.5">This action cannot be undone.</p>
+        </div>
+        <button id="reset-confirm-close" type="button" aria-label="Close confirmation" class="p-1.5 rounded-lg border border-[var(--border)] bg-[var(--content)] text-[var(--muted-foreground)] cursor-pointer hover:text-[var(--foreground)]">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+      </div>
+      <p class="text-xs leading-relaxed text-[var(--foreground)]">
+        Are you sure you want to reset all quiz progress, attempt history, streaks, and specialty/cumulative XP? Your flagged items, saved Core questions, and settings will be preserved.
+      </p>
+      <div class="flex flex-wrap items-center justify-end gap-2 pt-2 border-t border-[var(--card-border)]">
+        <button id="reset-confirm-cancel" type="button" class="px-3 py-1.5 rounded-lg text-xs font-medium cursor-pointer">
+          Cancel
+        </button>
+        <button id="reset-confirm-yes" type="button" class="px-3.5 py-1.5 rounded-lg text-xs font-semibold cursor-pointer">
+          Reset Progress &amp; XP
+        </button>
       </div>
     </div>
   </div>
@@ -3790,10 +3809,10 @@
       softCooldownFallback: true,
       keyboardShortcuts: true,
       autoAdvanceOnCorrect: false,
-      autoKeepLiveToCore: false,
+      autoKeepLiveToCore: true,
       soundEffects: false,
       hapticFeedback: true,
-      confirmBeforeDiscard: false
+      confirmBeforeDiscard: true
     };
 
     let sessionMemoryKeys = { primary: '', backup: '' };
@@ -5158,10 +5177,6 @@ Return ONLY a JSON object with keys:
     function renderHome() {
       updateHeaderMetrics();
       const attempts = getAttemptsArray();
-      const specTotal = getAllSpecialties().length;
-      const sp = document.getElementById('home-spec-count-pill');
-      if (sp) sp.textContent = `${specTotal} areas`;
-
       const prog = getSpecialtyProgression(attempts);
       document.getElementById('home-cum-level-panel').innerHTML = renderCumulativeLevelPanel(prog);
       const grid = document.getElementById('home-specialty-grid');
@@ -6545,19 +6560,6 @@ Return ONLY a JSON object with keys:
     document.querySelectorAll('.nav-tab').forEach(b => b.addEventListener('click', () => switchTab(b.dataset.tab)));
     document.getElementById('btn-start-session').addEventListener('click', () => startTwentyQuestionSession());
     document.getElementById('btn-resume-session').addEventListener('click', resumeSession);
-    document.getElementById('btn-open-stream').addEventListener('click', () => {
-      filters = {
-        setting: 'All',
-        domain: 'All'
-      };
-      syncFilterControls();
-      quizMode = 'stream';
-      state.streamSession = createStreamSession(filters);
-      document.getElementById('filter-mode').value = 'stream';
-      pushNextStreamCard();
-      saveState();
-      switchTab('quiz');
-    });
     document.getElementById('btn-session-end').addEventListener('click', endActiveSession);
     document.getElementById('btn-stream-end').addEventListener('click', endActiveSession);
     const applyFilterChange = () => {
@@ -6638,7 +6640,42 @@ Return ONLY a JSON object with keys:
       downloadFile('rxevidence_subcategory_stats.csv', ['SubCategory,Domain,Attempts,Correct,AccuracyPct,AvgTimeSec', ...rows].join('\n'), 'text/csv');
       showToast('Exported sub-category stats CSV');
     });
-    document.getElementById('btn-reset-progress').addEventListener('click', () => { const keptFlags = state.flags; const keptCore = state.customCore || []; state = structuredClone(DEFAULT_STATE); state.flags = keptFlags; state.customCore = keptCore; syncCustomCoreIntoBank(); shuffleCoreBankOrder(true); saveState(); updateHeaderMetrics(); renderAnalytics(); showToast('Progress reset (flags & saved Core items kept)'); });
+    let resetConfirmSource = 'analytics';
+    function openResetConfirmModal(source = 'analytics') {
+      resetConfirmSource = source;
+      const m = document.getElementById('reset-confirm-modal');
+      if (!m) return;
+      m.classList.remove('hidden');
+      m.classList.add('flex');
+    }
+    function closeResetConfirmModal() {
+      const m = document.getElementById('reset-confirm-modal');
+      if (!m) return;
+      m.classList.add('hidden');
+      m.classList.remove('flex');
+    }
+    document.getElementById('reset-confirm-close').addEventListener('click', closeResetConfirmModal);
+    document.getElementById('reset-confirm-cancel').addEventListener('click', closeResetConfirmModal);
+    document.getElementById('reset-confirm-modal').addEventListener('click', (e) => {
+      if (e.target.id === 'reset-confirm-modal') closeResetConfirmModal();
+    });
+    document.getElementById('reset-confirm-yes').addEventListener('click', () => {
+      const keptFlags = state.flags;
+      const keptCore = state.customCore || [];
+      state = structuredClone(DEFAULT_STATE);
+      state.flags = keptFlags;
+      state.customCore = keptCore;
+      syncCustomCoreIntoBank();
+      shuffleCoreBankOrder(true);
+      saveState();
+      updateHeaderMetrics();
+      if (resetConfirmSource === 'settings') renderSettings();
+      else renderAnalytics();
+      renderHome();
+      closeResetConfirmModal();
+      showToast('Progress & XP reset (flags, saved Core & settings kept)');
+    });
+    document.getElementById('btn-reset-progress').addEventListener('click', () => openResetConfirmModal('analytics'));
 
     document.getElementById('flag-modal-close').addEventListener('click', closeFlagModal);
     document.getElementById('flag-cancel-btn').addEventListener('click', closeFlagModal);
@@ -6930,13 +6967,7 @@ Return ONLY a JSON object with keys:
         saveSettings(); applySettingsToUI(); renderSettings();
         showToast('Settings reset to Free Local defaults');
       });
-      document.getElementById('btn-set-reset-progress').addEventListener('click', () => {
-        if (typeof confirm === 'function' && !confirm('Reset all quiz progress, attempts, streak, and XP? Your flags, saved Core questions, and settings will be kept.')) return;
-        const keptFlags = state.flags; const keptCore = state.customCore || []; state = structuredClone(DEFAULT_STATE); state.flags = keptFlags; state.customCore = keptCore;
-        syncCustomCoreIntoBank(); shuffleCoreBankOrder(true);
-        saveState(); updateHeaderMetrics(); renderSettings();
-        showToast('Progress & XP reset (flags, saved Core & settings kept)');
-      });
+      document.getElementById('btn-set-reset-progress').addEventListener('click', () => openResetConfirmModal('settings'));
     }
 
     bindSettingsEvents();
