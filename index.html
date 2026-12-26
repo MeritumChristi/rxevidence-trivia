@@ -35,14 +35,43 @@
       font-family: var(--font-georgia);
       font-variant-numeric: lining-nums;
       letter-spacing: 0;
-      background-color: var(--background);
+      background-color: #160a2c;
       background-image:
-        radial-gradient(circle at 12% 4%, color-mix(in srgb, var(--primary) 10%, transparent), transparent 36%),
-        radial-gradient(circle at 90% 10%, color-mix(in srgb, var(--chart-4) 10%, transparent), transparent 34%),
-        radial-gradient(circle at 50% 96%, color-mix(in srgb, var(--chart-2) 7%, transparent), transparent 40%),
-        radial-gradient(color-mix(in srgb, var(--foreground) 5.5%, transparent) 1px, transparent 1px);
-      background-size: auto, auto, auto, 26px 26px;
+        radial-gradient(color-mix(in srgb, var(--foreground) 5.5%, transparent) 1px, transparent 1px),
+        linear-gradient(130deg, #120824, #25114a, #3b1766, #2c1350, #190b33);
+      background-size: 26px 26px, 320% 320%;
       background-attachment: fixed;
+      animation: purpleShiftDark 18s ease-in-out infinite;
+    }
+    html[data-theme="dark"] body {
+      background-color: #160a2c;
+      background-image:
+        radial-gradient(color-mix(in srgb, var(--foreground) 5.5%, transparent) 1px, transparent 1px),
+        linear-gradient(130deg, #120824, #25114a, #3b1766, #2c1350, #190b33);
+      background-size: 26px 26px, 320% 320%;
+      animation: purpleShiftDark 18s ease-in-out infinite;
+    }
+    html[data-theme="light"] body {
+      background-color: #efe6ff;
+      background-image:
+        radial-gradient(color-mix(in srgb, var(--foreground) 5%, transparent) 1px, transparent 1px),
+        linear-gradient(130deg, #f5efff, #e6d4ff, #f3e0ff, #dfd5ff, #ede4ff);
+      background-size: 26px 26px, 320% 320%;
+      animation: purpleShiftLight 18s ease-in-out infinite;
+    }
+    @keyframes purpleShiftDark {
+      0%   { background-color: #120824; background-position: 0 0, 0% 50%; }
+      25%  { background-color: #210e42; background-position: 0 0, 50% 0%; }
+      50%  { background-color: #321559; background-position: 0 0, 100% 50%; }
+      75%  { background-color: #261146; background-position: 0 0, 50% 100%; }
+      100% { background-color: #120824; background-position: 0 0, 0% 50%; }
+    }
+    @keyframes purpleShiftLight {
+      0%   { background-color: #f3ecff; background-position: 0 0, 0% 50%; }
+      25%  { background-color: #e6d4ff; background-position: 0 0, 50% 0%; }
+      50%  { background-color: #f2dcff; background-position: 0 0, 100% 50%; }
+      75%  { background-color: #e2d8ff; background-position: 0 0, 50% 100%; }
+      100% { background-color: #f3ecff; background-position: 0 0, 0% 50%; }
     }
     .bottom-dock {
       position: fixed;
