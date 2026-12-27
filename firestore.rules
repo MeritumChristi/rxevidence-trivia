@@ -1,11 +1,54 @@
 rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
-    // Each authenticated user can read and write ONLY their own sync profile.
+    function isOwner(userId) {
+      return request.auth != null && request.auth.uid == userId;
+    }
+
+    function isNonNegInt(v) {
+      return v is int && v >= 0;
+    }
+
+    function isValidSyncProfile(data) {
+      return data.keys().hasOnly([
+          'schemaVersion',
+          'updatedAt',
+          'answers',
+          'attemptLog',
+          'itemStats',
+          'flags',
+          'customCore',
+          'streak',
+          'bestStreak',
+          'generatedCount',
+          'recycledCount',
+          'genSeq',
+          'settings'
+        ])
+        && data.schemaVersion is int && data.schemaVersion == 1
+        && data.updatedAt is int && data.updatedAt > 0
+        && data.answers is map && data.answers.size() <= 3000
+        && data.attemptLog is list && data.attemptLog.size() <= 500
+        && data.itemStats is map && data.itemStats.size() <= 3000
+        && data.flags is map && data.flags.size() <= 1000
+        && data.customCore is list && data.customCore.size() <= 1000
+        && isNonNegInt(data.streak)
+        && isNonNegInt(data.bestStreak)
+        && isNonNegInt(data.generatedCount)
+        && isNonNegInt(data.recycledCount)
+        && isNonNegInt(data.genSeq)
+        && data.settings is map && data.settings.size() <= 40
+        && (!('aiApiKey' in data.settings) || data.settings.aiApiKey == '')
+        && (!('backupApiKey' in data.settings) || data.settings.backupApiKey == '');
+    }
+
+    // Each authenticated user can read, create, update, or delete ONLY their own sync profile.
     match /users/{userId}/sync/{docId} {
-      allow read, write: if request.auth != null
-        && request.auth.uid == userId
-        && docId == 'profile';
+      allow read: if isOwner(userId) && docId == 'profile';
+      allow create, update: if isOwner(userId)
+        && docId == 'profile'
+        && isValidSyncProfile(request.resource.data);
+      allow delete: if isOwner(userId) && docId == 'profile';
     }
 
     // Deny all other paths by default.
