@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <meta name="theme-color" content="#2a1045" />
+  <meta name="theme-color" content="#000000" />
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
@@ -62,69 +62,17 @@
       position: relative;
       isolation: isolate;
       overflow-x: hidden;
-      background-color: #15092b;
+      background-color: #000000;
     }
     html[data-theme="dark"] body {
-      background-color: #15092b;
+      background-color: #000000;
     }
     html[data-theme="light"] body {
-      background-color: #efe4ff;
-    }
-    body::before,
-    body::after {
-      content: '';
-      position: fixed;
-      pointer-events: none;
-      backface-visibility: hidden;
-      -webkit-backface-visibility: hidden;
-    }
-    body::before {
-      inset: -25%;
-      z-index: -3;
-      background-image: linear-gradient(135deg, #120824 0%, #241047 32%, #3a1765 62%, #1d0c3a 100%);
-      will-change: transform;
-      animation: purpleDrift 20s ease-in-out infinite alternate;
-    }
-    body::after {
-      inset: 0;
-      z-index: -2;
-      background-image:
-        radial-gradient(ellipse 80% 70% at 15% 20%, #4b1d7f 0%, transparent 65%),
-        radial-gradient(ellipse 75% 65% at 85% 80%, #2e1065 0%, transparent 65%),
-        radial-gradient(ellipse 60% 55% at 55% 45%, #3b0f5e 0%, transparent 70%);
-      will-change: opacity;
-      animation: purplePulse 14s ease-in-out infinite alternate;
-    }
-    html[data-theme="light"] body::before {
-      background-image: linear-gradient(135deg, #f5efff 0%, #e7d5ff 35%, #f3ddff 65%, #e3d7ff 100%);
-    }
-    html[data-theme="light"] body::after {
-      background-image:
-        radial-gradient(ellipse 80% 70% at 15% 20%, #dcc0ff 0%, transparent 65%),
-        radial-gradient(ellipse 75% 65% at 85% 80%, #e8ceff 0%, transparent 65%),
-        radial-gradient(ellipse 60% 55% at 55% 45%, #d6ccff 0%, transparent 70%);
-    }
-    .bg-dots {
-      position: fixed;
-      inset: 0;
-      z-index: -1;
-      pointer-events: none;
-      background-image: radial-gradient(color-mix(in srgb, var(--foreground) 5.5%, transparent) 1px, transparent 1px);
-      background-size: 26px 26px;
+      background-color: #f3f6fc;
     }
     #app {
       position: relative;
       z-index: 1;
-    }
-    @keyframes purpleDrift {
-      0%   { transform: translate3d(-4%, -3%, 0) scale(1.04); }
-      50%  { transform: translate3d(4%, 2%, 0) scale(1.08); }
-      100% { transform: translate3d(-2%, 4%, 0) scale(1.05); }
-    }
-    @keyframes purplePulse {
-      0%   { opacity: 0.12; }
-      50%  { opacity: 0.85; }
-      100% { opacity: 0.28; }
     }
     .bottom-dock {
       position: fixed;
@@ -220,7 +168,7 @@
     }
     html[data-theme="dark"] {
       color-scheme: dark;
-      --background: #070c17;
+      --background: #000000;
       --card: #0f172a;
       --content: #0b1222;
       --border: #233047;
@@ -648,7 +596,6 @@
   </style>
 </head>
 <body class="text-[var(--foreground)] antialiased m-0 min-h-screen">
-  <div class="bg-dots" aria-hidden="true"></div>
   <div id="app" class="max-w-5xl mx-auto px-2 sm:px-6 pb-24 space-y-2.5 sm:space-y-4">
 
     <!-- MAIN CONTENT -->
@@ -746,10 +693,10 @@
             <label class="block text-xs">
               <span class="text-[var(--muted-foreground)] block mb-1">Recycle Rate (≥ 30d old)</span>
               <select id="filter-recycle" class="w-full rounded-lg border border-[var(--border)] bg-[var(--content)] text-[var(--foreground)] px-2.5 py-1.5 text-xs">
-                <option value="0.20" selected>Occasional (20%)</option>
+                <option value="0" selected>New Only (0%)</option>
+                <option value="0.2">Occasional (20%)</option>
                 <option value="0.35">Balanced (35%)</option>
-                <option value="0.50">Heavy Review (50%)</option>
-                <option value="0">New Only (0%)</option>
+                <option value="0.5">Heavy Review (50%)</option>
               </select>
             </label>
             <label class="block text-xs">
@@ -939,19 +886,12 @@
                 </div>
                 <label class="toggle-switch" aria-label="Show XP card"><input id="set-show-xp" type="checkbox" checked /><span class="toggle-track"></span><span class="toggle-thumb"></span></label>
               </div>
-              <div class="flex items-center justify-between gap-3 py-2.5">
+              <div class="flex items-center justify-between gap-3 pt-2.5">
                 <div>
                   <div class="font-medium">Level-Up Notifications</div>
                   <div class="text-[var(--muted-foreground)]">Toast alert on specialty level-up</div>
                 </div>
                 <label class="toggle-switch" aria-label="Level-up notifications"><input id="set-level-toasts" type="checkbox" checked /><span class="toggle-track"></span><span class="toggle-thumb"></span></label>
-              </div>
-              <div class="flex items-center justify-between gap-3 pt-2.5">
-                <div>
-                  <div class="font-medium">Keyboard Hint Footer</div>
-                  <div class="text-[var(--muted-foreground)]">Show shortcut legend at screen bottom</div>
-                </div>
-                <label class="toggle-switch" aria-label="Show keyboard hints"><input id="set-show-hints" type="checkbox" checked /><span class="toggle-track"></span><span class="toggle-thumb"></span></label>
               </div>
             </div>
           </div>
@@ -985,21 +925,14 @@
               <label class="block">
                 <span class="text-[var(--muted-foreground)] font-medium block mb-1">Recycle Mix</span>
                 <select id="set-recycle-rate" class="w-full rounded-lg border border-[var(--border)] bg-[var(--content)] text-[var(--foreground)] px-2 py-2 text-xs">
-                  <option value="0">0% (New)</option>
-                  <option value="0.20">20%</option>
+                  <option value="0" selected>0% (New)</option>
+                  <option value="0.2">20%</option>
                   <option value="0.35">35%</option>
-                  <option value="0.50">50%</option>
+                  <option value="0.5">50%</option>
                 </select>
               </label>
             </div>
             <div class="divide-y divide-[var(--card-border)] text-xs flex-1">
-              <div class="flex items-center justify-between gap-3 py-2">
-                <div>
-                  <div class="font-medium">Auto-Advance on Correct</div>
-                  <div class="text-[var(--muted-foreground)]">Advance 2.5s after a right answer</div>
-                </div>
-                <label class="toggle-switch" aria-label="Auto advance on correct"><input id="set-auto-advance" type="checkbox" /><span class="toggle-track"></span><span class="toggle-thumb"></span></label>
-              </div>
               <div class="flex items-center justify-between gap-3 py-2">
                 <div>
                   <div class="font-medium">Auto-Add Live Questions to Core</div>
@@ -1013,13 +946,6 @@
                   <div class="text-[var(--muted-foreground)]">Offline tone on correct answers &amp; level-up</div>
                 </div>
                 <label class="toggle-switch" aria-label="Sound chimes"><input id="set-sound" type="checkbox" /><span class="toggle-track"></span><span class="toggle-thumb"></span></label>
-              </div>
-              <div class="flex items-center justify-between gap-3 py-2">
-                <div>
-                  <div class="font-medium">Haptic Feedback (Mobile)</div>
-                  <div class="text-[var(--muted-foreground)]">Pulse on correct, double pulse on miss/strike</div>
-                </div>
-                <label class="toggle-switch" aria-label="Haptic feedback"><input id="set-haptics" type="checkbox" /><span class="toggle-track"></span><span class="toggle-thumb"></span></label>
               </div>
               <div class="flex items-center justify-between gap-3 pt-2">
                 <div>
@@ -1043,9 +969,6 @@
                   Active: Free Local Engine (No Key)
                 </span>
               </div>
-              <p class="text-xs text-[var(--muted-foreground)]">
-                Runs on the zero-cost 22-specialty local engine by default, with optional live AI API + automatic failover.
-              </p>
             </div>
             <div class="flex flex-wrap items-center gap-2 shrink-0">
               <button id="btn-set-test" type="button" class="px-3 py-1.5 rounded-xl text-xs font-semibold cursor-pointer">
@@ -1057,7 +980,6 @@
             </div>
           </div>
 
-          <div id="set-failover-chain" class="flex flex-wrap items-center gap-1.5 text-xs"></div>
           <div id="set-test-status" class="hidden rounded-xl border px-3 py-2 text-xs"></div>
 
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
@@ -1095,6 +1017,11 @@
             <p class="text-[11px] text-[var(--muted-foreground)] leading-snug">
               Keys stay hidden in this device only and are never revealed or exported. Auto-failover handles blocked cross-origin calls or timeouts seamlessly.
             </p>
+          </div>
+
+          <div id="set-saved-keys-box" class="rounded-xl border border-[var(--border)] bg-[var(--content)] p-3 text-xs space-y-2">
+            <div class="font-semibold text-[var(--foreground)]">Saved API Keys</div>
+            <div id="set-saved-keys-list" class="space-y-1.5 text-[var(--muted-foreground)]">No API keys saved yet.</div>
           </div>
 
           <details class="pearl-acc rounded-xl border border-[var(--border)] bg-[var(--content)]/60 p-3 space-y-3">
@@ -1186,66 +1113,6 @@
           </details>
         </div>
 
-        <!-- Box 3B: Firebase Cloud Sync (Auth & Firestore) -->
-        <div class="sleek-surface white-gold-box p-4 sm:p-5 space-y-3.5">
-          <div class="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--card-border)] pb-2.5">
-            <div>
-              <h3 class="text-sm sm:text-base font-semibold tracking-tight">Firebase Cloud Sync</h3>
-              <p class="text-xs text-[var(--muted-foreground)] mt-0.5">Sync XP, specialty levels, study progress, flags, and custom Core questions across web and Android.</p>
-            </div>
-            <span id="fb-status-badge" class="px-2.5 py-0.5 rounded-full border text-[11px] font-semibold" style="background: color-mix(in srgb, var(--chart-3) 13%, transparent); border-color: color-mix(in srgb, var(--chart-3) 40%, transparent); color: var(--chart-3);">Not Configured</span>
-          </div>
-
-          <div id="fb-signed-out-panel" class="space-y-3 text-xs">
-            <div class="flex flex-wrap items-center gap-2">
-              <button id="btn-fb-google" type="button" class="px-3 py-1.5 rounded-lg text-xs font-semibold cursor-pointer">Sign in with Google</button>
-              <button id="btn-fb-anon" type="button" class="px-3 py-1.5 rounded-lg text-xs font-semibold cursor-pointer">Continue as Guest</button>
-            </div>
-            <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
-              <input id="fb-email" type="email" autocomplete="email" placeholder="Email address" class="rounded-lg border border-[var(--border)] bg-[var(--content)] text-[var(--foreground)] px-2.5 py-1.5 text-xs" />
-              <input id="fb-password" type="password" autocomplete="current-password" placeholder="Password (min 6 chars)" class="rounded-lg border border-[var(--border)] bg-[var(--content)] text-[var(--foreground)] px-2.5 py-1.5 text-xs" />
-              <div class="flex gap-2">
-                <button id="btn-fb-email-in" type="button" class="flex-1 px-2.5 py-1.5 rounded-lg text-xs font-semibold cursor-pointer">Sign In</button>
-                <button id="btn-fb-email-up" type="button" class="flex-1 px-2.5 py-1.5 rounded-lg text-xs font-semibold cursor-pointer">Sign Up</button>
-              </div>
-            </div>
-          </div>
-
-          <div id="fb-signed-in-panel" class="hidden space-y-3 text-xs">
-            <div class="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-[var(--border)] bg-[var(--content)] px-3 py-2">
-              <div>
-                <div id="fb-user-label" class="font-semibold">Signed in</div>
-                <div id="fb-last-sync" class="text-[11px] text-[var(--muted-foreground)]">Not synced yet</div>
-              </div>
-              <div class="flex flex-wrap items-center gap-2">
-                <button id="btn-fb-sync-now" type="button" class="px-3 py-1.5 rounded-lg text-xs font-semibold cursor-pointer">Sync Now</button>
-                <button id="btn-fb-signout" type="button" class="px-3 py-1.5 rounded-lg text-xs font-semibold cursor-pointer">Sign Out</button>
-              </div>
-            </div>
-            <div class="flex items-center justify-between gap-3">
-              <div>
-                <div class="font-medium">Auto-Sync Progress to Cloud</div>
-                <div class="text-[var(--muted-foreground)]">Automatically merge XP, flags, and custom Core bank to Firestore (API keys never synced)</div>
-              </div>
-              <label class="toggle-switch" aria-label="Auto-sync to Firebase"><input id="set-fb-autosync" type="checkbox" checked /><span class="toggle-track"></span><span class="toggle-thumb"></span></label>
-            </div>
-          </div>
-
-          <div id="fb-feedback" class="hidden text-xs rounded-lg border px-3 py-2"></div>
-
-          <details id="fb-config-details" class="rounded-xl border border-[var(--border)] bg-[var(--content)]/60 p-3 text-xs">
-            <summary class="cursor-pointer font-semibold select-none">Configure Firebase Project (Paste Web Config JSON)</summary>
-            <div class="pt-2.5 space-y-2">
-              <p class="text-[var(--muted-foreground)]">Paste your Firebase Web App config from Firebase Console → Project Settings → Your Apps (JSON or JS object), or set it in <code>firebase-config.js</code> for built-in Android &amp; web defaults.</p>
-              <textarea id="fb-config-input" rows="4" placeholder='{"apiKey":"...","authDomain":"your-app.firebaseapp.com","projectId":"your-app","storageBucket":"...","messagingSenderId":"...","appId":"..."}' class="w-full rounded-lg border border-[var(--border)] bg-[var(--content)] text-[var(--foreground)] p-2 font-mono text-[11px]"></textarea>
-              <div class="flex flex-wrap items-center gap-2">
-                <button id="btn-fb-save-config" type="button" class="px-3 py-1.5 rounded-lg text-xs font-semibold cursor-pointer">Save &amp; Connect</button>
-                <button id="btn-fb-clear-config" type="button" class="px-3 py-1.5 rounded-lg text-xs font-semibold cursor-pointer">Clear Config</button>
-              </div>
-            </div>
-          </details>
-        </div>
-
         <!-- Box 4: Data, Backup & Reset -->
         <div class="sleek-surface white-gold-box p-4 sm:p-5 space-y-3">
           <div class="border-b border-[var(--card-border)] pb-2.5">
@@ -1255,10 +1122,8 @@
           <div class="flex flex-wrap items-center justify-between gap-3 text-xs">
             <div class="flex flex-wrap items-center gap-2">
               <button id="btn-backup-export" type="button" class="px-3.5 py-2 rounded-xl font-medium cursor-pointer">Export Full Backup (JSON)</button>
-              <label class="btn-purple-ui inline-flex items-center px-3.5 py-2 rounded-xl font-medium cursor-pointer">
-                Import Backup (JSON)
-                <input id="input-backup-import" type="file" accept=".json,application/json" class="hidden" />
-              </label>
+              <button id="btn-backup-import" type="button" class="px-3.5 py-2 rounded-xl font-medium cursor-pointer">Import Backup (JSON)</button>
+              <input id="input-backup-import" type="file" accept=".json,application/json" class="hidden" />
             </div>
             <div class="flex flex-wrap items-center gap-2">
               <button id="btn-reset-settings" type="button" class="px-3.5 py-2 rounded-xl font-medium cursor-pointer">Reset Settings</button>
@@ -1404,19 +1269,19 @@
     </div>
   </div>
 
-  <!-- ==================== RESET PROGRESS & XP CONFIRMATION MODAL ==================== -->
+  <!-- ==================== CONFIRMATION MODAL ==================== -->
   <div id="reset-confirm-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-3 sm:p-4" role="dialog" aria-modal="true" aria-labelledby="reset-modal-title" style="background: rgba(0,0,0,0.58);">
     <div class="bg-[var(--card)] white-gold-box rounded-xl w-full max-w-md p-4 sm:p-5 space-y-3.5 fade-in">
       <div class="flex items-start justify-between gap-3">
         <div>
           <h2 id="reset-modal-title" class="text-sm sm:text-base font-semibold">Reset Progress &amp; XP?</h2>
-          <p class="text-xs text-[var(--muted-foreground)] mt-0.5">This action cannot be undone.</p>
+          <p id="reset-modal-subtitle" class="text-xs text-[var(--muted-foreground)] mt-0.5">This action cannot be undone.</p>
         </div>
         <button id="reset-confirm-close" type="button" aria-label="Close confirmation" class="p-1.5 rounded-lg border border-[var(--border)] bg-[var(--content)] text-[var(--muted-foreground)] cursor-pointer hover:text-[var(--foreground)]">
           <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
         </button>
       </div>
-      <p class="text-xs leading-relaxed text-[var(--foreground)]">
+      <p id="reset-modal-body" class="text-xs leading-relaxed text-[var(--foreground)]">
         Are you sure you want to reset all quiz progress, attempt history, streaks, and specialty/cumulative XP? Your flagged items, saved Core questions, and settings will be preserved.
       </p>
       <div class="flex flex-wrap items-center justify-end gap-2 pt-2 border-t border-[var(--card-border)]">
@@ -5812,11 +5677,15 @@
       aiModel: 'builtin-22',
       aiCustomModel: '',
       aiApiKey: '',
+      aiKeyProvider: '',
+      aiKeyModel: '',
       aiBaseUrl: '',
       autoFailover: true,
       backupProvider: 'none',
       backupModel: '',
       backupApiKey: '',
+      backupKeyProvider: '',
+      backupKeyModel: '',
       aiTimeoutSec: 12,
       rememberKeys: true,
       theme: 'dark',
@@ -5824,16 +5693,13 @@
       reducedMotion: false,
       showXpPanel: true,
       showLevelUpToasts: true,
-      showKeyHints: true,
       sessionLength: 20,
       cooldownDays: 30,
-      defaultRecycleRate: 0.20,
+      defaultRecycleRate: 0,
       softCooldownFallback: true,
       keyboardShortcuts: true,
-      autoAdvanceOnCorrect: false,
       autoKeepLiveToCore: true,
       soundEffects: false,
-      hapticFeedback: true,
       confirmBeforeDiscard: true,
       firebaseAutoSync: true
     };
@@ -5841,7 +5707,6 @@
     let sessionMemoryKeys = { primary: '', backup: '' };
     const providerHealth = {}; // { [providerId]: { failures: number, pausedUntil: number } }
     let engineLog = []; // [{ ts, provider, model, status, ms, detail, failedOver }]
-    let autoAdvanceTimer = null;
 
     function loadSettings() {
       try {
@@ -5850,6 +5715,8 @@
         const p = JSON.parse(raw);
         const merged = { ...DEFAULT_SETTINGS, ...p };
         if (merged.theme !== 'light' && merged.theme !== 'dark') merged.theme = 'dark';
+        merged.defaultRecycleRate = Number(merged.defaultRecycleRate);
+        if (!Number.isFinite(merged.defaultRecycleRate)) merged.defaultRecycleRate = 0;
         if (!AI_PROVIDERS[merged.aiProvider]) merged.aiProvider = 'google-free';
         if (!merged.aiModel) merged.aiModel = AI_PROVIDERS[merged.aiProvider].models[0].id;
         return merged;
@@ -5884,33 +5751,51 @@
       return meta.models[0].id;
     };
 
+    function getModelDisplayLabel(provId, modelId) {
+      const meta = AI_PROVIDERS[provId];
+      if (!meta) return modelId || 'Unknown Model';
+      const found = Array.isArray(meta.models) ? meta.models.find(m => m.id === modelId) : null;
+      const modelText = found ? found.label : (modelId || meta.models?.[0]?.label || 'Default Model');
+      return `${meta.shortLabel} — ${modelText}`;
+    }
+
+    function getSavedApiKeysSummary() {
+      const entries = [];
+      if (getPrimaryKey()) {
+        const provId = settings.aiProvider !== 'google-free' ? settings.aiProvider : (settings.aiKeyProvider || settings.aiProvider);
+        const modelId = settings.aiProvider !== 'google-free'
+          ? getEffectiveModel(settings.aiProvider, settings.aiModel, settings.aiCustomModel)
+          : (settings.aiKeyModel || '');
+        const meta = AI_PROVIDERS[provId];
+        entries.push({
+          role: 'Primary',
+          providerLabel: meta ? meta.shortLabel : (provId || 'Custom'),
+          modelLabel: getModelDisplayLabel(provId, modelId),
+          maskedKey: '***********'
+        });
+      }
+      if (getBackupKey()) {
+        const provId = (settings.backupProvider && settings.backupProvider !== 'none')
+          ? settings.backupProvider
+          : (settings.backupKeyProvider || '');
+        const modelId = (settings.backupProvider && settings.backupProvider !== 'none')
+          ? getEffectiveModel(settings.backupProvider, settings.backupModel, '')
+          : (settings.backupKeyModel || '');
+        const meta = AI_PROVIDERS[provId];
+        entries.push({
+          role: 'Backup',
+          providerLabel: meta ? meta.shortLabel : (provId || 'Backup'),
+          modelLabel: provId ? getModelDisplayLabel(provId, modelId) : (modelId || 'Backup Model'),
+          maskedKey: '***********'
+        });
+      }
+      return entries;
+    }
+
     function logEngineEvent(entry) {
       engineLog.unshift({ ts: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' }), ...entry });
       if (engineLog.length > 25) engineLog = engineLog.slice(0, 25);
       if (activeTab === 'settings') renderEngineLog();
-    }
-
-    function triggerHaptic(kind = 'correct') {
-      if (!settings.hapticFeedback) return;
-      try {
-        const capHap = typeof window !== 'undefined' ? window.Capacitor?.Plugins?.Haptics : null;
-        if (capHap && typeof capHap.impact === 'function') {
-          if (kind === 'incorrect' && typeof capHap.notification === 'function') {
-            capHap.notification({ type: 'ERROR' });
-          } else if (kind === 'strike') {
-            capHap.impact({ style: 'LIGHT' });
-          } else {
-            capHap.impact({ style: 'MEDIUM' });
-          }
-          return;
-        }
-      } catch {}
-      if (typeof navigator === 'undefined' || typeof navigator.vibrate !== 'function') return;
-      try {
-        if (kind === 'incorrect') navigator.vibrate([15, 45, 15]);
-        else if (kind === 'strike') navigator.vibrate(10);
-        else navigator.vibrate(15);
-      } catch {}
     }
 
     function playChime(kind = 'correct') {
@@ -5935,10 +5820,6 @@
       } catch {}
     }
 
-    function clearAutoAdvance() {
-      if (autoAdvanceTimer) { clearTimeout(autoAdvanceTimer); autoAdvanceTimer = null; }
-    }
-
     function applySettingsToUI() {
       const root = document.documentElement;
       if (root && root.setAttribute) {
@@ -5948,11 +5829,9 @@
         root.setAttribute('data-reduced-motion', settings.reducedMotion ? 'true' : 'false');
       }
       recycleRate = Number(settings.defaultRecycleRate);
-      if (!Number.isFinite(recycleRate)) recycleRate = 0.20;
+      if (!Number.isFinite(recycleRate)) recycleRate = 0;
       const fr = document.getElementById('filter-recycle');
-      if (fr) fr.value = String(settings.defaultRecycleRate);
-      const fh = document.getElementById('footer-key-hints');
-      if (fh) fh.classList.toggle('hidden', !settings.showKeyHints);
+      if (fr) fr.value = String(recycleRate);
       const n = getEffectiveSessionLength();
       const sb = document.getElementById('btn-start-session');
       if (sb) sb.textContent = `Start ${n}-Question Session →`;
@@ -6501,7 +6380,7 @@ Return ONLY a JSON object with keys:
     let state = loadState();
     let activeTab = 'home';
     let quizMode = 'stream';
-    let recycleRate = 0.20;
+    let recycleRate = 0;
     let filters = { setting: 'All', domain: 'All' };
     let bankIndex = 0;
     let bankOrder = [];
@@ -7487,7 +7366,6 @@ Return ONLY a JSON object with keys:
     }
 
     function endActiveSession() {
-      clearAutoAdvance();
       if (quizMode === 'session' && state.session) {
         if (!state.session.showSummary) {
           state.session.showSummary = true;
@@ -8060,23 +7938,22 @@ Return ONLY a JSON object with keys:
             </button>
           </div>
 
+          <div class="pb-2 border-b border-[var(--card-border)] flex items-center justify-between gap-2">
+            <button id="btn-prev" type="button" ${canPrev ? '' : 'disabled'} class="px-3 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--content)] text-xs font-medium cursor-pointer disabled:opacity-40">← Previous</button>
+            <button id="btn-next" type="button" class="px-3.5 py-1.5 rounded-lg text-xs font-semibold cursor-pointer" style="background: var(--primary); color: var(--primary-foreground);">${nextLabel}</button>
+          </div>
+
           ${flag ? `<div class="rounded-lg border px-2.5 py-1.5 text-[11px] sm:text-xs flex flex-wrap items-center justify-between gap-2" style="${statusStyle(flag.status)}"><span><strong>${esc(flag.status === 'Open' ? 'Marked for Review' : flag.status)}:</strong> ${esc(flag.category)} — ${esc(flag.notes)}</span><button id="btn-edit-flag-banner" type="button" class="underline font-medium cursor-pointer">Edit / Restore</button></div>` : ''}
 
           <h2 class="text-[15px] sm:text-[17px] font-medium leading-snug">${formatRich(q.stem)}</h2>
           <div class="space-y-1.5 sm:space-y-2">${optsHtml}</div>
           ${debrief}
-
-          <div class="pt-2 sm:pt-2.5 border-t border-[var(--card-border)] flex items-center justify-between gap-2">
-            <button id="btn-prev" type="button" ${canPrev ? '' : 'disabled'} class="px-3 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--content)] text-xs font-medium cursor-pointer disabled:opacity-40">← Previous</button>
-            <button id="btn-next" type="button" class="px-3.5 py-1.5 rounded-lg text-xs font-semibold cursor-pointer" style="background: var(--primary); color: var(--primary-foreground);">${nextLabel}</button>
-          </div>
         </article>`;
 
       stage.querySelectorAll('[data-strike]').forEach(btn => btn.addEventListener('click', (e) => {
         e.stopPropagation();
         const optIdx = Number(btn.dataset.strike);
         toggleOptionStrike(q.id, q.options[optIdx]);
-        triggerHaptic('strike');
         renderQuiz();
       }));
       stage.querySelectorAll('[data-option]').forEach(btn => {
@@ -8090,7 +7967,6 @@ Return ONLY a JSON object with keys:
             lpTimer = null;
             suppressOptionClickUntil = Date.now() + 450;
             toggleOptionStrike(q.id, q.options[optIdx]);
-            triggerHaptic('strike');
             renderQuiz();
           }, 420);
         }, { passive: true });
@@ -8201,18 +8077,12 @@ Return ONLY a JSON object with keys:
         keepLiveQuestionInCore(q, { silent: true });
       }
       if (correct && (quizMode !== 'bank' || !rec.levelUps.length)) playChime('correct');
-      triggerHaptic(correct ? 'correct' : 'incorrect');
       cardShownId = null;
       saveState(); renderQuiz();
       maybePrefetchAiQueue(quizMode === 'session' ? (state.session?.filters || filters) : filters);
-      clearAutoAdvance();
-      if (correct && settings.autoAdvanceOnCorrect) {
-        autoAdvanceTimer = setTimeout(() => { if (activeTab === 'quiz') handleNext(); }, 2500);
-      }
     }
 
     function handlePrev() {
-      clearAutoAdvance();
       if (quizMode === 'session' && state.session) {
         if (state.session.showSummary) { state.session.showSummary = false; state.session.index = state.session.items.length - 1; saveState(); renderQuiz(); }
         else if (state.session.index > 0) { state.session.index -= 1; saveState(); renderQuiz(); }
@@ -8222,7 +8092,6 @@ Return ONLY a JSON object with keys:
       } else { bankIndex -= 1; renderQuiz(); }
     }
     function handleNext() {
-      clearAutoAdvance();
       if (quizMode === 'session' && state.session) {
         if (state.session.index < state.session.items.length - 1) {
           state.session.index += 1;
@@ -8674,16 +8543,49 @@ Return ONLY a JSON object with keys:
       downloadFile('rxevidence_subcategory_stats.csv', ['SubCategory,Domain,Attempts,Correct,AccuracyPct,AvgTimeSec', ...rows].join('\n'), 'text/csv');
       showToast('Exported sub-category stats CSV');
     });
-    let resetConfirmSource = 'analytics';
-    function openResetConfirmModal(source = 'analytics') {
-      resetConfirmSource = source;
+    let pendingConfirmAction = null;
+    function openConfirmModal({ title, subtitle = 'This action cannot be undone.', body, confirmLabel = 'Confirm', onConfirm }) {
       const m = document.getElementById('reset-confirm-modal');
       if (!m) return;
+      const tEl = document.getElementById('reset-modal-title');
+      const sEl = document.getElementById('reset-modal-subtitle');
+      const bEl = document.getElementById('reset-modal-body');
+      const yEl = document.getElementById('reset-confirm-yes');
+      if (tEl) tEl.textContent = title;
+      if (sEl) sEl.textContent = subtitle;
+      if (bEl) bEl.textContent = body;
+      if (yEl) yEl.textContent = confirmLabel;
+      pendingConfirmAction = typeof onConfirm === 'function' ? onConfirm : null;
       m.classList.remove('hidden');
       m.classList.add('flex');
     }
+    function openResetConfirmModal(source = 'analytics') {
+      openConfirmModal({
+        title: 'Reset Progress & XP?',
+        subtitle: 'This action cannot be undone.',
+        body: 'Are you sure you want to reset all quiz progress, attempt history, streaks, and specialty/cumulative XP? Your flagged items, saved Core questions, and settings will be preserved.',
+        confirmLabel: 'Reset Progress & XP',
+        onConfirm: () => {
+          const keptFlags = state.flags;
+          const keptCore = state.customCore || [];
+          state = structuredClone(DEFAULT_STATE);
+          state.flags = keptFlags;
+          state.customCore = keptCore;
+          syncCustomCoreIntoBank();
+          shuffleCoreBankOrder(true);
+          saveState();
+          updateHeaderMetrics();
+          if (source === 'settings') renderSettings();
+          else renderAnalytics();
+          renderHome();
+          closeResetConfirmModal();
+          showToast('Progress & XP reset (flags, saved Core & settings kept)');
+        }
+      });
+    }
     function closeResetConfirmModal() {
       const m = document.getElementById('reset-confirm-modal');
+      pendingConfirmAction = null;
       if (!m) return;
       m.classList.add('hidden');
       m.classList.remove('flex');
@@ -8694,20 +8596,9 @@ Return ONLY a JSON object with keys:
       if (e.target.id === 'reset-confirm-modal') closeResetConfirmModal();
     });
     document.getElementById('reset-confirm-yes').addEventListener('click', () => {
-      const keptFlags = state.flags;
-      const keptCore = state.customCore || [];
-      state = structuredClone(DEFAULT_STATE);
-      state.flags = keptFlags;
-      state.customCore = keptCore;
-      syncCustomCoreIntoBank();
-      shuffleCoreBankOrder(true);
-      saveState();
-      updateHeaderMetrics();
-      if (resetConfirmSource === 'settings') renderSettings();
-      else renderAnalytics();
-      renderHome();
-      closeResetConfirmModal();
-      showToast('Progress & XP reset (flags, saved Core & settings kept)');
+      const fn = pendingConfirmAction;
+      if (typeof fn === 'function') fn();
+      else closeResetConfirmModal();
     });
     document.getElementById('btn-reset-progress').addEventListener('click', () => openResetConfirmModal('analytics'));
 
@@ -8746,9 +8637,10 @@ Return ONLY a JSON object with keys:
 
     document.addEventListener('keydown', e => {
       if (!settings.keyboardShortcuts && e.key !== 'Escape') return;
+      if (e.key === 'Escape' && !document.getElementById('reset-confirm-modal').classList.contains('hidden')) { closeResetConfirmModal(); return; }
       if (e.key === 'Escape' && !document.getElementById('feedback-github-modal').classList.contains('hidden')) { closeFeedbackModal(); return; }
       if (e.key === 'Escape' && !document.getElementById('flag-modal').classList.contains('hidden')) { closeFlagModal(); return; }
-      if (activeTab !== 'quiz' || ['INPUT', 'TEXTAREA', 'SELECT'].includes(document.activeElement?.tagName) || !document.getElementById('flag-modal').classList.contains('hidden') || !document.getElementById('feedback-github-modal').classList.contains('hidden')) return;
+      if (activeTab !== 'quiz' || ['INPUT', 'TEXTAREA', 'SELECT'].includes(document.activeElement?.tagName) || !document.getElementById('flag-modal').classList.contains('hidden') || !document.getElementById('feedback-github-modal').classList.contains('hidden') || !document.getElementById('reset-confirm-modal').classList.contains('hidden')) return;
       if ((quizMode === 'session' && state.session?.showSummary) || (quizMode === 'stream' && state.streamSession?.showSummary)) {
         if (e.key === 'ArrowLeft') handlePrev();
         return;
@@ -8812,6 +8704,24 @@ Return ONLY a JSON object with keys:
       }).join('')}</div>`;
     }
 
+    function renderSavedApiKeys() {
+      const box = document.getElementById('set-saved-keys-list');
+      if (!box) return;
+      const entries = getSavedApiKeysSummary();
+      if (!entries.length) {
+        box.innerHTML = '<div class="text-[var(--muted-foreground)]">No API keys saved yet.</div>';
+        return;
+      }
+      box.innerHTML = entries.map(e => `
+        <div class="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-[var(--border)] bg-[var(--card)] px-2.5 py-2">
+          <div class="flex flex-wrap items-center gap-1.5 min-w-0">
+            <span class="px-1.5 py-0.5 rounded-full border text-[10px] font-semibold shrink-0" style="background: color-mix(in srgb, ${e.role === 'Primary' ? 'var(--success)' : 'var(--chart-1)'} 13%, transparent); border-color: color-mix(in srgb, ${e.role === 'Primary' ? 'var(--success)' : 'var(--chart-1)'} 40%, transparent); color: ${e.role === 'Primary' ? 'var(--success)' : 'var(--chart-1)'};">${esc(e.role)}</span>
+            <span class="font-medium text-[var(--foreground)] truncate">${esc(e.modelLabel)}</span>
+          </div>
+          <span class="font-mono text-[var(--foreground)] tracking-wider shrink-0">${esc(e.maskedKey)}</span>
+        </div>`).join('');
+    }
+
     function renderSettings() {
       populateProviderSelects();
       const primMeta = AI_PROVIDERS[settings.aiProvider] || AI_PROVIDERS['google-free'];
@@ -8822,7 +8732,7 @@ Return ONLY a JSON object with keys:
       if (primInp) {
         primInp.type = 'password';
         primInp.value = '';
-        primInp.placeholder = primKeySet ? 'API key saved (hidden) — paste new key to replace' : 'Paste API key (stored locally only)...';
+        primInp.placeholder = primKeySet ? '*********** (saved — paste new key to replace)' : 'Paste API key (stored locally only)...';
       }
       document.getElementById('set-ai-key-status')?.classList.toggle('hidden', !primKeySet);
       document.getElementById('set-ai-custom-model').value = settings.aiCustomModel || '';
@@ -8839,7 +8749,7 @@ Return ONLY a JSON object with keys:
       if (backInp) {
         backInp.type = 'password';
         backInp.value = '';
-        backInp.placeholder = backKeySet ? 'Backup key saved (hidden) — paste new key to replace' : 'Optional separate key for backup provider...';
+        backInp.placeholder = backKeySet ? '*********** (saved — paste new key to replace)' : 'Optional separate key for backup provider...';
       }
       document.getElementById('set-backup-key-status')?.classList.toggle('hidden', !backKeySet);
       document.getElementById('set-backup-key-wrap').classList.toggle('hidden', !settings.backupProvider || settings.backupProvider === 'none');
@@ -8851,14 +8761,11 @@ Return ONLY a JSON object with keys:
       document.getElementById('set-reduced-motion').checked = Boolean(settings.reducedMotion);
       document.getElementById('set-show-xp').checked = Boolean(settings.showXpPanel);
       document.getElementById('set-level-toasts').checked = Boolean(settings.showLevelUpToasts);
-      document.getElementById('set-show-hints').checked = Boolean(settings.showKeyHints);
       document.getElementById('set-session-len').value = String(getEffectiveSessionLength());
       document.getElementById('set-cooldown-days').value = String(settings.cooldownDays || 30);
-      document.getElementById('set-recycle-rate').value = String(settings.defaultRecycleRate);
-      document.getElementById('set-auto-advance').checked = Boolean(settings.autoAdvanceOnCorrect);
+      const rr = Number(settings.defaultRecycleRate);
+      document.getElementById('set-recycle-rate').value = String(Number.isFinite(rr) ? rr : 0);
       document.getElementById('set-sound').checked = Boolean(settings.soundEffects);
-      const hapEl = document.getElementById('set-haptics');
-      if (hapEl) hapEl.checked = Boolean(settings.hapticFeedback);
       document.getElementById('set-confirm-discard').checked = Boolean(settings.confirmBeforeDiscard);
       const akc = document.getElementById('set-auto-keep-core');
       if (akc) akc.checked = Boolean(settings.autoKeepLiveToCore);
@@ -8870,11 +8777,7 @@ Return ONLY a JSON object with keys:
         : keyReady ? `Active: ${primMeta.shortLabel} (${getEffectiveModel(settings.aiProvider, settings.aiModel, settings.aiCustomModel)})`
         : `${primMeta.shortLabel}: Missing Key → Auto-Fallback Active`;
 
-      const chain = getFailoverChain();
-      document.getElementById('set-failover-chain').innerHTML =
-        '<span class="text-[var(--muted-foreground)] font-medium">Chain:</span>' +
-        chain.map((n, idx) => { const c = ['var(--chart-1)', 'var(--chart-4)', 'var(--chart-2)', 'var(--chart-3)'][idx % 4]; return `<span class="px-2 py-0.5 rounded-full border font-semibold" style="background: color-mix(in srgb, ${c} 13%, transparent); border-color: color-mix(in srgb, ${c} 40%, transparent); color: ${c};">${idx + 1}. ${esc(n.label)}</span>`; }).join('<span class="text-[var(--muted-foreground)]">→</span>') +
-        (settings.softCooldownFallback ? '<span class="text-[var(--muted-foreground)]">→</span><span class="px-2 py-0.5 rounded-full border border-[var(--border)] bg-[var(--content)] text-[var(--muted-foreground)]">Oldest Recycle</span>' : '');
+      renderSavedApiKeys();
       updateAiQueueIndicator();
       renderEngineLog();
     }
@@ -8904,6 +8807,8 @@ Return ONLY a JSON object with keys:
         const val = String(inp?.value || '').trim();
         if (!val) { showToast('Enter an API key first'); return; }
         settings.aiApiKey = val;
+        settings.aiKeyProvider = settings.aiProvider;
+        settings.aiKeyModel = getEffectiveModel(settings.aiProvider, settings.aiModel, settings.aiCustomModel);
         sessionMemoryKeys.primary = val;
         delete providerHealth[settings.aiProvider];
         saveSettings();
@@ -8915,7 +8820,7 @@ Return ONLY a JSON object with keys:
       document.getElementById('set-ai-key').addEventListener('keydown', e => {
         if (e.key === 'Enter') { e.preventDefault(); savePrimaryApiKey(); }
       });
-      document.getElementById('set-ai-custom-model').addEventListener('input', e => { settings.aiCustomModel = e.target.value.trim(); saveSettings(); });
+      document.getElementById('set-ai-custom-model').addEventListener('input', e => { settings.aiCustomModel = e.target.value.trim(); saveSettings(); renderSavedApiKeys(); });
       document.getElementById('set-ai-base-url').addEventListener('input', e => { settings.aiBaseUrl = e.target.value.trim(); saveSettings(); });
       document.getElementById('set-failover-enabled').addEventListener('change', e => sync(() => { settings.autoFailover = e.target.checked; }));
       document.getElementById('set-backup-provider').addEventListener('change', e => sync(() => {
@@ -8928,6 +8833,8 @@ Return ONLY a JSON object with keys:
         const val = String(inp?.value || '').trim();
         if (!val) { showToast('Enter a backup API key first'); return; }
         settings.backupApiKey = val;
+        settings.backupKeyProvider = settings.backupProvider;
+        settings.backupKeyModel = getEffectiveModel(settings.backupProvider, settings.backupModel, '');
         sessionMemoryKeys.backup = val;
         if (settings.backupProvider) delete providerHealth[settings.backupProvider];
         saveSettings();
@@ -8941,10 +8848,28 @@ Return ONLY a JSON object with keys:
       });
       document.getElementById('set-ai-timeout').addEventListener('change', e => sync(() => { settings.aiTimeoutSec = Number(e.target.value) || 12; }));
       document.getElementById('set-remember-keys').addEventListener('change', e => sync(() => { settings.rememberKeys = e.target.checked; }));
-      document.getElementById('btn-clear-keys').addEventListener('click', () => sync(() => {
-        settings.aiApiKey = ''; settings.backupApiKey = ''; sessionMemoryKeys = { primary: '', backup: '' };
-        showToast('Cleared saved API keys');
-      }));
+      document.getElementById('btn-clear-keys').addEventListener('click', () => {
+        openConfirmModal({
+          title: 'Clear Saved API Keys?',
+          subtitle: 'This action cannot be undone.',
+          body: 'Are you sure you want to remove all saved primary and backup API keys from this device? Live generation will fall back to the free local engine until new keys are saved.',
+          confirmLabel: 'Clear Saved Keys',
+          onConfirm: () => {
+            settings.aiApiKey = '';
+            settings.backupApiKey = '';
+            settings.aiKeyProvider = '';
+            settings.aiKeyModel = '';
+            settings.backupKeyProvider = '';
+            settings.backupKeyModel = '';
+            sessionMemoryKeys = { primary: '', backup: '' };
+            saveSettings();
+            applySettingsToUI();
+            renderSettings();
+            closeResetConfirmModal();
+            showToast('Cleared saved API keys');
+          }
+        });
+      });
       document.getElementById('btn-clear-engine-log').addEventListener('click', () => { engineLog = []; renderEngineLog(); });
       const pfBtn = document.getElementById('btn-prefetch-now');
       if (pfBtn) pfBtn.addEventListener('click', async () => {
@@ -8996,22 +8921,30 @@ Return ONLY a JSON object with keys:
       document.getElementById('set-reduced-motion').addEventListener('change', e => sync(() => { settings.reducedMotion = e.target.checked; }));
       document.getElementById('set-show-xp').addEventListener('change', e => sync(() => { settings.showXpPanel = e.target.checked; }));
       document.getElementById('set-level-toasts').addEventListener('change', e => sync(() => { settings.showLevelUpToasts = e.target.checked; }));
-      document.getElementById('set-show-hints').addEventListener('change', e => sync(() => { settings.showKeyHints = e.target.checked; }));
       document.getElementById('set-session-len').addEventListener('change', e => sync(() => { settings.sessionLength = Number(e.target.value) || 20; }));
       document.getElementById('set-cooldown-days').addEventListener('change', e => sync(() => { settings.cooldownDays = Number(e.target.value) || 30; }));
       document.getElementById('set-recycle-rate').addEventListener('change', e => sync(() => { settings.defaultRecycleRate = Number(e.target.value); }));
-      document.getElementById('set-auto-advance').addEventListener('change', e => sync(() => { settings.autoAdvanceOnCorrect = e.target.checked; }));
       document.getElementById('set-sound').addEventListener('change', e => sync(() => { settings.soundEffects = e.target.checked; if (settings.soundEffects) playChime('correct'); }));
-      const hapToggle = document.getElementById('set-haptics');
-      if (hapToggle) hapToggle.addEventListener('change', e => sync(() => { settings.hapticFeedback = e.target.checked; if (settings.hapticFeedback) triggerHaptic('correct'); }));
       document.getElementById('set-confirm-discard').addEventListener('change', e => sync(() => { settings.confirmBeforeDiscard = e.target.checked; }));
       const akcEl = document.getElementById('set-auto-keep-core');
       if (akcEl) akcEl.addEventListener('change', e => sync(() => { settings.autoKeepLiveToCore = e.target.checked; }));
 
       document.getElementById('btn-backup-export').addEventListener('click', () => {
-        const safeSettings = { ...settings, aiApiKey: '', backupApiKey: '' };
+        const safeSettings = { ...settings, aiApiKey: '', backupApiKey: '', aiKeyProvider: '', aiKeyModel: '', backupKeyProvider: '', backupKeyModel: '' };
         downloadFile('rxevidence_full_backup.json', JSON.stringify({ exportedAt: new Date().toISOString(), app: 'RxEvidence Trivia', state, settings: safeSettings }, null, 2), 'application/json');
         showToast('Exported backup (API keys excluded)');
+      });
+      document.getElementById('btn-backup-import').addEventListener('click', () => {
+        openConfirmModal({
+          title: 'Import Backup (JSON)?',
+          subtitle: 'Current local progress and settings will be overwritten.',
+          body: 'Importing a backup file replaces your current quiz progress, history, flags, saved Core questions, and preferences (your saved API keys will remain untouched). Continue to choose a backup file?',
+          confirmLabel: 'Choose Backup File',
+          onConfirm: () => {
+            closeResetConfirmModal();
+            document.getElementById('input-backup-import').click();
+          }
+        });
       });
       document.getElementById('input-backup-import').addEventListener('change', async e => {
         const file = e.target.files?.[0];
@@ -9026,8 +8959,13 @@ Return ONLY a JSON object with keys:
           }
           if (parsed.settings) {
             const keptPrim = settings.aiApiKey, keptBack = settings.backupApiKey;
-            settings = { ...DEFAULT_SETTINGS, ...parsed.settings, aiApiKey: keptPrim, backupApiKey: keptBack };
+            const keptPrimP = settings.aiKeyProvider, keptPrimM = settings.aiKeyModel;
+            const keptBackP = settings.backupKeyProvider, keptBackM = settings.backupKeyModel;
+            settings = { ...DEFAULT_SETTINGS, ...parsed.settings, aiApiKey: keptPrim, backupApiKey: keptBack, aiKeyProvider: keptPrimP, aiKeyModel: keptPrimM, backupKeyProvider: keptBackP, backupKeyModel: keptBackM };
             if (!AI_PROVIDERS[settings.aiProvider]) settings.aiProvider = 'google-free';
+            if (settings.theme !== 'light' && settings.theme !== 'dark') settings.theme = 'dark';
+            settings.defaultRecycleRate = Number(settings.defaultRecycleRate);
+            if (!Number.isFinite(settings.defaultRecycleRate)) settings.defaultRecycleRate = 0;
             saveSettings(); applySettingsToUI();
           }
           updateHeaderMetrics(); renderSettings();
@@ -9036,9 +8974,18 @@ Return ONLY a JSON object with keys:
         e.target.value = '';
       });
       document.getElementById('btn-reset-settings').addEventListener('click', () => {
-        settings = { ...DEFAULT_SETTINGS }; sessionMemoryKeys = { primary: '', backup: '' };
-        saveSettings(); applySettingsToUI(); renderSettings();
-        showToast('Settings reset to Free Local defaults');
+        openConfirmModal({
+          title: 'Reset Settings?',
+          subtitle: 'This action cannot be undone.',
+          body: 'Are you sure you want to reset all preferences, theme, and saved API keys back to the Free Local defaults? Your study progress and XP will be kept.',
+          confirmLabel: 'Reset Settings',
+          onConfirm: () => {
+            settings = { ...DEFAULT_SETTINGS }; sessionMemoryKeys = { primary: '', backup: '' };
+            saveSettings(); applySettingsToUI(); renderSettings();
+            closeResetConfirmModal();
+            showToast('Settings reset to Free Local defaults');
+          }
+        });
       });
       document.getElementById('btn-set-reset-progress').addEventListener('click', () => openResetConfirmModal('settings'));
     }
@@ -9104,64 +9051,18 @@ Return ONLY a JSON object with keys:
     }
 
     function showFbFeedback(ok, msg) {
-      const el = document.getElementById('fb-feedback');
-      if (!el) return;
-      if (!msg) { el.classList.add('hidden'); return; }
-      el.classList.remove('hidden');
-      el.style.background = ok ? 'color-mix(in srgb, var(--success) 10%, transparent)' : 'color-mix(in srgb, var(--warning) 12%, transparent)';
-      el.style.borderColor = ok ? 'color-mix(in srgb, var(--success) 35%, transparent)' : 'color-mix(in srgb, var(--warning) 35%, transparent)';
-      el.style.color = ok ? 'var(--success)' : 'var(--warning)';
-      el.textContent = msg;
+      if (!ok && msg) showToast(msg);
     }
 
     function renderFirebaseSettings() {
-      const badge = document.getElementById('fb-status-badge');
-      const outPanel = document.getElementById('fb-signed-out-panel');
-      const inPanel = document.getElementById('fb-signed-in-panel');
-      const userLbl = document.getElementById('fb-user-label');
-      const syncLbl = document.getElementById('fb-last-sync');
-      const autoEl = document.getElementById('set-fb-autosync');
-      const cfgInput = document.getElementById('fb-config-input');
-      const cfg = getActiveFirebaseConfig();
-      if (autoEl) autoEl.checked = Boolean(settings.firebaseAutoSync);
-      if (cfgInput && cfg && !cfgInput.value.trim()) {
-        cfgInput.value = JSON.stringify(cfg, null, 2);
-      }
-      if (!badge || !outPanel || !inPanel) return;
-      if (!cfg) {
-        badge.textContent = 'Not Configured';
-        badge.style.color = 'var(--chart-3)';
-        badge.style.borderColor = 'color-mix(in srgb, var(--chart-3) 40%, transparent)';
-        badge.style.background = 'color-mix(in srgb, var(--chart-3) 13%, transparent)';
-        outPanel.classList.remove('hidden');
-        inPanel.classList.add('hidden');
-        return;
-      }
+      const homeLbl = document.getElementById('home-google-signin-label');
+      if (!homeLbl) return;
       if (fbRuntime.user) {
         const u = fbRuntime.user;
-        badge.textContent = fbRuntime.syncing ? 'Syncing…' : 'Cloud Synced';
-        badge.style.color = 'var(--success)';
-        badge.style.borderColor = 'color-mix(in srgb, var(--success) 40%, transparent)';
-        badge.style.background = 'color-mix(in srgb, var(--success) 13%, transparent)';
-        outPanel.classList.add('hidden');
-        inPanel.classList.remove('hidden');
-        if (userLbl) {
-          userLbl.textContent = u.isAnonymous
-            ? `Guest Account (${String(u.uid || '').slice(0, 8)}…)`
-            : (u.email || u.displayName || `User ${String(u.uid || '').slice(0, 8)}…`);
-        }
-        if (syncLbl) {
-          syncLbl.textContent = fbRuntime.lastSyncedAt
-            ? `Last synced: ${new Date(fbRuntime.lastSyncedAt).toLocaleString()}`
-            : `Project: ${cfg.projectId} · Ready to sync`;
-        }
+        const name = u.isAnonymous ? 'Guest Synced' : (u.email || u.displayName || 'Google Synced');
+        homeLbl.textContent = fbRuntime.syncing ? 'Syncing Progress…' : `Saved · ${name}`;
       } else {
-        badge.textContent = `Connected (${cfg.projectId})`;
-        badge.style.color = 'var(--chart-1)';
-        badge.style.borderColor = 'color-mix(in srgb, var(--chart-1) 40%, transparent)';
-        badge.style.background = 'color-mix(in srgb, var(--chart-1) 13%, transparent)';
-        outPanel.classList.remove('hidden');
-        inPanel.classList.add('hidden');
+        homeLbl.textContent = 'Sign in with Google to Save Progress';
       }
     }
 
@@ -9184,7 +9085,15 @@ Return ONLY a JSON object with keys:
     }
 
     function buildCloudSyncPayload() {
-      const safeSettings = { ...settings, aiApiKey: '', backupApiKey: '' };
+      const safeSettings = {
+        ...settings,
+        aiApiKey: '',
+        backupApiKey: '',
+        aiKeyProvider: '',
+        aiKeyModel: '',
+        backupKeyProvider: '',
+        backupKeyModel: ''
+      };
       return {
         schemaVersion: 1,
         updatedAt: Date.now(),
@@ -9272,7 +9181,24 @@ Return ONLY a JSON object with keys:
             if (cloudData.settings && typeof cloudData.settings === 'object') {
               const keptPrim = settings.aiApiKey;
               const keptBack = settings.backupApiKey;
-              settings = { ...DEFAULT_SETTINGS, ...settings, ...cloudData.settings, aiApiKey: keptPrim, backupApiKey: keptBack };
+              const keptPrimP = settings.aiKeyProvider;
+              const keptPrimM = settings.aiKeyModel;
+              const keptBackP = settings.backupKeyProvider;
+              const keptBackM = settings.backupKeyModel;
+              settings = {
+                ...DEFAULT_SETTINGS,
+                ...settings,
+                ...cloudData.settings,
+                aiApiKey: keptPrim,
+                backupApiKey: keptBack,
+                aiKeyProvider: keptPrimP,
+                aiKeyModel: keptPrimM,
+                backupKeyProvider: keptBackP,
+                backupKeyModel: keptBackM
+              };
+              if (settings.theme !== 'light' && settings.theme !== 'dark') settings.theme = 'dark';
+              settings.defaultRecycleRate = Number(settings.defaultRecycleRate);
+              if (!Number.isFinite(settings.defaultRecycleRate)) settings.defaultRecycleRate = 0;
               saveSettings();
               applySettingsToUI();
             }
@@ -9345,9 +9271,7 @@ Return ONLY a JSON object with keys:
       const ensureReady = async () => {
         const ok = await initFirebaseIfConfigured();
         if (!ok) {
-          showFbFeedback(false, 'Paste your Firebase Web Config below and click "Save & Connect" first.');
-          const det = document.getElementById('fb-config-details');
-          if (det) det.open = true;
+          showToast('Firebase is not configured on this device.');
         }
         return ok;
       };
@@ -9370,89 +9294,15 @@ Return ONLY a JSON object with keys:
         } catch (err) {
           const msg = `Google sign-in failed: ${err?.message || err}`;
           showFbFeedback(false, msg);
-          showToast(msg);
         }
       };
       document.getElementById('btn-home-google-signin')?.addEventListener('click', async () => {
         if (fbRuntime.user) {
           const ok = await syncFirebaseState('both');
-          showToast(ok ? 'Progress synced to Google Cloud' : 'Sync check failed — see Settings');
+          showToast(ok ? 'Progress synced to Google Cloud' : 'Sync check failed — try again');
         } else {
           await triggerGoogleSignIn();
         }
-      });
-      document.getElementById('btn-fb-save-config')?.addEventListener('click', async () => {
-        const raw = document.getElementById('fb-config-input')?.value || '';
-        const parsed = parseFirebaseConfigInput(raw);
-        if (!parsed) {
-          showFbFeedback(false, 'Invalid Firebase config. Ensure apiKey and projectId are included.');
-          return;
-        }
-        try { localStorage.setItem(FIREBASE_CONFIG_KEY, JSON.stringify(parsed)); } catch {}
-        const ok = await initFirebaseIfConfigured(true);
-        if (ok) {
-          showFbFeedback(true, `Connected to Firebase project "${parsed.projectId}". Sign in to sync progress.`);
-          showToast('Firebase connected');
-        }
-      });
-      document.getElementById('btn-fb-clear-config')?.addEventListener('click', () => {
-        try { localStorage.removeItem(FIREBASE_CONFIG_KEY); } catch {}
-        const inp = document.getElementById('fb-config-input');
-        if (inp) inp.value = '';
-        fbRuntime.user = null; fbRuntime.config = null;
-        renderFirebaseSettings();
-        showFbFeedback(true, 'Cleared saved Firebase config from this device.');
-      });
-      document.getElementById('btn-fb-google')?.addEventListener('click', triggerGoogleSignIn);
-      document.getElementById('btn-fb-anon')?.addEventListener('click', async () => {
-        if (!(await ensureReady())) return;
-        try {
-          await fbRuntime.sdk.authMod.signInAnonymously(fbRuntime.auth);
-          showToast('Signed in as Guest — Cloud sync active');
-        } catch (err) {
-          showFbFeedback(false, `Guest sign-in failed: ${err?.message || err}`);
-        }
-      });
-      document.getElementById('btn-fb-email-in')?.addEventListener('click', async () => {
-        if (!(await ensureReady())) return;
-        const email = document.getElementById('fb-email')?.value.trim();
-        const pass = document.getElementById('fb-password')?.value || '';
-        if (!email || pass.length < 6) { showFbFeedback(false, 'Enter a valid email and password (6+ characters).'); return; }
-        try {
-          await fbRuntime.sdk.authMod.signInWithEmailAndPassword(fbRuntime.auth, email, pass);
-          showToast('Signed in — syncing progress');
-        } catch (err) {
-          showFbFeedback(false, `Sign-in failed: ${err?.message || err}`);
-        }
-      });
-      document.getElementById('btn-fb-email-up')?.addEventListener('click', async () => {
-        if (!(await ensureReady())) return;
-        const email = document.getElementById('fb-email')?.value.trim();
-        const pass = document.getElementById('fb-password')?.value || '';
-        if (!email || pass.length < 6) { showFbFeedback(false, 'Enter a valid email and password (6+ characters).'); return; }
-        try {
-          await fbRuntime.sdk.authMod.createUserWithEmailAndPassword(fbRuntime.auth, email, pass);
-          showToast('Account created — syncing progress');
-        } catch (err) {
-          showFbFeedback(false, `Account creation failed: ${err?.message || err}`);
-        }
-      });
-      document.getElementById('btn-fb-sync-now')?.addEventListener('click', () => syncFirebaseState('both'));
-      document.getElementById('btn-fb-signout')?.addEventListener('click', async () => {
-        if (!fbRuntime.auth || !fbRuntime.sdk) return;
-        try {
-          await fbRuntime.sdk.authMod.signOut(fbRuntime.auth);
-          fbRuntime.user = null;
-          renderFirebaseSettings();
-          showFbFeedback(true, 'Signed out. Local study progress remains saved on this device.');
-        } catch (err) {
-          showFbFeedback(false, `Sign-out failed: ${err?.message || err}`);
-        }
-      });
-      document.getElementById('set-fb-autosync')?.addEventListener('change', (e) => {
-        settings.firebaseAutoSync = e.target.checked;
-        saveSettings();
-        if (settings.firebaseAutoSync && fbRuntime.user) syncFirebaseState('push');
       });
     }
 
@@ -9462,7 +9312,7 @@ Return ONLY a JSON object with keys:
         if (!cap || !cap.Plugins) return;
         if (cap.Plugins.StatusBar && typeof cap.Plugins.StatusBar.setBackgroundColor === 'function') {
           cap.Plugins.StatusBar.setOverlaysWebView?.({ overlay: false }).catch(() => {});
-          cap.Plugins.StatusBar.setBackgroundColor({ color: '#2a1045' }).catch(() => {});
+          cap.Plugins.StatusBar.setBackgroundColor({ color: '#000000' }).catch(() => {});
           cap.Plugins.StatusBar.setStyle?.({ style: 'DARK' }).catch(() => {});
         }
         if (cap.Plugins.SplashScreen && typeof cap.Plugins.SplashScreen.hide === 'function') {

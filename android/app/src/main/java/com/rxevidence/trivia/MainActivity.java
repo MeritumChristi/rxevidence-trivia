@@ -15,7 +15,7 @@ public class MainActivity extends BridgeActivity {
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
 
-        final int barColor = Color.parseColor("#2a1045");
+        final int barColor = Color.parseColor("#000000");
         getWindow().setStatusBarColor(barColor);
         getWindow().setNavigationBarColor(barColor);
 

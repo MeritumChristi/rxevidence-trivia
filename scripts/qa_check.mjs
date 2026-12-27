@@ -12,7 +12,7 @@
  *  7. Balanced option lengths & zero stem/subgroup giveaways across all templates
  *  8. Runtime VM tests: Client-side AI Quality Gate, Auto-Retry/Failover,
  *     Prefetch Queue, High-Yield Pearls (22 specialties), Core->Missed->Live,
- *     Randomization, Keep-to-Core, Strike-Through, and Mobile Haptics toggle
+ *     Randomization, Keep-to-Core, Strike-Through, Defaults, Masked API Keys, and Top Quiz Nav
  */
 
 import fs from 'node:fs';
@@ -52,6 +52,9 @@ console.log(`  [PASS 1/8] CSS braces (${openBraces}/${closeBraces}), JS syntax, 
 // 2. DOM ID integrity & removed-section assertions
 // ---------------------------------------------------------------------------
 assert(!html.includes('home-domain'), 'Removed #home-domain reference still present');
+for (const removed of ['set-haptics', 'set-auto-advance', 'set-show-hints', 'set-failover-chain', 'fb-signed-out-panel', 'btn-toggle-key', 'bg-dots']) {
+  assert(!html.includes(removed), `Removed UI token "${removed}" still present in HTML`);
+}
 const sumStart = js.indexOf('function renderSessionSummary');
 const sumEnd = js.indexOf('function renderQuiz');
 const sumFn = js.slice(sumStart, sumEnd);
@@ -60,7 +63,6 @@ assert(!sumFn.includes('By Format') && !sumFn.includes('formatRows'), 'Removed S
 const htmlIds = new Set([...html.matchAll(/\bid="([^"]+)"/g)].map(m => m[1]));
 const jsIds = [...js.matchAll(/getElementById\(['"]([^'"]+)['"]\)/g)].map(m => m[1]);
 const dynamicAllowedIds = new Set([
-  'footer-key-hints',
   'empty-rst',
   'btn-feedback-current',
   'btn-flag-current',
@@ -167,7 +169,6 @@ console.log('  [PASS 6/8] All Hematology/Oncology -mab/-nib drugs include pharma
 // ---------------------------------------------------------------------------
 const storage = {};
 const elCache = {};
-const pulses = [];
 const makeEl = (id) => {
   if (!elCache[id]) {
     elCache[id] = {
@@ -193,7 +194,7 @@ const sandbox = {
     removeItem: k => { delete storage[k]; }
   },
   window: { matchMedia: () => ({ matches: false, addEventListener() {} }), addEventListener() {} },
-  navigator: { onLine: true, vibrate: (p) => pulses.push(p) },
+  navigator: { onLine: true },
   document: {
     documentElement: { setAttribute() {}, style: { fontSize: '' }, classList: { toggle() {} } },
     body: { appendChild() {} },
@@ -209,10 +210,11 @@ const sandbox = {
 vm.createContext(sandbox);
 vm.runInContext(
   js + `\nthis.__QA__ = {
-    CORE_QUESTIONS, GENERATORS, SPECIALTY_SUBTOPICS,
+    CORE_QUESTIONS, GENERATORS, SPECIALTY_SUBTOPICS, DEFAULT_SETTINGS,
     getState: () => state,
     getSettings: () => settings,
     getEngineLog: () => engineLog,
+    getSavedApiKeysSummary,
     buildClinicalPrompt,
     validateLiveAiQuestion,
     generateWithFailover,
@@ -228,7 +230,6 @@ vm.runInContext(
     isOptionStruck,
     toggleOptionStrike,
     clearStruckForQuestion,
-    triggerHaptic,
     parseFirebaseConfigInput,
     mergeCloudAndLocalState
   };`,
@@ -401,15 +402,52 @@ const runAsyncTests = async () => {
   const dequeued = QA.dequeueAiQuestion({ setting: 'All', domain: 'All' });
   assert(dequeued && dequeued.qualityGatePassed, 'Expected dequeueAiQuestion to return pre-vetted AI question');
 
-  // 8D. Strike-through, Haptics & Firebase Sync helpers check
+  // 8D. Strike-through, Defaults, Masked API Keys, Top Quiz Nav & Firebase Sync helpers check
   QA.toggleOptionStrike('Q-TEST', 'Option A');
   assert(QA.isOptionStruck('Q-TEST', 'Option A'), 'Strike-through toggle failed');
   QA.clearStruckForQuestion('Q-TEST');
   assert(!QA.isOptionStruck('Q-TEST', 'Option A'), 'Strike-through clear failed');
-  pulses.length = 0;
-  QA.triggerHaptic('correct');
-  QA.triggerHaptic('incorrect');
-  assert(JSON.stringify(pulses) === JSON.stringify([15, [15, 45, 15]]), 'Haptic pulses mismatch');
+
+  assert(
+    QA.DEFAULT_SETTINGS.defaultRecycleRate === 0 && QA.DEFAULT_SETTINGS.theme === 'dark',
+    `Expected defaultRecycleRate===0 and theme==='dark', got recycle=${QA.DEFAULT_SETTINGS.defaultRecycleRate}, theme=${QA.DEFAULT_SETTINGS.theme}`
+  );
+
+  const prevAi = {
+    aiProvider: cfgSettings.aiProvider,
+    aiModel: cfgSettings.aiModel,
+    aiApiKey: cfgSettings.aiApiKey
+  };
+  cfgSettings.aiProvider = 'openai';
+  cfgSettings.aiModel = 'gpt-5-mini';
+  cfgSettings.aiApiKey = 'sk-secret-qa-test';
+  const keySummary = QA.getSavedApiKeysSummary();
+  const keySummaryJson = JSON.stringify(keySummary);
+  cfgSettings.aiProvider = prevAi.aiProvider;
+  cfgSettings.aiModel = prevAi.aiModel;
+  cfgSettings.aiApiKey = prevAi.aiApiKey;
+  assert(
+    keySummary.length >= 1 &&
+    keySummary[0].maskedKey === '***********' &&
+    Boolean(keySummary[0].modelLabel) &&
+    !keySummaryJson.includes('sk-secret-qa-test'),
+    `Masked API key summary invalid: ${keySummaryJson}`
+  );
+
+  const rqStart = js.indexOf('function renderQuiz');
+  const rqEnd = js.indexOf('function handleAnswer');
+  assert(rqStart !== -1 && rqEnd > rqStart, 'Could not locate renderQuiz() source');
+  const rqFn = js.slice(rqStart, rqEnd);
+  const idxPrev = rqFn.indexOf('btn-prev');
+  const idxNext = rqFn.indexOf('btn-next');
+  const idxOpts = rqFn.indexOf('${optsHtml}');
+  const idxDebrief = rqFn.indexOf('${debrief}');
+  assert(
+    idxPrev !== -1 && idxNext !== -1 && idxOpts !== -1 &&
+    idxPrev < idxOpts && idxNext < idxOpts &&
+    (idxDebrief === -1 || (idxPrev < idxDebrief && idxNext < idxDebrief)),
+    `Expected btn-prev/btn-next before options and debrief in renderQuiz()`
+  );
 
   const parsedFb = QA.parseFirebaseConfigInput("const firebaseConfig = { apiKey: 'AIzaTest', projectId: 'rx-demo', };");
   assert(parsedFb && parsedFb.apiKey === 'AIzaTest' && parsedFb.projectId === 'rx-demo', 'Firebase JS object config parser failed');
@@ -419,7 +457,7 @@ const runAsyncTests = async () => {
   );
   assert(merged.answers.A && merged.answers.B && merged.bestStreak === 9, 'Firebase cloud/local state merge failed');
 
-  console.log('  [PASS 8/8] Runtime VM tests: AI Quality Gate, Auto-Retry/Failover, Prefetch Queue, Strike-Through, Haptics & Firebase Sync ALL PASSED');
+  console.log('  [PASS 8/8] Runtime VM tests: AI Quality Gate, Auto-Retry/Failover, Prefetch Queue, Strike-Through, Defaults, Masked Keys, Top Nav & Firebase Sync ALL PASSED');
   console.log('\nALL 8 QA CHECKS PASSED.');
 };
 
