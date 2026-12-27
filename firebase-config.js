@@ -1,20 +1,12 @@
 /**
  * RxEvidence Trivia — Firebase Web Configuration
- *
- * Optional: Replace `null` below with your Firebase Web App config from:
- * Firebase Console -> Project Settings -> Your Apps -> Web App (</>)
- *
- * Example:
- * window.RXEVIDENCE_FIREBASE_CONFIG = {
- *   apiKey: "AIza...",
- *   authDomain: "rxevidence-trivia.firebaseapp.com",
- *   projectId: "rxevidence-trivia",
- *   storageBucket: "rxevidence-trivia.firebasestorage.app",
- *   messagingSenderId: "123456789012",
- *   appId: "1:123456789012:web:abcdef123456"
- * };
- *
- * Note: You can also paste this config directly inside the app under
- * Settings -> Firebase Cloud Sync -> Configure Firebase Project.
+ * Connected to Firebase project: learn-pharmacotherapy
  */
-window.RXEVIDENCE_FIREBASE_CONFIG = null;
+window.RXEVIDENCE_FIREBASE_CONFIG = {
+  apiKey: "AIzaSyARcxSqYYem2BfrklMKb9Ce1rkPUINbMU4",
+  authDomain: "learn-pharmacotherapy.firebaseapp.com",
+  projectId: "learn-pharmacotherapy",
+  storageBucket: "learn-pharmacotherapy.firebasestorage.app",
+  messagingSenderId: "369478502567",
+  appId: "1:369478502567:android:4e78ca172009dc3d70b382"
+};
