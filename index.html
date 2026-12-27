@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-theme="dark">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
@@ -643,14 +643,14 @@
       border-color: color-mix(in srgb, var(--success) 45%, transparent);
     }
     body {
-      padding-top: env(safe-area-inset-top, 0px);
-      padding-bottom: env(safe-area-inset-bottom, 0px);
+      padding-top: max(env(safe-area-inset-top, 0px), 16px);
+      padding-bottom: max(env(safe-area-inset-bottom, 0px), 12px);
     }
   </style>
 </head>
 <body class="text-[var(--foreground)] antialiased m-0 p-0 min-h-screen">
   <div class="bg-dots" aria-hidden="true"></div>
-  <div id="app" class="max-w-5xl mx-auto px-2 sm:px-6 pt-2 sm:pt-5 pb-24 space-y-2.5 sm:space-y-4">
+  <div id="app" class="max-w-5xl mx-auto px-2 sm:px-6 pt-5 sm:pt-7 pb-24 space-y-2.5 sm:space-y-4">
 
     <!-- MAIN CONTENT -->
     <main id="main-content" class="space-y-2.5 sm:space-y-4">
@@ -907,9 +907,8 @@
               <label class="block">
                 <span class="text-[var(--muted-foreground)] font-medium block mb-1">Theme</span>
                 <select id="set-theme" class="w-full rounded-lg border border-[var(--border)] bg-[var(--content)] text-[var(--foreground)] px-2.5 py-2 text-xs">
-                  <option value="system">System / Auto</option>
-                  <option value="light">Light</option>
                   <option value="dark">Dark</option>
+                  <option value="light">Light</option>
                 </select>
               </label>
               <label class="block">
@@ -5808,7 +5807,7 @@
       backupApiKey: '',
       aiTimeoutSec: 12,
       rememberKeys: true,
-      theme: 'system',
+      theme: 'dark',
       fontScale: 'default',
       reducedMotion: false,
       showXpPanel: true,
@@ -5838,6 +5837,7 @@
         if (!raw) return { ...DEFAULT_SETTINGS };
         const p = JSON.parse(raw);
         const merged = { ...DEFAULT_SETTINGS, ...p };
+        if (merged.theme !== 'light' && merged.theme !== 'dark') merged.theme = 'dark';
         if (!AI_PROVIDERS[merged.aiProvider]) merged.aiProvider = 'google-free';
         if (!merged.aiModel) merged.aiModel = AI_PROVIDERS[merged.aiProvider].models[0].id;
         return merged;
@@ -5930,8 +5930,8 @@
     function applySettingsToUI() {
       const root = document.documentElement;
       if (root && root.setAttribute) {
-        if (settings.theme === 'light' || settings.theme === 'dark') root.setAttribute('data-theme', settings.theme);
-        else if (root.removeAttribute) root.removeAttribute('data-theme');
+        const resolvedTheme = settings.theme === 'light' ? 'light' : 'dark';
+        root.setAttribute('data-theme', resolvedTheme);
         root.setAttribute('data-font-scale', settings.fontScale || 'default');
         root.setAttribute('data-reduced-motion', settings.reducedMotion ? 'true' : 'false');
       }
@@ -8799,7 +8799,7 @@ Return ONLY a JSON object with keys:
       document.getElementById('set-ai-timeout').value = String(settings.aiTimeoutSec || 12);
       document.getElementById('set-remember-keys').checked = Boolean(settings.rememberKeys);
 
-      document.getElementById('set-theme').value = settings.theme || 'system';
+      document.getElementById('set-theme').value = settings.theme === 'light' ? 'light' : 'dark';
       document.getElementById('set-font-scale').value = settings.fontScale || 'default';
       document.getElementById('set-reduced-motion').checked = Boolean(settings.reducedMotion);
       document.getElementById('set-show-xp').checked = Boolean(settings.showXpPanel);
@@ -9371,6 +9371,7 @@ Return ONLY a JSON object with keys:
         const cap = typeof window !== 'undefined' ? window.Capacitor : null;
         if (!cap || !cap.Plugins) return;
         if (cap.Plugins.StatusBar && typeof cap.Plugins.StatusBar.setBackgroundColor === 'function') {
+          cap.Plugins.StatusBar.setOverlaysWebView?.({ overlay: false }).catch(() => {});
           cap.Plugins.StatusBar.setBackgroundColor({ color: '#2a1045' }).catch(() => {});
           cap.Plugins.StatusBar.setStyle?.({ style: 'DARK' }).catch(() => {});
         }
