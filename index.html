@@ -2,9 +2,15 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#2a1045" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <link rel="manifest" href="./manifest.json" />
   <title>RxEvidence Trivia — Continuous US Clinical Pharmacology</title>
-  <meta name="description" content="Continuous evidence-verified clinical pharmacology trivia for US pharmacists: case-based MCQs, direct clinical MCQs, and true/false with manual discard/review and spaced recycling." />
+  <meta name="description" content="Continuous evidence-verified clinical pharmacology trivia for US pharmacists: case-based MCQs and direct clinical MCQs with manual discard/review, spaced recycling, and Firebase cloud sync." />
+  <script src="./firebase-config.js"></script>
   <script src="https://www.gstatic.com/antigravity/web/dev/tailwindcss.min.js"></script>
   <style>
     @font-face {
@@ -636,6 +642,10 @@
       background: linear-gradient(120deg, color-mix(in srgb, var(--success) 16%, var(--card)), color-mix(in srgb, var(--primary) 14%, var(--card)));
       border-color: color-mix(in srgb, var(--success) 45%, transparent);
     }
+    body {
+      padding-top: env(safe-area-inset-top, 0px);
+      padding-bottom: env(safe-area-inset-bottom, 0px);
+    }
   </style>
 </head>
 <body class="text-[var(--foreground)] antialiased m-0 p-0 min-h-screen">
@@ -1160,6 +1170,66 @@
                   <button id="btn-clear-engine-log" type="button" class="px-2 py-0.5 rounded-md text-[11px] font-medium cursor-pointer">Clear</button>
                 </div>
                 <div id="set-engine-log" class="text-xs text-[var(--muted-foreground)] rounded-xl border border-[var(--border)] bg-[var(--content)] p-3">No live generation requests logged yet.</div>
+              </div>
+            </div>
+          </details>
+        </div>
+
+        <!-- Box 3B: Firebase Cloud Sync (Auth & Firestore) -->
+        <div class="sleek-surface white-gold-box p-4 sm:p-5 space-y-3.5">
+          <div class="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--card-border)] pb-2.5">
+            <div>
+              <h3 class="text-sm sm:text-base font-semibold tracking-tight">Firebase Cloud Sync</h3>
+              <p class="text-xs text-[var(--muted-foreground)] mt-0.5">Sync XP, specialty levels, study progress, flags, and custom Core questions across web and Android.</p>
+            </div>
+            <span id="fb-status-badge" class="px-2.5 py-0.5 rounded-full border text-[11px] font-semibold" style="background: color-mix(in srgb, var(--chart-3) 13%, transparent); border-color: color-mix(in srgb, var(--chart-3) 40%, transparent); color: var(--chart-3);">Not Configured</span>
+          </div>
+
+          <div id="fb-signed-out-panel" class="space-y-3 text-xs">
+            <div class="flex flex-wrap items-center gap-2">
+              <button id="btn-fb-google" type="button" class="px-3 py-1.5 rounded-lg text-xs font-semibold cursor-pointer">Sign in with Google</button>
+              <button id="btn-fb-anon" type="button" class="px-3 py-1.5 rounded-lg text-xs font-semibold cursor-pointer">Continue as Guest</button>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+              <input id="fb-email" type="email" autocomplete="email" placeholder="Email address" class="rounded-lg border border-[var(--border)] bg-[var(--content)] text-[var(--foreground)] px-2.5 py-1.5 text-xs" />
+              <input id="fb-password" type="password" autocomplete="current-password" placeholder="Password (min 6 chars)" class="rounded-lg border border-[var(--border)] bg-[var(--content)] text-[var(--foreground)] px-2.5 py-1.5 text-xs" />
+              <div class="flex gap-2">
+                <button id="btn-fb-email-in" type="button" class="flex-1 px-2.5 py-1.5 rounded-lg text-xs font-semibold cursor-pointer">Sign In</button>
+                <button id="btn-fb-email-up" type="button" class="flex-1 px-2.5 py-1.5 rounded-lg text-xs font-semibold cursor-pointer">Sign Up</button>
+              </div>
+            </div>
+          </div>
+
+          <div id="fb-signed-in-panel" class="hidden space-y-3 text-xs">
+            <div class="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-[var(--border)] bg-[var(--content)] px-3 py-2">
+              <div>
+                <div id="fb-user-label" class="font-semibold">Signed in</div>
+                <div id="fb-last-sync" class="text-[11px] text-[var(--muted-foreground)]">Not synced yet</div>
+              </div>
+              <div class="flex flex-wrap items-center gap-2">
+                <button id="btn-fb-sync-now" type="button" class="px-3 py-1.5 rounded-lg text-xs font-semibold cursor-pointer">Sync Now</button>
+                <button id="btn-fb-signout" type="button" class="px-3 py-1.5 rounded-lg text-xs font-semibold cursor-pointer">Sign Out</button>
+              </div>
+            </div>
+            <div class="flex items-center justify-between gap-3">
+              <div>
+                <div class="font-medium">Auto-Sync Progress to Cloud</div>
+                <div class="text-[var(--muted-foreground)]">Automatically merge XP, flags, and custom Core bank to Firestore (API keys never synced)</div>
+              </div>
+              <label class="toggle-switch" aria-label="Auto-sync to Firebase"><input id="set-fb-autosync" type="checkbox" checked /><span class="toggle-track"></span><span class="toggle-thumb"></span></label>
+            </div>
+          </div>
+
+          <div id="fb-feedback" class="hidden text-xs rounded-lg border px-3 py-2"></div>
+
+          <details id="fb-config-details" class="rounded-xl border border-[var(--border)] bg-[var(--content)]/60 p-3 text-xs">
+            <summary class="cursor-pointer font-semibold select-none">Configure Firebase Project (Paste Web Config JSON)</summary>
+            <div class="pt-2.5 space-y-2">
+              <p class="text-[var(--muted-foreground)]">Paste your Firebase Web App config from Firebase Console → Project Settings → Your Apps (JSON or JS object), or set it in <code>firebase-config.js</code> for built-in Android &amp; web defaults.</p>
+              <textarea id="fb-config-input" rows="4" placeholder='{"apiKey":"...","authDomain":"your-app.firebaseapp.com","projectId":"your-app","storageBucket":"...","messagingSenderId":"...","appId":"..."}' class="w-full rounded-lg border border-[var(--border)] bg-[var(--content)] text-[var(--foreground)] p-2 font-mono text-[11px]"></textarea>
+              <div class="flex flex-wrap items-center gap-2">
+                <button id="btn-fb-save-config" type="button" class="px-3 py-1.5 rounded-lg text-xs font-semibold cursor-pointer">Save &amp; Connect</button>
+                <button id="btn-fb-clear-config" type="button" class="px-3 py-1.5 rounded-lg text-xs font-semibold cursor-pointer">Clear Config</button>
               </div>
             </div>
           </details>
@@ -5753,7 +5823,8 @@
       autoKeepLiveToCore: true,
       soundEffects: false,
       hapticFeedback: true,
-      confirmBeforeDiscard: true
+      confirmBeforeDiscard: true,
+      firebaseAutoSync: true
     };
 
     let sessionMemoryKeys = { primary: '', backup: '' };
@@ -5809,6 +5880,19 @@
 
     function triggerHaptic(kind = 'correct') {
       if (!settings.hapticFeedback) return;
+      try {
+        const capHap = typeof window !== 'undefined' ? window.Capacitor?.Plugins?.Haptics : null;
+        if (capHap && typeof capHap.impact === 'function') {
+          if (kind === 'incorrect' && typeof capHap.notification === 'function') {
+            capHap.notification({ type: 'ERROR' });
+          } else if (kind === 'strike') {
+            capHap.impact({ style: 'LIGHT' });
+          } else {
+            capHap.impact({ style: 'MEDIUM' });
+          }
+          return;
+        }
+      } catch {}
       if (typeof navigator === 'undefined' || typeof navigator.vibrate !== 'function') return;
       try {
         if (kind === 'incorrect') navigator.vibrate([15, 45, 15]);
@@ -6398,6 +6482,7 @@ Return ONLY a JSON object with keys:
           state.attemptLog = state.attemptLog.slice(-MAX_ATTEMPT_LOG);
         }
         localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        if (typeof scheduleFirebaseCloudSync === 'function') scheduleFirebaseCloudSync();
       } catch {}
     }
 
@@ -8886,11 +8971,443 @@ Return ONLY a JSON object with keys:
       document.getElementById('btn-set-reset-progress').addEventListener('click', () => openResetConfirmModal('settings'));
     }
 
+    // =========================================================================
+    // FIREBASE AUTH & FIRESTORE CLOUD SYNC + CAPACITOR ANDROID HOOKS
+    // =========================================================================
+    const FIREBASE_CONFIG_KEY = 'rxevidence_firebase_config_v1';
+    const FIREBASE_SDK_VER = '11.1.0';
+    let fbRuntime = {
+      sdk: null,
+      app: null,
+      auth: null,
+      db: null,
+      user: null,
+      config: null,
+      syncing: false,
+      lastSyncedAt: null,
+      syncTimer: null,
+      unsubAuth: null
+    };
+
+    function parseFirebaseConfigInput(raw) {
+      if (!raw) return null;
+      if (typeof raw === 'object' && raw.apiKey && raw.projectId) return raw;
+      let text = String(raw).trim();
+      if (!text) return null;
+      const firstBrace = text.indexOf('{');
+      const lastBrace = text.lastIndexOf('}');
+      if (firstBrace !== -1 && lastBrace > firstBrace) {
+        text = text.slice(firstBrace, lastBrace + 1);
+      }
+      try {
+        const parsed = JSON.parse(text);
+        if (parsed && parsed.apiKey && parsed.projectId) return parsed;
+      } catch {}
+      // Support raw JS object literal copied from Firebase Console (unquoted keys / single quotes / trailing commas)
+      try {
+        const jsonLike = text
+          .replace(/\/\/[^\n]*/g, '')
+          .replace(/\/\*[\s\S]*?\*\//g, '')
+          .replace(/([,{]\s*)([A-Za-z_$][\w$]*)(\s*:)/g, '$1"$2"$3')
+          .replace(/'([^'\\]*(?:\\.[^'\\]*)*)'/g, '"$1"')
+          .replace(/,\s*([}\]])/g, '$1');
+        const parsed = JSON.parse(jsonLike);
+        if (parsed && parsed.apiKey && parsed.projectId) return parsed;
+      } catch {}
+      return null;
+    }
+
+    function getActiveFirebaseConfig() {
+      try {
+        const saved = localStorage.getItem(FIREBASE_CONFIG_KEY);
+        if (saved) {
+          const parsed = parseFirebaseConfigInput(saved);
+          if (parsed) return parsed;
+        }
+      } catch {}
+      if (typeof window !== 'undefined' && window.RXEVIDENCE_FIREBASE_CONFIG) {
+        return parseFirebaseConfigInput(window.RXEVIDENCE_FIREBASE_CONFIG);
+      }
+      return null;
+    }
+
+    function showFbFeedback(ok, msg) {
+      const el = document.getElementById('fb-feedback');
+      if (!el) return;
+      if (!msg) { el.classList.add('hidden'); return; }
+      el.classList.remove('hidden');
+      el.style.background = ok ? 'color-mix(in srgb, var(--success) 10%, transparent)' : 'color-mix(in srgb, var(--warning) 12%, transparent)';
+      el.style.borderColor = ok ? 'color-mix(in srgb, var(--success) 35%, transparent)' : 'color-mix(in srgb, var(--warning) 35%, transparent)';
+      el.style.color = ok ? 'var(--success)' : 'var(--warning)';
+      el.textContent = msg;
+    }
+
+    function renderFirebaseSettings() {
+      const badge = document.getElementById('fb-status-badge');
+      const outPanel = document.getElementById('fb-signed-out-panel');
+      const inPanel = document.getElementById('fb-signed-in-panel');
+      const userLbl = document.getElementById('fb-user-label');
+      const syncLbl = document.getElementById('fb-last-sync');
+      const autoEl = document.getElementById('set-fb-autosync');
+      const cfgInput = document.getElementById('fb-config-input');
+      const cfg = getActiveFirebaseConfig();
+      if (autoEl) autoEl.checked = Boolean(settings.firebaseAutoSync);
+      if (cfgInput && cfg && !cfgInput.value.trim()) {
+        cfgInput.value = JSON.stringify(cfg, null, 2);
+      }
+      if (!badge || !outPanel || !inPanel) return;
+      if (!cfg) {
+        badge.textContent = 'Not Configured';
+        badge.style.color = 'var(--chart-3)';
+        badge.style.borderColor = 'color-mix(in srgb, var(--chart-3) 40%, transparent)';
+        badge.style.background = 'color-mix(in srgb, var(--chart-3) 13%, transparent)';
+        outPanel.classList.remove('hidden');
+        inPanel.classList.add('hidden');
+        return;
+      }
+      if (fbRuntime.user) {
+        const u = fbRuntime.user;
+        badge.textContent = fbRuntime.syncing ? 'Syncing…' : 'Cloud Synced';
+        badge.style.color = 'var(--success)';
+        badge.style.borderColor = 'color-mix(in srgb, var(--success) 40%, transparent)';
+        badge.style.background = 'color-mix(in srgb, var(--success) 13%, transparent)';
+        outPanel.classList.add('hidden');
+        inPanel.classList.remove('hidden');
+        if (userLbl) {
+          userLbl.textContent = u.isAnonymous
+            ? `Guest Account (${String(u.uid || '').slice(0, 8)}…)`
+            : (u.email || u.displayName || `User ${String(u.uid || '').slice(0, 8)}…`);
+        }
+        if (syncLbl) {
+          syncLbl.textContent = fbRuntime.lastSyncedAt
+            ? `Last synced: ${new Date(fbRuntime.lastSyncedAt).toLocaleString()}`
+            : `Project: ${cfg.projectId} · Ready to sync`;
+        }
+      } else {
+        badge.textContent = `Connected (${cfg.projectId})`;
+        badge.style.color = 'var(--chart-1)';
+        badge.style.borderColor = 'color-mix(in srgb, var(--chart-1) 40%, transparent)';
+        badge.style.background = 'color-mix(in srgb, var(--chart-1) 13%, transparent)';
+        outPanel.classList.remove('hidden');
+        inPanel.classList.add('hidden');
+      }
+    }
+
+    async function loadFirebaseSdks() {
+      if (fbRuntime.sdk) return fbRuntime.sdk;
+      if (typeof window === 'undefined' || typeof navigator === 'undefined') {
+        throw new Error('Firebase SDK requires a browser environment');
+      }
+      if (navigator.onLine === false) {
+        throw new Error('Device is offline — cloud sync will resume when online');
+      }
+      const base = `https://www.gstatic.com/firebasejs/${FIREBASE_SDK_VER}`;
+      const [appMod, authMod, fsMod] = await Promise.all([
+        import(`${base}/firebase-app.js`),
+        import(`${base}/firebase-auth.js`),
+        import(`${base}/firebase-firestore.js`)
+      ]);
+      fbRuntime.sdk = { appMod, authMod, fsMod };
+      return fbRuntime.sdk;
+    }
+
+    function buildCloudSyncPayload() {
+      const safeSettings = { ...settings, aiApiKey: '', backupApiKey: '' };
+      return {
+        schemaVersion: 1,
+        updatedAt: Date.now(),
+        answers: state.answers || {},
+        attemptLog: (state.attemptLog || []).slice(-MAX_ATTEMPT_LOG),
+        itemStats: state.itemStats || {},
+        flags: state.flags || {},
+        customCore: state.customCore || [],
+        streak: Number(state.streak) || 0,
+        bestStreak: Number(state.bestStreak) || 0,
+        generatedCount: Number(state.generatedCount) || 0,
+        recycledCount: Number(state.recycledCount) || 0,
+        genSeq: Number(state.genSeq) || 0,
+        settings: safeSettings
+      };
+    }
+
+    function mergeCloudAndLocalState(localSt, cloud) {
+      if (!cloud || typeof cloud !== 'object') return localSt;
+      const merged = structuredClone(localSt);
+      // Merge answers by latest timestamp
+      const cAns = cloud.answers || {};
+      for (const [qid, rec] of Object.entries(cAns)) {
+        const cur = merged.answers[qid];
+        if (!cur || (Number(rec?.timestamp) || 0) >= (Number(cur?.timestamp) || 0)) {
+          merged.answers[qid] = rec;
+        }
+      }
+      // Merge itemStats by highest seenCount / latest lastSeenAt
+      const cStats = cloud.itemStats || {};
+      for (const [qid, st] of Object.entries(cStats)) {
+        const cur = merged.itemStats[qid];
+        if (!cur || (Number(st?.seenCount) || 0) > (Number(cur?.seenCount) || 0) || (Number(st?.lastSeenAt) || 0) > (Number(cur?.lastSeenAt) || 0)) {
+          merged.itemStats[qid] = st;
+        }
+      }
+      // Merge attemptLog deduplicated by qid + timestamp
+      const logMap = new Map();
+      for (const entry of [...(merged.attemptLog || []), ...(Array.isArray(cloud.attemptLog) ? cloud.attemptLog : [])]) {
+        if (!entry) continue;
+        const k = `${entry.qid || entry.id || ''}:${entry.timestamp || 0}`;
+        if (!logMap.has(k)) logMap.set(k, entry);
+      }
+      merged.attemptLog = Array.from(logMap.values())
+        .sort((a, b) => (Number(a.timestamp) || 0) - (Number(b.timestamp) || 0))
+        .slice(-MAX_ATTEMPT_LOG);
+      // Merge flags by latest updatedAt
+      const cFlags = cloud.flags || {};
+      for (const [qid, fl] of Object.entries(cFlags)) {
+        const cur = merged.flags[qid];
+        if (!cur || (Number(fl?.updatedAt) || 0) >= (Number(cur?.updatedAt) || 0)) {
+          merged.flags[qid] = fl;
+        }
+      }
+      // Merge customCore deduplicated by normalized stem
+      const coreMap = new Map();
+      for (const q of [...(merged.customCore || []), ...(Array.isArray(cloud.customCore) ? cloud.customCore : [])]) {
+        if (!q || !q.stem) continue;
+        const k = normalizeCoreStem(q.stem);
+        if (!coreMap.has(k)) coreMap.set(k, q);
+      }
+      merged.customCore = Array.from(coreMap.values());
+      merged.bestStreak = Math.max(Number(merged.bestStreak) || 0, Number(cloud.bestStreak) || 0);
+      merged.streak = Math.max(Number(merged.streak) || 0, Number(cloud.streak) || 0);
+      merged.generatedCount = Math.max(Number(merged.generatedCount) || 0, Number(cloud.generatedCount) || 0);
+      merged.recycledCount = Math.max(Number(merged.recycledCount) || 0, Number(cloud.recycledCount) || 0);
+      merged.genSeq = Math.max(Number(merged.genSeq) || 0, Number(cloud.genSeq) || 0);
+      return scrubBlockedState(merged);
+    }
+
+    async function syncFirebaseState(direction = 'both') {
+      if (!fbRuntime.db || !fbRuntime.user || !fbRuntime.sdk) return false;
+      if (fbRuntime.syncing) return false;
+      fbRuntime.syncing = true;
+      renderFirebaseSettings();
+      try {
+        const { doc, getDoc, setDoc } = fbRuntime.sdk.fsMod;
+        const ref = doc(fbRuntime.db, 'users', fbRuntime.user.uid, 'sync', 'profile');
+        if (direction === 'both' || direction === 'pull') {
+          const snap = await getDoc(ref);
+          if (snap.exists()) {
+            const cloudData = snap.data();
+            state = mergeCloudAndLocalState(state, cloudData);
+            syncCustomCoreIntoBank();
+            if (cloudData.settings && typeof cloudData.settings === 'object') {
+              const keptPrim = settings.aiApiKey;
+              const keptBack = settings.backupApiKey;
+              settings = { ...DEFAULT_SETTINGS, ...settings, ...cloudData.settings, aiApiKey: keptPrim, backupApiKey: keptBack };
+              saveSettings();
+              applySettingsToUI();
+            }
+            try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch {}
+            updateHeaderMetrics();
+            if (activeTab === 'home') renderHome();
+            else if (activeTab === 'analytics') renderAnalytics();
+          }
+        }
+        if (direction === 'both' || direction === 'push') {
+          await setDoc(ref, buildCloudSyncPayload(), { merge: true });
+        }
+        fbRuntime.lastSyncedAt = Date.now();
+        showFbFeedback(true, 'Progress synced with Firebase Cloud.');
+        return true;
+      } catch (err) {
+        showFbFeedback(false, `Cloud sync failed: ${err?.message || err}`);
+        return false;
+      } finally {
+        fbRuntime.syncing = false;
+        renderFirebaseSettings();
+      }
+    }
+
+    function scheduleFirebaseCloudSync() {
+      if (!settings.firebaseAutoSync || !fbRuntime.user || !fbRuntime.db) return;
+      if (fbRuntime.syncTimer) clearTimeout(fbRuntime.syncTimer);
+      fbRuntime.syncTimer = setTimeout(() => {
+        fbRuntime.syncTimer = null;
+        syncFirebaseState('push');
+      }, 2500);
+    }
+
+    async function initFirebaseIfConfigured(forceReinit = false) {
+      const cfg = getActiveFirebaseConfig();
+      renderFirebaseSettings();
+      if (!cfg) return false;
+      if (fbRuntime.app && !forceReinit && fbRuntime.config?.projectId === cfg.projectId) return true;
+      try {
+        const { appMod, authMod, fsMod } = await loadFirebaseSdks();
+        const existing = appMod.getApps();
+        const app = existing.length ? existing[0] : appMod.initializeApp(cfg);
+        const auth = authMod.getAuth(app);
+        const db = fsMod.getFirestore(app);
+        if (fbRuntime.unsubAuth) { try { fbRuntime.unsubAuth(); } catch {} }
+        fbRuntime.app = app;
+        fbRuntime.auth = auth;
+        fbRuntime.db = db;
+        fbRuntime.config = cfg;
+        fbRuntime.unsubAuth = authMod.onAuthStateChanged(auth, async (user) => {
+          fbRuntime.user = user || null;
+          renderFirebaseSettings();
+          if (user) await syncFirebaseState('both');
+        });
+        renderFirebaseSettings();
+        return true;
+      } catch (err) {
+        showFbFeedback(false, `Firebase init error: ${err?.message || err}`);
+        renderFirebaseSettings();
+        return false;
+      }
+    }
+
+    function bindFirebaseEvents() {
+      const ensureReady = async () => {
+        const ok = await initFirebaseIfConfigured();
+        if (!ok) {
+          showFbFeedback(false, 'Paste your Firebase Web Config below and click "Save & Connect" first.');
+          const det = document.getElementById('fb-config-details');
+          if (det) det.open = true;
+        }
+        return ok;
+      };
+      document.getElementById('btn-fb-save-config')?.addEventListener('click', async () => {
+        const raw = document.getElementById('fb-config-input')?.value || '';
+        const parsed = parseFirebaseConfigInput(raw);
+        if (!parsed) {
+          showFbFeedback(false, 'Invalid Firebase config. Ensure apiKey and projectId are included.');
+          return;
+        }
+        try { localStorage.setItem(FIREBASE_CONFIG_KEY, JSON.stringify(parsed)); } catch {}
+        const ok = await initFirebaseIfConfigured(true);
+        if (ok) {
+          showFbFeedback(true, `Connected to Firebase project "${parsed.projectId}". Sign in to sync progress.`);
+          showToast('Firebase connected');
+        }
+      });
+      document.getElementById('btn-fb-clear-config')?.addEventListener('click', () => {
+        try { localStorage.removeItem(FIREBASE_CONFIG_KEY); } catch {}
+        const inp = document.getElementById('fb-config-input');
+        if (inp) inp.value = '';
+        fbRuntime.user = null; fbRuntime.config = null;
+        renderFirebaseSettings();
+        showFbFeedback(true, 'Cleared saved Firebase config from this device.');
+      });
+      document.getElementById('btn-fb-google')?.addEventListener('click', async () => {
+        if (!(await ensureReady())) return;
+        try {
+          const { GoogleAuthProvider, signInWithPopup, signInWithRedirect } = fbRuntime.sdk.authMod;
+          const provider = new GoogleAuthProvider();
+          try {
+            await signInWithPopup(fbRuntime.auth, provider);
+          } catch (popErr) {
+            if (popErr?.code === 'auth/popup-blocked' || popErr?.code === 'auth/operation-not-supported-in-this-environment') {
+              await signInWithRedirect(fbRuntime.auth, provider);
+            } else {
+              throw popErr;
+            }
+          }
+        } catch (err) {
+          showFbFeedback(false, `Google sign-in failed: ${err?.message || err}`);
+        }
+      });
+      document.getElementById('btn-fb-anon')?.addEventListener('click', async () => {
+        if (!(await ensureReady())) return;
+        try {
+          await fbRuntime.sdk.authMod.signInAnonymously(fbRuntime.auth);
+          showToast('Signed in as Guest — Cloud sync active');
+        } catch (err) {
+          showFbFeedback(false, `Guest sign-in failed: ${err?.message || err}`);
+        }
+      });
+      document.getElementById('btn-fb-email-in')?.addEventListener('click', async () => {
+        if (!(await ensureReady())) return;
+        const email = document.getElementById('fb-email')?.value.trim();
+        const pass = document.getElementById('fb-password')?.value || '';
+        if (!email || pass.length < 6) { showFbFeedback(false, 'Enter a valid email and password (6+ characters).'); return; }
+        try {
+          await fbRuntime.sdk.authMod.signInWithEmailAndPassword(fbRuntime.auth, email, pass);
+          showToast('Signed in — syncing progress');
+        } catch (err) {
+          showFbFeedback(false, `Sign-in failed: ${err?.message || err}`);
+        }
+      });
+      document.getElementById('btn-fb-email-up')?.addEventListener('click', async () => {
+        if (!(await ensureReady())) return;
+        const email = document.getElementById('fb-email')?.value.trim();
+        const pass = document.getElementById('fb-password')?.value || '';
+        if (!email || pass.length < 6) { showFbFeedback(false, 'Enter a valid email and password (6+ characters).'); return; }
+        try {
+          await fbRuntime.sdk.authMod.createUserWithEmailAndPassword(fbRuntime.auth, email, pass);
+          showToast('Account created — syncing progress');
+        } catch (err) {
+          showFbFeedback(false, `Account creation failed: ${err?.message || err}`);
+        }
+      });
+      document.getElementById('btn-fb-sync-now')?.addEventListener('click', () => syncFirebaseState('both'));
+      document.getElementById('btn-fb-signout')?.addEventListener('click', async () => {
+        if (!fbRuntime.auth || !fbRuntime.sdk) return;
+        try {
+          await fbRuntime.sdk.authMod.signOut(fbRuntime.auth);
+          fbRuntime.user = null;
+          renderFirebaseSettings();
+          showFbFeedback(true, 'Signed out. Local study progress remains saved on this device.');
+        } catch (err) {
+          showFbFeedback(false, `Sign-out failed: ${err?.message || err}`);
+        }
+      });
+      document.getElementById('set-fb-autosync')?.addEventListener('change', (e) => {
+        settings.firebaseAutoSync = e.target.checked;
+        saveSettings();
+        if (settings.firebaseAutoSync && fbRuntime.user) syncFirebaseState('push');
+      });
+    }
+
+    function initCapacitorAndroidHooks() {
+      try {
+        const cap = typeof window !== 'undefined' ? window.Capacitor : null;
+        if (!cap || !cap.Plugins) return;
+        if (cap.Plugins.StatusBar && typeof cap.Plugins.StatusBar.setBackgroundColor === 'function') {
+          cap.Plugins.StatusBar.setBackgroundColor({ color: '#2a1045' }).catch(() => {});
+          cap.Plugins.StatusBar.setStyle?.({ style: 'DARK' }).catch(() => {});
+        }
+        if (cap.Plugins.SplashScreen && typeof cap.Plugins.SplashScreen.hide === 'function') {
+          cap.Plugins.SplashScreen.hide().catch(() => {});
+        }
+        if (cap.Plugins.App && typeof cap.Plugins.App.addListener === 'function') {
+          cap.Plugins.App.addListener('backButton', () => {
+            const flagModal = document.getElementById('flag-modal');
+            const resetModal = document.getElementById('reset-confirm-modal');
+            if (flagModal && !flagModal.classList.contains('hidden')) {
+              flagModal.classList.add('hidden');
+              return;
+            }
+            if (resetModal && !resetModal.classList.contains('hidden')) {
+              resetModal.classList.add('hidden');
+              return;
+            }
+            if (activeTab !== 'home') {
+              switchTab('home');
+              return;
+            }
+            cap.Plugins.App.exitApp?.();
+          });
+        }
+      } catch {}
+    }
+
     bindSettingsEvents();
+    bindFirebaseEvents();
     applySettingsToUI();
     populateDomainFilter();
     updateNavTabs();
     renderHome();
+    renderFirebaseSettings();
+    initFirebaseIfConfigured();
+    initCapacitorAndroidHooks();
   </script>
 </body>
 </html>

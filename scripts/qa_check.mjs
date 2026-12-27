@@ -228,7 +228,9 @@ vm.runInContext(
     isOptionStruck,
     toggleOptionStrike,
     clearStruckForQuestion,
-    triggerHaptic
+    triggerHaptic,
+    parseFirebaseConfigInput,
+    mergeCloudAndLocalState
   };`,
   sandbox
 );
@@ -399,7 +401,7 @@ const runAsyncTests = async () => {
   const dequeued = QA.dequeueAiQuestion({ setting: 'All', domain: 'All' });
   assert(dequeued && dequeued.qualityGatePassed, 'Expected dequeueAiQuestion to return pre-vetted AI question');
 
-  // 8D. Strike-through & Haptics quick check
+  // 8D. Strike-through, Haptics & Firebase Sync helpers check
   QA.toggleOptionStrike('Q-TEST', 'Option A');
   assert(QA.isOptionStruck('Q-TEST', 'Option A'), 'Strike-through toggle failed');
   QA.clearStruckForQuestion('Q-TEST');
@@ -409,7 +411,15 @@ const runAsyncTests = async () => {
   QA.triggerHaptic('incorrect');
   assert(JSON.stringify(pulses) === JSON.stringify([15, [15, 45, 15]]), 'Haptic pulses mismatch');
 
-  console.log('  [PASS 8/8] Runtime VM tests: AI Quality Gate, Auto-Retry/Failover, Prefetch Queue, Strike-Through & Haptics ALL PASSED');
+  const parsedFb = QA.parseFirebaseConfigInput("const firebaseConfig = { apiKey: 'AIzaTest', projectId: 'rx-demo', };");
+  assert(parsedFb && parsedFb.apiKey === 'AIzaTest' && parsedFb.projectId === 'rx-demo', 'Firebase JS object config parser failed');
+  const merged = QA.mergeCloudAndLocalState(
+    { answers: { A: { timestamp: 10, correct: true } }, itemStats: {}, attemptLog: [], flags: {}, customCore: [], streak: 2, bestStreak: 5, generatedCount: 1, recycledCount: 0, genSeq: 1 },
+    { answers: { B: { timestamp: 20, correct: true } }, itemStats: {}, attemptLog: [], flags: {}, customCore: [], streak: 4, bestStreak: 9, generatedCount: 3, recycledCount: 1, genSeq: 4 }
+  );
+  assert(merged.answers.A && merged.answers.B && merged.bestStreak === 9, 'Firebase cloud/local state merge failed');
+
+  console.log('  [PASS 8/8] Runtime VM tests: AI Quality Gate, Auto-Retry/Failover, Prefetch Queue, Strike-Through, Haptics & Firebase Sync ALL PASSED');
   console.log('\nALL 8 QA CHECKS PASSED.');
 };
 

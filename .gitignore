@@ -1,0 +1,15 @@
+node_modules/
+www/
+.DS_Store
+*.log
+
+# Android build artifacts & local secrets
+android/.gradle/
+android/build/
+android/app/build/
+android/app/src/main/assets/public/
+android/local.properties
+android/app/release/
+*.keystore
+*.jks
+google-services.json
