@@ -672,9 +672,13 @@
                 <button id="btn-start-session" type="button" class="cta-primary px-6 py-3.5 rounded-2xl text-sm font-semibold cursor-pointer whitespace-nowrap">
                   Start 20-Question Session →
                 </button>
-                <div class="flex items-center gap-2">
+                <div class="flex flex-wrap items-center justify-end gap-2">
                   <button id="btn-resume-session" type="button" class="cta-ghost hidden px-3.5 py-2 rounded-xl border border-[var(--border)] text-xs font-medium cursor-pointer">
                     Resume Session
+                  </button>
+                  <button id="btn-home-google-signin" type="button" class="cta-ghost inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold cursor-pointer whitespace-nowrap">
+                    <svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><path fill="#EA4335" d="M12 10.2v3.9h5.5c-.2 1.3-1.5 3.9-5.5 3.9-3.3 0-6-2.7-6-6s2.7-6 6-6c1.9 0 3.1.8 3.9 1.5l2.6-2.5C16.9 3.5 14.7 2.5 12 2.5 6.8 2.5 2.5 6.8 2.5 12S6.8 21.5 12 21.5c6.9 0 9.1-4.8 9.1-7.3 0-.5-.1-.9-.1-1.3H12z"/></svg>
+                    <span id="home-google-signin-label">Sign in with Google to Save Progress</span>
                   </button>
                 </div>
               </div>
@@ -1070,10 +1074,13 @@
           <div id="set-primary-api-fields" class="hidden space-y-3 rounded-xl border border-[var(--border)] bg-[var(--content)] p-3.5 text-xs">
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <label class="block">
-                <span class="text-[var(--muted-foreground)] font-medium block mb-1">API Key <span id="set-key-hint" class="font-normal"></span></span>
+                <span class="text-[var(--muted-foreground)] font-medium flex items-center justify-between gap-2 mb-1">
+                  <span>API Key <span id="set-key-hint" class="font-normal"></span></span>
+                  <span id="set-ai-key-status" class="hidden px-2 py-0.5 rounded-full border text-[10px] font-semibold" style="background: color-mix(in srgb, var(--success) 13%, transparent); border-color: color-mix(in srgb, var(--success) 38%, transparent); color: var(--success);">Saved (Hidden)</span>
+                </span>
                 <div class="flex gap-1.5">
-                  <input id="set-ai-key" type="password" autocomplete="off" placeholder="Paste API key (stored locally only)..." class="flex-1 min-w-0 rounded-lg border border-[var(--border)] bg-[var(--card)] text-[var(--foreground)] px-2.5 py-2 text-xs" />
-                  <button id="btn-toggle-key" type="button" class="px-2.5 py-2 rounded-lg text-xs font-medium cursor-pointer">Show</button>
+                  <input id="set-ai-key" type="password" autocomplete="new-password" placeholder="Paste API key (stored locally only)..." class="flex-1 min-w-0 rounded-lg border border-[var(--border)] bg-[var(--card)] text-[var(--foreground)] px-2.5 py-2 text-xs" />
+                  <button id="btn-save-api-key" type="button" class="px-3 py-2 rounded-lg text-xs font-semibold cursor-pointer shrink-0">Save Key</button>
                 </div>
               </label>
               <label class="block">
@@ -1086,7 +1093,7 @@
               <input id="set-ai-base-url" type="url" placeholder="http://localhost:11434/v1/chat/completions" class="w-full rounded-lg border border-[var(--border)] bg-[var(--card)] text-[var(--foreground)] px-2.5 py-2 text-xs" />
             </label>
             <p class="text-[11px] text-[var(--muted-foreground)] leading-snug">
-              Keys stay in your browser only and are excluded from backups. Auto-failover handles blocked cross-origin calls or timeouts seamlessly.
+              Keys stay hidden in this device only and are never revealed or exported. Auto-failover handles blocked cross-origin calls or timeouts seamlessly.
             </p>
           </div>
 
@@ -1137,9 +1144,15 @@
               </div>
 
               <div id="set-backup-key-wrap" class="hidden text-xs">
-                <label class="block">
-                  <span class="text-[var(--muted-foreground)] font-medium block mb-1">Backup API Key</span>
-                  <input id="set-backup-key" type="password" autocomplete="off" placeholder="Optional separate key for backup provider..." class="w-full sm:max-w-md rounded-lg border border-[var(--border)] bg-[var(--content)] text-[var(--foreground)] px-2.5 py-2 text-xs" />
+                <label class="block sm:max-w-md">
+                  <span class="text-[var(--muted-foreground)] font-medium flex items-center justify-between gap-2 mb-1">
+                    <span>Backup API Key</span>
+                    <span id="set-backup-key-status" class="hidden px-2 py-0.5 rounded-full border text-[10px] font-semibold" style="background: color-mix(in srgb, var(--success) 13%, transparent); border-color: color-mix(in srgb, var(--success) 38%, transparent); color: var(--success);">Saved (Hidden)</span>
+                  </span>
+                  <div class="flex gap-1.5">
+                    <input id="set-backup-key" type="password" autocomplete="new-password" placeholder="Optional separate key for backup provider..." class="flex-1 min-w-0 rounded-lg border border-[var(--border)] bg-[var(--content)] text-[var(--foreground)] px-2.5 py-2 text-xs" />
+                    <button id="btn-save-backup-key" type="button" class="px-3 py-2 rounded-lg text-xs font-semibold cursor-pointer shrink-0">Save Key</button>
+                  </div>
                 </label>
               </div>
 
@@ -8352,14 +8365,35 @@ Return ONLY a JSON object with keys:
         </div>`;
       }).join('');
 
-      document.querySelectorAll('[data-try-gen]').forEach(btn => btn.addEventListener('click', () => {
+      document.querySelectorAll('[data-try-gen]').forEach(btn => btn.addEventListener('click', async () => {
         const gen = GENERATORS.find(x => x.code === btn.dataset.tryGen); if (!gen) return;
-        quizMode = 'stream'; document.getElementById('filter-mode').value = 'stream';
-        state.genSeq += 1; state.generatedCount += 1;
-        const q = shuffleQuestionOptions(gen.generate(String(state.genSeq).padStart(3, '0')));
-        q.subCategory = getSubCategory(q);
-        recordSeen(q); state.streamHistory.push({ q, meta: { reason: 'generated', timestamp: Date.now(), answerRecord: null } });
-        state.streamPos = state.streamHistory.length - 1; saveState(); switchTab('quiz');
+        const origText = btn.textContent;
+        btn.disabled = true;
+        btn.textContent = 'Generating…';
+        try {
+          const res = await generateWithFailover({ setting: 'All', domain: gen.domain }, true);
+          if (!res.q) {
+            showToast(`Could not generate a ${gen.domain} question — check Settings.`);
+            return;
+          }
+          res.q = shuffleQuestionOptions(res.q);
+          res.q.subCategory = getSubCategory(res.q);
+          recordSeen(res.q);
+          if (state.streamSession) state.streamSession.showSummary = false;
+          state.streamHistory.push({ q: res.q, meta: { reason: 'generated', timestamp: Date.now(), answerRecord: null } });
+          state.streamPos = state.streamHistory.length - 1;
+          saveState();
+          quizMode = 'stream';
+          const fm = document.getElementById('filter-mode');
+          if (fm) fm.value = 'stream';
+          switchTab('quiz');
+          showToast(res.failedOver
+            ? `${gen.domain} generated via failover (${res.provider})`
+            : `${gen.domain} generated via ${res.provider}`);
+        } finally {
+          btn.disabled = false;
+          btn.textContent = origText;
+        }
       }));
 
       const qtxt = document.getElementById('audit-search').value.trim().toLowerCase();
@@ -8783,7 +8817,14 @@ Return ONLY a JSON object with keys:
       const primMeta = AI_PROVIDERS[settings.aiProvider] || AI_PROVIDERS['google-free'];
       document.getElementById('set-ai-provider').value = settings.aiProvider;
       populateModelSelect(document.getElementById('set-ai-model'), settings.aiProvider, settings.aiModel);
-      document.getElementById('set-ai-key').value = getPrimaryKey();
+      const primKeySet = Boolean(getPrimaryKey());
+      const primInp = document.getElementById('set-ai-key');
+      if (primInp) {
+        primInp.type = 'password';
+        primInp.value = '';
+        primInp.placeholder = primKeySet ? 'API key saved (hidden) — paste new key to replace' : 'Paste API key (stored locally only)...';
+      }
+      document.getElementById('set-ai-key-status')?.classList.toggle('hidden', !primKeySet);
       document.getElementById('set-ai-custom-model').value = settings.aiCustomModel || '';
       document.getElementById('set-ai-base-url').value = settings.aiBaseUrl || primMeta.endpoint || '';
       document.getElementById('set-key-hint').textContent = primMeta.keyHint || '';
@@ -8793,7 +8834,14 @@ Return ONLY a JSON object with keys:
       document.getElementById('set-failover-enabled').checked = Boolean(settings.autoFailover);
       document.getElementById('set-backup-provider').value = settings.backupProvider || 'none';
       populateModelSelect(document.getElementById('set-backup-model'), settings.backupProvider, settings.backupModel);
-      document.getElementById('set-backup-key').value = getBackupKey();
+      const backKeySet = Boolean(getBackupKey());
+      const backInp = document.getElementById('set-backup-key');
+      if (backInp) {
+        backInp.type = 'password';
+        backInp.value = '';
+        backInp.placeholder = backKeySet ? 'Backup key saved (hidden) — paste new key to replace' : 'Optional separate key for backup provider...';
+      }
+      document.getElementById('set-backup-key-status')?.classList.toggle('hidden', !backKeySet);
       document.getElementById('set-backup-key-wrap').classList.toggle('hidden', !settings.backupProvider || settings.backupProvider === 'none');
       document.getElementById('set-ai-timeout').value = String(settings.aiTimeoutSec || 12);
       document.getElementById('set-remember-keys').checked = Boolean(settings.rememberKeys);
@@ -8851,22 +8899,46 @@ Return ONLY a JSON object with keys:
         delete providerHealth[settings.aiProvider];
       }));
       document.getElementById('set-ai-model').addEventListener('change', e => sync(() => { settings.aiModel = e.target.value; }));
-      document.getElementById('set-ai-key').addEventListener('input', e => { settings.aiApiKey = e.target.value.trim(); sessionMemoryKeys.primary = settings.aiApiKey; saveSettings(); });
+      const savePrimaryApiKey = () => {
+        const inp = document.getElementById('set-ai-key');
+        const val = String(inp?.value || '').trim();
+        if (!val) { showToast('Enter an API key first'); return; }
+        settings.aiApiKey = val;
+        sessionMemoryKeys.primary = val;
+        delete providerHealth[settings.aiProvider];
+        saveSettings();
+        renderSettings();
+        showSetStatus(true, 'API key saved securely (hidden).');
+        showToast('API key saved');
+      };
+      document.getElementById('btn-save-api-key').addEventListener('click', savePrimaryApiKey);
+      document.getElementById('set-ai-key').addEventListener('keydown', e => {
+        if (e.key === 'Enter') { e.preventDefault(); savePrimaryApiKey(); }
+      });
       document.getElementById('set-ai-custom-model').addEventListener('input', e => { settings.aiCustomModel = e.target.value.trim(); saveSettings(); });
       document.getElementById('set-ai-base-url').addEventListener('input', e => { settings.aiBaseUrl = e.target.value.trim(); saveSettings(); });
-      document.getElementById('btn-toggle-key').addEventListener('click', e => {
-        const inp = document.getElementById('set-ai-key');
-        const show = inp.type === 'password';
-        inp.type = show ? 'text' : 'password';
-        e.currentTarget.textContent = show ? 'Hide' : 'Show';
-      });
       document.getElementById('set-failover-enabled').addEventListener('change', e => sync(() => { settings.autoFailover = e.target.checked; }));
       document.getElementById('set-backup-provider').addEventListener('change', e => sync(() => {
         settings.backupProvider = e.target.value;
         settings.backupModel = AI_PROVIDERS[settings.backupProvider]?.models?.[0]?.id || '';
       }));
       document.getElementById('set-backup-model').addEventListener('change', e => sync(() => { settings.backupModel = e.target.value; }));
-      document.getElementById('set-backup-key').addEventListener('input', e => { settings.backupApiKey = e.target.value.trim(); sessionMemoryKeys.backup = settings.backupApiKey; saveSettings(); });
+      const saveBackupApiKey = () => {
+        const inp = document.getElementById('set-backup-key');
+        const val = String(inp?.value || '').trim();
+        if (!val) { showToast('Enter a backup API key first'); return; }
+        settings.backupApiKey = val;
+        sessionMemoryKeys.backup = val;
+        if (settings.backupProvider) delete providerHealth[settings.backupProvider];
+        saveSettings();
+        renderSettings();
+        showSetStatus(true, 'Backup API key saved securely (hidden).');
+        showToast('Backup API key saved');
+      };
+      document.getElementById('btn-save-backup-key').addEventListener('click', saveBackupApiKey);
+      document.getElementById('set-backup-key').addEventListener('keydown', e => {
+        if (e.key === 'Enter') { e.preventDefault(); saveBackupApiKey(); }
+      });
       document.getElementById('set-ai-timeout').addEventListener('change', e => sync(() => { settings.aiTimeoutSec = Number(e.target.value) || 12; }));
       document.getElementById('set-remember-keys').addEventListener('change', e => sync(() => { settings.rememberKeys = e.target.checked; }));
       document.getElementById('btn-clear-keys').addEventListener('click', () => sync(() => {
@@ -8904,6 +8976,7 @@ Return ONLY a JSON object with keys:
             res.q = shuffleQuestionOptions(res.q);
             res.q.subCategory = getSubCategory(res.q);
             recordSeen(res.q);
+            if (state.streamSession) state.streamSession.showSummary = false;
             state.streamHistory.push({ q: res.q, meta: { reason: 'generated', timestamp: Date.now(), answerRecord: null } });
             state.streamPos = state.streamHistory.length - 1;
             saveState();
@@ -8914,7 +8987,7 @@ Return ONLY a JSON object with keys:
             showSetStatus(false, 'Could not generate a question — check API key or Auto-Failover.');
           }
         } finally {
-          btn.disabled = false; btn.textContent = 'Test Generate Question';
+          btn.disabled = false; btn.textContent = 'Test Generate';
         }
       });
 
@@ -9254,6 +9327,11 @@ Return ONLY a JSON object with keys:
           renderFirebaseSettings();
           if (user) await syncFirebaseState('both');
         });
+        if (typeof authMod.getRedirectResult === 'function') {
+          authMod.getRedirectResult(auth).then((res) => {
+            if (res && res.user) showToast('Signed in with Google — progress synced');
+          }).catch(() => {});
+        }
         renderFirebaseSettings();
         return true;
       } catch (err) {
@@ -9273,6 +9351,36 @@ Return ONLY a JSON object with keys:
         }
         return ok;
       };
+      const triggerGoogleSignIn = async () => {
+        if (!(await ensureReady())) return;
+        try {
+          const { GoogleAuthProvider, signInWithPopup, signInWithRedirect } = fbRuntime.sdk.authMod;
+          const provider = new GoogleAuthProvider();
+          provider.setCustomParameters({ prompt: 'select_account' });
+          try {
+            await signInWithPopup(fbRuntime.auth, provider);
+            showToast('Signed in with Google — progress saved');
+          } catch (popErr) {
+            if (popErr?.code === 'auth/popup-blocked' || popErr?.code === 'auth/operation-not-supported-in-this-environment') {
+              await signInWithRedirect(fbRuntime.auth, provider);
+            } else {
+              throw popErr;
+            }
+          }
+        } catch (err) {
+          const msg = `Google sign-in failed: ${err?.message || err}`;
+          showFbFeedback(false, msg);
+          showToast(msg);
+        }
+      };
+      document.getElementById('btn-home-google-signin')?.addEventListener('click', async () => {
+        if (fbRuntime.user) {
+          const ok = await syncFirebaseState('both');
+          showToast(ok ? 'Progress synced to Google Cloud' : 'Sync check failed — see Settings');
+        } else {
+          await triggerGoogleSignIn();
+        }
+      });
       document.getElementById('btn-fb-save-config')?.addEventListener('click', async () => {
         const raw = document.getElementById('fb-config-input')?.value || '';
         const parsed = parseFirebaseConfigInput(raw);
@@ -9295,24 +9403,7 @@ Return ONLY a JSON object with keys:
         renderFirebaseSettings();
         showFbFeedback(true, 'Cleared saved Firebase config from this device.');
       });
-      document.getElementById('btn-fb-google')?.addEventListener('click', async () => {
-        if (!(await ensureReady())) return;
-        try {
-          const { GoogleAuthProvider, signInWithPopup, signInWithRedirect } = fbRuntime.sdk.authMod;
-          const provider = new GoogleAuthProvider();
-          try {
-            await signInWithPopup(fbRuntime.auth, provider);
-          } catch (popErr) {
-            if (popErr?.code === 'auth/popup-blocked' || popErr?.code === 'auth/operation-not-supported-in-this-environment') {
-              await signInWithRedirect(fbRuntime.auth, provider);
-            } else {
-              throw popErr;
-            }
-          }
-        } catch (err) {
-          showFbFeedback(false, `Google sign-in failed: ${err?.message || err}`);
-        }
-      });
+      document.getElementById('btn-fb-google')?.addEventListener('click', triggerGoogleSignIn);
       document.getElementById('btn-fb-anon')?.addEventListener('click', async () => {
         if (!(await ensureReady())) return;
         try {
