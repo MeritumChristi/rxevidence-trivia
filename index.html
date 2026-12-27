@@ -642,15 +642,14 @@
       background: linear-gradient(120deg, color-mix(in srgb, var(--success) 16%, var(--card)), color-mix(in srgb, var(--primary) 14%, var(--card)));
       border-color: color-mix(in srgb, var(--success) 45%, transparent);
     }
-    body {
-      padding-top: max(env(safe-area-inset-top, 0px), 16px);
-      padding-bottom: max(env(safe-area-inset-bottom, 0px), 12px);
+    #app {
+      padding-top: calc(env(safe-area-inset-top, 0px) + 20px);
     }
   </style>
 </head>
-<body class="text-[var(--foreground)] antialiased m-0 p-0 min-h-screen">
+<body class="text-[var(--foreground)] antialiased m-0 min-h-screen">
   <div class="bg-dots" aria-hidden="true"></div>
-  <div id="app" class="max-w-5xl mx-auto px-2 sm:px-6 pt-5 sm:pt-7 pb-24 space-y-2.5 sm:space-y-4">
+  <div id="app" class="max-w-5xl mx-auto px-2 sm:px-6 pb-24 space-y-2.5 sm:space-y-4">
 
     <!-- MAIN CONTENT -->
     <main id="main-content" class="space-y-2.5 sm:space-y-4">
