@@ -14,6 +14,7 @@ public class MainActivity extends BridgeActivity {
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         registerPlugin(NativeGoogleAuthPlugin.class);
+        registerPlugin(NativeFileExportPlugin.class);
         super.onCreate(savedInstanceState);
 
         final int barColor = Color.parseColor("#000000");

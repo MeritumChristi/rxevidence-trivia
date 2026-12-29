@@ -640,13 +640,13 @@
                   Master Pharmacotherapy.<br />
                   For Pharmacists.<br />
                   By Pharmacists.<br />
-                  <span id="home-hero-count" class="home-accent">20 questions at a time.</span>
+                  <span id="home-hero-count" class="home-accent">10 questions at a time.</span>
                 </h2>
               </div>
 
               <div class="flex flex-col sm:flex-row md:flex-col items-stretch sm:items-center md:items-end gap-2.5 shrink-0">
                 <button id="btn-start-session" type="button" class="cta-primary px-6 py-3.5 rounded-2xl text-sm font-semibold cursor-pointer whitespace-nowrap">
-                  Start 20-Question Session →
+                  Start 10-Question Session →
                 </button>
                 <div class="flex flex-wrap items-center justify-end gap-2">
                   <button id="btn-resume-session" type="button" class="cta-ghost hidden px-3.5 py-2 rounded-xl border border-[var(--border)] text-xs font-medium cursor-pointer">
@@ -677,15 +677,15 @@
 
       <!-- ==================== QUIZ TAB ==================== -->
       <section id="tab-quiz" class="hidden space-y-2.5 sm:space-y-3.5 fade-in">
-        <!-- 20-Question Session Progress Banner -->
+        <!-- Session Progress Banner -->
         <div id="session-progress-banner" class="hidden bg-[var(--card)] white-gold-box rounded-xl px-2.5 py-2 sm:px-4 sm:py-2.5 space-y-1.5">
           <div class="flex items-center justify-between gap-1.5 flex-nowrap text-[11.5px] sm:text-[13px]">
             <div class="flex items-center gap-1.5 min-w-0 whitespace-nowrap overflow-hidden">
               <span id="session-badge-label" class="px-1.5 sm:px-2 py-0.5 rounded-full border font-semibold shrink-0"
                     style="background: color-mix(in srgb, var(--chart-1) 14%, transparent); border-color: color-mix(in srgb, var(--chart-1) 42%, transparent); color: var(--chart-1);">
-                20Q Session
+                10Q Session
               </span>
-              <span id="session-step-label" class="font-semibold tabular-nums shrink-0">Q 1/20</span>
+              <span id="session-step-label" class="font-semibold tabular-nums shrink-0">Q 1/10</span>
               <span id="session-score-label" class="text-[var(--muted-foreground)] tabular-nums shrink-0">0/0</span>
               <span id="session-filter-pills" class="hidden sm:inline-flex items-center gap-1 min-w-0 truncate"></span>
             </div>
@@ -718,7 +718,7 @@
             <label class="block text-xs">
               <span class="text-[var(--muted-foreground)] block mb-1">Quiz Mode</span>
               <select id="filter-mode" class="w-full rounded-lg border border-[var(--border)] bg-[var(--content)] text-[var(--foreground)] px-2.5 py-1.5 text-xs">
-                <option value="session">20-Question Session</option>
+                <option value="session">10-Question Session</option>
                 <option value="stream">Continuous Stream (Auto-Gen)</option>
                 <option value="bank">Browse Core Bank (110)</option>
               </select>
@@ -929,7 +929,8 @@
               <label class="inline-flex items-center gap-1 min-w-0">
                 <span class="text-[var(--muted-foreground)] font-medium whitespace-nowrap leading-none">Session Size</span>
                 <select id="set-session-len" class="rounded-md border border-[var(--border)] bg-[var(--content)] text-[var(--foreground)] px-1 sm:px-1.5 py-1 text-[10.5px] sm:text-xs shrink-0">
-                  <option value="10">10</option>
+                  <option value="5">5</option>
+                  <option value="10" selected>10</option>
                   <option value="15">15</option>
                   <option value="20">20</option>
                   <option value="25">25</option>
@@ -1104,7 +1105,7 @@
           </div>
           <div class="flex flex-wrap items-center justify-between gap-2 text-xs">
             <div class="flex flex-wrap items-center gap-2">
-              <button id="btn-backup-export" type="button" class="px-3 py-1.5 rounded-xl font-medium cursor-pointer">Export Full Backup (JSON)</button>
+              <button id="btn-backup-export" type="button" class="px-3 py-1.5 rounded-xl font-medium cursor-pointer">Export Backup</button>
               <button id="btn-backup-import" type="button" class="px-3 py-1.5 rounded-xl font-medium cursor-pointer">Import Backup (JSON)</button>
               <input id="input-backup-import" type="file" accept=".json,application/json" class="hidden" />
             </div>
@@ -1255,6 +1256,79 @@
         </button>
         <button id="reset-confirm-yes" type="button" class="px-3.5 py-1.5 rounded-lg text-xs font-semibold cursor-pointer">
           Reset Progress &amp; XP
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== ONE-TIME CLINICAL DISCLAIMER MODAL ==================== -->
+  <div id="clinical-disclaimer-modal" class="fixed inset-0 z-[60] hidden items-center justify-center p-3 sm:p-4" role="dialog" aria-modal="true" aria-labelledby="disclaimer-modal-title" style="background: rgba(0,0,0,0.82);">
+    <div class="bg-[var(--card)] white-gold-box rounded-xl w-full max-w-md p-4 sm:p-5 space-y-3.5 fade-in">
+      <div class="space-y-1">
+        <span class="inline-flex items-center px-2 py-0.5 rounded-full border text-[10.5px] font-semibold" style="background: color-mix(in srgb, var(--warning) 14%, transparent); border-color: color-mix(in srgb, var(--warning) 40%, transparent); color: var(--warning);">Important Notice</span>
+        <h2 id="disclaimer-modal-title" class="text-base font-semibold tracking-tight">Educational Use Only — Not for Patient Care</h2>
+      </div>
+      <p class="text-xs leading-relaxed text-[var(--foreground)]">
+        <strong>Titrate.</strong> (including built-in core questions, live templates, and AI-generated content) is intended strictly for educational study and pharmacotherapy review. It is <strong>not</strong> a substitute for professional clinical judgment, primary drug information references, or institutional protocols, and must <strong>not</strong> be used to make actual patient care, prescribing, or dispensing decisions.
+      </p>
+      <label class="flex items-start gap-2.5 rounded-lg border border-[var(--border)] bg-[var(--content)] p-3 text-xs leading-snug cursor-pointer select-none">
+        <input id="disclaimer-ack-checkbox" type="checkbox" class="mt-0.5 shrink-0 accent-[#7c3aed] cursor-pointer" />
+        <span class="text-[var(--foreground)]">I understand and acknowledge that Titrate. is for educational use only and must not be used for actual patient care decisions.</span>
+      </label>
+      <div class="flex justify-end pt-1">
+        <button id="btn-disclaimer-continue" type="button" disabled class="cta-primary px-4 py-2 rounded-lg text-xs font-semibold cursor-pointer disabled:opacity-45 disabled:cursor-not-allowed">
+          Continue
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== EXPORT BACKUP MODAL ==================== -->
+  <div id="export-backup-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-3 sm:p-4" role="dialog" aria-modal="true" aria-labelledby="export-modal-title" style="background: rgba(0,0,0,0.58);">
+    <div class="bg-[var(--card)] white-gold-box rounded-xl w-full max-w-md p-4 sm:p-5 space-y-3.5 fade-in">
+      <div class="flex items-start justify-between gap-3">
+        <div>
+          <h2 id="export-modal-title" class="text-sm sm:text-base font-semibold">Export Backup</h2>
+          <p class="text-xs text-[var(--muted-foreground)] mt-0.5">Choose a file name and where to save your JSON backup (API keys are excluded).</p>
+        </div>
+        <button id="export-modal-close" type="button" aria-label="Close export modal" class="p-1.5 rounded-lg border border-[var(--border)] bg-[var(--content)] text-[var(--muted-foreground)] cursor-pointer hover:text-[var(--foreground)]">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+      </div>
+      <label class="block text-xs">
+        <span class="font-medium text-[var(--muted-foreground)] block mb-1">File Name</span>
+        <input id="export-backup-filename" type="text" value="titrate_backup.json" class="w-full rounded-lg border border-[var(--border)] bg-[var(--content)] text-[var(--foreground)] px-2.5 py-1.5 text-xs font-mono" />
+      </label>
+      <div class="space-y-2 text-xs">
+        <div class="font-medium text-[var(--muted-foreground)]">Export Destination</div>
+        <label class="flex items-start gap-2.5 rounded-lg border border-[var(--border)] bg-[var(--content)] p-2.5 cursor-pointer hover:border-[var(--primary)]">
+          <input type="radio" name="export-backup-dest" value="picker" checked class="mt-0.5 shrink-0 accent-[#7c3aed]" />
+          <span>
+            <span class="font-semibold block text-[var(--foreground)]">Choose Folder / Save Location…</span>
+            <span class="text-[11px] text-[var(--muted-foreground)]">Pick any folder on your device (Save As / Android Files picker).</span>
+          </span>
+        </label>
+        <label class="flex items-start gap-2.5 rounded-lg border border-[var(--border)] bg-[var(--content)] p-2.5 cursor-pointer hover:border-[var(--primary)]">
+          <input type="radio" name="export-backup-dest" value="share" class="mt-0.5 shrink-0 accent-[#7c3aed]" />
+          <span>
+            <span class="font-semibold block text-[var(--foreground)]">Share to Cloud Drive or App…</span>
+            <span class="text-[11px] text-[var(--muted-foreground)]">Send via Google Drive, Files, email, or another app.</span>
+          </span>
+        </label>
+        <label class="flex items-start gap-2.5 rounded-lg border border-[var(--border)] bg-[var(--content)] p-2.5 cursor-pointer hover:border-[var(--primary)]">
+          <input type="radio" name="export-backup-dest" value="downloads" class="mt-0.5 shrink-0 accent-[#7c3aed]" />
+          <span>
+            <span class="font-semibold block text-[var(--foreground)]">Quick Save to Downloads</span>
+            <span class="text-[11px] text-[var(--muted-foreground)]">Download immediately to your default Downloads folder.</span>
+          </span>
+        </label>
+      </div>
+      <div class="flex flex-wrap items-center justify-end gap-2 pt-2 border-t border-[var(--card-border)]">
+        <button id="export-modal-cancel" type="button" class="px-3 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--content)] text-xs font-medium cursor-pointer">
+          Cancel
+        </button>
+        <button id="export-modal-confirm" type="button" class="cta-primary px-3.5 py-1.5 rounded-lg text-xs font-semibold cursor-pointer">
+          Export JSON
         </button>
       </div>
     </div>
@@ -5521,7 +5595,7 @@
         </div>`;
     }
 
-    const SESSION_LENGTH = 20;
+    const SESSION_LENGTH = 10;
     const SETTINGS_STORAGE_KEY = 'rxevidence_trivia_settings_v1';
     const AI_PROVIDERS = {
       'google-free': {
@@ -5530,8 +5604,10 @@
         needsKey: false,
         kind: 'local',
         keyHint: '',
+        defaultModel: 'builtin-22',
+        defaultCandidates: ['builtin-22'],
         models: [
-          { id: 'builtin-22', label: '22 Category-Specific Live Engines (Instant · Offline)' }
+          { id: 'default', label: 'Provider Default (22 Built-in Live Engines)' }
         ]
       },
       'google-gemini': {
@@ -5540,14 +5616,17 @@
         needsKey: true,
         kind: 'gemini',
         keyHint: '(key at aistudio.google.com)',
+        defaultModel: 'gemini-flash-latest',
+        defaultCandidates: ['gemini-flash-latest', 'gemini-3.8-flash', 'gemini-4-hydrogen', 'gemini-3.5-flash-lite'],
         models: [
-          { id: 'gemini-4-hydrogen', label: 'Gemini 4 Hydrogen (Recommended · Free & Paid)' },
+          { id: 'default', label: 'Provider Default (Auto — Gemini Flash Latest)' },
+          { id: 'gemini-flash-latest', label: 'Gemini Flash Latest (Auto-Updated)' },
+          { id: 'gemini-4-hydrogen', label: 'Gemini 4 Hydrogen (Free & Paid)' },
           { id: 'gemini-helium', label: 'Gemini Helium (High-Speed Higher Tier)' },
           { id: 'gemini-4-neon', label: 'Gemini 4 Neon (Frontier Higher Tier)' },
           { id: 'gemini-4-carbon', label: 'Gemini 4 Carbon (Max Reasoning · Paid)' },
           { id: 'gemini-3.8-flash', label: 'Gemini 3.8 Flash' },
-          { id: 'gemini-3.5-flash-lite', label: 'Gemini 3.5 Flash-Lite' },
-          { id: 'gemini-2.5-flash', label: 'Gemini 2.5 Flash' }
+          { id: 'gemini-3.5-flash-lite', label: 'Gemini 3.5 Flash-Lite' }
         ]
       },
       'openai': {
@@ -5557,7 +5636,10 @@
         kind: 'openai',
         endpoint: 'https://api.openai.com/v1/chat/completions',
         keyHint: '(platform.openai.com)',
+        defaultModel: 'gpt-6.2-sol',
+        defaultCandidates: ['gpt-6.2-sol', 'gpt-5.4', 'gpt-5-mini', 'gpt-4.1', 'gpt-4o-mini'],
         models: [
+          { id: 'default', label: 'Provider Default (Auto — Recommended)' },
           { id: 'gpt-6.2-sol', label: 'GPT-6.2 Sol (Recommended · Balanced Higher Tier)' },
           { id: 'gpt-6.3-astra', label: 'GPT-6.3 Astra (Flagship Reasoning)' },
           { id: 'gpt-6.1-terra', label: 'GPT-6.1 Terra (Fast)' },
@@ -5574,7 +5656,10 @@
         kind: 'anthropic',
         endpoint: 'https://api.anthropic.com/v1/messages',
         keyHint: '(console.anthropic.com)',
+        defaultModel: 'claude-sonnet-5-6',
+        defaultCandidates: ['claude-sonnet-5-6', 'claude-sonnet-4-6', 'claude-haiku-4-5'],
         models: [
+          { id: 'default', label: 'Provider Default (Auto — Claude Sonnet)' },
           { id: 'claude-sonnet-5-6', label: 'Claude Sonnet 5.6 (Recommended)' },
           { id: 'claude-opus-5-6', label: 'Claude Opus 5.6 (Higher Tier)' },
           { id: 'claude-fable-5-2', label: 'Claude Fable 5.2 (Max Reasoning)' },
@@ -5589,7 +5674,11 @@
         kind: 'openai',
         endpoint: 'https://openrouter.ai/api/v1/chat/completions',
         keyHint: '(openrouter.ai)',
+        defaultModel: 'openrouter/auto',
+        defaultCandidates: ['openrouter/auto', 'google/gemini-4-hydrogen', 'meta-llama/llama-3.3-70b-instruct:free'],
         models: [
+          { id: 'default', label: 'Provider Default (OpenRouter Auto Router)' },
+          { id: 'openrouter/auto', label: 'OpenRouter Auto (openrouter/auto)' },
           { id: 'google/gemini-4-hydrogen', label: 'Gemini 4 Hydrogen' },
           { id: 'meta-llama/llama-3.3-70b-instruct:free', label: 'Llama 3.3 70B Instruct (Free)' },
           { id: 'deepseek/deepseek-r1:free', label: 'DeepSeek R1 (Free)' },
@@ -5604,7 +5693,10 @@
         kind: 'openai',
         endpoint: 'https://api.groq.com/openai/v1/chat/completions',
         keyHint: '(console.groq.com)',
+        defaultModel: 'llama-3.3-70b-versatile',
+        defaultCandidates: ['llama-3.3-70b-versatile', 'meta-llama/llama-4-maverick-17b-128e-instruct', 'llama-3.1-8b-instant'],
         models: [
+          { id: 'default', label: 'Provider Default (Auto — Llama 3.3 70B)' },
           { id: 'meta-llama/llama-4-maverick-17b-128e-instruct', label: 'Llama 4 Maverick 17B 128E' },
           { id: 'llama-3.3-70b-versatile', label: 'Llama 3.3 70B Versatile' },
           { id: 'llama-3.1-8b-instant', label: 'Llama 3.1 8B Instant' }
@@ -5617,15 +5709,19 @@
         kind: 'openai',
         endpoint: 'http://localhost:11434/v1/chat/completions',
         keyHint: '(optional for local endpoints)',
+        defaultModel: 'custom-model',
+        defaultCandidates: ['custom-model'],
         models: [
-          { id: 'custom-model', label: 'Default Local / Proxy Model' }
+          { id: 'default', label: 'Provider Default (Endpoint Default Model)' },
+          { id: 'custom-model', label: 'custom-model' }
         ]
       }
     };
 
     const DEFAULT_SETTINGS = {
       aiProvider: 'google-free',
-      aiModel: 'builtin-22',
+      aiModel: 'default',
+      modelDefaultMigratedV1: true,
       aiCustomModel: '',
       aiApiKey: '',
       aiKeyProvider: '',
@@ -5644,7 +5740,8 @@
       reducedMotion: false,
       showXpPanel: true,
       showLevelUpToasts: true,
-      sessionLength: 20,
+      sessionLength: 10,
+      sessionLenDefaultMigratedV2: true,
       cooldownDays: 30,
       defaultRecycleRate: 0,
       softCooldownFallback: true,
@@ -5661,6 +5758,11 @@
     const providerHealth = {}; // { [providerId]: { failures: number, pausedUntil: number } }
     let engineLog = []; // [{ ts, provider, model, status, ms, detail, failedOver }]
 
+    const LEGACY_DEFAULT_MODELS = new Set([
+      'builtin-22', 'gemini-4-hydrogen', 'gpt-6.2-sol', 'claude-sonnet-5-6',
+      'google/gemini-4-hydrogen', 'meta-llama/llama-4-maverick-17b-128e-instruct', 'custom-model'
+    ]);
+
     function loadSettings() {
       try {
         const raw = localStorage.getItem(SETTINGS_STORAGE_KEY);
@@ -5676,7 +5778,15 @@
         merged.aiCustomModel = '';
         merged.showLevelUpToasts = Boolean(merged.soundEffects);
         if (!AI_PROVIDERS[merged.aiProvider]) merged.aiProvider = 'google-free';
-        if (merged.aiModel === undefined || merged.aiModel === null) merged.aiModel = AI_PROVIDERS[merged.aiProvider].models[0].id;
+        if (!p.modelDefaultMigratedV1) {
+          if (!merged.aiModel || LEGACY_DEFAULT_MODELS.has(merged.aiModel)) merged.aiModel = 'default';
+          merged.modelDefaultMigratedV1 = true;
+        }
+        if (merged.aiModel === undefined || merged.aiModel === null || merged.aiModel === '') merged.aiModel = 'default';
+        if (!p.sessionLenDefaultMigratedV2) {
+          if (!p.sessionLength || Number(p.sessionLength) === 20) merged.sessionLength = 10;
+          merged.sessionLenDefaultMigratedV2 = true;
+        }
         return merged;
       } catch { return { ...DEFAULT_SETTINGS }; }
     }
@@ -5687,6 +5797,8 @@
       try {
         settings.rememberKeys = true;
         settings.aiCustomModel = '';
+        settings.modelDefaultMigratedV1 = true;
+        settings.sessionLenDefaultMigratedV2 = true;
         localStorage.setItem(SETTINGS_STORAGE_KEY, JSON.stringify({ ...settings }));
       } catch {}
     }
@@ -5700,15 +5812,19 @@
       if (custom) return custom;
       const meta = AI_PROVIDERS[provId];
       if (!meta) return '';
-      if (meta.models.some(m => m.id === modelVal)) return modelVal;
-      return meta.models[0].id;
+      if (!modelVal || modelVal === 'default' || (provId !== 'google-free' && modelVal === 'builtin-22')) {
+        return meta.defaultModel || meta.models[0].id;
+      }
+      if (meta.models.some(m => m.id === modelVal && m.id !== 'default')) return modelVal;
+      return meta.defaultModel || meta.models[0].id;
     };
 
     function getModelDisplayLabel(provId, modelId) {
       const meta = AI_PROVIDERS[provId];
       if (!meta) return modelId || 'Unknown Model';
+      if (!modelId || modelId === 'default') return `${meta.shortLabel} — ${meta.models?.[0]?.label || 'Provider Default'}`;
       const found = Array.isArray(meta.models) ? meta.models.find(m => m.id === modelId) : null;
-      const modelText = found ? found.label : (modelId || meta.models?.[0]?.label || 'Default Model');
+      const modelText = found ? found.label : (modelId || meta.defaultModel || 'Default Model');
       return `${meta.shortLabel} — ${modelText}`;
     }
 
@@ -5784,14 +5900,14 @@
         if (!opts.keepFreeLocal || settings.aiProvider !== 'google-free') {
           settings.aiProvider = prim.providerId;
           const pModels = AI_PROVIDERS[prim.providerId]?.models || [];
-          settings.aiModel = (prim.modelId && pModels.some(m => m.id === prim.modelId))
-            ? prim.modelId
-            : (pModels[0]?.id || '');
+          settings.aiModel = (!prim.modelId || prim.modelId === 'default')
+            ? 'default'
+            : (pModels.some(m => m.id === prim.modelId) ? prim.modelId : 'default');
         }
         settings.aiCustomModel = '';
         settings.aiApiKey = prim.apiKey;
         settings.aiKeyProvider = prim.providerId;
-        settings.aiKeyModel = settings.aiModel || prim.modelId || '';
+        settings.aiKeyModel = settings.aiModel || prim.modelId || 'default';
         sessionMemoryKeys.primary = prim.apiKey;
       } else {
         settings.aiApiKey = '';
@@ -5802,9 +5918,9 @@
       if (back) {
         settings.backupProvider = back.providerId;
         const bModels = AI_PROVIDERS[back.providerId]?.models || [];
-        settings.backupModel = (back.modelId && bModels.some(m => m.id === back.modelId))
-          ? back.modelId
-          : (bModels[0]?.id || '');
+        settings.backupModel = (!back.modelId || back.modelId === 'default')
+          ? 'default'
+          : (bModels.some(m => m.id === back.modelId) ? back.modelId : 'default');
         settings.backupApiKey = back.apiKey;
         settings.backupKeyProvider = back.providerId;
         settings.backupKeyModel = settings.backupModel;
@@ -5987,13 +6103,14 @@
         const meta = AI_PROVIDERS[provId];
         if (meta.kind === 'local') {
           if (!chain.some(c => c.provId === 'google-free')) {
-            chain.push({ provId: 'google-free', model: 'builtin-22', apiKey: '', baseUrl: '', role, label: meta.shortLabel });
+            chain.push({ provId: 'google-free', model: 'builtin-22', apiKey: '', baseUrl: '', role, label: meta.shortLabel, useProviderDefault: true });
           }
           return;
         }
         chain.push({
           provId,
           model: getEffectiveModel(provId, model, customModel),
+          useProviderDefault: !customModel && (!model || model === 'default' || model === 'builtin-22'),
           apiKey: String(apiKey || '').trim(),
           baseUrl: String(baseUrl || meta.endpoint || '').trim(),
           role,
@@ -6007,7 +6124,7 @@
         }
         // Guaranteed final free no-key fallback
         if (!chain.some(c => c.provId === 'google-free')) {
-          chain.push({ provId: 'google-free', model: 'builtin-22', apiKey: '', baseUrl: '', role: 'Auto-Fallback', label: 'Free Local Engine' });
+          chain.push({ provId: 'google-free', model: 'builtin-22', apiKey: '', baseUrl: '', role: 'Auto-Fallback', label: 'Free Local Engine', useProviderDefault: true });
         }
       }
       return chain;
@@ -6027,45 +6144,160 @@
     ];
     let lastPromptPair = '';
 
-    function buildClinicalPrompt(cfg = filters) {
+    const AI_BATCH_SIZE = 5;
+    const AI_PREFETCH_THRESHOLD = 2;
+    const AI_GATE_MAX_RETRIES = 2;
+    const AI_QUEUE_TARGET = 5;
+    const AI_QUEUE_LOW_WATER = 2;
+    const AI_QUEUE_MAX = 15;
+    const PREFETCH_FRESH_THRESHOLD = 2;
+    let aiPrefetchInFlight = false;
+
+    // Portable JSON Schema (accepted by OpenAI strict json_schema, Anthropic output_config.format, OpenRouter, Groq)
+    const MCQ_BATCH_JSON_SCHEMA = {
+      type: 'object',
+      additionalProperties: false,
+      required: ['questions'],
+      properties: {
+        questions: {
+          type: 'array',
+          description: 'Exactly 5 distinct high-yield 4-option clinical pharmacotherapy multiple-choice questions.',
+          items: {
+            type: 'object',
+            additionalProperties: false,
+            required: ['domain', 'subCategory', 'stem', 'options', 'answer', 'optionNotes', 'rationale', 'citation', 'sourceUrl'],
+            properties: {
+              domain: { type: 'string', description: 'Exact clinical specialty name assigned to this slot.' },
+              subCategory: { type: 'string', description: 'Assigned subtopic name within the specialty.' },
+              stem: { type: 'string', description: 'Complete, clinically neutral patient case vignette or direct question.' },
+              options: { type: 'array', items: { type: 'string' }, description: 'Exactly 4 distinct plausible answer choices with balanced character lengths.' },
+              answer: { type: 'integer', description: '0-based index (0, 1, 2, or 3) of the single best answer.' },
+              optionNotes: { type: 'array', items: { type: 'string' }, description: 'Exactly 4 concise explanations corresponding to options 0-3.' },
+              rationale: { type: 'string', description: 'Concise evidence-based clinical rationale.' },
+              citation: { type: 'string', description: 'Current US clinical practice guideline, landmark RCT, or FDA labeling.' },
+              sourceUrl: { type: 'string', description: 'HTTPS primary reference URL.' }
+            }
+          }
+        }
+      }
+    };
+
+    // Gemini responseJsonSchema with explicit array cardinality constraints
+    const MCQ_BATCH_GEMINI_SCHEMA = {
+      type: 'object',
+      additionalProperties: false,
+      required: ['questions'],
+      properties: {
+        questions: {
+          type: 'array',
+          minItems: AI_BATCH_SIZE,
+          maxItems: AI_BATCH_SIZE,
+          items: {
+            type: 'object',
+            additionalProperties: false,
+            required: ['domain', 'subCategory', 'stem', 'options', 'answer', 'optionNotes', 'rationale', 'citation', 'sourceUrl'],
+            properties: {
+              domain: { type: 'string' },
+              subCategory: { type: 'string' },
+              stem: { type: 'string' },
+              options: { type: 'array', minItems: 4, maxItems: 4, items: { type: 'string' } },
+              answer: { type: 'integer' },
+              optionNotes: { type: 'array', minItems: 4, maxItems: 4, items: { type: 'string' } },
+              rationale: { type: 'string' },
+              citation: { type: 'string' },
+              sourceUrl: { type: 'string' }
+            }
+          }
+        }
+      }
+    };
+
+    function pickBatchSlots(cfg = filters, count = AI_BATCH_SIZE) {
       const allSkills = GENERATORS.map(g => g.domain);
       const isFocused = Boolean(cfg && cfg.domain && cfg.domain !== 'All' && allSkills.includes(cfg.domain));
-      const domain = isFocused ? cfg.domain : pick(allSkills);
-      const subtopicsForDomain = Array.isArray(SPECIALTY_SUBTOPICS[domain]) && SPECIALTY_SUBTOPICS[domain].length
-        ? SPECIALTY_SUBTOPICS[domain]
-        : [domain];
-      let subtopic = cfg && cfg.subtopic && subtopicsForDomain.includes(cfg.subtopic)
-        ? cfg.subtopic
-        : pick(subtopicsForDomain);
-      if (!cfg?.subtopic && subtopicsForDomain.length > 1 && `${domain}::${subtopic}` === lastPromptPair) {
-        const others = subtopicsForDomain.filter(s => `${domain}::${s}` !== lastPromptPair);
-        if (others.length) subtopic = pick(others);
+      const shuffledAngles = shuffleArray(PHARMACOTHERAPY_ANGLES);
+      const slots = [];
+      if (isFocused) {
+        const domain = cfg.domain;
+        const subList = Array.isArray(SPECIALTY_SUBTOPICS[domain]) && SPECIALTY_SUBTOPICS[domain].length
+          ? SPECIALTY_SUBTOPICS[domain]
+          : [domain];
+        let pool = shuffleArray(subList);
+        if (cfg.subtopic && subList.includes(cfg.subtopic)) {
+          pool = [cfg.subtopic, ...pool.filter(s => s !== cfg.subtopic)];
+        } else if (pool.length > 1 && `${domain}::${pool[0]}` === lastPromptPair) {
+          pool.push(pool.shift());
+        }
+        for (let i = 0; i < count; i++) {
+          slots.push({ domain, subtopic: pool[i % pool.length], angle: shuffledAngles[i % shuffledAngles.length] });
+        }
+      } else {
+        let skillPool = shuffleArray(allSkills);
+        if (skillPool.length > 1 && lastPromptPair.startsWith(`${skillPool[0]}::`)) {
+          skillPool.push(skillPool.shift());
+        }
+        for (let i = 0; i < count; i++) {
+          const domain = skillPool[i % skillPool.length];
+          const subList = Array.isArray(SPECIALTY_SUBTOPICS[domain]) && SPECIALTY_SUBTOPICS[domain].length
+            ? SPECIALTY_SUBTOPICS[domain]
+            : [domain];
+          let subtopic = pick(subList);
+          if (i === 0 && subList.length > 1 && `${domain}::${subtopic}` === lastPromptPair) {
+            const others = subList.filter(s => `${domain}::${s}` !== lastPromptPair);
+            if (others.length) subtopic = pick(others);
+          }
+          slots.push({ domain, subtopic, angle: shuffledAngles[i % shuffledAngles.length] });
+        }
       }
-      lastPromptPair = `${domain}::${subtopic}`;
-      const angle = pick(PHARMACOTHERAPY_ANGLES);
-      const oncRule = domain === 'Hematology/Oncology'
-        ? '- Every -mab and -nib drug in the stem and options MUST include its pharmacologic mechanism in parentheses, e.g., "dabrafenib (BRAF kinase inhibitor)".'
-        : (domain === "Women's Health" ? '- Do NOT generate questions about contraception, birth control, emergency contraception, or IUDs. Focus strictly on pregnancy, lactation, gynecologic infections, preeclampsia, gestational diabetes, postpartum depression, or menopause.' : '');
+      if (slots.length) lastPromptPair = `${slots[0].domain}::${slots[0].subtopic}`;
+      return { isFocused, slots };
+    }
+
+    function buildClinicalBatchPrompt(cfg = filters, count = AI_BATCH_SIZE) {
+      const { isFocused, slots } = pickBatchSlots(cfg, count);
+      const first = slots[0];
+      const slotLines = slots.map((s, idx) =>
+        `${idx + 1}. Specialty: ${s.domain} | Subtopic: ${s.subtopic} | Focus: ${s.angle}`
+      ).join('\n');
+      const hasOnc = slots.some(s => s.domain === 'Hematology/Oncology');
+      const hasWh = slots.some(s => s.domain === "Women's Health");
+      const specialRules = [
+        hasOnc ? '- For Hematology/Oncology items: EVERY -mab and -nib drug in the stem and options MUST include its pharmacologic mechanism in parentheses, e.g., "dabrafenib (BRAF kinase inhibitor)".' : '',
+        hasWh ? "- For Women's Health items: Do NOT generate questions about contraception, birth control, emergency contraception, or IUDs. Focus strictly on pregnancy, lactation, gynecologic infections, preeclampsia, gestational diabetes, postpartum depression, or menopause." : ''
+      ].filter(Boolean).join('\n');
       return {
-        domain, subtopic, angle,
-        system: 'You are a US board-certified clinical pharmacology question writer for pharmacists. Output ONLY valid JSON matching the exact schema requested. No markdown fences or prose.',
-        user: `Write 1 high-yield 4-option clinical pharmacotherapy multiple-choice question — patient case vignette or direct clinical question (NO True/False questions, NO math/dosing calculations, NO trivial brand-name recall, NO vaccines/immunizations, NO PrEP).
-Specialty (${isFocused ? 'focused session' : 'randomly selected among 22 clinical skills'}): ${domain}
-Assigned Subtopic (randomly selected from this specialty's 10 core subtopics): ${subtopic}
-Pharmacotherapeutic Focus: ${angle}
-Rules:
-- Focus squarely on the assigned subtopic (${subtopic}) within ${domain}, and feel free to test a wide range of pharmacotherapeutic reasoning (drug selection, interactions, toxicity/monitoring, dosing safeguards, pharmacology/mechanism, duration/washouts, counseling, or clinical outcomes).
-- Keep the evidence base broad and balanced: do NOT rely heavily on any single guideline or systematic review/meta-analysis. Draw freely from current US clinical practice guidelines (including slightly older foundational guidelines that remain current standards, such as the 2013 AAP acute otitis media guideline, 2012 IDSA GAS pharyngitis guideline, or 2012 KDIGO AKI guideline), landmark or recent high-profile RCTs, FDA labeling/REMS, or core clinical pharmacology.
+        domain: first.domain,
+        subtopic: first.subtopic,
+        angle: first.angle,
+        batchSize: count,
+        slots,
+        schemaName: 'clinical_mcq_batch',
+        jsonSchema: MCQ_BATCH_JSON_SCHEMA,
+        geminiSchema: MCQ_BATCH_GEMINI_SCHEMA,
+        system: 'You are a US board-certified clinical pharmacology question writer for pharmacists. Output ONLY valid JSON matching the exact JSON schema requested (object with a "questions" array of exactly 5 distinct MCQs). No markdown fences or prose.',
+        user: `Write EXACTLY ${count} distinct, high-yield 4-option clinical pharmacotherapy multiple-choice questions — patient case vignettes or direct clinical questions (NO True/False questions, NO math/dosing calculations, NO trivial brand-name recall, NO vaccines/immunizations, NO PrEP).
+${isFocused ? `Focused Specialty: ${first.domain}` : 'Each question covers a distinct clinical specialty randomly selected from 22 specialties.'}
+Required slot assignments (1 question per slot, in order):
+${slotLines}
+
+Rules for EVERY question:
+- Focus squarely on each slot's assigned specialty and subtopic, testing diverse pharmacotherapeutic reasoning (drug selection, interactions, toxicity/monitoring, dosing safeguards, pharmacology/mechanism, duration/washouts, counseling, or clinical outcomes).
+- Keep all ${count} stems clinically distinct (no duplicate concepts or repeated drugs as the primary answer).
+- Keep the evidence base broad and balanced: draw freely from current US clinical practice guidelines (including slightly older foundational guidelines that remain current standards, such as 2013 AAP acute otitis media, 2012 IDSA GAS pharyngitis, or 2012 KDIGO AKI), landmark or recent high-profile RCTs, FDA labeling/REMS, or core clinical pharmacology.
 - Never imply a pharmacist can unilaterally alter therapy without prescriber approval; write "Ask the provider to..." or "Hold dispensing and contact the provider...".
 - Spell out uncommon essential abbreviations on first use (common terms like COPD, CKD, eGFR, CrCl may stay abbreviated).
-- For 4-option questions, avoid making the correct answer noticeably longer or more detailed than the incorrect options: make at least 2 incorrect options equal to or longer than the correct answer in character length, and craft plausible clinical variants of the correct answer (e.g., altered thresholds, durations, drug choices, or mechanisms) to make choices challenging.
-- NEVER label a therapeutic subgroup, receptor selectivity, generation, or potency tier inside answer options when recognizing that subgroup is germane to picking the right drug (e.g., write "metoprolol succinate or bisoprolol" instead of "cardioselective beta-1 blocker such as metoprolol", and "mirabegron" instead of "beta-3 adrenergic agonist mirabegron"). Exception: in Hematology/Oncology, always keep "(pharmacologic mechanism)" on -mab and -nib drugs.
-- Keep the question stem clinically neutral: NEVER include giveaway adjectives, diagnostic labels, drug/exception examples belonging to the answer class, formatting hints, or framing clues in the stem that telegraph the answer or eliminate distractors (for example, do not call a creatinine rise "benign", do not mention "doxycycline" when asking for "Tetracyclines", do not say "instead of opioids" if an opioid is a distractor, and do not name the mechanism/class being tested).
-- Write every question stem in clear, complete, grammatically natural sentences (never telegraphic fragments like "Best action?" or "Incidence & action?"); end with an explicit, unambiguous question such as "Which of the following statements accurately..." or "Which pharmacist intervention is most appropriate?".
-${oncRule}
-Return ONLY a JSON object with keys:
-{"stem":"...","options":["...","...","...","..."],"answer":0,"optionNotes":["...","...","...","..."],"rationale":"...","citation":"...","sourceUrl":"https://...","subCategory":"${subtopic}"}`
+- Avoid making the correct answer noticeably longer or more detailed than the incorrect options: make at least 2 incorrect options equal to or longer than the correct answer in character length, and craft plausible clinical variants as distractors.
+- NEVER label a therapeutic subgroup, receptor selectivity, generation, or potency tier inside answer options when recognizing that subgroup is germane to picking the right drug (e.g., write "metoprolol succinate or bisoprolol" instead of "cardioselective beta-1 blocker such as metoprolol"). Exception: in Hematology/Oncology, always keep "(pharmacologic mechanism)" on -mab and -nib drugs.
+- Keep every question stem clinically neutral: NEVER include giveaway adjectives, diagnostic labels, drug/exception examples belonging to the answer class, formatting hints, or framing clues that telegraph the answer or eliminate distractors.
+- Write every stem in clear, complete, grammatically natural sentences ending with an explicit, unambiguous question.
+- "answer" must be an integer 0, 1, 2, or 3 matching the single best option in "options" (4 items), with 4 matching explanations in "optionNotes".
+${specialRules}
+Return ONLY the JSON object matching the schema: {"questions":[...${count} items...]}`
       };
+    }
+
+    function buildClinicalPrompt(cfg = filters) {
+      return buildClinicalBatchPrompt(cfg, AI_BATCH_SIZE);
     }
 
     const AI_GATE_CALC_RE = /\b(calculate|compute|determine the exact|what is the exact (?:dose|creatinine clearance|crcl|infusion rate|drip rate|ibw|adjbw|corrected calcium|anion gap|osmolar gap))\b/i;
@@ -6164,48 +6396,88 @@ Return ONLY a JSON object with keys:
       return { ok: reasons.length === 0, reasons: Array.from(new Set(reasons)) };
     }
 
-    function parseAndValidateAiQuestion(rawText, spec, node) {
+    function parseAndValidateAiBatch(rawText, spec, node, cfg = filters) {
       const cleaned = String(rawText || '').trim().replace(/^```(?:json)?\s*/i, '').replace(/\s*```$/i, '').trim();
       const firstBrace = cleaned.indexOf('{');
-      const lastBrace = cleaned.lastIndexOf('}');
-      if (firstBrace === -1 || lastBrace <= firstBrace) {
+      const firstBracket = cleaned.indexOf('[');
+      let parsed = null;
+      if (firstBrace !== -1 && (firstBracket === -1 || firstBrace < firstBracket)) {
+        const lastBrace = cleaned.lastIndexOf('}');
+        if (lastBrace > firstBrace) parsed = JSON.parse(cleaned.slice(firstBrace, lastBrace + 1));
+      } else if (firstBracket !== -1) {
+        const lastBracket = cleaned.lastIndexOf(']');
+        if (lastBracket > firstBracket) parsed = JSON.parse(cleaned.slice(firstBracket, lastBracket + 1));
+      }
+      if (!parsed) {
         const e = new Error('Model returned non-JSON output'); e.isQualityGate = true; throw e;
       }
-      const obj = JSON.parse(cleaned.slice(firstBrace, lastBrace + 1));
-      if (!obj || typeof obj.stem !== 'string' || !Array.isArray(obj.options)) {
-        const e = new Error('Missing stem or options'); e.isQualityGate = true; throw e;
+      const candidates = Array.isArray(parsed)
+        ? parsed
+        : (Array.isArray(parsed.questions) ? parsed.questions : (typeof parsed.stem === 'string' ? [parsed] : null));
+      if (!candidates || !candidates.length) {
+        const e = new Error('Missing questions array in structured output'); e.isQualityGate = true; throw e;
       }
-      const ans = Number(obj.answer);
-      const notes = Array.isArray(obj.optionNotes) && obj.optionNotes.length === obj.options.length
-        ? obj.optionNotes.map(String)
-        : obj.options.map((_, i) => i === ans ? 'Correct.' : 'Incorrect.');
-      const q = {
-        id: `AI-${node.provId.slice(0, 3).toUpperCase()}-${String(state.genSeq + 1).padStart(3, '0')}`,
-        origin: 'generated',
-        aiProvider: node.label,
-        aiModel: node.model,
-        qualityGatePassed: true,
-        generatorCode: 'AI',
-        domain: spec.domain,
-        subCategory: obj.subCategory || spec.subtopic || spec.domain,
-        stem: obj.stem.trim(),
-        options: obj.options.map(o => String(o || '').trim()),
-        answer: ans,
-        optionNotes: notes,
-        rationale: String(obj.rationale || '').trim() || 'Review the referenced US clinical evidence.',
-        citation: String(obj.citation || 'US Clinical Guideline / RCT').trim(),
-        sourceUrl: /^https?:\/\//.test(String(obj.sourceUrl || '')) ? String(obj.sourceUrl) : 'https://pubmed.ncbi.nlm.nih.gov/',
-        verifiedDate: 'AI Verified'
-      };
-      const gate = validateLiveAiQuestion(q);
-      if (!gate.ok) {
-        const err = new Error(`Quality gate rejected: ${gate.reasons.join('; ')}`);
+      const validSkills = new Set(GENERATORS.map(g => g.domain));
+      const focusedDom = (cfg?.domain && cfg.domain !== 'All' && validSkills.has(cfg.domain)) ? cfg.domain : '';
+      const validBatch = [];
+      const rejectReasons = [];
+      const batchStems = new Set();
+      candidates.forEach((obj, idx) => {
+        if (!obj || typeof obj.stem !== 'string' || !Array.isArray(obj.options)) {
+          rejectReasons.push(`Item ${idx + 1}: Missing stem or options`);
+          return;
+        }
+        const slot = spec.slots?.[idx] || null;
+        const resolvedDomain = focusedDom || (validSkills.has(obj.domain) ? obj.domain : (slot?.domain || spec.domain));
+        const ans = Number(obj.answer);
+        const notes = Array.isArray(obj.optionNotes) && obj.optionNotes.length === obj.options.length
+          ? obj.optionNotes.map(String)
+          : obj.options.map((_, i) => i === ans ? 'Correct.' : 'Incorrect.');
+        const q = {
+          id: `AI-${node.provId.slice(0, 3).toUpperCase()}-${String((state.genSeq || 0) + validBatch.length + 1).padStart(3, '0')}`,
+          origin: 'generated',
+          aiProvider: node.label,
+          aiModel: node.model,
+          qualityGatePassed: true,
+          generatorCode: 'AI',
+          domain: resolvedDomain,
+          subCategory: String(obj.subCategory || slot?.subtopic || spec.subtopic || resolvedDomain).trim(),
+          stem: obj.stem.trim(),
+          options: obj.options.map(o => String(o || '').trim()),
+          answer: ans,
+          optionNotes: notes,
+          rationale: String(obj.rationale || '').trim() || 'Review the referenced US clinical evidence.',
+          citation: String(obj.citation || 'US Clinical Guideline / RCT').trim(),
+          sourceUrl: /^https?:\/\//.test(String(obj.sourceUrl || '')) ? String(obj.sourceUrl) : 'https://pubmed.ncbi.nlm.nih.gov/',
+          verifiedDate: 'AI Verified'
+        };
+        const norm = typeof normalizeCoreStem === 'function' ? normalizeCoreStem(q.stem) : q.stem.toLowerCase();
+        if (batchStems.has(norm)) {
+          rejectReasons.push(`Item ${idx + 1}: Duplicate stem in batch`);
+          return;
+        }
+        const gate = validateLiveAiQuestion(q);
+        if (!gate.ok) {
+          rejectReasons.push(`Item ${idx + 1}: ${gate.reasons.join('; ')}`);
+          return;
+        }
+        batchStems.add(norm);
+        validBatch.push(shuffleQuestionOptions(q));
+      });
+      if (!validBatch.length) {
+        const err = new Error(`Quality gate rejected batch: ${rejectReasons.slice(0, 3).join(' | ')}`);
         err.isQualityGate = true;
-        err.gateReasons = gate.reasons;
+        err.gateReasons = rejectReasons;
         throw err;
       }
-      return shuffleQuestionOptions(q);
+      return validBatch;
     }
+
+    function parseAndValidateAiQuestion(rawText, spec, node) {
+      return parseAndValidateAiBatch(rawText, spec, node)[0];
+    }
+
+    const MODEL_UNAVAILABLE_RE = /\b(404|not[_\s-]?found|does not exist|do not have access|invalid model|unknown model|deprecated)\b/i;
 
     async function callCloudProvider(node, spec, timeoutMs) {
       const meta = AI_PROVIDERS[node.provId];
@@ -6215,7 +6487,6 @@ Return ONLY a JSON object with keys:
       const ctrl = typeof AbortController !== 'undefined' ? new AbortController() : null;
       const timer = ctrl ? setTimeout(() => ctrl.abort(), timeoutMs) : null;
       try {
-        let res, data, text = '';
         const readHttpError = async (resp) => {
           let errDetail = '';
           try {
@@ -6224,86 +6495,183 @@ Return ONLY a JSON object with keys:
               errDetail = ej?.error?.message || ej?.message || '';
             }
           } catch {}
-          throw new Error(errDetail ? `HTTP ${resp.status}: ${String(errDetail).slice(0, 180)}` : `HTTP ${resp.status}`);
+          const e = new Error(errDetail ? `HTTP ${resp.status}: ${String(errDetail).slice(0, 180)}` : `HTTP ${resp.status}`);
+          e.httpStatus = resp.status;
+          throw e;
         };
-        if (meta.kind === 'gemini') {
-          const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(node.model)}:generateContent?key=${encodeURIComponent(node.apiKey)}`;
-          res = await fetch(url, {
-            method: 'POST',
-            headers: {
-              'Content-Type': 'application/json',
-              'x-goog-api-key': node.apiKey
-            },
-            signal: ctrl?.signal,
-            body: JSON.stringify({
-              system_instruction: { parts: [{ text: spec.system }] },
-              contents: [{ role: 'user', parts: [{ text: spec.user }] }],
-              generationConfig: { responseMimeType: 'application/json' }
-            })
-          });
-          if (!res.ok) await readHttpError(res);
-          data = await res.json();
-          const parts = data?.candidates?.[0]?.content?.parts || [];
-          text = parts.filter(p => p && !p.thought && typeof p.text === 'string').map(p => p.text).join('\n')
-            || parts.map(p => (typeof p?.text === 'string' ? p.text : '')).join('\n');
-        } else if (meta.kind === 'anthropic') {
-          res = await fetch(node.baseUrl || meta.endpoint, {
-            method: 'POST',
-            headers: {
-              'Content-Type': 'application/json',
-              'x-api-key': node.apiKey,
-              'anthropic-version': '2023-06-01',
-              'anthropic-dangerous-direct-browser-access': 'true'
-            },
-            signal: ctrl?.signal,
-            body: JSON.stringify({
-              model: node.model,
-              max_tokens: 2048,
-              system: spec.system,
-              messages: [{ role: 'user', content: spec.user }]
-            })
-          });
-          if (!res.ok) await readHttpError(res);
-          data = await res.json();
-          text = (data?.content || []).filter(b => b && b.type === 'text' && typeof b.text === 'string').map(b => b.text).join('\n');
-        } else {
-          const headers = { 'Content-Type': 'application/json' };
-          if (node.apiKey) headers.Authorization = `Bearer ${node.apiKey}`;
-          if (node.provId === 'openrouter') headers['X-Title'] = 'Titrate.';
-          const payload = {
-            model: node.model,
-            messages: [{ role: 'system', content: spec.system }, { role: 'user', content: spec.user }]
-          };
-          if (!(node.provId === 'openai' && /^(gpt-[56]|o[134])/i.test(String(node.model || '')))) {
-            payload.temperature = 0.5;
+
+        const runSingleModel = async (modelId) => {
+          let res, data, text = '';
+          const hasSchema = Boolean(spec.jsonSchema);
+          if (meta.kind === 'gemini') {
+            const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(modelId)}:generateContent?key=${encodeURIComponent(node.apiKey)}`;
+            const doPost = async (useSchema) => {
+              const genCfg = { responseMimeType: 'application/json' };
+              if (useSchema) genCfg.responseJsonSchema = spec.geminiSchema || spec.jsonSchema;
+              return fetch(url, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json', 'x-goog-api-key': node.apiKey },
+                signal: ctrl?.signal,
+                body: JSON.stringify({
+                  system_instruction: { parts: [{ text: spec.system }] },
+                  contents: [{ role: 'user', parts: [{ text: spec.user }] }],
+                  generationConfig: genCfg
+                })
+              });
+            };
+            res = await doPost(hasSchema);
+            if (!res.ok && res.status === 400 && hasSchema) {
+              try {
+                const probe = await (res.clone ? res.clone().json() : Promise.resolve(null));
+                const pMsg = String(probe?.error?.message || probe?.message || '');
+                if (/schema|responseJsonSchema/i.test(pMsg)) res = await doPost(false);
+              } catch {}
+            }
+            if (!res.ok) await readHttpError(res);
+            data = await res.json();
+            const parts = data?.candidates?.[0]?.content?.parts || [];
+            text = parts.filter(p => p && !p.thought && typeof p.text === 'string').map(p => p.text).join('\n')
+              || parts.map(p => (typeof p?.text === 'string' ? p.text : '')).join('\n');
+          } else if (meta.kind === 'anthropic') {
+            const doPost = async (useSchema) => {
+              const body = {
+                model: modelId,
+                max_tokens: hasSchema ? 4500 : 2048,
+                system: spec.system,
+                messages: [{ role: 'user', content: spec.user }]
+              };
+              if (useSchema) body.output_config = { format: { type: 'json_schema', schema: spec.jsonSchema } };
+              return fetch(node.baseUrl || meta.endpoint, {
+                method: 'POST',
+                headers: {
+                  'Content-Type': 'application/json',
+                  'x-api-key': node.apiKey,
+                  'anthropic-version': '2023-06-01',
+                  'anthropic-dangerous-direct-browser-access': 'true'
+                },
+                signal: ctrl?.signal,
+                body: JSON.stringify(body)
+              });
+            };
+            res = await doPost(hasSchema);
+            if (!res.ok && res.status === 400 && hasSchema) {
+              try {
+                const probe = await (res.clone ? res.clone().json() : Promise.resolve(null));
+                const pMsg = String(probe?.error?.message || probe?.message || '');
+                if (/output_config|json_schema|schema/i.test(pMsg)) res = await doPost(false);
+              } catch {}
+            }
+            if (!res.ok) await readHttpError(res);
+            data = await res.json();
+            text = (data?.content || []).filter(b => b && b.type === 'text' && typeof b.text === 'string').map(b => b.text).join('\n');
+          } else {
+            const headers = { 'Content-Type': 'application/json' };
+            if (node.apiKey) headers.Authorization = `Bearer ${node.apiKey}`;
+            if (node.provId === 'openrouter') headers['X-Title'] = 'Titrate.';
+            const doPost = async (mode) => {
+              const payload = {
+                model: modelId,
+                messages: [{ role: 'system', content: spec.system }, { role: 'user', content: spec.user }]
+              };
+              if (mode === 'json_schema') {
+                payload.response_format = {
+                  type: 'json_schema',
+                  json_schema: { name: spec.schemaName || 'clinical_mcq_batch', strict: true, schema: spec.jsonSchema }
+                };
+              } else if (mode === 'json_object') {
+                payload.response_format = { type: 'json_object' };
+              }
+              if (!(node.provId === 'openai' && /^(gpt-[56]|o[134])/i.test(String(modelId || '')))) {
+                payload.temperature = 0.5;
+              }
+              return fetch(node.baseUrl || meta.endpoint, {
+                method: 'POST',
+                headers,
+                signal: ctrl?.signal,
+                body: JSON.stringify(payload)
+              });
+            };
+            res = await doPost(hasSchema ? 'json_schema' : 'none');
+            if (!res.ok && res.status === 400 && hasSchema) {
+              try {
+                const probe = await (res.clone ? res.clone().json() : Promise.resolve(null));
+                const pMsg = String(probe?.error?.message || probe?.message || '');
+                if (/response_format|json_schema|schema/i.test(pMsg)) {
+                  res = await doPost('json_object');
+                  if (!res.ok && res.status === 400) res = await doPost('none');
+                }
+              } catch {}
+            }
+            if (!res.ok) await readHttpError(res);
+            data = await res.json();
+            text = data?.choices?.[0]?.message?.content || '';
           }
-          res = await fetch(node.baseUrl || meta.endpoint, {
-            method: 'POST',
-            headers,
-            signal: ctrl?.signal,
-            body: JSON.stringify(payload)
-          });
-          if (!res.ok) await readHttpError(res);
-          data = await res.json();
-          text = data?.choices?.[0]?.message?.content || '';
+          return text;
+        };
+
+        const candidates = (node.useProviderDefault && Array.isArray(meta.defaultCandidates) && meta.defaultCandidates.length > 1)
+          ? [node.model, ...meta.defaultCandidates.filter(m => m && m !== node.model)]
+          : [node.model];
+        let lastErr = null;
+        for (let ci = 0; ci < candidates.length; ci++) {
+          try {
+            const out = await runSingleModel(candidates[ci]);
+            node.model = candidates[ci];
+            return out;
+          } catch (err) {
+            lastErr = err;
+            const canTryNext = ci < candidates.length - 1 && (err?.httpStatus === 404 || MODEL_UNAVAILABLE_RE.test(String(err?.message || '')));
+            if (!canTryNext) throw err;
+          }
         }
-        return text;
+        throw lastErr;
       } finally {
         if (timer) clearTimeout(timer);
       }
     }
 
-    const AI_GATE_MAX_RETRIES = 2;
-    const AI_QUEUE_TARGET = 5;
-    const AI_QUEUE_LOW_WATER = 3;
-    const AI_QUEUE_MAX = 12;
-    const PREFETCH_FRESH_THRESHOLD = 5;
-    let aiPrefetchInFlight = false;
+    function enqueueValidatedAiQuestions(questions = []) {
+      if (!Array.isArray(questions) || !questions.length) return 0;
+      if (!Array.isArray(state.aiQueue)) state.aiQueue = [];
+      let added = 0;
+      for (const q of questions) {
+        if (!q || isBlockedTopic(q)) continue;
+        const norm = typeof normalizeCoreStem === 'function' ? normalizeCoreStem(q.stem) : '';
+        if (norm && state.aiQueue.some(x => normalizeCoreStem(x.stem) === norm)) continue;
+        if (norm && CORE_QUESTIONS.some(x => normalizeCoreStem(x.stem) === norm)) continue;
+        q.subCategory = getSubCategory(q);
+        let upgraded = false;
+        if (quizMode === 'session' && state.session && !state.session.showSummary && Array.isArray(state.session.items)) {
+          const sesStems = new Set(state.session.items.map(it => normalizeCoreStem(it?.q?.stem)));
+          if (!norm || !sesStems.has(norm)) {
+            const slot = state.session.items.find((it, sIdx) =>
+              sIdx > state.session.index && !it.seenRecorded && !it.answerRecord &&
+              it.q?.origin === 'generated' && !it.q?.aiProvider &&
+              itemMatchesCfg(q, state.session.filters || { domain: 'All' })
+            );
+            if (slot) {
+              slot.q = q;
+              upgraded = true;
+            }
+          }
+        }
+        if (!upgraded) {
+          if (state.aiQueue.length >= AI_QUEUE_MAX) break;
+          state.aiQueue.push(q);
+        }
+        added += 1;
+      }
+      if (added > 0) {
+        saveState();
+        updateAiQueueIndicator();
+      }
+      return added;
+    }
 
     async function generateWithFailover(cfg = filters, bypassCooldown = false, opts = {}) {
       const chain = getFailoverChain().filter(n => !opts.cloudOnly || n.provId !== 'google-free');
       const timeoutMs = Math.max(4, Number(settings.aiTimeoutSec) || 45) * 1000;
-      const baseSpec = buildClinicalPrompt(cfg);
+      const baseSpec = buildClinicalBatchPrompt(cfg, AI_BATCH_SIZE);
       let triedFailed = false;
       let primaryError = '';
       for (let i = 0; i < chain.length; i++) {
@@ -6314,10 +6682,10 @@ Return ONLY a JSON object with keys:
           const ms = Date.now() - t0;
           if (q) {
             logEngineEvent({ provider: node.label, model: 'builtin-22', status: 'OK', ms, detail: triedFailed ? 'Served after failover' : 'Local live engine', failedOver: triedFailed });
-            return { q, provider: node.label, failedOver: triedFailed, primaryError };
+            return { q, batch: [q], queuedCount: 0, provider: node.label, failedOver: triedFailed, primaryError };
           }
           logEngineEvent({ provider: node.label, model: 'builtin-22', status: 'EMPTY', ms, detail: 'No matching local engine template', failedOver: triedFailed });
-          return { q: null, provider: node.label, failedOver: triedFailed };
+          return { q: null, batch: [], queuedCount: 0, provider: node.label, failedOver: triedFailed };
         }
         const h = providerHealth[node.provId] || { failures: 0, pausedUntil: 0 };
         if (!bypassCooldown && h.pausedUntil > Date.now()) {
@@ -6326,29 +6694,30 @@ Return ONLY a JSON object with keys:
           continue;
         }
         let attemptSpec = baseSpec;
-        let lastErr = null;
         for (let retry = 0; retry <= AI_GATE_MAX_RETRIES; retry++) {
           const a0 = Date.now();
           try {
             const raw = await callCloudProvider(node, attemptSpec, timeoutMs);
-            const q = parseAndValidateAiQuestion(raw, attemptSpec, node);
-            state.genSeq += 1;
-            state.generatedCount += 1;
+            const batch = parseAndValidateAiBatch(raw, attemptSpec, node, cfg);
+            state.genSeq += batch.length;
+            state.generatedCount += batch.length;
             providerHealth[node.provId] = { failures: 0, pausedUntil: 0 };
+            const toQueue = opts.enqueueAll ? batch : batch.slice(1);
+            const queuedCount = enqueueValidatedAiQuestions(toQueue);
+            saveState();
             const note = retry > 0
-              ? 'Passed quality gate on retry'
-              : (triedFailed ? 'Succeeded via backup failover (gate OK)' : 'Live AI generated (gate OK)');
+              ? `Batch OK on retry (${batch.length} vetted, ${queuedCount} queued)`
+              : (triedFailed ? `Backup failover batch (${batch.length} vetted, ${queuedCount} queued)` : `Live batch (${batch.length} vetted, ${queuedCount} queued)`);
             logEngineEvent({ provider: node.label, model: node.model, status: 'OK', ms: Date.now() - a0, detail: note, failedOver: triedFailed });
-            return { q, provider: node.label, failedOver: triedFailed, retried: retry > 0, primaryError };
+            return { q: batch[0], batch, queuedCount, provider: node.label, failedOver: triedFailed, retried: retry > 0, primaryError };
           } catch (err) {
-            lastErr = err;
             const msg = err?.name === 'AbortError' ? `Timed out (${Math.round(timeoutMs / 1000)}s)` : String(err?.message || err);
             if (err?.isQualityGate && retry < AI_GATE_MAX_RETRIES) {
               logEngineEvent({ provider: node.label, model: node.model, status: 'GATE', ms: Date.now() - a0, detail: `${msg} (retrying)`, failedOver: false });
-              const fixLines = (err.gateReasons || [msg]).map(r => `- ${r}`).join('\n');
+              const fixLines = (err.gateReasons || [msg]).slice(0, 8).map(r => `- ${r}`).join('\n');
               attemptSpec = {
                 ...baseSpec,
-                user: `${baseSpec.user}\n\nIMPORTANT — PREVIOUS DRAFT FAILED CLIENT QUALITY GATE. FIX EVERY ISSUE BELOW AND WRITE A FRESH QUESTION:\n${fixLines}`
+                user: `${baseSpec.user}\n\nIMPORTANT — PREVIOUS DRAFT FAILED CLIENT QUALITY GATE. FIX EVERY ISSUE BELOW AND WRITE ${AI_BATCH_SIZE} FRESH QUESTIONS:\n${fixLines}`
               };
               continue;
             }
@@ -6365,7 +6734,7 @@ Return ONLY a JSON object with keys:
           }
         }
       }
-      return { q: null, provider: 'none', failedOver: triedFailed, primaryError };
+      return { q: null, batch: [], queuedCount: 0, provider: 'none', failedOver: triedFailed, primaryError };
     }
 
     const BASE_CORE_COUNT = CORE_QUESTIONS.length;
@@ -6744,10 +7113,32 @@ Return ONLY a JSON object with keys:
       return state.aiQueue.filter(q => q && !isBlockedTopic(q) && !isExcludedFromRotation(q.id) && itemMatchesCfg(q, cfg)).length;
     }
 
-    function getFreshRemainingCount(cfg = { setting: 'All', domain: 'All' }) {
-      const coreLeft = CORE_QUESTIONS.filter(q => !isBlockedTopic(q) && !isExcludedFromRotation(q.id) && itemMatchesCfg(q, cfg) && !isCoreAnswered(q.id)).length;
-      const missedLeft = getPendingMissedPool(cfg).length;
+    function getFreshRemainingCount(cfg = { setting: 'All', domain: 'All' }, excludeIds = new Set()) {
+      const coreLeft = CORE_QUESTIONS.filter(q => !isBlockedTopic(q) && !isExcludedFromRotation(q.id) && !excludeIds.has(q.id) && itemMatchesCfg(q, cfg) && !isCoreAnswered(q.id)).length;
+      const missedLeft = getPendingMissedPool(cfg, excludeIds).length;
       return coreLeft + missedLeft;
+    }
+
+    function getQuestionsAwayFromEnd(cfg = filters) {
+      const targetCfg = { setting: 'All', domain: cfg?.domain || 'All' };
+      if (quizMode === 'session' && state.session && !state.session.showSummary && Array.isArray(state.session.items)) {
+        const curIdx = Math.max(0, state.session.index || 0);
+        const firstLocalGenIdx = state.session.items.findIndex((it, idx) =>
+          idx > curIdx && !it.seenRecorded && !it.answerRecord &&
+          it.q?.origin === 'generated' && !it.q?.aiProvider &&
+          itemMatchesCfg(it.q, targetCfg)
+        );
+        if (firstLocalGenIdx !== -1) {
+          return state.session.items.slice(curIdx, firstLocalGenIdx).filter(it => !it.answerRecord).length;
+        }
+        const sesIds = new Set(state.session.items.map(it => it?.q?.id).filter(Boolean));
+        const unansweredInSession = state.session.items.slice(curIdx).filter(it => !it.answerRecord).length;
+        return unansweredInSession + getFreshRemainingCount(targetCfg, sesIds) + getQueuedAiCount(targetCfg);
+      }
+      const curEntry = (quizMode === 'stream' && state.streamPos >= 0) ? state.streamHistory[state.streamPos] : null;
+      const curIdSet = (curEntry?.q?.id) ? new Set([curEntry.q.id]) : new Set();
+      const curUnanswered = (curEntry?.q && !curEntry.meta?.answerRecord && itemMatchesCfg(curEntry.q, targetCfg)) ? 1 : 0;
+      return curUnanswered + getFreshRemainingCount(targetCfg, curIdSet) + getQueuedAiCount(targetCfg);
     }
 
     function dequeueAiQuestion(cfg = filters, excludeStems = new Set()) {
@@ -6765,10 +7156,6 @@ Return ONLY a JSON object with keys:
         state.aiQueue.splice(i, 1);
         saveState();
         updateAiQueueIndicator();
-        // Proactively refill if running low
-        if (getQueuedAiCount(cfg) < AI_QUEUE_LOW_WATER) {
-          maybePrefetchAiQueue(cfg);
-        }
         return shuffleQuestionOptions(cand);
       }
       return null;
@@ -6790,49 +7177,19 @@ Return ONLY a JSON object with keys:
       if (!Array.isArray(state.aiQueue)) state.aiQueue = [];
 
       const targetCfg = { setting: 'All', domain: cfg?.domain || 'All' };
-      const freshLeft = getFreshRemainingCount(targetCfg);
-      const queuedNow = getQueuedAiCount(targetCfg);
-      const sessionNearEnd = Boolean(
-        quizMode === 'session' && state.session && !state.session.showSummary &&
-        ((state.session.items?.length || 0) - (state.session.items?.filter(it => it.answerRecord).length || 0)) <= PREFETCH_FRESH_THRESHOLD
-      );
-
-      const shouldPrefetch = opts.force || (
-        queuedNow < AI_QUEUE_TARGET &&
+      const awayFromEnd = getQuestionsAwayFromEnd(targetCfg);
+      const shouldPrefetch = Boolean(opts.force) || (
         state.aiQueue.length < AI_QUEUE_MAX &&
-        (queuedNow < AI_QUEUE_LOW_WATER || freshLeft <= PREFETCH_FRESH_THRESHOLD || (sessionNearEnd && freshLeft <= PREFETCH_FRESH_THRESHOLD * 2))
+        awayFromEnd <= AI_PREFETCH_THRESHOLD
       );
       if (!shouldPrefetch) return 0;
 
       aiPrefetchInFlight = true;
       updateAiQueueIndicator();
       let added = 0;
-      const maxBurst = opts.force ? Math.min(3, AI_QUEUE_TARGET - queuedNow) : Math.min(2, AI_QUEUE_TARGET - queuedNow);
       try {
-        for (let i = 0; i < Math.max(1, maxBurst); i++) {
-          if (state.aiQueue.length >= AI_QUEUE_MAX || getQueuedAiCount(targetCfg) >= AI_QUEUE_TARGET) break;
-          const res = await generateWithFailover(targetCfg, Boolean(opts.force), { cloudOnly: true });
-          if (!res.q) break;
-          const gate = validateLiveAiQuestion(res.q);
-          if (gate.ok) {
-            res.q.subCategory = getSubCategory(res.q);
-            let upgraded = false;
-            if (quizMode === 'session' && state.session && !state.session.showSummary && Array.isArray(state.session.items)) {
-              const sesStems = new Set(state.session.items.map(it => normalizeCoreStem(it?.q?.stem)));
-              if (!sesStems.has(normalizeCoreStem(res.q.stem))) {
-                const slot = state.session.items.find((it, sIdx) => sIdx > state.session.index && !it.seenRecorded && !it.answerRecord && it.q?.origin === 'generated' && !it.q?.aiProvider && itemMatchesCfg(res.q, state.session.filters || { domain: 'All' }));
-                if (slot) {
-                  slot.q = res.q;
-                  upgraded = true;
-                }
-              }
-            }
-            if (!upgraded) state.aiQueue.push(res.q);
-            added += 1;
-            saveState();
-            updateAiQueueIndicator();
-          }
-        }
+        const res = await generateWithFailover(targetCfg, Boolean(opts.force), { cloudOnly: true, enqueueAll: true });
+        added = res.queuedCount || 0;
       } finally {
         aiPrefetchInFlight = false;
         updateAiQueueIndicator();
@@ -7707,9 +8064,10 @@ Return ONLY a JSON object with keys:
             </div>`;
           }).join('') : `<div class="rounded-lg border p-4 text-center text-xs font-medium" style="background: color-mix(in srgb, var(--success) 10%, transparent); border-color: color-mix(in srgb, var(--success) 35%, transparent); color: var(--success);">Perfect session — zero missed questions!</div>`);
 
+      const nLen = getEffectiveSessionLength();
       const primaryBtnLabel = isStream
         ? 'Start New Continuous Stream →'
-        : (isUnfilteredCfg(ses.filters) ? 'Start New 20-Question Session →' : `New ${esc(describeFilters(ses.filters))} Session →`);
+        : (isUnfilteredCfg(ses.filters) ? `Start New ${nLen}-Question Session →` : `New ${esc(describeFilters(ses.filters))} Session →`);
 
       stage.innerHTML = `
         <article class="bg-[var(--card)] white-gold-box rounded-xl p-5 sm:p-6 space-y-5 fade-in">
@@ -7769,7 +8127,7 @@ Return ONLY a JSON object with keys:
             <button id="btn-sum-primary" type="button" class="px-4 py-2 rounded-lg text-xs sm:text-sm font-semibold cursor-pointer" style="background: var(--primary); color: var(--primary-foreground);">
               ${primaryBtnLabel}
             </button>
-            ${isStream ? `<button id="btn-sum-start20" type="button" class="px-4 py-2 rounded-lg border border-[var(--border)] bg-[var(--content)] text-xs sm:text-sm font-medium cursor-pointer hover:border-[var(--primary)]">Start 20Q Session</button>` : ''}
+            ${isStream ? `<button id="btn-sum-start20" type="button" class="px-4 py-2 rounded-lg border border-[var(--border)] bg-[var(--content)] text-xs sm:text-sm font-medium cursor-pointer hover:border-[var(--primary)]">Start ${nLen}Q Session</button>` : ''}
             <button id="btn-sum-home" type="button" class="px-4 py-2 rounded-lg border border-[var(--border)] bg-[var(--content)] text-xs sm:text-sm font-medium cursor-pointer hover:border-[var(--primary)]">
               Back to Home
             </button>
@@ -7968,7 +8326,14 @@ Return ONLY a JSON object with keys:
         const sig = `${provId}:${effModel}:${k.slice(-6)}`;
         if (seen.has(sig)) return;
         seen.add(sig);
-        chain.push({ provId, model: effModel, apiKey: k, baseUrl: String(baseUrl || meta.endpoint || '').trim(), label: label || meta.shortLabel });
+        chain.push({
+          provId,
+          model: effModel,
+          useProviderDefault: (!modelId || modelId === 'default' || modelId === 'builtin-22'),
+          apiKey: k,
+          baseUrl: String(baseUrl || meta.endpoint || '').trim(),
+          label: label || meta.shortLabel
+        });
       };
       add(settings.aiProvider, settings.aiCustomModel || settings.aiModel, getPrimaryKey(), settings.aiBaseUrl, AI_PROVIDERS[settings.aiProvider]?.shortLabel);
       if (settings.backupProvider && settings.backupProvider !== 'none') {
@@ -8658,25 +9023,40 @@ Return ONLY a JSON object with keys:
         btn.disabled = true;
         btn.textContent = 'Generating…';
         try {
-          const res = await generateWithFailover({ setting: 'All', domain: gen.domain }, true);
-          if (!res.q) {
-            showToast(`Could not generate a ${gen.domain} question — check Settings.`);
-            return;
+          let chosenQ = null;
+          let toastMsg = '';
+          const domCfg = { setting: 'All', domain: gen.domain };
+          if (hasConfiguredCloudProvider()) {
+            const recentStems = new Set(state.streamHistory.slice(-15).map(e => normalizeCoreStem(e?.q?.stem)));
+            const preQueued = dequeueAiQuestion(domCfg, recentStems);
+            if (preQueued) {
+              chosenQ = preQueued;
+              toastMsg = `${gen.domain} served from AI Queue (${preQueued.aiProvider || 'AI'})`;
+            }
           }
-          res.q = shuffleQuestionOptions(res.q);
-          res.q.subCategory = getSubCategory(res.q);
-          recordSeen(res.q);
+          if (!chosenQ) {
+            const res = await generateWithFailover(domCfg, true);
+            if (!res.q) {
+              showToast(`Could not generate a ${gen.domain} question — check Settings.`);
+              return;
+            }
+            chosenQ = shuffleQuestionOptions(res.q);
+            const qSuffix = res.queuedCount > 0 ? ` (+${res.queuedCount} queued)` : '';
+            toastMsg = res.failedOver
+              ? `${gen.domain} generated via failover (${res.provider})${qSuffix}`
+              : `${gen.domain} generated via ${res.provider}${qSuffix}`;
+          }
+          chosenQ.subCategory = getSubCategory(chosenQ);
+          recordSeen(chosenQ);
           if (state.streamSession) state.streamSession.showSummary = false;
-          state.streamHistory.push({ q: res.q, meta: { reason: 'generated', timestamp: Date.now(), answerRecord: null } });
+          state.streamHistory.push({ q: chosenQ, meta: { reason: 'generated', timestamp: Date.now(), answerRecord: null } });
           state.streamPos = state.streamHistory.length - 1;
           saveState();
           quizMode = 'stream';
           const fm = document.getElementById('filter-mode');
           if (fm) fm.value = 'stream';
           switchTab('quiz');
-          showToast(res.failedOver
-            ? `${gen.domain} generated via failover (${res.provider})`
-            : `${gen.domain} generated via ${res.provider}`);
+          showToast(toastMsg);
         } finally {
           btn.disabled = false;
           btn.textContent = origText;
@@ -9046,11 +9426,15 @@ Return ONLY a JSON object with keys:
     });
 
     document.addEventListener('keydown', e => {
+      const discModal = document.getElementById('clinical-disclaimer-modal');
+      if (discModal && !discModal.classList.contains('hidden')) return;
+      const expModal = document.getElementById('export-backup-modal');
       if (!settings.keyboardShortcuts && e.key !== 'Escape') return;
+      if (e.key === 'Escape' && expModal && !expModal.classList.contains('hidden')) { closeExportBackupModal(); return; }
       if (e.key === 'Escape' && !document.getElementById('reset-confirm-modal').classList.contains('hidden')) { closeResetConfirmModal(); return; }
       if (e.key === 'Escape' && !document.getElementById('feedback-github-modal').classList.contains('hidden')) { closeFeedbackModal(); return; }
       if (e.key === 'Escape' && !document.getElementById('flag-modal').classList.contains('hidden')) { closeFlagModal(); return; }
-      if (activeTab !== 'quiz' || ['INPUT', 'TEXTAREA', 'SELECT'].includes(document.activeElement?.tagName) || !document.getElementById('flag-modal').classList.contains('hidden') || !document.getElementById('feedback-github-modal').classList.contains('hidden') || !document.getElementById('reset-confirm-modal').classList.contains('hidden')) return;
+      if (activeTab !== 'quiz' || ['INPUT', 'TEXTAREA', 'SELECT'].includes(document.activeElement?.tagName) || !document.getElementById('flag-modal').classList.contains('hidden') || !document.getElementById('feedback-github-modal').classList.contains('hidden') || !document.getElementById('reset-confirm-modal').classList.contains('hidden') || (expModal && !expModal.classList.contains('hidden'))) return;
       if ((quizMode === 'session' && state.session?.showSummary) || (quizMode === 'stream' && state.streamSession?.showSummary)) {
         if (e.key === 'ArrowLeft') handlePrev();
         return;
@@ -9084,10 +9468,10 @@ Return ONLY a JSON object with keys:
     function populateModelSelect(selectEl, provId, currentVal) {
       if (!selectEl) return;
       const meta = AI_PROVIDERS[provId];
-      if (!meta) { selectEl.innerHTML = '<option value="builtin-22">Built-in Free Local</option>'; selectEl.disabled = true; return; }
+      if (!meta) { selectEl.innerHTML = '<option value="default">Provider Default (Built-in Free Local)</option>'; selectEl.disabled = true; return; }
       selectEl.disabled = meta.kind === 'local';
       selectEl.innerHTML = meta.models.map(m => `<option value="${esc(m.id)}">${esc(m.label)}</option>`).join('');
-      selectEl.value = meta.models.some(m => m.id === currentVal) ? currentVal : meta.models[0].id;
+      selectEl.value = (currentVal && meta.models.some(m => m.id === currentVal)) ? currentVal : 'default';
     }
 
     function renderEngineLog() {
@@ -9167,7 +9551,6 @@ Return ONLY a JSON object with keys:
         delete providerHealth[entry.providerId];
         saveSavedKeysRegistry(); saveSettings(); applySettingsToUI(); renderSettings();
         showSetStatus(true, `Switched primary engine to ${AI_PROVIDERS[entry.providerId].shortLabel}.`);
-        maybePrefetchAiQueue({ setting: 'All', domain: 'All' });
       }));
       box.querySelectorAll('[data-key-bu]').forEach(btn => btn.addEventListener('click', () => {
         const entry = savedKeysRegistry.find(x => x.id === btn.dataset.keyBu);
@@ -9186,7 +9569,7 @@ Return ONLY a JSON object with keys:
         const removed = savedKeysRegistry.splice(idx, 1)[0];
         if (savedKeysRegistry.length === 0) {
           settings.aiProvider = 'google-free';
-          settings.aiModel = 'builtin-22';
+          settings.aiModel = 'default';
           stagedProvider = null;
           stagedModel = null;
         } else {
@@ -9213,8 +9596,8 @@ Return ONLY a JSON object with keys:
       const shownProvider = (stagedProvider && AI_PROVIDERS[stagedProvider]) ? stagedProvider : settings.aiProvider;
       const shownMeta = AI_PROVIDERS[shownProvider] || primMeta;
       const shownModel = stagedProvider
-        ? (stagedModel && shownMeta.models.some(m => m.id === stagedModel) ? stagedModel : shownMeta.models[0].id)
-        : settings.aiModel;
+        ? (stagedModel && shownMeta.models.some(m => m.id === stagedModel) ? stagedModel : 'default')
+        : (settings.aiModel || 'default');
       document.getElementById('set-ai-provider').value = shownProvider;
       populateModelSelect(document.getElementById('set-ai-model'), shownProvider, shownModel);
       const hasKeyForShown = shownProvider !== 'google-free' && (
@@ -9250,9 +9633,11 @@ Return ONLY a JSON object with keys:
 
       const badge = document.getElementById('set-active-badge');
       const keyReady = primMeta.kind === 'local' || !primMeta.needsKey || Boolean(getPrimaryKey());
+      const effModel = getEffectiveModel(settings.aiProvider, settings.aiModel, '');
+      const isProvDefault = !settings.aiModel || settings.aiModel === 'default';
       badge.textContent = primMeta.kind === 'local'
         ? 'Active: Free Local Engine (No Key)'
-        : keyReady ? `Active: ${primMeta.shortLabel} (${getEffectiveModel(settings.aiProvider, settings.aiModel, '')})`
+        : keyReady ? `Active: ${primMeta.shortLabel} (${isProvDefault ? `Default · ${effModel}` : effModel})`
         : `${primMeta.shortLabel}: Missing Key → Auto-Fallback Active`;
 
       renderSavedApiKeys();
@@ -9270,6 +9655,103 @@ Return ONLY a JSON object with keys:
       box.textContent = msg;
     }
 
+    const DISCLAIMER_ACK_KEY = 'titrate_clinical_disclaimer_ack_v1';
+    function isDisclaimerAcknowledged() {
+      try { return localStorage.getItem(DISCLAIMER_ACK_KEY) === '1'; } catch { return false; }
+    }
+    function acknowledgeClinicalDisclaimer(checked) {
+      if (!checked) return false;
+      try { localStorage.setItem(DISCLAIMER_ACK_KEY, '1'); } catch {}
+      const m = document.getElementById('clinical-disclaimer-modal');
+      if (m) { m.classList.add('hidden'); m.classList.remove('flex'); }
+      return true;
+    }
+    function initClinicalDisclaimerModal() {
+      const m = document.getElementById('clinical-disclaimer-modal');
+      const cb = document.getElementById('disclaimer-ack-checkbox');
+      const btn = document.getElementById('btn-disclaimer-continue');
+      if (!m || !cb || !btn) return;
+      cb.checked = false;
+      btn.disabled = true;
+      cb.addEventListener('change', () => { btn.disabled = !cb.checked; });
+      btn.addEventListener('click', () => { acknowledgeClinicalDisclaimer(cb.checked); });
+      if (!isDisclaimerAcknowledged()) {
+        m.classList.remove('hidden');
+        m.classList.add('flex');
+      }
+    }
+
+    function buildBackupExportJson() {
+      const safeSettings = { ...settings, aiApiKey: '', backupApiKey: '', aiKeyProvider: '', aiKeyModel: '', backupKeyProvider: '', backupKeyModel: '' };
+      return JSON.stringify({ exportedAt: new Date().toISOString(), app: 'Titrate.', state, settings: safeSettings }, null, 2);
+    }
+    function normalizeBackupFilename(rawName) {
+      let clean = String(rawName || '').trim().replace(/[\\/:*?"<>|]+/g, '_');
+      if (!clean) clean = `titrate_backup_${new Date().toISOString().slice(0, 10)}.json`;
+      if (!/\.json$/i.test(clean)) clean += '.json';
+      return clean;
+    }
+    function openExportBackupModal() {
+      const m = document.getElementById('export-backup-modal');
+      const fn = document.getElementById('export-backup-filename');
+      if (fn) fn.value = `titrate_backup_${new Date().toISOString().slice(0, 10)}.json`;
+      if (m) { m.classList.remove('hidden'); m.classList.add('flex'); }
+    }
+    function closeExportBackupModal() {
+      const m = document.getElementById('export-backup-modal');
+      if (m) { m.classList.add('hidden'); m.classList.remove('flex'); }
+    }
+    async function executeBackupExport({ filename, destination = 'picker' } = {}) {
+      const cleanName = normalizeBackupFilename(filename);
+      const data = buildBackupExportJson();
+      const capNativeExport = (typeof window !== 'undefined' && window.Capacitor?.isNativePlatform?.())
+        ? window.Capacitor?.Plugins?.NativeFileExport
+        : null;
+
+      if (destination === 'share') {
+        if (capNativeExport && typeof capNativeExport.shareJsonFile === 'function') {
+          await capNativeExport.shareJsonFile({ filename: cleanName, content: data });
+          return { ok: true, mode: 'native-share', filename: cleanName };
+        }
+        if (typeof navigator !== 'undefined' && typeof navigator.share === 'function' && typeof File === 'function') {
+          const file = new File([data], cleanName, { type: 'application/json' });
+          if (!navigator.canShare || navigator.canShare({ files: [file] })) {
+            try {
+              await navigator.share({ title: 'Titrate. Backup', files: [file] });
+              return { ok: true, mode: 'web-share', filename: cleanName };
+            } catch (err) {
+              if (err?.name === 'AbortError') return { ok: false, cancelled: true, filename: cleanName };
+            }
+          }
+        }
+      }
+
+      if (destination === 'picker' || (destination === 'downloads' && capNativeExport)) {
+        if (capNativeExport && typeof capNativeExport.saveJsonFile === 'function') {
+          const res = await capNativeExport.saveJsonFile({ filename: cleanName, content: data });
+          if (res?.cancelled) return { ok: false, cancelled: true, filename: cleanName };
+          return { ok: true, mode: 'native-picker', filename: cleanName };
+        }
+        if (destination === 'picker' && typeof window !== 'undefined' && typeof window.showSaveFilePicker === 'function') {
+          try {
+            const handle = await window.showSaveFilePicker({
+              suggestedName: cleanName,
+              types: [{ description: 'JSON Backup File', accept: { 'application/json': ['.json'] } }]
+            });
+            const writable = await handle.createWritable();
+            await writable.write(data);
+            await writable.close();
+            return { ok: true, mode: 'fs-picker', filename: cleanName };
+          } catch (err) {
+            if (err?.name === 'AbortError') return { ok: false, cancelled: true, filename: cleanName };
+          }
+        }
+      }
+
+      downloadFile(cleanName, data, 'application/json');
+      return { ok: true, mode: 'download', filename: cleanName };
+    }
+
     function bindSettingsEvents() {
       const sync = (fn, renderOpts) => { fn(); saveSettings(); applySettingsToUI(); renderSettings(renderOpts); };
       document.getElementById('set-ai-provider').addEventListener('change', e => {
@@ -9280,7 +9762,7 @@ Return ONLY a JSON object with keys:
           stagedModel = null;
           sync(() => {
             settings.aiProvider = 'google-free';
-            settings.aiModel = 'builtin-22';
+            settings.aiModel = 'default';
             settings.aiCustomModel = '';
             delete providerHealth[settings.aiProvider];
           }, { preserveDraftKey: true });
@@ -9291,7 +9773,7 @@ Return ONLY a JSON object with keys:
           stagedModel = null;
           sync(() => {
             settings.aiProvider = nextProv;
-            settings.aiModel = activePrim ? (activePrim.modelId || AI_PROVIDERS[nextProv].models[0].id) : AI_PROVIDERS[nextProv].models[0].id;
+            settings.aiModel = activePrim ? (activePrim.modelId || 'default') : 'default';
             settings.aiCustomModel = '';
             settings.aiBaseUrl = AI_PROVIDERS[nextProv].endpoint || '';
             delete providerHealth[nextProv];
@@ -9299,7 +9781,7 @@ Return ONLY a JSON object with keys:
         } else {
           // Stage provider for adding a backup/additional key without overwriting active Primary key
           stagedProvider = nextProv;
-          stagedModel = AI_PROVIDERS[nextProv].models[0].id;
+          stagedModel = 'default';
           renderSettings({ preserveDraftKey: true });
         }
       });
@@ -9342,7 +9824,7 @@ Return ONLY a JSON object with keys:
         const uiModel = document.getElementById('set-ai-model')?.value || '';
         const chosenModel = (prov === uiProv && meta.models.some(m => m.id === uiModel))
           ? uiModel
-          : meta.models[0].id;
+          : 'default';
         if (prov === 'custom' && !settings.aiBaseUrl) {
           settings.aiBaseUrl = meta.endpoint || '';
         }
@@ -9366,7 +9848,6 @@ Return ONLY a JSON object with keys:
             showToast(`Saved ${pName} key`);
           }
         }
-        maybePrefetchAiQueue({ setting: 'All', domain: 'All' });
         return true;
       };
       document.getElementById('btn-save-api-key').addEventListener('click', () => savePrimaryApiKey(false));
@@ -9384,7 +9865,7 @@ Return ONLY a JSON object with keys:
           confirmLabel: 'Clear Saved Keys',
           onConfirm: () => {
             settings.aiProvider = 'google-free';
-            settings.aiModel = 'builtin-22';
+            settings.aiModel = 'default';
             settings.aiCustomModel = '';
             settings.backupProvider = 'none';
             settings.backupModel = '';
@@ -9433,10 +9914,16 @@ Return ONLY a JSON object with keys:
       });
       document.getElementById('btn-set-test').addEventListener('click', async () => {
         if (document.getElementById('set-ai-key')?.value?.trim()) savePrimaryApiKey(true);
-        showSetStatus(true, 'Testing active engine chain…');
-        const res = await generateWithFailover({ setting: 'All', domain: 'All' }, true);
-        if (res.q) showSetStatus(!res.failedOver, res.failedOver ? `Primary error: ${res.primaryError || 'unavailable'} — failed over to ${res.provider} (${res.q.id}).` : `Ready! ${res.provider} responded cleanly (${res.q.id} — ${res.q.domain}).`);
-        else showSetStatus(false, res.primaryError ? `Failed: ${res.primaryError}` : 'No engine returned a question. Check your API key, URL, or enable Auto-Failover.');
+        showSetStatus(true, 'Testing active engine chain (batch of 5 MCQs)…');
+        const res = await generateWithFailover({ setting: 'All', domain: 'All' }, true, { enqueueAll: true });
+        if (res.q) {
+          const bCount = Array.isArray(res.batch) ? res.batch.length : 1;
+          showSetStatus(!res.failedOver, res.failedOver
+            ? `Primary error: ${res.primaryError || 'unavailable'} — failed over to ${res.provider} (${res.q.id}).`
+            : `Ready! ${res.provider} returned ${bCount} vetted question${bCount === 1 ? '' : 's'}${res.queuedCount ? ` (${res.queuedCount} queued)` : ''}.`);
+        } else {
+          showSetStatus(false, res.primaryError ? `Failed: ${res.primaryError}` : 'No engine returned a question. Check your API key, URL, or enable Auto-Failover.');
+        }
       });
       document.getElementById('btn-set-try-gen').addEventListener('click', async () => {
         if (document.getElementById('set-ai-key')?.value?.trim()) savePrimaryApiKey(true);
@@ -9454,7 +9941,8 @@ Return ONLY a JSON object with keys:
             saveState();
             quizMode = 'stream'; document.getElementById('filter-mode').value = 'stream';
             switchTab('quiz');
-            showToast(res.failedOver ? `Generated via failover (${res.provider})` : `Generated via ${res.provider}`);
+            const qSuffix = res.queuedCount > 0 ? ` (+${res.queuedCount} queued)` : '';
+            showToast(res.failedOver ? `Generated via failover (${res.provider})${qSuffix}` : `Generated via ${res.provider}${qSuffix}`);
           } else {
             showSetStatus(false, 'Could not generate a question — check API key or Auto-Failover.');
           }
@@ -9467,7 +9955,7 @@ Return ONLY a JSON object with keys:
       document.getElementById('set-font-scale').addEventListener('change', e => sync(() => { settings.fontScale = e.target.value; }));
       document.getElementById('set-reduced-motion').addEventListener('change', e => sync(() => { settings.reducedMotion = e.target.checked; }));
       document.getElementById('set-show-xp').addEventListener('change', e => sync(() => { settings.showXpPanel = e.target.checked; }));
-      document.getElementById('set-session-len').addEventListener('change', e => sync(() => { settings.sessionLength = Number(e.target.value) || 20; }));
+      document.getElementById('set-session-len').addEventListener('change', e => sync(() => { settings.sessionLength = Number(e.target.value) || SESSION_LENGTH; }));
       document.getElementById('set-cooldown-days').addEventListener('change', e => sync(() => { settings.cooldownDays = Number(e.target.value) || 30; }));
       document.getElementById('set-recycle-rate').addEventListener('change', e => sync(() => { settings.defaultRecycleRate = Number(e.target.value); }));
       document.getElementById('set-sound').addEventListener('change', e => sync(() => {
@@ -9479,10 +9967,32 @@ Return ONLY a JSON object with keys:
       const akcEl = document.getElementById('set-auto-keep-core');
       if (akcEl) akcEl.addEventListener('change', e => sync(() => { settings.autoKeepLiveToCore = e.target.checked; }));
 
-      document.getElementById('btn-backup-export').addEventListener('click', () => {
-        const safeSettings = { ...settings, aiApiKey: '', backupApiKey: '', aiKeyProvider: '', aiKeyModel: '', backupKeyProvider: '', backupKeyModel: '' };
-        downloadFile('titrate_full_backup.json', JSON.stringify({ exportedAt: new Date().toISOString(), app: 'Titrate.', state, settings: safeSettings }, null, 2), 'application/json');
-        showToast('Exported backup (API keys excluded)');
+      document.getElementById('btn-backup-export').addEventListener('click', openExportBackupModal);
+      document.getElementById('export-modal-close').addEventListener('click', closeExportBackupModal);
+      document.getElementById('export-modal-cancel').addEventListener('click', closeExportBackupModal);
+      document.getElementById('export-backup-modal').addEventListener('click', e => {
+        if (e.target.id === 'export-backup-modal') closeExportBackupModal();
+      });
+      document.getElementById('export-modal-confirm').addEventListener('click', async () => {
+        const btn = document.getElementById('export-modal-confirm');
+        const filename = document.getElementById('export-backup-filename')?.value || '';
+        const dest = document.querySelector('input[name="export-backup-dest"]:checked')?.value || 'picker';
+        btn.disabled = true; btn.textContent = 'Exporting…';
+        try {
+          const res = await executeBackupExport({ filename, destination: dest });
+          if (res.ok) {
+            closeExportBackupModal();
+            showToast(res.mode === 'native-share' || res.mode === 'web-share'
+              ? `Shared ${res.filename} (API keys excluded)`
+              : `Exported ${res.filename} (API keys excluded)`);
+          } else if (res.cancelled) {
+            showToast('Export cancelled');
+          }
+        } catch (err) {
+          showToast(`Export failed: ${err?.message || 'Unknown error'}`);
+        } finally {
+          btn.disabled = false; btn.textContent = 'Export JSON';
+        }
       });
       document.getElementById('btn-backup-import').addEventListener('click', () => {
         openConfirmModal({
@@ -9516,6 +10026,10 @@ Return ONLY a JSON object with keys:
             if (settings.theme !== 'light' && settings.theme !== 'dark') settings.theme = 'dark';
             if (Number(settings.aiTimeoutSec) === 12 || Number(settings.aiTimeoutSec) === 25) settings.aiTimeoutSec = 45;
             settings.showLevelUpToasts = Boolean(settings.soundEffects);
+            if (!parsed.settings.modelDefaultMigratedV1 && (!settings.aiModel || LEGACY_DEFAULT_MODELS.has(settings.aiModel))) settings.aiModel = 'default';
+            if (!parsed.settings.sessionLenDefaultMigratedV2 && (!parsed.settings.sessionLength || Number(parsed.settings.sessionLength) === 20)) settings.sessionLength = 10;
+            settings.modelDefaultMigratedV1 = true;
+            settings.sessionLenDefaultMigratedV2 = true;
             settings.defaultRecycleRate = Number(settings.defaultRecycleRate);
             if (!Number.isFinite(settings.defaultRecycleRate)) settings.defaultRecycleRate = 0;
             saveSettings(); applySettingsToUI();
@@ -9913,6 +10427,15 @@ Return ONLY a JSON object with keys:
         }
         if (cap.Plugins.App && typeof cap.Plugins.App.addListener === 'function') {
           cap.Plugins.App.addListener('backButton', () => {
+            const discModal = document.getElementById('clinical-disclaimer-modal');
+            if (discModal && !discModal.classList.contains('hidden')) {
+              return;
+            }
+            const expModal = document.getElementById('export-backup-modal');
+            if (expModal && !expModal.classList.contains('hidden')) {
+              closeExportBackupModal();
+              return;
+            }
             const flagModal = document.getElementById('flag-modal');
             const resetModal = document.getElementById('reset-confirm-modal');
             if (flagModal && !flagModal.classList.contains('hidden')) {
@@ -9942,6 +10465,7 @@ Return ONLY a JSON object with keys:
     renderFirebaseSettings();
     initFirebaseIfConfigured();
     initCapacitorAndroidHooks();
+    initClinicalDisclaimerModal();
   </script>
 </body>
 </html>

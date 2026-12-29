@@ -106,6 +106,9 @@ assert(html.includes('>Stats</span>'), 'Expected bottom nav tab renamed to Stats
 assert(html.includes('<th>Date</th>') || html.includes('whitespace-nowrap">Date</th>'), 'Expected Saved API Keys column header renamed to Date');
 assert(!html.includes('Model (Optional)'), 'Expected Model (Optional) column removed from Saved API Keys table');
 assert(html.includes('B/U</button>'), 'Expected B/U button template in Saved API Keys table');
+assert(html.includes('>Export Backup</button>') && !html.includes('Export Full Backup (JSON)'), 'Expected Export Full Backup (JSON) renamed to Export Backup');
+assert(html.includes('id="export-backup-modal"') && html.includes('id="clinical-disclaimer-modal"'), 'Expected export backup modal and clinical disclaimer modal in HTML');
+assert(html.includes('<option value="5">5</option>') && html.includes('<option value="10" selected>10</option>'), 'Expected 5Q option and 10Q selected default in #set-session-len');
 console.log(`  [PASS 2/8] DOM ID integrity verified (${htmlIds.size} static IDs, 0 broken refs)`);
 
 // ---------------------------------------------------------------------------
@@ -250,10 +253,12 @@ const sandbox = {
 vm.createContext(sandbox);
 vm.runInContext(
   js + `\nthis.__QA__ = {
-    CORE_QUESTIONS, GENERATORS, SPECIALTY_SUBTOPICS, DEFAULT_SETTINGS,
+    CORE_QUESTIONS, GENERATORS, SPECIALTY_SUBTOPICS, DEFAULT_SETTINGS, AI_PROVIDERS, AI_BATCH_SIZE, AI_PREFETCH_THRESHOLD,
     getState: () => state,
     getSettings: () => settings,
+    setQuizMode: (m) => { quizMode = m; },
     getEngineLog: () => engineLog,
+    getEffectiveModel,
     getSavedApiKeysSummary,
     getSavedKeysRegistry: () => savedKeysRegistry,
     clearSavedKeysRegistry: () => { savedKeysRegistry = []; },
@@ -261,8 +266,10 @@ vm.runInContext(
     syncSettingsFromKeyRegistry,
     formatShortKeyDate,
     buildClinicalPrompt,
+    buildClinicalBatchPrompt,
     validateLiveAiQuestion,
     generateWithFailover,
+    getQuestionsAwayFromEnd,
     maybePrefetchAiQueue,
     dequeueAiQuestion,
     shuffleQuestionOptions,
@@ -286,7 +293,11 @@ vm.runInContext(
     parseFirebaseConfigInput,
     mergeCloudAndLocalState,
     recordSeen,
-    buildCloudSyncPayload
+    buildCloudSyncPayload,
+    isDisclaimerAcknowledged,
+    acknowledgeClinicalDisclaimer,
+    executeBackupExport,
+    buildBackupExportJson
   };`,
   sandbox
 );
@@ -397,91 +408,175 @@ const runAsyncTests = async () => {
   cfgSettings.autoFailover = true;
 
   // Test retry: 1st response fails Hem/Onc mechanism check, 2nd response fixes it and passes!
+  // Also verify OpenAI Structured Outputs response_format.type === 'json_schema'
   let callCount = 0;
-  fetchMockImpl = async () => {
+  let lastOpenAiBody = null;
+  fetchMockImpl = async (_url, init) => {
     callCount++;
+    try { lastOpenAiBody = JSON.parse(init?.body || '{}'); } catch {}
     const payload = callCount === 1
       ? {
-          stem: 'Which cardiac surveillance is recommended before starting trastuzumab for HER2-positive breast cancer?',
-          options: [
-            'Baseline and periodic left ventricular ejection fraction monitoring via echocardiogram',
-            'Baseline high-frequency audiometry before every infusion cycle to prevent hearing loss',
-            'Baseline and weekly absolute neutrophil count uploads into a federal REMS portal',
-            'Monthly pulmonary diffusing capacity tests identical to bleomycin toxicity monitoring'
-          ],
-          answer: 0,
-          optionNotes: ['Correct.', 'Wrong.', 'Wrong.', 'Wrong.'],
-          rationale: 'Trastuzumab carries a Boxed Warning for cardiomyopathy requiring LVEF monitoring.',
-          citation: 'FDA Labeling',
-          sourceUrl: 'https://www.accessdata.fda.gov/'
+          questions: [{
+            domain: 'Hematology/Oncology',
+            subCategory: 'Cardiotoxicity',
+            stem: 'Which cardiac surveillance is recommended before starting trastuzumab for HER2-positive breast cancer?',
+            options: [
+              'Baseline and periodic left ventricular ejection fraction monitoring via echocardiogram',
+              'Baseline high-frequency audiometry before every infusion cycle to prevent hearing loss',
+              'Baseline and weekly absolute neutrophil count uploads into a federal REMS portal',
+              'Monthly pulmonary diffusing capacity tests identical to bleomycin toxicity monitoring'
+            ],
+            answer: 0,
+            optionNotes: ['Correct.', 'Wrong.', 'Wrong.', 'Wrong.'],
+            rationale: 'Trastuzumab carries a Boxed Warning for cardiomyopathy requiring LVEF monitoring.',
+            citation: 'FDA Labeling',
+            sourceUrl: 'https://www.accessdata.fda.gov/'
+          }]
         }
       : {
-          stem: 'Which cardiac surveillance is recommended before starting trastuzumab (anti-HER2 monoclonal antibody) for HER2-positive breast cancer?',
-          options: [
-            'Baseline and periodic left ventricular ejection fraction monitoring via echocardiogram',
-            'Baseline high-frequency audiometry before every infusion cycle to prevent hearing loss',
-            'Baseline and weekly absolute neutrophil count uploads into a federal REMS portal',
-            'Monthly pulmonary diffusing capacity tests identical to bleomycin toxicity monitoring'
-          ],
-          answer: 0,
-          optionNotes: ['Correct.', 'Wrong.', 'Wrong.', 'Wrong.'],
-          rationale: 'Trastuzumab (anti-HER2 monoclonal antibody) carries a Boxed Warning for cardiomyopathy requiring LVEF monitoring.',
-          citation: 'FDA Labeling',
-          sourceUrl: 'https://www.accessdata.fda.gov/'
+          questions: [0, 1, 2, 3, 4].map(idx => ({
+            domain: 'Hematology/Oncology',
+            subCategory: 'Cardiotoxicity',
+            stem: `Which cardiac surveillance step #${idx + 1} is recommended before starting trastuzumab (anti-HER2 monoclonal antibody) for HER2-positive breast cancer?`,
+            options: [
+              'Baseline and periodic left ventricular ejection fraction monitoring via echocardiogram',
+              'Baseline high-frequency audiometry before every infusion cycle to prevent hearing loss',
+              'Baseline and weekly absolute neutrophil count uploads into a federal REMS portal',
+              'Monthly pulmonary diffusing capacity tests identical to bleomycin toxicity monitoring'
+            ],
+            answer: 0,
+            optionNotes: ['Correct.', 'Wrong.', 'Wrong.', 'Wrong.'],
+            rationale: 'Trastuzumab (anti-HER2 monoclonal antibody) carries a Boxed Warning for cardiomyopathy requiring LVEF monitoring.',
+            citation: 'FDA Labeling',
+            sourceUrl: 'https://www.accessdata.fda.gov/'
+          }))
         };
     return { ok: true, status: 200, json: async () => ({ choices: [{ message: { content: JSON.stringify(payload) } }] }) };
   };
 
   const retryRes = await QA.generateWithFailover({ setting: 'All', domain: 'Hematology/Oncology' }, true, { cloudOnly: true });
-  assert(retryRes.q && retryRes.retried && callCount === 2, `Expected gate auto-retry to succeed on 2nd call (calls=${callCount})`);
+  assert(
+    retryRes.q && retryRes.retried && callCount === 2 && retryRes.batch.length === 5 && retryRes.queuedCount === 4,
+    `Expected single 5-MCQ batch retry to return 5 & queue 4 (calls=${callCount}, batch=${retryRes.batch?.length}, queued=${retryRes.queuedCount})`
+  );
+  assert(
+    lastOpenAiBody?.response_format?.type === 'json_schema' &&
+    lastOpenAiBody?.response_format?.json_schema?.strict === true &&
+    lastOpenAiBody?.response_format?.json_schema?.schema?.properties?.questions?.type === 'array',
+    'Expected OpenAI request to use Structured Outputs response_format json_schema'
+  );
   assert(QA.getEngineLog().some(e => e.status === 'GATE'), 'Expected GATE rejection logged in engineLog');
+  st.aiQueue = [];
+
+  // Verify Gemini responseJsonSchema and Anthropic output_config.format Structured Outputs
+  const makeValidBatch = (tag) => ({
+    questions: [0, 1, 2, 3, 4].map(idx => ({
+      domain: 'Cardiology',
+      subCategory: 'Stable Angina',
+      stem: `A 64-year-old adult with stable angina and hypertension asks about ${tag} counseling pearl #${idx + 1} for oral isosorbide mononitrate extended-release. Which statement is most accurate?`,
+      options: [
+        'Maintain a daily nitrate-free interval to prevent tachyphylaxis and loss of antianginal efficacy',
+        'Take scheduled doses every 6 hours around the clock so blood nitrate levels never dip overnight',
+        'Pair daily isosorbide mononitrate with scheduled sildenafil for additive coronary vasodilation',
+        'Chew extended-release tablets with breakfast so sublingual absorption prevents daytime headache'
+      ],
+      answer: 0,
+      optionNotes: ['Correct.', 'Wrong.', 'Wrong.', 'Wrong.'],
+      rationale: 'A daily nitrate-free interval prevents nitrate tolerance.',
+      citation: 'ACC/AHA Chronic Coronary Disease Guideline',
+      sourceUrl: 'https://www.ahajournals.org/'
+    }))
+  });
+
+  cfgSettings.aiProvider = 'google-gemini';
+  cfgSettings.aiModel = 'default';
+  cfgSettings.aiApiKey = 'AIza-test';
+  let capturedGeminiBody = null;
+  fetchMockImpl = async (_url, init) => {
+    capturedGeminiBody = JSON.parse(init?.body || '{}');
+    return {
+      ok: true, status: 200,
+      json: async () => ({ candidates: [{ content: { parts: [{ text: JSON.stringify(makeValidBatch('Gemini')) }] } }] })
+    };
+  };
+  const gemRes = await QA.generateWithFailover({ setting: 'All', domain: 'Cardiology' }, true, { cloudOnly: true });
+  assert(
+    gemRes.batch.length === 5 &&
+    capturedGeminiBody?.generationConfig?.responseJsonSchema?.properties?.questions?.minItems === 5,
+    'Expected Gemini request to send responseJsonSchema for 5 questions'
+  );
+  st.aiQueue = [];
+
+  cfgSettings.aiProvider = 'anthropic';
+  cfgSettings.aiModel = 'default';
+  cfgSettings.aiApiKey = 'sk-ant-test';
+  let capturedAnthBody = null;
+  fetchMockImpl = async (_url, init) => {
+    capturedAnthBody = JSON.parse(init?.body || '{}');
+    return {
+      ok: true, status: 200,
+      json: async () => ({ content: [{ type: 'text', text: JSON.stringify(makeValidBatch('Claude')) }] })
+    };
+  };
+  const anthRes = await QA.generateWithFailover({ setting: 'All', domain: 'Cardiology' }, true, { cloudOnly: true });
+  assert(
+    anthRes.batch.length === 5 &&
+    capturedAnthBody?.output_config?.format?.type === 'json_schema' &&
+    capturedAnthBody?.output_config?.format?.schema?.properties?.questions?.type === 'array',
+    'Expected Anthropic request to send output_config.format json_schema'
+  );
+  st.aiQueue = [];
+
+  // Switch back to OpenAI for failover + strict 2-from-end prefetch gate checks
+  cfgSettings.aiProvider = 'openai';
+  cfgSettings.aiModel = 'default';
+  cfgSettings.aiApiKey = 'sk-test-key';
 
   // Test failover: cloud keeps failing gate -> fails over cleanly to built-in local engine!
   fetchMockImpl = async () => ({
     ok: true, status: 200,
-    json: async () => ({ choices: [{ message: { content: JSON.stringify({ stem: 'True or False: Bad draft?', options: ['True', 'False'], answer: 0 }) } }] })
+    json: async () => ({ choices: [{ message: { content: JSON.stringify({ questions: [{ stem: 'True or False: Bad draft?', options: ['True', 'False'], answer: 0 }] }) } }] })
   });
   const failRes = await QA.generateWithFailover({ setting: 'All', domain: 'Cardiology' }, true);
   assert(failRes.q && failRes.failedOver && failRes.provider.includes('Free Local'), 'Expected automatic failover to local engine after gate rejections');
 
-  // Test Prefetch Queue when close to running out of fresh Core questions (<= 5 remaining)
+  // Test strict "only fetch another batch when 2 questions away from the end"
+  QA.setQuizMode('stream');
+  st.aiQueue = [];
+  st.streamHistory = [];
+  st.streamPos = -1;
+  let prefetchCalls = 0;
+  fetchMockImpl = async () => {
+    prefetchCalls++;
+    return {
+      ok: true, status: 200,
+      json: async () => ({ choices: [{ message: { content: JSON.stringify(makeValidBatch(`PF${prefetchCalls}`)) } }] })
+    };
+  };
+
+  // Mark 107/110 answered => 3 unanswered Core remaining => MUST NOT prefetch (0 calls)
   QA.CORE_QUESTIONS.slice(0, 107).forEach(q => {
     st.answers[q.id] = { selectedIndex: q.answer, correct: true, domain: q.domain };
     st.itemStats[q.id] = { seenCount: 1, lastSeenAt: Date.now() - 1000, lastCorrect: true, correctCount: 1, wrongCount: 0, origin: 'core', domain: q.domain };
   });
-  let seq = 0;
-  fetchMockImpl = async () => {
-    seq++;
-    return {
-      ok: true, status: 200,
-      json: async () => ({
-        choices: [{
-          message: {
-            content: JSON.stringify({
-              stem: `A 64-year-old adult with stable angina and hypertension asks about counseling pearl #${seq} for oral isosorbide mononitrate extended-release. Which statement is most accurate?`,
-              options: [
-                'Maintain a daily nitrate-free interval to prevent tachyphylaxis and loss of antianginal efficacy',
-                'Take scheduled doses every 6 hours around the clock so blood nitrate levels never dip overnight',
-                'Pair daily isosorbide mononitrate with scheduled sildenafil for additive coronary vasodilation',
-                'Chew extended-release tablets with breakfast so sublingual absorption prevents daytime headache'
-              ],
-              answer: 0,
-              optionNotes: ['Correct.', 'Wrong.', 'Wrong.', 'Wrong.'],
-              rationale: 'A daily nitrate-free interval prevents nitrate tolerance.',
-              citation: 'ACC/AHA Chronic Coronary Disease Guideline',
-              sourceUrl: 'https://www.ahajournals.org/'
-            })
-          }
-        }]
-      })
-    };
-  };
-  const added = await QA.maybePrefetchAiQueue({ setting: 'All', domain: 'All' });
-  assert(added >= 1 && st.aiQueue.length >= 1, `Expected background prefetch to queue AI questions (added=${added})`);
-  const dequeued = QA.dequeueAiQuestion({ setting: 'All', domain: 'All' });
-  assert(dequeued && dequeued.qualityGatePassed, 'Expected dequeueAiQuestion to return pre-vetted AI question');
+  const addedAt3 = await QA.maybePrefetchAiQueue({ setting: 'All', domain: 'All' });
+  assert(addedAt3 === 0 && prefetchCalls === 0 && QA.getQuestionsAwayFromEnd({ domain: 'All' }) === 3, `Must NOT prefetch when 3 away from end (calls=${prefetchCalls}, away=${QA.getQuestionsAwayFromEnd({ domain: 'All' })})`);
 
-  // 8D. Strike-through, Defaults, Ring-Only Level Card, Numbered Key Table, Top+Bottom Nav, Live Badge Removal, Auto-Save-Once, AI Review & Firebase Sync
+  // Mark 108/110 answered => 2 unanswered Core remaining => MUST fetch exactly 1 batch of 5
+  const q108 = QA.CORE_QUESTIONS[107];
+  st.answers[q108.id] = { selectedIndex: q108.answer, correct: true, domain: q108.domain };
+  st.itemStats[q108.id] = { seenCount: 1, lastSeenAt: Date.now() - 1000, lastCorrect: true, correctCount: 1, wrongCount: 0, origin: 'core', domain: q108.domain };
+  const addedAt2 = await QA.maybePrefetchAiQueue({ setting: 'All', domain: 'All' });
+  assert(addedAt2 === 5 && prefetchCalls === 1 && st.aiQueue.length === 5, `Expected 1 batch call queuing 5 items at 2 away (added=${addedAt2}, calls=${prefetchCalls}, queue=${st.aiQueue.length})`);
+
+  // Calling again now (2 core + 5 queued = 7 away) MUST NOT fetch
+  const addedWhileQueued = await QA.maybePrefetchAiQueue({ setting: 'All', domain: 'All' });
+  assert(addedWhileQueued === 0 && prefetchCalls === 1, `Must NOT fetch while queue keeps user >2 away (calls=${prefetchCalls})`);
+
+  const dequeued = QA.dequeueAiQuestion({ setting: 'All', domain: 'All' });
+  assert(dequeued && dequeued.qualityGatePassed && st.aiQueue.length === 4, 'Expected dequeueAiQuestion to pop 1 pre-vetted AI question without premature refill');
+
+  // 8D. Strike-through, Defaults, Provider Default Model, 5Q/10Q Sessions, Disclaimer, Export Backup, Ring Card, Key Table, Nav, Live Badge, Auto-Save-Once, AI Review & Firebase Sync
   QA.toggleOptionStrike('Q-TEST', 'Option A');
   assert(QA.isOptionStruck('Q-TEST', 'Option A'), 'Strike-through toggle failed');
   QA.clearStruckForQuestion('Q-TEST');
@@ -492,8 +587,58 @@ const runAsyncTests = async () => {
     QA.DEFAULT_SETTINGS.defaultRecycleRate === 0 &&
     QA.DEFAULT_SETTINGS.theme === 'dark' &&
     QA.DEFAULT_SETTINGS.aiTimeoutSec === 45 &&
-    QA.DEFAULT_SETTINGS.rememberKeys === true,
-    `Expected soundEffects===true, defaultRecycleRate===0, theme==='dark', aiTimeoutSec===45, rememberKeys===true; got sound=${QA.DEFAULT_SETTINGS.soundEffects}, recycle=${QA.DEFAULT_SETTINGS.defaultRecycleRate}, theme=${QA.DEFAULT_SETTINGS.theme}, timeout=${QA.DEFAULT_SETTINGS.aiTimeoutSec}, remember=${QA.DEFAULT_SETTINGS.rememberKeys}`
+    QA.DEFAULT_SETTINGS.rememberKeys === true &&
+    QA.DEFAULT_SETTINGS.aiModel === 'default' &&
+    QA.DEFAULT_SETTINGS.sessionLength === 10 &&
+    QA.AI_BATCH_SIZE === 5 &&
+    QA.AI_PREFETCH_THRESHOLD === 2,
+    `Unexpected defaults: ${JSON.stringify({
+      sound: QA.DEFAULT_SETTINGS.soundEffects,
+      recycle: QA.DEFAULT_SETTINGS.defaultRecycleRate,
+      theme: QA.DEFAULT_SETTINGS.theme,
+      timeout: QA.DEFAULT_SETTINGS.aiTimeoutSec,
+      remember: QA.DEFAULT_SETTINGS.rememberKeys,
+      aiModel: QA.DEFAULT_SETTINGS.aiModel,
+      sessionLength: QA.DEFAULT_SETTINGS.sessionLength,
+      batch: QA.AI_BATCH_SIZE,
+      threshold: QA.AI_PREFETCH_THRESHOLD
+    })}`
+  );
+  for (const [pid, meta] of Object.entries(QA.AI_PROVIDERS)) {
+    assert(meta.models[0]?.id === 'default', `Provider "${pid}" must have "default" as first dropdown model option`);
+    assert(Boolean(QA.getEffectiveModel(pid, 'default', '')), `getEffectiveModel failed for provider "${pid}" default`);
+  }
+
+  // Test 5Q and 10Q session lengths
+  cfgSettings.sessionLength = 5;
+  assert(QA.buildSessionItems({ domain: 'All' }).length === 5, 'Expected 5-question session build');
+  cfgSettings.sessionLength = 10;
+  assert(QA.buildSessionItems({ domain: 'All' }).length === 10, 'Expected 10-question session build');
+
+  // Test one-time clinical disclaimer lifecycle
+  assert(!QA.isDisclaimerAcknowledged(), 'Disclaimer should start unacknowledged');
+  assert(!QA.acknowledgeClinicalDisclaimer(false) && !QA.isDisclaimerAcknowledged(), 'Disclaimer must require checkbox checked');
+  assert(QA.acknowledgeClinicalDisclaimer(true) && QA.isDisclaimerAcknowledged(), 'Disclaimer should persist once acknowledged');
+
+  // Test Export Backup picker flow strips API keys
+  let savedBackupContent = '';
+  let savedBackupOpts = null;
+  sandbox.window.showSaveFilePicker = async (opts) => {
+    savedBackupOpts = opts;
+    return {
+      createWritable: async () => ({
+        write: async (d) => { savedBackupContent = String(d); },
+        close: async () => {}
+      })
+    };
+  };
+  const expRes = await QA.executeBackupExport({ filename: 'my_titrate_backup', destination: 'picker' });
+  assert(
+    expRes.ok && expRes.mode === 'fs-picker' && expRes.filename === 'my_titrate_backup.json' &&
+    savedBackupOpts?.suggestedName === 'my_titrate_backup.json' &&
+    savedBackupContent.includes('"Titrate."') &&
+    !savedBackupContent.includes('sk-test-key'),
+    `Export backup picker check failed: ${JSON.stringify(expRes)}`
   );
 
   const cumHtml = QA.renderCumulativeLevelPanel(QA.getSpecialtyProgression());
@@ -636,7 +781,7 @@ const runAsyncTests = async () => {
   const undefPath = findUndefined(fbPayload);
   assert(!undefPath, `Firestore sync payload contains unsupported undefined at "${undefPath}"`);
 
-  console.log('  [PASS 8/8] Runtime VM tests: AI Gate, Keyword Rules, Retries/Failover, Prefetch, Key Table, AI Review, Dedup, Live Badge & Firebase Sync ALL PASSED');
+  console.log('  [PASS 8/8] Runtime VM tests: Structured 5-Batch, 2-From-End Prefetch, Provider Default, 5Q/10Q, Disclaimer, Export, Key Table, AI Review & Firebase Sync ALL PASSED');
   console.log('\nALL 8 QA CHECKS PASSED.');
 };
 
