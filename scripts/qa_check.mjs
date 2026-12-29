@@ -52,7 +52,7 @@ console.log(`  [PASS 1/8] CSS braces (${openBraces}/${closeBraces}), JS syntax, 
 // 2. DOM ID integrity & removed-section assertions
 // ---------------------------------------------------------------------------
 assert(!html.includes('home-domain'), 'Removed #home-domain reference still present');
-for (const removed of ['set-haptics', 'set-auto-advance', 'set-show-hints', 'set-failover-chain', 'fb-signed-out-panel', 'btn-toggle-key', 'bg-dots', 'set-ai-custom-model', 'set-backup-provider', 'set-backup-model', 'set-backup-key', 'btn-save-backup-key', 'set-remember-keys', 'flag-severity', 'flag-role', 'set-level-toasts', 'meta-eligible-count', 'meta-recycled-count', 'meta-excluded-count', 'Unica One']) {
+for (const removed of ['set-haptics', 'set-auto-advance', 'set-show-hints', 'set-failover-chain', 'fb-signed-out-panel', 'btn-toggle-key', 'bg-dots', 'set-ai-custom-model', 'set-backup-provider', 'set-backup-model', 'set-backup-key', 'btn-save-backup-key', 'set-remember-keys', 'flag-severity', 'flag-role', 'set-level-toasts', 'meta-eligible-count', 'meta-recycled-count', 'meta-excluded-count', 'Unica One', 'set-ai-key-status']) {
   assert(!html.includes(removed), `Removed UI token "${removed}" still present in HTML`);
 }
 assert(html.includes("font-family: 'Bebas Neue'") && html.includes("--font-skill: 'Bebas Neue', sans-serif;"), 'Expected Bebas Neue embedded inline as --font-skill');
@@ -106,6 +106,11 @@ assert(html.includes('>Stats</span>'), 'Expected bottom nav tab renamed to Stats
 assert(html.includes('<th>Date</th>') || html.includes('whitespace-nowrap">Date</th>'), 'Expected Saved API Keys column header renamed to Date');
 assert(!html.includes('Model (Optional)'), 'Expected Model (Optional) column removed from Saved API Keys table');
 assert(html.includes('B/U</button>'), 'Expected B/U button template in Saved API Keys table');
+const rskStart = js.indexOf('function renderSavedApiKeys');
+const rskEnd = js.indexOf('function renderSettings');
+const rskFn = js.slice(rskStart, rskEnd);
+const thIdx = ['#', 'Date', 'API Key', 'Provider', 'Model', 'Actions'].map(h => rskFn.indexOf(`>${h}</th>`));
+assert(thIdx.every(i => i !== -1) && thIdx.every((v, i) => i === 0 || v > thIdx[i - 1]), `Expected Saved API Keys header order #, Date, API Key, Provider, Model, Actions (got ${thIdx.join(',')})`);
 assert(html.includes('>Export Backup</button>') && !html.includes('Export Full Backup (JSON)'), 'Expected Export Full Backup (JSON) renamed to Export Backup');
 assert(html.includes('id="export-backup-modal"') && html.includes('id="clinical-disclaimer-modal"'), 'Expected export backup modal and clinical disclaimer modal in HTML');
 assert(html.includes('<option value="5">5</option>') && html.includes('<option value="10" selected>10</option>'), 'Expected 5Q option and 10Q selected default in #set-session-len');
@@ -214,21 +219,30 @@ const storage = {};
 const elCache = {};
 const makeEl = (id) => {
   if (!elCache[id]) {
+    const classes = new Set();
     elCache[id] = {
       id, value: id.includes('search') ? '' : 'All', checked: false, textContent: '', innerHTML: '', style: {}, dataset: {},
       options: [{ textContent: '' }, { textContent: '' }, { textContent: '' }],
-      classList: { toggle() {}, add() {}, remove() {} },
-      addEventListener() {}, setAttribute() {}, focus() {}, querySelectorAll: () => []
+      _listeners: {},
+      classList: {
+        toggle(c, force) { if (force === undefined) { if (classes.has(c)) classes.delete(c); else classes.add(c); } else if (force) classes.add(c); else classes.delete(c); },
+        add(c) { classes.add(c); },
+        remove(c) { classes.delete(c); },
+        contains(c) { return classes.has(c); }
+      },
+      addEventListener(type, fn) { (this._listeners[type] = this._listeners[type] || []).push(fn); },
+      setAttribute() {}, focus() {}, querySelectorAll: () => []
     };
   }
   return elCache[id];
 };
 
 let fetchMockImpl = async () => { throw new Error('No mock fetch configured'); };
+let lastTimeoutMs = 0;
 
 const sandbox = {
   console, Math, Date, JSON, Set, Map, Array, Object, Number, String, Boolean, RegExp, Error, Promise, structuredClone,
-  setTimeout: (fn) => { return 0; }, clearTimeout: () => {},
+  setTimeout: (_fn, ms) => { lastTimeoutMs = ms; return 0; }, clearTimeout: () => {},
   fetch: (...args) => fetchMockImpl(...args),
   AbortController: class { abort() {} },
   localStorage: {
@@ -253,13 +267,14 @@ const sandbox = {
 vm.createContext(sandbox);
 vm.runInContext(
   js + `\nthis.__QA__ = {
-    CORE_QUESTIONS, GENERATORS, SPECIALTY_SUBTOPICS, DEFAULT_SETTINGS, AI_PROVIDERS, AI_BATCH_SIZE, AI_PREFETCH_THRESHOLD,
+    CORE_QUESTIONS, GENERATORS, SPECIALTY_SUBTOPICS, DEFAULT_SETTINGS, SETTINGS_STORAGE_KEY, AI_PROVIDERS, AI_BATCH_SIZE, AI_PREFETCH_THRESHOLD,
     getState: () => state,
     getSettings: () => settings,
     setQuizMode: (m) => { quizMode = m; },
     getEngineLog: () => engineLog,
     getEffectiveModel,
     getSavedApiKeysSummary,
+    formatCompactKeyModel,
     getSavedKeysRegistry: () => savedKeysRegistry,
     clearSavedKeysRegistry: () => { savedKeysRegistry = []; },
     upsertSavedKeyEntry,
@@ -269,6 +284,7 @@ vm.runInContext(
     buildClinicalBatchPrompt,
     validateLiveAiQuestion,
     generateWithFailover,
+    testEngineConnectivity,
     getQuestionsAwayFromEnd,
     maybePrefetchAiQueue,
     dequeueAiQuestion,
@@ -680,12 +696,109 @@ const runAsyncTests = async () => {
   );
   const buEligible = keySummary.filter(e => keySummary.length > 2 && e.role !== 'Primary' && e.role !== 'Backup');
   assert(buEligible.length === 1 && buEligible[0].num === 3, `Expected B/U eligible only on 3rd non-Primary/non-Backup row, got ${JSON.stringify(buEligible)}`);
+  // Verify Model column formatting & legacy fallback ('—')
+  assert(
+    keySummary[0].modelLabel === 'GPT-6.2 Sol' &&
+    keySummary[1].modelLabel === 'Gemini 3.8 Flash' &&
+    QA.formatCompactKeyModel('openai', 'default') === 'Default' &&
+    QA.formatCompactKeyModel('openai', '') === '—',
+    `Unexpected modelLabel formatting: ${JSON.stringify(keySummary.map(x => x.modelLabel))}`
+  );
+  const legacyEntry = QA.upsertSavedKeyEntry({ providerId: 'groq', modelId: '', apiKey: 'gsk_legacy_no_model' });
+  const legacySummary = QA.getSavedApiKeysSummary().find(e => e.id === legacyEntry.id);
+  assert(legacySummary && legacySummary.modelLabel === '—', `Expected legacy key without model to display "—", got ${JSON.stringify(legacySummary)}`);
+
+  // Test Deferred Save: changing provider/model dropdowns must NOT mutate settings or localStorage until Save Key is clicked
+  QA.clearSavedKeysRegistry();
+  cfgSettings.aiProvider = 'openai';
+  cfgSettings.aiModel = 'gpt-6.2-sol';
+  cfgSettings.aiApiKey = 'sk-secret-qa-test';
+  storage[QA.SETTINGS_STORAGE_KEY] = JSON.stringify({ ...cfgSettings });
+  const beforeStored = storage[QA.SETTINGS_STORAGE_KEY];
+  const provEl = makeEl('set-ai-provider');
+  const modelEl = makeEl('set-ai-model');
+  const keyEl = makeEl('set-ai-key');
+  const saveBtn = makeEl('btn-save-api-key');
+  provEl.value = 'google-gemini';
+  (provEl._listeners.change || []).forEach(fn => fn({ target: provEl }));
+  modelEl.value = 'gemini-3.8-flash';
+  (modelEl._listeners.change || []).forEach(fn => fn({ target: modelEl }));
+  assert(
+    cfgSettings.aiProvider === 'openai' &&
+    cfgSettings.aiModel === 'gpt-6.2-sol' &&
+    storage[QA.SETTINGS_STORAGE_KEY] === beforeStored,
+    `Dropdown changes mutated active/persisted settings before Save Key: prov=${cfgSettings.aiProvider}, model=${cfgSettings.aiModel}`
+  );
+  keyEl.value = 'AIza-deferred-save-test';
+  (saveBtn._listeners.click || []).forEach(fn => fn({}));
+  assert(
+    cfgSettings.aiProvider === 'google-gemini' &&
+    cfgSettings.aiModel === 'gemini-3.8-flash' &&
+    makeEl('toast').textContent.includes('Settings saved') &&
+    !makeEl('toast').classList.contains('hidden') &&
+    lastTimeoutMs === 2500,
+    `Save Key failed to commit deferred settings or show 2.5s toast (prov=${cfgSettings.aiProvider}, model=${cfgSettings.aiModel}, toast="${makeEl('toast').textContent}", ms=${lastTimeoutMs})`
+  );
+
   QA.clearSavedKeysRegistry();
   cfgSettings.aiProvider = 'openai';
   cfgSettings.aiModel = 'gpt-6.2-sol';
   cfgSettings.aiApiKey = 'sk-secret-qa-test';
   cfgSettings.backupProvider = 'none';
   cfgSettings.backupApiKey = '';
+
+  // Test lightweight connectivity-only engine ping (must NOT generate 5 MCQs or touch queue/counters)
+  const seqBeforePing = st.genSeq;
+  const genCountBeforePing = st.generatedCount;
+  const queueLenBeforePing = st.aiQueue.length;
+  let pingCapturedBody = null;
+  fetchMockImpl = async (_url, init) => {
+    pingCapturedBody = JSON.parse(init?.body || '{}');
+    return {
+      ok: true, status: 200,
+      json: async () => ({ choices: [{ message: { content: 'OK' } }] })
+    };
+  };
+  const pingOk = await QA.testEngineConnectivity();
+  assert(
+    pingOk.ok && pingOk.reply === 'OK' &&
+    !pingCapturedBody?.response_format &&
+    pingCapturedBody?.max_completion_tokens === 64 &&
+    String(pingCapturedBody?.messages?.[1]?.content || '').includes('Reply with OK') &&
+    st.genSeq === seqBeforePing && st.generatedCount === genCountBeforePing && st.aiQueue.length === queueLenBeforePing,
+    `Lightweight engine ping invalid: res=${JSON.stringify(pingOk)}, body=${JSON.stringify(pingCapturedBody)}`
+  );
+  // Also verify HTTP 401 reports failure instead of silently passing via Free Local Engine
+  fetchMockImpl = async () => ({ ok: false, status: 401, json: async () => ({ error: { message: 'Invalid API key' } }) });
+  const pingFail = await QA.testEngineConnectivity();
+  assert(!pingFail.ok && /401/.test(pingFail.primaryError), `Expected 401 ping failure, got ${JSON.stringify(pingFail)}`);
+
+  // Test Gemini & Anthropic minimal ping payloads
+  cfgSettings.aiProvider = 'google-gemini';
+  cfgSettings.aiModel = 'default';
+  cfgSettings.aiApiKey = 'AIza-ping-test';
+  let gemPingBody = null;
+  fetchMockImpl = async (_url, init) => {
+    gemPingBody = JSON.parse(init?.body || '{}');
+    return { ok: true, status: 200, json: async () => ({ candidates: [{ content: { parts: [{ text: 'OK' }] } }] }) };
+  };
+  const gemPing = await QA.testEngineConnectivity();
+  assert(gemPing.ok && gemPingBody?.generationConfig?.maxOutputTokens === 16 && !gemPingBody?.generationConfig?.responseJsonSchema, `Gemini ping invalid: ${JSON.stringify(gemPingBody)}`);
+
+  cfgSettings.aiProvider = 'anthropic';
+  cfgSettings.aiModel = 'default';
+  cfgSettings.aiApiKey = 'sk-ant-ping-test';
+  let anthPingBody = null;
+  fetchMockImpl = async (_url, init) => {
+    anthPingBody = JSON.parse(init?.body || '{}');
+    return { ok: true, status: 200, json: async () => ({ content: [{ type: 'text', text: 'OK' }] }) };
+  };
+  const anthPing = await QA.testEngineConnectivity();
+  assert(anthPing.ok && anthPingBody?.max_tokens === 16 && !anthPingBody?.output_config, `Anthropic ping invalid: ${JSON.stringify(anthPingBody)}`);
+
+  cfgSettings.aiProvider = 'openai';
+  cfgSettings.aiModel = 'gpt-6.2-sol';
+  cfgSettings.aiApiKey = 'sk-secret-qa-test';
 
   // Test manual AI question review & reconsideration
   const reviewBodiesSent = [];

@@ -999,9 +999,8 @@
               </label>
             </div>
             <label class="block">
-              <span class="text-[var(--muted-foreground)] font-medium flex items-center justify-between gap-2 mb-1">
+              <span class="text-[var(--muted-foreground)] font-medium block mb-1">
                 <span>API Key <span id="set-key-hint" class="font-normal"></span></span>
-                <span id="set-ai-key-status" class="hidden px-2 py-0.5 rounded-full border text-[10px] font-semibold" style="background: color-mix(in srgb, var(--success) 13%, transparent); border-color: color-mix(in srgb, var(--success) 38%, transparent); color: var(--success);">Saved (Hidden)</span>
               </span>
               <div class="flex gap-1.5">
                 <input id="set-ai-key" type="password" autocomplete="new-password" placeholder="Paste API key (stored locally only)" class="flex-1 min-w-0 rounded-lg border border-[var(--border)] bg-[var(--card)] text-[var(--foreground)] px-2.5 py-1.5 text-xs" />
@@ -5755,6 +5754,7 @@
     let sessionMemoryKeys = { primary: '', backup: '' };
     let stagedProvider = null;
     let stagedModel = null;
+    let stagedBaseUrl = null;
     const providerHealth = {}; // { [providerId]: { failures: number, pausedUntil: number } }
     let engineLog = []; // [{ ts, provider, model, status, ms, detail, failedOver }]
 
@@ -5980,6 +5980,16 @@
       return existing;
     }
 
+    function formatCompactKeyModel(providerId, modelId) {
+      const raw = String(modelId || '').trim();
+      if (!raw) return '—';
+      if (raw === 'default' || raw === 'builtin-22') return 'Default';
+      const meta = AI_PROVIDERS[providerId];
+      const found = meta?.models?.find(m => m.id === raw);
+      if (found) return found.label.replace(/\s*\([^)]*\)\s*/g, '').trim() || raw;
+      return raw;
+    }
+
     function getSavedApiKeysSummary() {
       const activePrimaryKey = getPrimaryKey();
       const activeBackupKey = getBackupKey();
@@ -6022,8 +6032,8 @@
       return list.map((e, idx) => {
         const meta = AI_PROVIDERS[e.providerId];
         const provLabel = meta ? meta.shortLabel : (e.providerId || 'Custom');
-        const foundModel = (meta && e.modelId) ? meta.models.find(m => m.id === e.modelId) : null;
-        const modelLabel = e.modelId ? (foundModel ? foundModel.label : e.modelId) : (meta?.models?.[0]?.label || 'Default');
+        const rawModelId = String(e.modelId || '').trim();
+        const modelLabel = formatCompactKeyModel(e.providerId, rawModelId);
         const isPrimaryActive = hasExactPrim
           ? Boolean(e.apiKey === activePrimaryKey && e.providerId === settings.aiProvider)
           : (e.role === 'Primary');
@@ -6036,7 +6046,7 @@
           role: isPrimaryActive ? 'Primary' : (isBackupActive ? 'Backup' : 'Saved'),
           providerId: e.providerId,
           providerLabel: provLabel,
-          modelId: e.modelId || '',
+          modelId: rawModelId,
           modelLabel,
           dateSaved: formatShortKeyDate(e.savedAt),
           savedAt: e.savedAt,
@@ -6502,11 +6512,14 @@ Return ONLY the JSON object matching the schema: {"questions":[...${count} items
 
         const runSingleModel = async (modelId) => {
           let res, data, text = '';
-          const hasSchema = Boolean(spec.jsonSchema);
+          const isPing = Boolean(spec.isPing);
+          const hasSchema = !isPing && Boolean(spec.jsonSchema);
           if (meta.kind === 'gemini') {
             const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(modelId)}:generateContent?key=${encodeURIComponent(node.apiKey)}`;
             const doPost = async (useSchema) => {
-              const genCfg = { responseMimeType: 'application/json' };
+              const genCfg = isPing
+                ? { maxOutputTokens: spec.maxTokens || 32 }
+                : { responseMimeType: 'application/json' };
               if (useSchema) genCfg.responseJsonSchema = spec.geminiSchema || spec.jsonSchema;
               return fetch(url, {
                 method: 'POST',
@@ -6536,7 +6549,7 @@ Return ONLY the JSON object matching the schema: {"questions":[...${count} items
             const doPost = async (useSchema) => {
               const body = {
                 model: modelId,
-                max_tokens: hasSchema ? 4500 : 2048,
+                max_tokens: isPing ? (spec.maxTokens || 16) : (hasSchema ? 4500 : 2048),
                 system: spec.system,
                 messages: [{ role: 'user', content: spec.user }]
               };
@@ -6568,12 +6581,16 @@ Return ONLY the JSON object matching the schema: {"questions":[...${count} items
             const headers = { 'Content-Type': 'application/json' };
             if (node.apiKey) headers.Authorization = `Bearer ${node.apiKey}`;
             if (node.provId === 'openrouter') headers['X-Title'] = 'Titrate.';
+            const isOpenAiReasoning = node.provId === 'openai' && /^(gpt-[56]|o[134])/i.test(String(modelId || ''));
             const doPost = async (mode) => {
               const payload = {
                 model: modelId,
                 messages: [{ role: 'system', content: spec.system }, { role: 'user', content: spec.user }]
               };
-              if (mode === 'json_schema') {
+              if (isPing) {
+                if (isOpenAiReasoning) payload.max_completion_tokens = 64;
+                else payload.max_tokens = spec.maxTokens || 16;
+              } else if (mode === 'json_schema') {
                 payload.response_format = {
                   type: 'json_schema',
                   json_schema: { name: spec.schemaName || 'clinical_mcq_batch', strict: true, schema: spec.jsonSchema }
@@ -6581,7 +6598,7 @@ Return ONLY the JSON object matching the schema: {"questions":[...${count} items
               } else if (mode === 'json_object') {
                 payload.response_format = { type: 'json_object' };
               }
-              if (!(node.provId === 'openai' && /^(gpt-[56]|o[134])/i.test(String(modelId || '')))) {
+              if (!isOpenAiReasoning) {
                 payload.temperature = 0.5;
               }
               return fetch(node.baseUrl || meta.endpoint, {
@@ -6735,6 +6752,45 @@ Return ONLY the JSON object matching the schema: {"questions":[...${count} items
         }
       }
       return { q: null, batch: [], queuedCount: 0, provider: 'none', failedOver: triedFailed, primaryError };
+    }
+
+    async function testEngineConnectivity() {
+      const chain = getFailoverChain();
+      const first = chain[0];
+      if (!first || first.provId === 'google-free') {
+        const ok = Array.isArray(GENERATORS) && GENERATORS.length > 0;
+        logEngineEvent({ provider: 'Free Local Engine', model: 'builtin-22', status: ok ? 'OK' : 'FAIL', ms: 0, detail: ok ? 'Local engine ready' : 'Local engine unavailable', failedOver: false });
+        return { ok, isLocal: true, provider: 'Free Local Engine', model: 'builtin-22', reply: 'OK', ms: 0, failedOver: false };
+      }
+      const cloudNodes = chain.filter(n => n.provId !== 'google-free');
+      const timeoutMs = Math.min(20000, Math.max(4000, (Number(settings.aiTimeoutSec) || 45) * 1000));
+      const pingSpec = {
+        isPing: true,
+        maxTokens: 16,
+        system: 'Reply only with OK.',
+        user: 'Reply with OK'
+      };
+      let triedFailed = false;
+      let primaryError = '';
+      for (let i = 0; i < cloudNodes.length; i++) {
+        const node = cloudNodes[i];
+        const a0 = Date.now();
+        try {
+          const raw = await callCloudProvider(node, pingSpec, timeoutMs);
+          const reply = String(raw || '').trim();
+          if (!reply) throw new Error('Empty response from API');
+          const ms = Date.now() - a0;
+          providerHealth[node.provId] = { failures: 0, pausedUntil: 0 };
+          logEngineEvent({ provider: node.label, model: node.model, status: 'OK', ms, detail: 'Connectivity ping OK', failedOver: triedFailed });
+          return { ok: true, provider: node.label, model: node.model, reply: reply.slice(0, 32), ms, failedOver: triedFailed, primaryError };
+        } catch (err) {
+          const msg = err?.name === 'AbortError' ? `Timed out (${Math.round(timeoutMs / 1000)}s)` : String(err?.message || err);
+          if (!primaryError) primaryError = `${node.label} (${node.model}): ${msg}`;
+          triedFailed = true;
+          logEngineEvent({ provider: node.label, model: node.model, status: 'FAIL', ms: Date.now() - a0, detail: `Ping failed: ${msg}`, failedOver: i < cloudNodes.length - 1 });
+        }
+      }
+      return { ok: false, provider: 'none', model: '', failedOver: triedFailed, primaryError: primaryError || 'No API key configured', localFallbackActive: Boolean(settings.autoFailover) };
     }
 
     const BASE_CORE_COUNT = CORE_QUESTIONS.length;
@@ -7315,7 +7371,7 @@ Return ONLY the JSON object matching the schema: {"questions":[...${count} items
       const t = document.getElementById('toast');
       t.textContent = msg; t.classList.remove('hidden');
       clearTimeout(showToast._timer);
-      showToast._timer = setTimeout(() => t.classList.add('hidden'), 2600);
+      showToast._timer = setTimeout(() => t.classList.add('hidden'), 2500);
     }
 
     const isUnfilteredCfg = (cfg = filters) => (!cfg || !cfg.domain || cfg.domain === 'All');
@@ -7664,6 +7720,11 @@ Return ONLY the JSON object matching the schema: {"questions":[...${count} items
     }
 
     function switchTab(tab) {
+      if (tab === 'settings' && activeTab !== 'settings') {
+        stagedProvider = null;
+        stagedModel = null;
+        stagedBaseUrl = null;
+      }
       activeTab = tab; updateNavTabs();
       if (tab === 'home') renderHome();
       if (tab === 'quiz') renderQuiz();
@@ -9508,24 +9569,26 @@ Return ONLY the JSON object matching the schema: {"questions":[...${count} items
         <table class="w-full text-left border-collapse text-[10px] sm:text-xs">
           <thead>
             <tr class="border-b border-[var(--border)] text-[9.5px] sm:text-[11px] text-[var(--muted-foreground)]">
-              <th class="py-1 pr-1 sm:pr-2 font-semibold">#</th>
-              <th class="py-1 px-1 sm:px-2 font-semibold">API Key</th>
-              <th class="py-1 px-1 sm:px-2 font-semibold">Provider</th>
-              <th class="py-1 px-1 sm:px-2 font-semibold whitespace-nowrap">Date</th>
-              <th class="py-1 pl-1 sm:pl-2 font-semibold text-right">Actions</th>
+              <th class="py-1 pr-1 font-semibold">#</th>
+              <th class="py-1 px-1 font-semibold whitespace-nowrap">Date</th>
+              <th class="py-1 px-1 font-semibold whitespace-nowrap">API Key</th>
+              <th class="py-1 px-1 font-semibold whitespace-nowrap">Provider</th>
+              <th class="py-1 px-1 font-semibold whitespace-nowrap">Model</th>
+              <th class="py-1 pl-1 font-semibold text-right whitespace-nowrap">Actions</th>
             </tr>
           </thead>
           <tbody class="divide-y divide-[var(--card-border)]">
             ${entries.map(e => `
               <tr>
-                <td class="py-1.5 pr-1 sm:pr-2 tabular-nums font-semibold text-[var(--foreground)]">${e.num}</td>
-                <td class="py-1.5 px-1 sm:px-2 font-mono tracking-tight sm:tracking-normal text-[9.5px] sm:text-xs text-[var(--foreground)] whitespace-nowrap">${esc(e.maskedKey)}</td>
-                <td class="py-1.5 px-1 sm:px-2 whitespace-nowrap">
+                <td class="py-1.5 pr-1 tabular-nums font-semibold text-[var(--foreground)]">${e.num}</td>
+                <td class="py-1.5 px-1 text-[9.5px] sm:text-xs text-[var(--muted-foreground)] tabular-nums whitespace-nowrap">${esc(e.dateSaved)}</td>
+                <td class="py-1.5 px-1 font-mono tracking-tight text-[9.5px] sm:text-xs text-[var(--foreground)] whitespace-nowrap max-w-[54px] sm:max-w-[88px] truncate" title="Hidden API key">${esc(e.maskedKey)}</td>
+                <td class="py-1.5 px-1 whitespace-nowrap">
                   <span class="font-medium text-[var(--foreground)]">${esc(e.providerLabel)}</span>
-                  ${(e.role === 'Primary' || e.role === 'Backup') ? `<span class="ml-0.5 sm:ml-1 px-1 sm:px-1.5 py-0 rounded-full border text-[8.5px] sm:text-[10px] font-semibold" style="background: color-mix(in srgb, ${e.role === 'Primary' ? 'var(--success)' : 'var(--chart-1)'} 13%, transparent); border-color: color-mix(in srgb, ${e.role === 'Primary' ? 'var(--success)' : 'var(--chart-1)'} 40%, transparent); color: ${e.role === 'Primary' ? 'var(--success)' : 'var(--chart-1)'};">${esc(e.role)}</span>` : ''}
+                  ${(e.role === 'Primary' || e.role === 'Backup') ? `<span class="ml-0.5 px-1 py-0 rounded-full border text-[8.5px] sm:text-[10px] font-semibold" style="background: color-mix(in srgb, ${e.role === 'Primary' ? 'var(--success)' : 'var(--chart-1)'} 13%, transparent); border-color: color-mix(in srgb, ${e.role === 'Primary' ? 'var(--success)' : 'var(--chart-1)'} 40%, transparent); color: ${e.role === 'Primary' ? 'var(--success)' : 'var(--chart-1)'};">${esc(e.role)}</span>` : ''}
                 </td>
-                <td class="py-1.5 px-1 sm:px-2 text-[9.5px] sm:text-xs text-[var(--muted-foreground)] tabular-nums whitespace-nowrap">${esc(e.dateSaved)}</td>
-                <td class="py-1.5 pl-1 sm:pl-2 text-right whitespace-nowrap">
+                <td class="py-1.5 px-1 text-[9.5px] sm:text-xs text-[var(--muted-foreground)] whitespace-nowrap max-w-[76px] sm:max-w-[140px] truncate" title="${esc(e.modelLabel)}">${esc(e.modelLabel)}</td>
+                <td class="py-1.5 pl-1 text-right whitespace-nowrap">
                   <div class="inline-flex items-center gap-0.5 sm:gap-1">
                     ${e.role !== 'Primary' ? `<button type="button" data-key-use="${esc(e.id)}" class="px-1.5 sm:px-2 py-0.5 rounded text-[9.5px] sm:text-[10.5px] font-semibold cursor-pointer">Use</button>` : ''}
                     ${(showBu && e.role !== 'Primary' && e.role !== 'Backup') ? `<button type="button" data-key-bu="${esc(e.id)}" class="px-1.5 sm:px-2 py-0.5 rounded text-[9.5px] sm:text-[10.5px] font-semibold cursor-pointer">B/U</button>` : ''}
@@ -9547,10 +9610,11 @@ Return ONLY the JSON object matching the schema: {"questions":[...${count} items
         entry.role = 'Primary';
         stagedProvider = null;
         stagedModel = null;
+        stagedBaseUrl = null;
         syncSettingsFromKeyRegistry();
         delete providerHealth[entry.providerId];
         saveSavedKeysRegistry(); saveSettings(); applySettingsToUI(); renderSettings();
-        showSetStatus(true, `Switched primary engine to ${AI_PROVIDERS[entry.providerId].shortLabel}.`);
+        showToast(`Switched primary to ${AI_PROVIDERS[entry.providerId].shortLabel}`);
       }));
       box.querySelectorAll('[data-key-bu]').forEach(btn => btn.addEventListener('click', () => {
         const entry = savedKeysRegistry.find(x => x.id === btn.dataset.keyBu);
@@ -9560,7 +9624,6 @@ Return ONLY the JSON object matching the schema: {"questions":[...${count} items
         syncSettingsFromKeyRegistry();
         delete providerHealth[entry.providerId];
         saveSavedKeysRegistry(); saveSettings(); renderSettings();
-        showSetStatus(true, `Assigned ${AI_PROVIDERS[entry.providerId].shortLabel} as Backup key.`);
         showToast(`Set ${AI_PROVIDERS[entry.providerId].shortLabel} as Backup`);
       }));
       box.querySelectorAll('[data-key-del]').forEach(btn => btn.addEventListener('click', () => {
@@ -9572,6 +9635,7 @@ Return ONLY the JSON object matching the schema: {"questions":[...${count} items
           settings.aiModel = 'default';
           stagedProvider = null;
           stagedModel = null;
+          stagedBaseUrl = null;
         } else {
           if (removed.role === 'Primary' || !savedKeysRegistry.some(x => x.role === 'Primary')) {
             const nextPrim = savedKeysRegistry.find(x => x.role === 'Backup') || savedKeysRegistry[0];
@@ -9609,8 +9673,9 @@ Return ONLY the JSON object matching the schema: {"questions":[...${count} items
         primInp.value = draftKey;
         primInp.placeholder = hasKeyForShown ? '*********** (saved — paste new key to add/replace)' : 'Paste API key (stored locally only)...';
       }
-      document.getElementById('set-ai-key-status')?.classList.toggle('hidden', !hasKeyForShown);
-      document.getElementById('set-ai-base-url').value = settings.aiBaseUrl || shownMeta.endpoint || '';
+      document.getElementById('set-ai-base-url').value = stagedBaseUrl !== null
+        ? stagedBaseUrl
+        : (shownProvider === settings.aiProvider ? (settings.aiBaseUrl || shownMeta.endpoint || '') : (shownMeta.endpoint || ''));
       document.getElementById('set-key-hint').textContent = shownMeta.keyHint || '';
       document.getElementById('set-primary-api-fields').classList.remove('hidden');
       document.getElementById('set-custom-url-wrap').classList.toggle('hidden', shownProvider !== 'custom');
@@ -9756,105 +9821,152 @@ Return ONLY the JSON object matching the schema: {"questions":[...${count} items
       const sync = (fn, renderOpts) => { fn(); saveSettings(); applySettingsToUI(); renderSettings(renderOpts); };
       document.getElementById('set-ai-provider').addEventListener('change', e => {
         const nextProv = e.target.value;
-        const activePrim = savedKeysRegistry.find(x => x.role === 'Primary') || null;
-        if (nextProv === 'google-free') {
-          stagedProvider = null;
-          stagedModel = null;
-          sync(() => {
-            settings.aiProvider = 'google-free';
-            settings.aiModel = 'default';
-            settings.aiCustomModel = '';
-            delete providerHealth[settings.aiProvider];
-          }, { preserveDraftKey: true });
-          return;
-        }
-        if (!activePrim || activePrim.providerId === nextProv) {
-          stagedProvider = null;
-          stagedModel = null;
-          sync(() => {
-            settings.aiProvider = nextProv;
-            settings.aiModel = activePrim ? (activePrim.modelId || 'default') : 'default';
-            settings.aiCustomModel = '';
-            settings.aiBaseUrl = AI_PROVIDERS[nextProv].endpoint || '';
-            delete providerHealth[nextProv];
-          }, { preserveDraftKey: true });
-        } else {
-          // Stage provider for adding a backup/additional key without overwriting active Primary key
-          stagedProvider = nextProv;
-          stagedModel = 'default';
-          renderSettings({ preserveDraftKey: true });
-        }
+        if (!AI_PROVIDERS[nextProv]) return;
+        stagedProvider = nextProv;
+        const meta = AI_PROVIDERS[nextProv];
+        const existingForProv = savedKeysRegistry.find(x => x.providerId === nextProv && x.role === 'Primary')
+          || savedKeysRegistry.find(x => x.providerId === nextProv);
+        const candModel = nextProv === settings.aiProvider
+          ? (settings.aiModel || 'default')
+          : (existingForProv?.modelId || 'default');
+        stagedModel = (candModel && meta.models.some(m => m.id === candModel)) ? candModel : 'default';
+        stagedBaseUrl = nextProv === settings.aiProvider ? (settings.aiBaseUrl || meta.endpoint || '') : (meta.endpoint || '');
+        renderSettings({ preserveDraftKey: true });
       });
       document.getElementById('set-ai-model').addEventListener('change', e => {
-        const nextModel = e.target.value;
-        if (stagedProvider) {
-          stagedModel = nextModel;
-          renderSettings({ preserveDraftKey: true });
-          return;
-        }
-        sync(() => {
-          settings.aiModel = nextModel;
-          settings.aiCustomModel = '';
-          const activePrim = savedKeysRegistry.find(x => x.role === 'Primary' && x.providerId === settings.aiProvider);
-          if (activePrim) {
-            activePrim.modelId = nextModel;
-            settings.aiKeyModel = nextModel;
-            saveSavedKeysRegistry();
-          }
-        }, { preserveDraftKey: true });
+        if (!stagedProvider) stagedProvider = settings.aiProvider;
+        stagedModel = e.target.value;
+        renderSettings({ preserveDraftKey: true });
       });
       const savePrimaryApiKey = (quiet = false) => {
         const inp = document.getElementById('set-ai-key');
         const val = String(inp?.value || '').trim();
-        if (!val) { if (!quiet) showToast('Enter an API key first'); return false; }
-        const uiProv = document.getElementById('set-ai-provider')?.value || settings.aiProvider;
-        let prov = uiProv;
-        let autoDetected = false;
+        const uiProv = stagedProvider || document.getElementById('set-ai-provider')?.value || settings.aiProvider;
+        const uiModel = stagedModel || document.getElementById('set-ai-model')?.value || settings.aiModel || 'default';
+        const clearDraft = () => {
+          stagedProvider = null;
+          stagedModel = null;
+          stagedBaseUrl = null;
+        };
+        const hideTestStatus = () => {
+          const stBox = document.getElementById('set-test-status');
+          if (stBox) stBox.classList.add('hidden');
+        };
+        if (val) {
+          let prov = uiProv;
+          if (uiProv === 'google-free') {
+            prov = detectProviderFromApiKey(val);
+          } else if (uiProv !== 'custom' && hasExplicitKeyPrefix(val) && uiProv === settings.aiProvider && savedKeysRegistry.some(x => x.role === 'Primary' && x.providerId === uiProv)) {
+            const detected = detectProviderFromApiKey(val);
+            if (detected !== uiProv) prov = detected;
+          }
+          const meta = AI_PROVIDERS[prov] || AI_PROVIDERS['google-gemini'];
+          const chosenModel = (prov === uiProv && meta.models.some(m => m.id === uiModel))
+            ? uiModel
+            : 'default';
+          if (prov === 'custom') {
+            settings.aiBaseUrl = stagedBaseUrl !== null
+              ? stagedBaseUrl
+              : (document.getElementById('set-ai-base-url')?.value?.trim() || meta.endpoint || '');
+          }
+          const savedEntry = upsertSavedKeyEntry({ providerId: prov, modelId: chosenModel, apiKey: val });
+          clearDraft();
+          syncSettingsFromKeyRegistry();
+          delete providerHealth[prov];
+          saveSettings();
+          applySettingsToUI();
+          renderSettings();
+          hideTestStatus();
+          if (!quiet && savedEntry) {
+            const pName = meta.shortLabel || prov;
+            showToast(savedEntry.role === 'Primary'
+              ? `Settings saved — ${pName} (Primary)`
+              : savedEntry.role === 'Backup'
+                ? `Settings saved — ${pName} (Backup)`
+                : `Settings saved — ${pName} key`);
+          }
+          return true;
+        }
+        // Empty API key input: commit staged provider/model/endpoint changes if valid
         if (uiProv === 'google-free') {
-          prov = detectProviderFromApiKey(val);
-          autoDetected = true;
-        } else if (uiProv !== 'custom' && hasExplicitKeyPrefix(val) && uiProv === settings.aiProvider && savedKeysRegistry.some(x => x.role === 'Primary' && x.providerId === uiProv)) {
-          const detected = detectProviderFromApiKey(val);
-          if (detected !== uiProv) {
-            prov = detected;
-            autoDetected = true;
+          settings.aiProvider = 'google-free';
+          settings.aiModel = 'default';
+          settings.aiCustomModel = '';
+          clearDraft();
+          delete providerHealth['google-free'];
+          saveSettings();
+          applySettingsToUI();
+          renderSettings();
+          hideTestStatus();
+          if (!quiet) showToast('Settings saved');
+          return true;
+        }
+        const meta = AI_PROVIDERS[uiProv];
+        if (!meta) return false;
+        const chosenModel = meta.models.some(m => m.id === uiModel) ? uiModel : 'default';
+        if (uiProv === 'custom') {
+          settings.aiProvider = 'custom';
+          settings.aiModel = chosenModel;
+          settings.aiCustomModel = '';
+          settings.aiBaseUrl = stagedBaseUrl !== null
+            ? stagedBaseUrl
+            : (document.getElementById('set-ai-base-url')?.value?.trim() || meta.endpoint || '');
+          const customEntry = savedKeysRegistry.find(x => x.providerId === 'custom');
+          if (customEntry) {
+            const wasBackup = customEntry.role === 'Backup';
+            const prevPrimary = savedKeysRegistry.find(x => x.role === 'Primary' && x !== customEntry);
+            savedKeysRegistry.forEach(x => { if (x.role === 'Primary') x.role = 'Saved'; });
+            if (wasBackup && prevPrimary && !savedKeysRegistry.some(x => x !== customEntry && x.role === 'Backup')) {
+              prevPrimary.role = 'Backup';
+            }
+            customEntry.role = 'Primary';
+            customEntry.modelId = chosenModel;
+            saveSavedKeysRegistry();
           }
+          clearDraft();
+          delete providerHealth['custom'];
+          saveSettings();
+          applySettingsToUI();
+          renderSettings();
+          hideTestStatus();
+          if (!quiet) showToast('Settings saved');
+          return true;
         }
-        const meta = AI_PROVIDERS[prov] || AI_PROVIDERS['google-gemini'];
-        const uiModel = document.getElementById('set-ai-model')?.value || '';
-        const chosenModel = (prov === uiProv && meta.models.some(m => m.id === uiModel))
-          ? uiModel
-          : 'default';
-        if (prov === 'custom' && !settings.aiBaseUrl) {
-          settings.aiBaseUrl = meta.endpoint || '';
-        }
-        const savedEntry = upsertSavedKeyEntry({ providerId: prov, modelId: chosenModel, apiKey: val });
-        stagedProvider = null;
-        stagedModel = null;
-        syncSettingsFromKeyRegistry();
-        delete providerHealth[prov];
-        saveSettings();
-        renderSettings();
-        if (!quiet && savedEntry) {
-          const pName = meta.shortLabel || prov;
-          if (savedEntry.role === 'Primary') {
-            showSetStatus(true, autoDetected ? `Saved & activated ${pName} as Primary key.` : `Saved ${pName} as Primary key (hidden).`);
-            showToast(`Saved ${pName} (Primary)`);
-          } else if (savedEntry.role === 'Backup') {
-            showSetStatus(true, `Saved ${pName} and automatically assigned it as Backup key.`);
-            showToast(`Saved ${pName} as Backup key`);
-          } else {
-            showSetStatus(true, `Saved ${pName} key — tap Use or B/U in the table to assign it.`);
-            showToast(`Saved ${pName} key`);
+        const existingEntry = savedKeysRegistry.find(x => x.providerId === uiProv && x.role === 'Primary')
+          || savedKeysRegistry.find(x => x.providerId === uiProv);
+        if (existingEntry) {
+          existingEntry.modelId = chosenModel;
+          if (existingEntry.role !== 'Primary') {
+            const wasBackup = existingEntry.role === 'Backup';
+            const prevPrimary = savedKeysRegistry.find(x => x.role === 'Primary' && x !== existingEntry);
+            savedKeysRegistry.forEach(x => { if (x.role === 'Primary') x.role = 'Saved'; });
+            if (wasBackup && prevPrimary && !savedKeysRegistry.some(x => x !== existingEntry && x.role === 'Backup')) {
+              prevPrimary.role = 'Backup';
+            }
+            existingEntry.role = 'Primary';
           }
+          clearDraft();
+          saveSavedKeysRegistry();
+          syncSettingsFromKeyRegistry();
+          delete providerHealth[uiProv];
+          saveSettings();
+          applySettingsToUI();
+          renderSettings();
+          hideTestStatus();
+          if (!quiet) showToast('Settings saved');
+          return true;
         }
-        return true;
+        if (!quiet) showToast('Enter an API key first');
+        return false;
       };
       document.getElementById('btn-save-api-key').addEventListener('click', () => savePrimaryApiKey(false));
       document.getElementById('set-ai-key').addEventListener('keydown', e => {
         if (e.key === 'Enter') { e.preventDefault(); savePrimaryApiKey(false); }
       });
-      document.getElementById('set-ai-base-url').addEventListener('input', e => { settings.aiBaseUrl = e.target.value.trim(); saveSettings(); });
+      document.getElementById('set-ai-base-url').addEventListener('input', e => {
+        if (!stagedProvider) stagedProvider = settings.aiProvider;
+        stagedBaseUrl = e.target.value.trim();
+      });
       document.getElementById('set-failover-enabled').addEventListener('change', e => sync(() => { settings.autoFailover = e.target.checked; }));
       document.getElementById('set-ai-timeout').addEventListener('change', e => sync(() => { settings.aiTimeoutSec = Number(e.target.value) || 45; }));
       document.getElementById('btn-clear-keys').addEventListener('click', () => {
@@ -9871,6 +9983,7 @@ Return ONLY the JSON object matching the schema: {"questions":[...${count} items
             settings.backupModel = '';
             stagedProvider = null;
             stagedModel = null;
+            stagedBaseUrl = null;
             savedKeysRegistry = [];
             try { localStorage.removeItem(SAVED_KEYS_REGISTRY_KEY); } catch {}
             syncSettingsFromKeyRegistry();
@@ -9898,7 +10011,6 @@ Return ONLY the JSON object matching the schema: {"questions":[...${count} items
       });
       const pfBtn = document.getElementById('btn-prefetch-now');
       if (pfBtn) pfBtn.addEventListener('click', async () => {
-        if (document.getElementById('set-ai-key')?.value?.trim()) savePrimaryApiKey(true);
         if (!hasConfiguredCloudProvider()) {
           showToast('Select a cloud AI provider with an API key to queue AI questions');
           return;
@@ -9913,20 +10025,23 @@ Return ONLY the JSON object matching the schema: {"questions":[...${count} items
         }
       });
       document.getElementById('btn-set-test').addEventListener('click', async () => {
-        if (document.getElementById('set-ai-key')?.value?.trim()) savePrimaryApiKey(true);
-        showSetStatus(true, 'Testing active engine chain (batch of 5 MCQs)…');
-        const res = await generateWithFailover({ setting: 'All', domain: 'All' }, true, { enqueueAll: true });
-        if (res.q) {
-          const bCount = Array.isArray(res.batch) ? res.batch.length : 1;
-          showSetStatus(!res.failedOver, res.failedOver
-            ? `Primary error: ${res.primaryError || 'unavailable'} — failed over to ${res.provider} (${res.q.id}).`
-            : `Ready! ${res.provider} returned ${bCount} vetted question${bCount === 1 ? '' : 's'}${res.queuedCount ? ` (${res.queuedCount} queued)` : ''}.`);
-        } else {
-          showSetStatus(false, res.primaryError ? `Failed: ${res.primaryError}` : 'No engine returned a question. Check your API key, URL, or enable Auto-Failover.');
+        const btn = document.getElementById('btn-set-test');
+        btn.disabled = true; btn.textContent = 'Testing…';
+        showSetStatus(true, 'Testing API connectivity…');
+        try {
+          const res = await testEngineConnectivity();
+          if (res.ok) {
+            if (res.isLocal) showSetStatus(true, 'Ready! Free Local Engine (22 built-in engines) is active.');
+            else if (res.failedOver) showSetStatus(false, `Primary failed (${res.primaryError || 'unavailable'}) — Backup ${res.provider} (${res.model}) is connected (${res.ms}ms).`);
+            else showSetStatus(true, `Connected! ${res.provider} (${res.model}) is ready (${res.ms}ms).`);
+          } else {
+            showSetStatus(false, `Connection failed: ${res.primaryError || 'Check API key or endpoint.'}${res.localFallbackActive ? ' (Free Local Engine fallback active)' : ''}`);
+          }
+        } finally {
+          btn.disabled = false; btn.textContent = 'Test Engine';
         }
       });
       document.getElementById('btn-set-try-gen').addEventListener('click', async () => {
-        if (document.getElementById('set-ai-key')?.value?.trim()) savePrimaryApiKey(true);
         const btn = document.getElementById('btn-set-try-gen');
         btn.disabled = true; btn.textContent = 'Generating…';
         try {
@@ -10046,7 +10161,7 @@ Return ONLY the JSON object matching the schema: {"questions":[...${count} items
           body: 'Are you sure you want to reset all preferences, theme, and saved API keys back to the Free Local defaults? Your study progress and XP will be kept.',
           confirmLabel: 'Reset Settings',
           onConfirm: () => {
-            settings = { ...DEFAULT_SETTINGS }; sessionMemoryKeys = { primary: '', backup: '' }; savedKeysRegistry = []; stagedProvider = null; stagedModel = null;
+            settings = { ...DEFAULT_SETTINGS }; sessionMemoryKeys = { primary: '', backup: '' }; savedKeysRegistry = []; stagedProvider = null; stagedModel = null; stagedBaseUrl = null;
             try { localStorage.removeItem(SAVED_KEYS_REGISTRY_KEY); } catch {}
             saveSettings(); applySettingsToUI(); renderSettings();
             closeResetConfirmModal();
