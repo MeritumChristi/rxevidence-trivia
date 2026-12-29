@@ -1,6 +1,6 @@
 {
   "appId": "com.rxevidence.trivia",
-  "appName": "RxEvidence Trivia",
+  "appName": "Titrate.",
   "webDir": "www",
   "server": {
     "androidScheme": "https"

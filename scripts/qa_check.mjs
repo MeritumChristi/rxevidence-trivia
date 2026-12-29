@@ -71,6 +71,16 @@ const dynamicAllowedIds = new Set([
   'btn-keep-core',
   'btn-prev',
   'btn-next',
+  'btn-prev-bottom',
+  'btn-next-bottom',
+  'btn-ai-review-current',
+  'ai-review-panel',
+  'ai-review-note',
+  'btn-run-ai-review',
+  'btn-ai-review-open-settings',
+  'btn-ai-apply-fix',
+  'btn-ai-flag-note',
+  'btn-ai-discard-q',
   'btn-sum-primary',
   'btn-sum-start20',
   'btn-sum-home',
@@ -79,6 +89,8 @@ const dynamicAllowedIds = new Set([
 ]);
 const missingIds = [...new Set(jsIds)].filter(id => !htmlIds.has(id) && !dynamicAllowedIds.has(id));
 assert(missingIds.length === 0, `Missing static DOM IDs: ${missingIds.join(', ')}`);
+assert(html.includes('<title>Titrate.</title>'), 'Expected <title>Titrate.</title>');
+assert(html.includes('>Stats</span>'), 'Expected bottom nav tab renamed to Stats');
 console.log(`  [PASS 2/8] DOM ID integrity verified (${htmlIds.size} static IDs, 0 broken refs)`);
 
 // ---------------------------------------------------------------------------
@@ -120,23 +132,31 @@ assert(!domains.includes('Evidence Based Pharmacotherapy'), 'Old Evidence Based 
 console.log(`  [PASS 3/8] 22 x 5 = 110 unique Core questions & 22 Live Engines (22 x 10 = ${GENERATORS.reduce((s, g) => s + g.items.length, 0)} subtopics/templates)`);
 
 // 4. Zero True/False
-const tfCore = CORE_QUESTIONS.filter(q => q.format === 'tf' || !Array.isArray(q.options) || q.options.length !== 4);
+const isTfQuestion = (q) => {
+  if (!q || !Array.isArray(q.options) || q.options.length !== 4) return true;
+  if (/(?:^\s*true\s*(?:or|\/)\s*false\b|\btrue\s+or\s+false\s*[:?])/i.test(String(q.stem || ''))) return true;
+  const lc = new Set(q.options.map(o => String(o || '').toLowerCase().replace(/[^a-z]/g, '')));
+  return lc.has('true') && lc.has('false');
+};
+const tfCore = CORE_QUESTIONS.filter(isTfQuestion);
 assert(tfCore.length === 0, `Non-4-option or T/F Core questions: ${tfCore.map(q => q.id).join(', ')}`);
 for (const g of GENERATORS) {
   for (let i = 0; i < 40; i++) {
     const q = g.generate(String(i));
-    assert(q && q.format !== 'tf' && Array.isArray(q.options) && q.options.length === 4, `Generator ${g.code} produced invalid/TF question`);
+    assert(q && !isTfQuestion(q), `Generator ${g.code} produced invalid/TF question`);
   }
 }
 console.log('  [PASS 4/8] Zero True/False questions across Core and all 22 Live Engines');
 
-// 5. Zero blocked topics
-const BLOCKED_IMM_RE = /\b(immuniz\w*|vaccin\w*|pcv\d*|ppsv\d*|prevnar|capvaxive|vaxneuvance|pneumococc\w*|acip|shingrix|zoster|tdap|mmr|influenza|rsv|hpv|meningococc\w*|booster|inoculat\w*|toxoid|com-05)\b/i;
+// 5. Zero blocked topics (vaccines/immunizations, PrEP, Women's Health contraception; pathogen terms allowed)
+const BLOCKED_IMM_RE = /\b(immuniz\w*|vaccin\w*|pcv\d+|ppsv\d+|prevnar|capvaxive|vaxneuvance|acip|shingrix|tdap|dtap|mmr|inoculat\w*|toxoid|com-05)\b/i;
+const BLOCKED_PREP_RE = /\b(pre-exposure prophylaxis|prep)\b/i;
 const BLOCKED_WH_RE = /\b(contracept\w*|birth control|ulipristal|levonorgestrel|plan b|iud\b|intrauterine device|combined (?:oral|hormonal|estrogen)|estrogen-progestin|progestin-only|u\.s\.\s*mec|emergency contraception|wh-01|wh-03|wh-05)\b/i;
 
 function checkNotBlocked(q, label) {
   const hay = `${q.id || ''} ${q.domain || ''} ${q.subCategory || ''} ${q.stem || ''} ${(q.options || []).join(' ')} ${q.citation || ''}`;
-  assert(!BLOCKED_IMM_RE.test(hay), `Blocked immunization topic in ${label}`);
+  assert(!BLOCKED_IMM_RE.test(hay), `Blocked immunization/vaccine topic in ${label}`);
+  assert(!BLOCKED_PREP_RE.test(hay), `Blocked PrEP topic in ${label}`);
   if (q.domain === "Women's Health") {
     assert(!BLOCKED_WH_RE.test(hay), `Blocked Women's Health contraception topic in ${label}`);
   }
@@ -145,10 +165,9 @@ CORE_QUESTIONS.forEach(q => checkNotBlocked(q, `CORE ${q.id}`));
 GENERATORS.forEach(g => {
   for (let i = 0; i < 30; i++) checkNotBlocked(g.generate(String(i)), `GEN ${g.code}`);
 });
-console.log('  [PASS 5/8] Zero blocked topics (immunizations/vaccines & Women\'s Health contraception)');
+console.log('  [PASS 5/8] Zero blocked topics (vaccines/immunizations, PrEP & Women\'s Health contraception)');
 
-// 6. Hem/Onc -mab / -nib mechanism check
-const MAB_NIB_NO_MECH_RE = /\b([a-z]{4,}(?:mab|nib))\b(?!\s*\([^)]{3,}\))/gi;
+// 6. Hem/Onc -mab / -nib mechanism check (at least one parenthetical mechanism per unique drug)
 const oncChecks = [
   ...CORE_QUESTIONS.filter(q => q.domain === 'Hematology/Oncology').map(q => ({ label: `CORE ${q.id}`, text: `${q.stem} ${q.options.join(' ')}` })),
   ...GENERATORS.find(g => g.code === 'ONC_ENG').items.map((it, idx) => {
@@ -158,9 +177,15 @@ const oncChecks = [
   })
 ];
 for (const item of oncChecks) {
-  MAB_NIB_NO_MECH_RE.lastIndex = 0;
-  const m = MAB_NIB_NO_MECH_RE.exec(item.text);
-  assert(!m, `Hem/Onc drug "${m?.[1]}" missing (pharmacologic mechanism) in ${item.label}`);
+  const seenDrugs = new Set();
+  const drugRe = /\b([a-z]{4,}(?:mab|nib))\b/gi;
+  let dm;
+  while ((dm = drugRe.exec(item.text)) !== null) seenDrugs.add(dm[1].toLowerCase());
+  for (const drug of seenDrugs) {
+    const escDrug = drug.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    const mechRe = new RegExp(`\\b${escDrug}\\b\\s*\\([^)]{3,}\\)`, 'i');
+    assert(mechRe.test(item.text), `Hem/Onc drug "${drug}" missing (pharmacologic mechanism) in ${item.label}`);
+  }
 }
 console.log('  [PASS 6/8] All Hematology/Oncology -mab/-nib drugs include pharmacologic mechanisms');
 
@@ -226,7 +251,15 @@ vm.runInContext(
     buildSessionItems,
     pushNextStreamCard,
     keepLiveQuestionInCore,
+    canAutoSaveLiveQuestion,
     removeCustomCoreQuestion,
+    getPendingMissedPool,
+    handleAnswer,
+    hasQuestionBeenAnswered,
+    originBadgeHtml,
+    requestAiQuestionReview,
+    renderCumulativeLevelPanel,
+    getSpecialtyProgression,
     isOptionStruck,
     toggleOptionStrike,
     clearStruckForQuestion,
@@ -237,10 +270,20 @@ vm.runInContext(
 );
 const QA = sandbox.__QA__;
 
-// 7. Validate EVERY Core & ALL 220 Live Engine subtopics pass client-side quality gate cleanly
+// 7. Validate all 110 Core Qs (preserving user edits) + removed designations + all 220 Live Engine templates
+const REMOVED_KEYS = ['difficulty', 'format', 'evidenceTier', 'evidenceLabel', 'auditNote', 'setting'];
 for (const q of QA.CORE_QUESTIONS) {
-  const res = QA.validateLiveAiQuestion(q, { checkDuplicate: false });
-  assert(res.ok, `Core ${q.id} failed client-side quality gate: ${res.reasons.join('; ')}`);
+  for (const rk of REMOVED_KEYS) {
+    assert(!(rk in q), `Core ${q.id} still contains removed designation "${rk}"`);
+  }
+  assert(typeof q.stem === 'string' && q.stem.trim().length >= 20, `Core ${q.id} missing/short stem`);
+  assert(Array.isArray(q.options) && q.options.length === 4, `Core ${q.id} must have 4 options`);
+  const cleanOpts = q.options.map(o => String(o || '').trim());
+  assert(cleanOpts.every(o => o.length >= 2), `Core ${q.id} contains empty option`);
+  assert(new Set(cleanOpts.map(o => o.toLowerCase())).size === 4, `Core ${q.id} has duplicate options`);
+  assert(Number.isInteger(q.answer) && q.answer >= 0 && q.answer < 4, `Core ${q.id} has invalid answer index`);
+  assert(Array.isArray(q.optionNotes) && q.optionNotes.length === 4, `Core ${q.id} must have 4 optionNotes`);
+  checkNotBlocked(q, `CORE ${q.id}`);
 }
 let totalTemplatesChecked = 0;
 for (const g of QA.GENERATORS) {
@@ -251,6 +294,9 @@ for (const g of QA.GENERATORS) {
     for (let i = 0; i < draws; i++) {
       const q = g.generate(String(i), { domain: g.domain, subtopic });
       assert(q && q.subCategory === subtopic, `Generator ${g.code} failed to build subtopic "${subtopic}"`);
+      for (const rk of REMOVED_KEYS) {
+        assert(!(rk in q), `Generator ${g.code} [${subtopic}] still contains removed designation "${rk}"`);
+      }
       const res = QA.validateLiveAiQuestion(q, { checkDuplicate: false });
       assert(res.ok, `Generator ${g.code} [${subtopic}] failed client-side quality gate: ${res.reasons.join('; ')}`);
     }
@@ -295,7 +341,9 @@ assert(QA.validateLiveAiQuestion(validSample).ok, 'Valid AI sample should pass g
 const badCases = [
   ['True/False stem', { ...validSample, stem: 'True or False: Amiodarone requires baseline thyroid monitoring before initiation?' }],
   ['3 options', { ...validSample, options: validSample.options.slice(0, 3) }],
-  ['Blocked immunization', { ...validSample, stem: 'Which adult pneumococcal vaccine schedule is recommended for a 65-year-old pharmacist?' }],
+  ['Blocked vaccine', { ...validSample, stem: 'Which adult vaccine schedule is recommended for a 65-year-old pharmacist?' }],
+  ['Blocked immunization', { ...validSample, stem: 'Which routine immunization is recommended for healthy adults aged 50 years and older?' }],
+  ['Blocked PrEP', { ...validSample, domain: 'Infectious Diseases', stem: 'Which oral antiretroviral regimen is approved for HIV pre-exposure prophylaxis (PrEP) in adults?' }],
   ['Blocked WH contraception', { ...validSample, domain: "Women's Health", stem: 'Which oral contraceptive pill is preferred in a 29-year-old patient with migraine with aura?' }],
   ['Unbalanced option length', { ...validSample, options: ['Obtain baseline thyroid function tests, liver transaminases, pulmonary function testing, chest radiograph, and ophthalmic evaluation', 'Check lipids only', 'Check iron only', 'Check sodium only'] }],
   ['Hem/Onc missing mechanism', { ...validSample, domain: 'Hematology/Oncology', stem: 'Which cardiac surveillance is recommended before starting trastuzumab for breast cancer?' }],
@@ -305,6 +353,16 @@ const badCases = [
 for (const [name, q] of badCases) {
   const r = QA.validateLiveAiQuestion(q);
   assert(!r.ok, `Quality gate MUST reject [${name}]`);
+}
+// Verify pathogen/disease terms requested by user are ALLOWED (not blocked!)
+const allowedPathogenCases = [
+  ['Pneumococcal pneumonia', { ...validSample, domain: 'Infectious Diseases', stem: 'Which empiric antibiotic treats outpatient pneumococcal pneumonia in a healthy adult where macrolide resistance is high?' }],
+  ['Haemophilus influenzae', { ...validSample, domain: 'Infectious Diseases', stem: 'Which beta-lactam regimen covers beta-lactamase-producing Haemophilus influenzae in acute bacterial sinusitis?' }],
+  ['Meningococcal meningitis', { ...validSample, domain: 'Infectious Diseases', stem: 'Which empiric antibiotic regimen treats suspected bacterial meningococcal meningitis in a young adult inpatient?' }]
+];
+for (const [name, q] of allowedPathogenCases) {
+  const r = QA.validateLiveAiQuestion(q, { checkDuplicate: false });
+  assert(r.ok, `Quality gate MUST allow [${name}], rejected with: ${r.reasons.join('; ')}`);
 }
 
 // 8B. Auto-Retry on Quality Gate fail + Auto-Failover + Background Prefetch Queue
@@ -365,7 +423,6 @@ const runAsyncTests = async () => {
   assert(failRes.q && failRes.failedOver && failRes.provider.includes('Free Local'), 'Expected automatic failover to local engine after gate rejections');
 
   // Test Prefetch Queue when close to running out of fresh Core questions (<= 5 remaining)
-  // Mark 107 of 110 Core answered (only 3 left <= threshold 5)
   QA.CORE_QUESTIONS.slice(0, 107).forEach(q => {
     st.answers[q.id] = { selectedIndex: q.answer, correct: true, domain: q.domain };
     st.itemStats[q.id] = { seenCount: 1, lastSeenAt: Date.now() - 1000, lastCorrect: true, correctCount: 1, wrongCount: 0, origin: 'core', domain: q.domain };
@@ -398,20 +455,23 @@ const runAsyncTests = async () => {
     };
   };
   const added = await QA.maybePrefetchAiQueue({ setting: 'All', domain: 'All' });
-  assert(added >= 1 && st.aiQueue.length >= 1, `Expected background prefetch to queue AI questions when <=5 fresh Core left (added=${added})`);
+  assert(added >= 1 && st.aiQueue.length >= 1, `Expected background prefetch to queue AI questions (added=${added})`);
   const dequeued = QA.dequeueAiQuestion({ setting: 'All', domain: 'All' });
   assert(dequeued && dequeued.qualityGatePassed, 'Expected dequeueAiQuestion to return pre-vetted AI question');
 
-  // 8D. Strike-through, Defaults, Masked API Keys, Top Quiz Nav & Firebase Sync helpers check
+  // 8D. Strike-through, Defaults, Ring-Only Level Card, Numbered Key Table, Top+Bottom Nav, Live Badge Removal, Auto-Save-Once, AI Review & Firebase Sync
   QA.toggleOptionStrike('Q-TEST', 'Option A');
   assert(QA.isOptionStruck('Q-TEST', 'Option A'), 'Strike-through toggle failed');
   QA.clearStruckForQuestion('Q-TEST');
   assert(!QA.isOptionStruck('Q-TEST', 'Option A'), 'Strike-through clear failed');
 
   assert(
-    QA.DEFAULT_SETTINGS.defaultRecycleRate === 0 && QA.DEFAULT_SETTINGS.theme === 'dark',
-    `Expected defaultRecycleRate===0 and theme==='dark', got recycle=${QA.DEFAULT_SETTINGS.defaultRecycleRate}, theme=${QA.DEFAULT_SETTINGS.theme}`
+    QA.DEFAULT_SETTINGS.soundEffects === true && QA.DEFAULT_SETTINGS.defaultRecycleRate === 0 && QA.DEFAULT_SETTINGS.theme === 'dark',
+    `Expected soundEffects===true, defaultRecycleRate===0, theme==='dark'; got sound=${QA.DEFAULT_SETTINGS.soundEffects}, recycle=${QA.DEFAULT_SETTINGS.defaultRecycleRate}, theme=${QA.DEFAULT_SETTINGS.theme}`
   );
+
+  const cumHtml = QA.renderCumulativeLevelPanel(QA.getSpecialtyProgression());
+  assert(cumHtml.includes('<circle') && cumHtml.includes('LVL') && !cumHtml.includes('h-2 rounded-full'), 'Expected ring-only cumulative level card without bottom XP bar');
 
   const prevAi = {
     aiProvider: cfgSettings.aiProvider,
@@ -419,20 +479,50 @@ const runAsyncTests = async () => {
     aiApiKey: cfgSettings.aiApiKey
   };
   cfgSettings.aiProvider = 'openai';
-  cfgSettings.aiModel = 'gpt-5-mini';
+  cfgSettings.aiModel = 'gpt-6.2-sol';
   cfgSettings.aiApiKey = 'sk-secret-qa-test';
   const keySummary = QA.getSavedApiKeysSummary();
   const keySummaryJson = JSON.stringify(keySummary);
+  assert(
+    keySummary.length >= 1 &&
+    keySummary[0].num === 1 &&
+    keySummary[0].maskedKey === '***********' &&
+    Boolean(keySummary[0].dateSaved) &&
+    Boolean(keySummary[0].modelLabel) &&
+    !keySummaryJson.includes('sk-secret-qa-test'),
+    `Numbered masked API key summary invalid: ${keySummaryJson}`
+  );
+
+  // Test manual AI question review & reconsideration
+  const reviewBodiesSent = [];
+  fetchMockImpl = async (_url, init) => {
+    reviewBodiesSent.push(init?.body || '');
+    return {
+      ok: true, status: 200,
+      json: async () => ({
+        choices: [{
+          message: {
+            content: JSON.stringify({
+              verdict: 'Nuance / Caveat',
+              recommendedAnswer: 0,
+              reconsideration: 'The keyed option remains appropriate, though renal adjustment caveat applies.',
+              optionBreakdown: ['A: Correct.', 'B: Wrong.', 'C: Wrong.', 'D: Wrong.'],
+              updatedRationale: 'Updated concise clinical rationale.'
+            })
+          }
+        }]
+      })
+    };
+  };
+  const revResult = await QA.requestAiQuestionReview(QA.CORE_QUESTIONS[0], 'Check guideline nuance please', null);
+  const matchedReviewBody = reviewBodiesSent.find(b => b.includes('Check guideline nuance please'));
+  assert(revResult.verdict === 'Nuance / Caveat' && Boolean(matchedReviewBody), 'Manual AI question review failed');
+  // Verify temperature is omitted for OpenAI GPT-6 reasoning models
+  assert(!JSON.parse(matchedReviewBody).temperature, 'OpenAI GPT-6 request must omit custom temperature');
+
   cfgSettings.aiProvider = prevAi.aiProvider;
   cfgSettings.aiModel = prevAi.aiModel;
   cfgSettings.aiApiKey = prevAi.aiApiKey;
-  assert(
-    keySummary.length >= 1 &&
-    keySummary[0].maskedKey === '***********' &&
-    Boolean(keySummary[0].modelLabel) &&
-    !keySummaryJson.includes('sk-secret-qa-test'),
-    `Masked API key summary invalid: ${keySummaryJson}`
-  );
 
   const rqStart = js.indexOf('function renderQuiz');
   const rqEnd = js.indexOf('function handleAnswer');
@@ -440,14 +530,36 @@ const runAsyncTests = async () => {
   const rqFn = js.slice(rqStart, rqEnd);
   const idxPrev = rqFn.indexOf('btn-prev');
   const idxNext = rqFn.indexOf('btn-next');
+  const idxPrevBot = rqFn.indexOf('btn-prev-bottom');
+  const idxNextBot = rqFn.indexOf('btn-next-bottom');
   const idxOpts = rqFn.indexOf('${optsHtml}');
   const idxDebrief = rqFn.indexOf('${debrief}');
   assert(
-    idxPrev !== -1 && idxNext !== -1 && idxOpts !== -1 &&
+    idxPrev !== -1 && idxNext !== -1 && idxPrevBot !== -1 && idxNextBot !== -1 && idxOpts !== -1 &&
     idxPrev < idxOpts && idxNext < idxOpts &&
-    (idxDebrief === -1 || (idxPrev < idxDebrief && idxNext < idxDebrief)),
-    `Expected btn-prev/btn-next before options and debrief in renderQuiz()`
+    idxPrevBot > idxDebrief && idxNextBot > idxDebrief &&
+    rqFn.includes('btn-ai-review-current'),
+    `Expected top & bottom prev/next buttons and AI Review button in renderQuiz()`
   );
+
+  // Verify Live badge removed once answered + auto-save-only-live-once & no duplicate missed entry
+  const liveTestQ = QA.GENERATORS[0].generate('999');
+  assert(QA.originBadgeHtml('generated', liveTestQ, null).includes('Live'), 'Unanswered live question should show Live badge');
+  assert(QA.originBadgeHtml('generated', liveTestQ, { correct: true }) === '', 'Answered live question must hide Live badge');
+  assert(QA.canAutoSaveLiveQuestion(liveTestQ), 'Fresh live question should be eligible for auto-save once');
+  const wrongIdx = (liveTestQ.answer + 1) % 4;
+  cfgSettings.autoKeepLiveToCore = true;
+  QA.handleAnswer(liveTestQ, wrongIdx);
+  const promotedCount1 = st.customCore.length;
+  assert(promotedCount1 === 1 && !QA.canAutoSaveLiveQuestion(liveTestQ), 'Live question must auto-save to Core exactly once');
+  assert(QA.hasQuestionBeenAnswered(liveTestQ, null) && QA.originBadgeHtml('generated', liveTestQ, null) === '', 'Previously answered live question must omit Live badge');
+  const missedPool = QA.getPendingMissedPool({ domain: liveTestQ.domain });
+  const sameStemMissed = missedPool.filter(x => x.q.stem.trim().toLowerCase() === liveTestQ.stem.trim().toLowerCase());
+  assert(sameStemMissed.length <= 1, `Duplicate missed question stem in pool (count=${sameStemMissed.length})`);
+  // Duplicate check on pushNextStreamCard
+  const card1 = QA.pushNextStreamCard({ forceGenerated: true });
+  const card2 = QA.pushNextStreamCard({ forceGenerated: true });
+  assert(!card1 || !card2 || card1.q.stem !== card2.q.stem, 'Consecutive stream cards must not repeat the same stem');
 
   const parsedFb = QA.parseFirebaseConfigInput("const firebaseConfig = { apiKey: 'AIzaTest', projectId: 'rx-demo', };");
   assert(parsedFb && parsedFb.apiKey === 'AIzaTest' && parsedFb.projectId === 'rx-demo', 'Firebase JS object config parser failed');
@@ -457,7 +569,7 @@ const runAsyncTests = async () => {
   );
   assert(merged.answers.A && merged.answers.B && merged.bestStreak === 9, 'Firebase cloud/local state merge failed');
 
-  console.log('  [PASS 8/8] Runtime VM tests: AI Quality Gate, Auto-Retry/Failover, Prefetch Queue, Strike-Through, Defaults, Masked Keys, Top Nav & Firebase Sync ALL PASSED');
+  console.log('  [PASS 8/8] Runtime VM tests: AI Gate, Keyword Rules, Retries/Failover, Prefetch, Key Table, AI Review, Dedup, Live Badge & Firebase Sync ALL PASSED');
   console.log('\nALL 8 QA CHECKS PASSED.');
 };
 

@@ -1,7 +1,7 @@
 <?xml version='1.0' encoding='utf-8'?>
 <resources>
-    <string name="app_name">RxEvidence Trivia</string>
-    <string name="title_activity_main">RxEvidence Trivia</string>
+    <string name="app_name">Titrate.</string>
+    <string name="title_activity_main">Titrate.</string>
     <string name="package_name">com.rxevidence.trivia</string>
     <string name="custom_url_scheme">com.rxevidence.trivia</string>
 </resources>

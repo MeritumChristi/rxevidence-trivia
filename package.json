@@ -2,7 +2,7 @@
   "name": "rxevidence-trivia",
   "version": "1.0.0",
   "private": true,
-  "description": "RxEvidence Trivia — Continuous US Clinical Pharmacology Trivia (Web + Android + Firebase)",
+  "description": "Titrate. — Evidence-based pharmacotherapy (Web + Android + Firebase)",
   "scripts": {
     "qa": "node scripts/qa_check.mjs index.html",
     "sync:web": "node scripts/sync_web.mjs",
