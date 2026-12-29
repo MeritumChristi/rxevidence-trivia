@@ -208,8 +208,12 @@
     .toggle-switch input { opacity: 0; width: 0; height: 0; position: absolute; }
     .toggle-track {
       position: absolute; inset: 0; border-radius: 9999px;
-      background: rgba(76, 29, 149, 0.36); border: 1px solid rgba(255, 255, 255, 0.16);
+      background: #475569; border: 1px solid rgba(255, 255, 255, 0.24);
       transition: background 150ms ease, border-color 150ms ease;
+    }
+    html[data-theme="light"] .toggle-switch input:not(:checked) ~ .toggle-track {
+      background: #94a3b8;
+      border-color: rgba(15, 23, 42, 0.2);
     }
     .toggle-thumb {
       position: absolute; top: 3px; left: 3px; width: 18px; height: 18px; border-radius: 9999px;
@@ -891,12 +895,19 @@
                 </div>
                 <label class="toggle-switch" aria-label="Show XP card"><input id="set-show-xp" type="checkbox" checked /><span class="toggle-track"></span><span class="toggle-thumb"></span></label>
               </div>
-              <div class="flex items-center justify-between gap-3 pt-2.5">
+              <div class="flex items-center justify-between gap-3 py-2.5">
                 <div>
                   <div class="font-medium">Level-Up Notifications</div>
                   <div class="text-[var(--muted-foreground)]">Toast alert on specialty level-up</div>
                 </div>
                 <label class="toggle-switch" aria-label="Level-up notifications"><input id="set-level-toasts" type="checkbox" checked /><span class="toggle-track"></span><span class="toggle-thumb"></span></label>
+              </div>
+              <div class="flex items-center justify-between gap-3 pt-2.5">
+                <div>
+                  <div class="font-medium">Sound Chimes</div>
+                  <div class="text-[var(--muted-foreground)]">App sounds</div>
+                </div>
+                <label class="toggle-switch" aria-label="Sound chimes"><input id="set-sound" type="checkbox" checked /><span class="toggle-track"></span><span class="toggle-thumb"></span></label>
               </div>
             </div>
           </div>
@@ -938,21 +949,14 @@
               </label>
             </div>
             <div class="divide-y divide-[var(--card-border)] text-xs flex-1">
-              <div class="flex items-center justify-between gap-3 py-2">
+              <div class="flex items-center justify-between gap-3 py-2.5">
                 <div>
                   <div class="font-medium">Auto-Add Live Questions to Core</div>
                   <div class="text-[var(--muted-foreground)]">Save answered live items to Core bank</div>
                 </div>
                 <label class="toggle-switch" aria-label="Auto add live questions to core"><input id="set-auto-keep-core" type="checkbox" /><span class="toggle-track"></span><span class="toggle-thumb"></span></label>
               </div>
-              <div class="flex items-center justify-between gap-3 py-2">
-                <div>
-                  <div class="font-medium">Sound Chimes</div>
-                  <div class="text-[var(--muted-foreground)]">App sounds</div>
-                </div>
-                <label class="toggle-switch" aria-label="Sound chimes"><input id="set-sound" type="checkbox" checked /><span class="toggle-track"></span><span class="toggle-thumb"></span></label>
-              </div>
-              <div class="flex items-center justify-between gap-3 pt-2">
+              <div class="flex items-center justify-between gap-3 pt-2.5">
                 <div>
                   <div class="font-medium">Confirm Before Discard</div>
                   <div class="text-[var(--muted-foreground)]">Prompt confirmation on one-click Discard</div>
@@ -975,52 +979,37 @@
                 </span>
               </div>
             </div>
-            <div class="flex flex-wrap items-center gap-2 shrink-0">
-              <button id="btn-set-test" type="button" class="px-3 py-1.5 rounded-xl text-xs font-semibold cursor-pointer">
-                Test Engine
-              </button>
-              <button id="btn-set-try-gen" type="button" class="px-3 py-1.5 rounded-xl text-xs font-semibold cursor-pointer">
-                Test Generate
-              </button>
-            </div>
           </div>
 
           <div id="set-test-status" class="hidden rounded-xl border px-3 py-2 text-xs"></div>
 
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
-            <label class="block">
-              <span class="text-[var(--muted-foreground)] font-medium block mb-1">Primary Provider</span>
-              <select id="set-ai-provider" class="w-full rounded-lg border border-[var(--border)] bg-[var(--content)] text-[var(--foreground)] px-2.5 py-2 text-xs font-medium"></select>
-            </label>
-            <label class="block">
-              <span class="text-[var(--muted-foreground)] font-medium block mb-1">Primary Model</span>
-              <select id="set-ai-model" class="w-full rounded-lg border border-[var(--border)] bg-[var(--content)] text-[var(--foreground)] px-2.5 py-2 text-xs font-medium"></select>
-            </label>
-          </div>
-
           <div id="set-primary-api-fields" class="space-y-3 rounded-xl border border-[var(--border)] bg-[var(--content)] p-3.5 text-xs">
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <label class="block">
-                <span class="text-[var(--muted-foreground)] font-medium flex items-center justify-between gap-2 mb-1">
-                  <span>API Key <span id="set-key-hint" class="font-normal"></span></span>
-                  <span id="set-ai-key-status" class="hidden px-2 py-0.5 rounded-full border text-[10px] font-semibold" style="background: color-mix(in srgb, var(--success) 13%, transparent); border-color: color-mix(in srgb, var(--success) 38%, transparent); color: var(--success);">Saved (Hidden)</span>
-                </span>
-                <div class="flex gap-1.5">
-                  <input id="set-ai-key" type="password" autocomplete="new-password" placeholder="Paste API key (stored locally only)" class="flex-1 min-w-0 rounded-lg border border-[var(--border)] bg-[var(--card)] text-[var(--foreground)] px-2.5 py-2 text-xs" />
-                  <button id="btn-save-api-key" type="button" class="px-3 py-2 rounded-lg text-xs font-semibold cursor-pointer shrink-0">Save Key</button>
-                </div>
+                <span class="text-[var(--muted-foreground)] font-medium block mb-1">Primary Provider</span>
+                <select id="set-ai-provider" class="w-full rounded-lg border border-[var(--border)] bg-[var(--card)] text-[var(--foreground)] px-2.5 py-2 text-xs font-medium"></select>
               </label>
               <label class="block">
-                <span class="text-[var(--muted-foreground)] font-medium block mb-1">Model Designation (optional)</span>
-                <input id="set-ai-custom-model" type="text" placeholder="Optional custom model ID (overrides dropdown)" class="w-full rounded-lg border border-[var(--border)] bg-[var(--card)] text-[var(--foreground)] px-2.5 py-2 text-xs" />
+                <span class="text-[var(--muted-foreground)] font-medium block mb-1">Primary Model</span>
+                <select id="set-ai-model" class="w-full rounded-lg border border-[var(--border)] bg-[var(--card)] text-[var(--foreground)] px-2.5 py-2 text-xs font-medium"></select>
               </label>
             </div>
+            <label class="block">
+              <span class="text-[var(--muted-foreground)] font-medium flex items-center justify-between gap-2 mb-1">
+                <span>API Key <span id="set-key-hint" class="font-normal"></span></span>
+                <span id="set-ai-key-status" class="hidden px-2 py-0.5 rounded-full border text-[10px] font-semibold" style="background: color-mix(in srgb, var(--success) 13%, transparent); border-color: color-mix(in srgb, var(--success) 38%, transparent); color: var(--success);">Saved (Hidden)</span>
+              </span>
+              <div class="flex gap-1.5">
+                <input id="set-ai-key" type="password" autocomplete="new-password" placeholder="Paste API key (stored locally only)" class="flex-1 min-w-0 rounded-lg border border-[var(--border)] bg-[var(--card)] text-[var(--foreground)] px-2.5 py-2 text-xs" />
+                <button id="btn-save-api-key" type="button" class="px-3 py-2 rounded-lg text-xs font-semibold cursor-pointer shrink-0">Save Key</button>
+              </div>
+            </label>
             <label id="set-custom-url-wrap" class="hidden block">
               <span class="text-[var(--muted-foreground)] font-medium block mb-1">Endpoint Base URL (OpenAI-compatible)</span>
               <input id="set-ai-base-url" type="url" placeholder="http://localhost:11434/v1/chat/completions" class="w-full rounded-lg border border-[var(--border)] bg-[var(--card)] text-[var(--foreground)] px-2.5 py-2 text-xs" />
             </label>
             <p class="text-[11px] text-[var(--muted-foreground)] leading-snug">
-              Keys stay hidden in this device only and are never revealed or exported. Auto-failover handles blocked cross-origin calls or timeouts seamlessly.
+              Keys stay hidden on this device only and are never revealed or exported. The 2nd saved key is automatically assigned as Backup.
             </p>
           </div>
 
@@ -1030,6 +1019,15 @@
               <span class="text-[11px] text-[var(--muted-foreground)]">Keys stay hidden &amp; local only</span>
             </div>
             <div id="set-saved-keys-list" class="overflow-x-auto text-[var(--muted-foreground)]">No API keys saved yet.</div>
+            <div class="pt-1.5 border-t border-[var(--card-border)] flex justify-end">
+              <button id="btn-clear-keys" type="button" class="px-2.5 py-1 rounded-lg text-xs font-medium cursor-pointer">Clear Saved Keys</button>
+            </div>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-2">
+            <button id="btn-set-test" type="button" class="px-3 py-1.5 rounded-xl text-xs font-semibold cursor-pointer">Test Engine</button>
+            <button id="btn-set-try-gen" type="button" class="px-3 py-1.5 rounded-xl text-xs font-semibold cursor-pointer">Test Generate</button>
+            <button id="btn-prefetch-now" type="button" class="px-3 py-1.5 rounded-xl text-xs font-semibold cursor-pointer">Refill AI Queue</button>
           </div>
 
           <details class="pearl-acc rounded-xl border border-[var(--border)] bg-[var(--content)]/60 p-3 space-y-3">
@@ -1048,7 +1046,7 @@
               <div class="flex items-center justify-between gap-3">
                 <div>
                   <div class="text-xs font-semibold">Auto-Failover Chain</div>
-                  <div class="text-xs text-[var(--muted-foreground)]">Fallback to backup provider, built-in free engines, then oldest-first recycling on error or offline mode.</div>
+                  <div class="text-xs text-[var(--muted-foreground)]">Fallback to backup key, built-in free engines, then oldest-first recycling on error or offline mode.</div>
                 </div>
                 <label class="toggle-switch" aria-label="Enable auto-failover">
                   <input id="set-failover-enabled" type="checkbox" checked />
@@ -1057,57 +1055,18 @@
                 </label>
               </div>
 
-              <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
-                <label class="block">
-                  <span class="text-[var(--muted-foreground)] font-medium block mb-1">Backup Provider</span>
-                  <select id="set-backup-provider" class="w-full rounded-lg border border-[var(--border)] bg-[var(--content)] text-[var(--foreground)] px-2.5 py-2 text-xs font-medium"></select>
-                </label>
-                <label class="block">
-                  <span class="text-[var(--muted-foreground)] font-medium block mb-1">Backup Model</span>
-                  <select id="set-backup-model" class="w-full rounded-lg border border-[var(--border)] bg-[var(--content)] text-[var(--foreground)] px-2.5 py-2 text-xs font-medium"></select>
-                </label>
+              <div class="text-xs sm:max-w-xs">
                 <label class="block">
                   <span class="text-[var(--muted-foreground)] font-medium block mb-1">Request Timeout</span>
                   <select id="set-ai-timeout" class="w-full rounded-lg border border-[var(--border)] bg-[var(--content)] text-[var(--foreground)] px-2.5 py-2 text-xs font-medium">
                     <option value="10">10 seconds (fast failover)</option>
                     <option value="15">15 seconds</option>
-                    <option value="25" selected>25 seconds (recommended for reasoning models)</option>
+                    <option value="25">25 seconds</option>
                     <option value="35">35 seconds</option>
-                    <option value="45">45 seconds (deep reasoning)</option>
+                    <option value="45" selected>45 seconds (default)</option>
+                    <option value="60">60 seconds (deep reasoning)</option>
                   </select>
                 </label>
-              </div>
-
-              <div id="set-backup-key-wrap" class="hidden text-xs">
-                <label class="block sm:max-w-md">
-                  <span class="text-[var(--muted-foreground)] font-medium flex items-center justify-between gap-2 mb-1">
-                    <span>Backup API Key</span>
-                    <span id="set-backup-key-status" class="hidden px-2 py-0.5 rounded-full border text-[10px] font-semibold" style="background: color-mix(in srgb, var(--success) 13%, transparent); border-color: color-mix(in srgb, var(--success) 38%, transparent); color: var(--success);">Saved (Hidden)</span>
-                  </span>
-                  <div class="flex gap-1.5">
-                    <input id="set-backup-key" type="password" autocomplete="new-password" placeholder="Optional separate key for backup provider..." class="flex-1 min-w-0 rounded-lg border border-[var(--border)] bg-[var(--content)] text-[var(--foreground)] px-2.5 py-2 text-xs" />
-                    <button id="btn-save-backup-key" type="button" class="px-3 py-2 rounded-lg text-xs font-semibold cursor-pointer shrink-0">Save Key</button>
-                  </div>
-                </label>
-              </div>
-
-              <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
-                <div class="flex items-center gap-2 text-xs">
-                  <label class="toggle-switch" aria-label="Remember API keys locally">
-                    <input id="set-remember-keys" type="checkbox" checked />
-                    <span class="toggle-track"></span>
-                    <span class="toggle-thumb"></span>
-                  </label>
-                  <span class="text-[var(--muted-foreground)]">Remember API keys in this browser</span>
-                </div>
-                <div class="flex flex-wrap items-center gap-2">
-                  <button id="btn-prefetch-now" type="button" class="px-2.5 py-1 rounded-lg text-xs font-medium cursor-pointer">
-                    Refill AI Queue
-                  </button>
-                  <button id="btn-clear-keys" type="button" class="px-2.5 py-1 rounded-lg text-xs font-medium cursor-pointer">
-                    Clear Saved Keys
-                  </button>
-                </div>
               </div>
 
               <div class="pt-2 border-t border-[var(--card-border)] space-y-2">
@@ -1187,36 +1146,18 @@
           </select>
         </label>
 
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-          <label class="block">
-            <span class="font-medium block mb-1">Issue Category</span>
-            <select id="flag-category" required class="w-full rounded-lg border border-[var(--border)] bg-[var(--content)] text-[var(--foreground)] px-2.5 py-2 text-xs">
-              <option value="Inaccurate / Outdated Fact">Inaccurate / Outdated Fact</option>
-              <option value="Dosing or Units Error">Dosing or Units Error</option>
-              <option value="Requires Calculation">Requires Calculation</option>
-              <option value="Generator Logic Error">Generator Logic Error</option>
-              <option value="Unhelpful Explanation">Unhelpful Explanation</option>
-              <option value="Too Simple / Low Clinical Value">Too Simple / Low Clinical Value</option>
-              <option value="Ambiguous Wording / Distractors">Ambiguous Wording / Distractors</option>
-              <option value="Citation / Source Issue">Citation / Source Issue</option>
-            </select>
-          </label>
-          <label class="block">
-            <span class="font-medium block mb-1">Clinical Severity</span>
-            <select id="flag-severity" required class="w-full rounded-lg border border-[var(--border)] bg-[var(--content)] text-[var(--foreground)] px-2.5 py-2 text-xs">
-              <option value="High">High — Wrong key / safety risk</option>
-              <option value="Medium" selected>Medium — Clarity / nuance</option>
-              <option value="Low">Low — Minor edit / preference</option>
-            </select>
-          </label>
-        </div>
-
         <label class="block">
-          <span class="font-medium block mb-1">Reviewer Role</span>
-          <select id="flag-role" class="w-full rounded-lg border border-[var(--border)] bg-[var(--content)] text-[var(--foreground)] px-2.5 py-2 text-xs">
-            <option value="Pharmacist">Pharmacist</option>
-            <option value="Pharmacy Resident / Fellow">Pharmacy Resident / Fellow</option>
-            <option value="PharmD Student / Intern">PharmD Student / Intern</option>
+          <span class="font-medium block mb-1">Issue Category</span>
+          <select id="flag-category" required class="w-full rounded-lg border border-[var(--border)] bg-[var(--content)] text-[var(--foreground)] px-2.5 py-2 text-xs">
+            <option value="Inaccurate / Outdated Fact">Inaccurate / Outdated Fact</option>
+            <option value="Dosing or Units Error">Dosing or Units Error</option>
+            <option value="Requires Calculation">Requires Calculation</option>
+            <option value="Generator Logic Error">Generator Logic Error</option>
+            <option value="Unhelpful Explanation">Unhelpful Explanation</option>
+            <option value="Too Simple / Low Clinical Value">Too Simple / Low Clinical Value</option>
+            <option value="Ambiguous Wording / Distractors">Ambiguous Wording / Distractors</option>
+            <option value="Citation / Source Issue">Citation / Source Issue</option>
+            <option value="Other">Other</option>
           </select>
         </label>
 
@@ -5661,7 +5602,7 @@
         endpoint: 'http://localhost:11434/v1/chat/completions',
         keyHint: '(optional for local endpoints)',
         models: [
-          { id: 'custom-model', label: 'Custom Model (enter ID below)' }
+          { id: 'custom-model', label: 'Default Local / Proxy Model' }
         ]
       }
     };
@@ -5680,7 +5621,7 @@
       backupApiKey: '',
       backupKeyProvider: '',
       backupKeyModel: '',
-      aiTimeoutSec: 25,
+      aiTimeoutSec: 45,
       rememberKeys: true,
       theme: 'dark',
       fontScale: 'default',
@@ -5699,6 +5640,8 @@
     };
 
     let sessionMemoryKeys = { primary: '', backup: '' };
+    let stagedProvider = null;
+    let stagedModel = null;
     const providerHealth = {}; // { [providerId]: { failures: number, pausedUntil: number } }
     let engineLog = []; // [{ ts, provider, model, status, ms, detail, failedOver }]
 
@@ -5711,8 +5654,10 @@
         if (merged.theme !== 'light' && merged.theme !== 'dark') merged.theme = 'dark';
         merged.defaultRecycleRate = Number(merged.defaultRecycleRate);
         if (!Number.isFinite(merged.defaultRecycleRate)) merged.defaultRecycleRate = 0;
-        if (Number(merged.aiTimeoutSec) === 12) merged.aiTimeoutSec = 25;
-        if (!Number.isFinite(Number(merged.aiTimeoutSec)) || Number(merged.aiTimeoutSec) < 6) merged.aiTimeoutSec = 25;
+        if (Number(merged.aiTimeoutSec) === 12 || Number(merged.aiTimeoutSec) === 25) merged.aiTimeoutSec = 45;
+        if (!Number.isFinite(Number(merged.aiTimeoutSec)) || Number(merged.aiTimeoutSec) < 6) merged.aiTimeoutSec = 45;
+        merged.rememberKeys = true;
+        merged.aiCustomModel = '';
         if (!AI_PROVIDERS[merged.aiProvider]) merged.aiProvider = 'google-free';
         if (merged.aiModel === undefined || merged.aiModel === null) merged.aiModel = AI_PROVIDERS[merged.aiProvider].models[0].id;
         return merged;
@@ -5723,21 +5668,16 @@
 
     function saveSettings() {
       try {
-        const toStore = { ...settings };
-        if (!settings.rememberKeys) {
-          sessionMemoryKeys.primary = settings.aiApiKey;
-          sessionMemoryKeys.backup = settings.backupApiKey;
-          toStore.aiApiKey = '';
-          toStore.backupApiKey = '';
-        }
-        localStorage.setItem(SETTINGS_STORAGE_KEY, JSON.stringify(toStore));
+        settings.rememberKeys = true;
+        settings.aiCustomModel = '';
+        localStorage.setItem(SETTINGS_STORAGE_KEY, JSON.stringify({ ...settings }));
       } catch {}
     }
 
     const getEffectiveSessionLength = () => Math.max(5, Math.min(50, Number(settings.sessionLength) || SESSION_LENGTH));
     const getEffectiveCooldownMs = () => Math.max(1, Number(settings.cooldownDays) || 30) * 24 * 60 * 60 * 1000;
-    const getPrimaryKey = () => (settings.rememberKeys ? settings.aiApiKey : (sessionMemoryKeys.primary || settings.aiApiKey)) || '';
-    const getBackupKey = () => (settings.rememberKeys ? settings.backupApiKey : (sessionMemoryKeys.backup || settings.backupApiKey)) || '';
+    const getPrimaryKey = () => (settings.aiApiKey || sessionMemoryKeys.primary || '') || '';
+    const getBackupKey = () => (settings.backupApiKey || sessionMemoryKeys.backup || '') || '';
     const getEffectiveModel = (provId, modelVal, customVal) => {
       const custom = String(customVal || '').trim();
       if (custom) return custom;
@@ -5767,11 +5707,19 @@
       return 'google-gemini';
     }
 
+    function hasExplicitKeyPrefix(rawKey) {
+      const k = String(rawKey || '').trim();
+      return /^(AIza|sk-ant-|sk-or-|gsk_)/i.test(k);
+    }
+
     function formatShortKeyDate(iso) {
       if (!iso) return '—';
       const d = new Date(iso);
       if (Number.isNaN(d.getTime())) return String(iso).slice(0, 10);
-      return d.toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' });
+      const mm = String(d.getMonth() + 1).padStart(2, '0');
+      const dd = String(d.getDate()).padStart(2, '0');
+      const yy = String(d.getFullYear()).slice(-2);
+      return `${mm}/${dd}/${yy}`;
     }
 
     function loadSavedKeysRegistry() {
@@ -5799,7 +5747,7 @@
           });
         }
       };
-      migrateIfMissing(settings.aiApiKey, settings.aiProvider !== 'google-free' ? settings.aiProvider : settings.aiKeyProvider, settings.aiKeyModel || settings.aiCustomModel || settings.aiModel, 'Primary');
+      migrateIfMissing(settings.aiApiKey, settings.aiProvider !== 'google-free' ? settings.aiProvider : settings.aiKeyProvider, settings.aiKeyModel || settings.aiModel, 'Primary');
       migrateIfMissing(settings.backupApiKey, settings.backupProvider !== 'none' ? settings.backupProvider : settings.backupKeyProvider, settings.backupKeyModel || settings.backupModel, 'Backup');
       return arr;
     }
@@ -5808,12 +5756,53 @@
 
     function saveSavedKeysRegistry() {
       try {
-        if (!settings.rememberKeys) return;
         localStorage.setItem(SAVED_KEYS_REGISTRY_KEY, JSON.stringify(savedKeysRegistry));
       } catch {}
     }
 
-    function upsertSavedKeyEntry({ providerId, modelId = '', apiKey, role = 'Primary' }) {
+    function syncSettingsFromKeyRegistry(opts = {}) {
+      const prim = savedKeysRegistry.find(e => e.role === 'Primary') || null;
+      const back = savedKeysRegistry.find(e => e.role === 'Backup') || null;
+      if (prim) {
+        if (!opts.keepFreeLocal || settings.aiProvider !== 'google-free') {
+          settings.aiProvider = prim.providerId;
+          const pModels = AI_PROVIDERS[prim.providerId]?.models || [];
+          settings.aiModel = (prim.modelId && pModels.some(m => m.id === prim.modelId))
+            ? prim.modelId
+            : (pModels[0]?.id || '');
+        }
+        settings.aiCustomModel = '';
+        settings.aiApiKey = prim.apiKey;
+        settings.aiKeyProvider = prim.providerId;
+        settings.aiKeyModel = settings.aiModel || prim.modelId || '';
+        sessionMemoryKeys.primary = prim.apiKey;
+      } else {
+        settings.aiApiKey = '';
+        settings.aiKeyProvider = '';
+        settings.aiKeyModel = '';
+        sessionMemoryKeys.primary = '';
+      }
+      if (back) {
+        settings.backupProvider = back.providerId;
+        const bModels = AI_PROVIDERS[back.providerId]?.models || [];
+        settings.backupModel = (back.modelId && bModels.some(m => m.id === back.modelId))
+          ? back.modelId
+          : (bModels[0]?.id || '');
+        settings.backupApiKey = back.apiKey;
+        settings.backupKeyProvider = back.providerId;
+        settings.backupKeyModel = settings.backupModel;
+        sessionMemoryKeys.backup = back.apiKey;
+      } else {
+        settings.backupProvider = 'none';
+        settings.backupModel = '';
+        settings.backupApiKey = '';
+        settings.backupKeyProvider = '';
+        settings.backupKeyModel = '';
+        sessionMemoryKeys.backup = '';
+      }
+    }
+
+    function upsertSavedKeyEntry({ providerId, modelId = '', apiKey, role }) {
       const k = String(apiKey || '').trim();
       if (!k) return null;
       const p = (providerId && providerId !== 'google-free' && providerId !== 'none' && AI_PROVIDERS[providerId])
@@ -5821,19 +5810,33 @@
         : detectProviderFromApiKey(k);
       const cleanModel = String(modelId || '').trim();
       const nowIso = new Date().toISOString();
-      if (role === 'Primary' || role === 'Backup') {
-        savedKeysRegistry.forEach(e => { if (e.role === role) e.role = 'Saved'; });
-      }
       let existing = savedKeysRegistry.find(e => e.apiKey === k && e.providerId === p);
       if (existing) {
+        const nextRole = role || (savedKeysRegistry.length === 1 ? 'Primary' : existing.role || 'Saved');
+        if (nextRole === 'Primary' || nextRole === 'Backup') {
+          savedKeysRegistry.forEach(e => { if (e !== existing && e.role === nextRole) e.role = 'Saved'; });
+        }
         existing.modelId = cleanModel;
-        existing.role = role;
+        existing.role = nextRole;
         existing.savedAt = nowIso;
       } else {
+        let assignedRole = role;
+        if (!assignedRole) {
+          if (savedKeysRegistry.length === 0 || !savedKeysRegistry.some(e => e.role === 'Primary')) {
+            assignedRole = 'Primary';
+          } else if (!savedKeysRegistry.some(e => e.role === 'Backup')) {
+            assignedRole = 'Backup';
+          } else {
+            assignedRole = 'Saved';
+          }
+        }
+        if (assignedRole === 'Primary' || assignedRole === 'Backup') {
+          savedKeysRegistry.forEach(e => { if (e.role === assignedRole) e.role = 'Saved'; });
+        }
         existing = {
           id: `KEY-${Date.now()}-${Math.floor(Math.random() * 1e5)}`,
           providerId: p,
-          role,
+          role: assignedRole,
           modelId: cleanModel,
           savedAt: nowIso,
           apiKey: k
@@ -5854,7 +5857,7 @@
           ? settings.aiProvider
           : (settings.aiKeyProvider || detectProviderFromApiKey(activePrimaryKey));
         const modelId = settings.aiProvider !== 'google-free'
-          ? String(settings.aiCustomModel || settings.aiModel || '').trim()
+          ? String(settings.aiModel || '').trim()
           : String(settings.aiKeyModel || '').trim();
         list.unshift({
           id: 'MEM-PRIMARY',
@@ -5881,17 +5884,23 @@
           apiKey: activeBackupKey
         });
       }
+      const hasExactPrim = Boolean(activePrimaryKey && list.some(x => x.apiKey === activePrimaryKey && x.providerId === settings.aiProvider));
+      const hasExactBack = Boolean(activeBackupKey && list.some(x => x.apiKey === activeBackupKey && x.providerId === settings.backupProvider));
       return list.map((e, idx) => {
         const meta = AI_PROVIDERS[e.providerId];
         const provLabel = meta ? meta.shortLabel : (e.providerId || 'Custom');
         const foundModel = (meta && e.modelId) ? meta.models.find(m => m.id === e.modelId) : null;
-        const modelLabel = e.modelId ? (foundModel ? foundModel.label : e.modelId) : 'Optional (Default)';
-        const isPrimaryActive = Boolean(activePrimaryKey && e.apiKey === activePrimaryKey && e.providerId === settings.aiProvider);
-        const isBackupActive = Boolean(activeBackupKey && e.apiKey === activeBackupKey && e.providerId === settings.backupProvider);
+        const modelLabel = e.modelId ? (foundModel ? foundModel.label : e.modelId) : (meta?.models?.[0]?.label || 'Default');
+        const isPrimaryActive = hasExactPrim
+          ? Boolean(e.apiKey === activePrimaryKey && e.providerId === settings.aiProvider)
+          : (e.role === 'Primary');
+        const isBackupActive = !isPrimaryActive && (hasExactBack
+          ? Boolean(e.apiKey === activeBackupKey && e.providerId === settings.backupProvider)
+          : (e.role === 'Backup'));
         return {
           num: idx + 1,
           id: e.id,
-          role: isPrimaryActive ? 'Primary' : (isBackupActive ? 'Backup' : (e.role === 'Primary' || e.role === 'Backup' ? 'Saved' : (e.role || 'Saved'))),
+          role: isPrimaryActive ? 'Primary' : (isBackupActive ? 'Backup' : 'Saved'),
           providerId: e.providerId,
           providerLabel: provLabel,
           modelId: e.modelId || '',
@@ -6276,7 +6285,7 @@ Return ONLY a JSON object with keys:
 
     async function generateWithFailover(cfg = filters, bypassCooldown = false, opts = {}) {
       const chain = getFailoverChain().filter(n => !opts.cloudOnly || n.provId !== 'google-free');
-      const timeoutMs = Math.max(4, Number(settings.aiTimeoutSec) || 25) * 1000;
+      const timeoutMs = Math.max(4, Number(settings.aiTimeoutSec) || 45) * 1000;
       const baseSpec = buildClinicalPrompt(cfg);
       let triedFailed = false;
       let primaryError = '';
@@ -7158,11 +7167,6 @@ Return ONLY a JSON object with keys:
         : st === 'Resolved'
           ? 'background: color-mix(in srgb, var(--success) 14%, transparent); color: var(--success); border-color: color-mix(in srgb, var(--success) 35%, transparent);'
           : 'background: color-mix(in srgb, var(--warning) 14%, transparent); color: var(--warning); border-color: color-mix(in srgb, var(--warning) 35%, transparent);';
-    const severityStyle = (sv) => sv === 'High'
-      ? 'background: color-mix(in srgb, var(--error) 13%, transparent); color: var(--error); border-color: color-mix(in srgb, var(--error) 35%, transparent);'
-      : sv === 'Medium'
-        ? 'background: color-mix(in srgb, var(--warning) 13%, transparent); color: var(--warning); border-color: color-mix(in srgb, var(--warning) 35%, transparent);'
-        : 'background: color-mix(in srgb, var(--muted-foreground) 15%, transparent); color: var(--muted-foreground); border-color: var(--border);';
 
     function hasQuestionBeenAnswered(q, rec = null) {
       if (!q) return false;
@@ -7174,14 +7178,14 @@ Return ONLY a JSON object with keys:
     }
 
     function originBadgeHtml(reason, q, rec = null) {
-      if (reason === 'recycled-missed') return `<span class="px-1.5 py-0.5 rounded-full border font-medium text-[10.5px] sm:text-[12px] whitespace-nowrap shrink-0" style="background: color-mix(in srgb, var(--warning) 14%, transparent); color: var(--warning); border-color: color-mix(in srgb, var(--warning) 35%, transparent);">↻ Missed</span>`;
-      if (reason === 'recycled-spaced') return `<span class="px-1.5 py-0.5 rounded-full border font-medium text-[10.5px] sm:text-[12px] whitespace-nowrap shrink-0" style="background: color-mix(in srgb, var(--chart-4) 14%, transparent); color: var(--chart-4); border-color: color-mix(in srgb, var(--chart-4) 35%, transparent);">↻ Recycled</span>`;
-      if (reason === 'recycled-oldest') return `<span class="px-1.5 py-0.5 rounded-full border font-medium text-[10.5px] sm:text-[12px] whitespace-nowrap shrink-0" style="background: color-mix(in srgb, var(--chart-3) 14%, transparent); color: var(--chart-3); border-color: color-mix(in srgb, var(--chart-3) 35%, transparent);">↻ Oldest</span>`;
+      if (reason === 'recycled-missed') return `<span class="inline-flex items-center px-1.5 py-0.5 rounded-full border font-medium text-[10px] sm:text-xs leading-none whitespace-nowrap shrink-0 h-[20px] sm:h-[23px]" style="background: color-mix(in srgb, var(--warning) 14%, transparent); color: var(--warning); border-color: color-mix(in srgb, var(--warning) 35%, transparent);">↻ Missed</span>`;
+      if (reason === 'recycled-spaced') return `<span class="inline-flex items-center px-1.5 py-0.5 rounded-full border font-medium text-[10px] sm:text-xs leading-none whitespace-nowrap shrink-0 h-[20px] sm:h-[23px]" style="background: color-mix(in srgb, var(--chart-4) 14%, transparent); color: var(--chart-4); border-color: color-mix(in srgb, var(--chart-4) 35%, transparent);">↻ Recycled</span>`;
+      if (reason === 'recycled-oldest') return `<span class="inline-flex items-center px-1.5 py-0.5 rounded-full border font-medium text-[10px] sm:text-xs leading-none whitespace-nowrap shrink-0 h-[20px] sm:h-[23px]" style="background: color-mix(in srgb, var(--chart-3) 14%, transparent); color: var(--chart-3); border-color: color-mix(in srgb, var(--chart-3) 35%, transparent);">↻ Oldest</span>`;
       if (reason === 'generated' || q?.origin === 'generated') {
         if (hasQuestionBeenAnswered(q, rec)) return '';
-        return `<span class="px-1.5 py-0.5 rounded-full border font-medium text-[10.5px] sm:text-[12px] whitespace-nowrap shrink-0" style="background: color-mix(in srgb, var(--primary) 12%, transparent); color: var(--primary); border-color: color-mix(in srgb, var(--primary) 35%, transparent);">✦ ${q?.aiProvider ? 'AI' : 'Live'}</span>`;
+        return `<span class="inline-flex items-center px-1.5 py-0.5 rounded-full border font-medium text-[10px] sm:text-xs leading-none whitespace-nowrap shrink-0 h-[20px] sm:h-[23px]" style="background: color-mix(in srgb, var(--primary) 12%, transparent); color: var(--primary); border-color: color-mix(in srgb, var(--primary) 35%, transparent);">✦ ${q?.aiProvider ? 'AI' : 'Live'}</span>`;
       }
-      return `<span class="px-1.5 py-0.5 rounded-full border font-semibold text-[10.5px] sm:text-[12px] whitespace-nowrap shrink-0" style="background: color-mix(in srgb, var(--chart-3) 14%, transparent); border-color: color-mix(in srgb, var(--chart-3) 42%, transparent); color: var(--chart-3);">Core</span>`;
+      return `<span class="inline-flex items-center px-1.5 py-0.5 rounded-full border font-semibold text-[10px] sm:text-xs leading-none whitespace-nowrap shrink-0 h-[20px] sm:h-[23px]" style="background: color-mix(in srgb, var(--chart-3) 14%, transparent); border-color: color-mix(in srgb, var(--chart-3) 42%, transparent); color: var(--chart-3);">Core</span>`;
     }
 
     let feedbackModalQuestionObj = null;
@@ -7975,7 +7979,7 @@ Return ONLY a JSON object with keys:
         system: 'You are an objective, board-certified US clinical pharmacotherapy peer reviewer. Critically evaluate whether the provided question, keyed answer, distractors, and rationale are clinically accurate, unambiguous, and aligned with current US guidelines. Do NOT rubber-stamp a flawed live question. Output ONLY valid JSON.',
         user: `Review and reconsider this clinical pharmacotherapy question:\nSpecialty: ${q.domain || 'General'}\nSubtopic: ${getSubCategory(q)}\nStem: ${q.stem}\nOptions:\n${optBlock}\nCurrently Keyed Answer: ${letters[q.answer]} (${q.options?.[q.answer] || ''})${rec ? `\nUser Selected: ${letters[rec.selectedIndex]} (${rec.correct ? 'marked Correct' : 'marked Incorrect'})` : ''}\nCurrent Rationale: ${q.rationale || 'None'}\n${notesBlock ? `Option Notes:\n${notesBlock}\n` : ''}Citation: ${q.citation || 'None'}${concernLine}\nReturn ONLY JSON with keys:\n{"verdict":"Key Confirmed"|"Nuance / Caveat"|"Key Reconsidered","recommendedAnswer":0,"reconsideration":"Direct 2-4 sentence evaluation addressing the user's concern and whether the keyed answer holds.","optionBreakdown":["A: ...","B: ...","C: ...","D: ..."],"updatedRationale":"Improved concise clinical rationale"}`
       };
-      const timeoutMs = Math.max(10, Number(settings.aiTimeoutSec) || 25) * 1000;
+      const timeoutMs = Math.max(10, Number(settings.aiTimeoutSec) || 45) * 1000;
       let lastErr = null;
       for (const node of chain) {
         const t0 = Date.now();
@@ -8200,11 +8204,13 @@ Return ONLY a JSON object with keys:
           </div>
           ${revChain.length ? `
             <textarea id="ai-review-note" rows="2" placeholder="Explain why this question or answer might be wrong, ambiguous, or missing context (added to AI prompt)..." class="w-full rounded-lg border border-[var(--border)] bg-[var(--card)] text-[var(--foreground)] px-2.5 py-2 text-xs">${esc(revSt.userNote || '')}</textarea>
-            <div class="flex flex-wrap items-center gap-1.5">
-              <button type="button" data-ai-quick="Verify whether the keyed answer is clinically accurate per current US guidelines." class="px-2 py-1 rounded-md text-[11px] font-medium cursor-pointer">Verify answer key</button>
-              <button type="button" data-ai-quick="Explain clearly why each of the 4 options is right or wrong." class="px-2 py-1 rounded-md text-[11px] font-medium cursor-pointer">Explain all 4 options</button>
-              <button type="button" data-ai-quick="Check for any guideline nuances, caveats, or ambiguity in the stem." class="px-2 py-1 rounded-md text-[11px] font-medium cursor-pointer">Check guideline nuance</button>
-              <button id="btn-run-ai-review" type="button" ${revSt.loading ? 'disabled' : ''} class="ml-auto px-3 py-1.5 rounded-lg text-xs font-semibold cursor-pointer">${revSt.loading ? 'Reviewing with AI…' : 'Run AI Review'}</button>
+            <div class="grid grid-cols-3 gap-1">
+              <button type="button" data-ai-quick="Verify whether the keyed answer is clinically accurate per current US guidelines." class="px-1.5 py-1 rounded-md text-[9.5px] sm:text-[11px] font-medium cursor-pointer whitespace-nowrap truncate text-center">Verify answer</button>
+              <button type="button" data-ai-quick="Explain clearly why each of the 4 options is right or wrong." class="px-1.5 py-1 rounded-md text-[9.5px] sm:text-[11px] font-medium cursor-pointer whitespace-nowrap truncate text-center">Explain answers</button>
+              <button type="button" data-ai-quick="Check for any guideline nuances, caveats, or ambiguity in the stem." class="px-1.5 py-1 rounded-md text-[9.5px] sm:text-[11px] font-medium cursor-pointer whitespace-nowrap truncate text-center">Check guidelines</button>
+            </div>
+            <div class="flex justify-end">
+              <button id="btn-run-ai-review" type="button" ${revSt.loading ? 'disabled' : ''} class="px-3 py-1.5 rounded-lg text-xs font-semibold cursor-pointer">${revSt.loading ? 'Reviewing with AI…' : 'Run AI Review'}</button>
             </div>
           ` : `
             <div class="flex flex-wrap items-center justify-between gap-2 text-[var(--muted-foreground)]">
@@ -8232,16 +8238,16 @@ Return ONLY a JSON object with keys:
 
       stage.innerHTML = `
         <article class="bg-[var(--card)] white-gold-box rounded-xl p-3 sm:p-5 space-y-2.5 sm:space-y-3.5 fade-in">
-          <div class="flex items-center gap-1 sm:gap-1.5 flex-wrap w-full min-w-0">
+          <div class="flex items-center gap-1 sm:gap-1.5 flex-nowrap w-full min-w-0">
             ${originBadgeHtml((isSession || quizMode === 'stream') ? reason : 'core', q, rec)}
-            <span title="${esc(q.domain)}" class="inline-flex items-center gap-1 px-1.5 sm:px-2 py-0.5 rounded-full border text-[10.5px] sm:text-[12px] min-w-0 max-w-full overflow-hidden" style="background: color-mix(in srgb, ${(SPECIALTY_META[q.domain]?.color || 'var(--chart-4)')} 14%, transparent); border-color: color-mix(in srgb, ${(SPECIALTY_META[q.domain]?.color || 'var(--chart-4)')} 45%, transparent); color: ${(SPECIALTY_META[q.domain]?.color || 'var(--chart-4)')};">
-              <span class="shrink-0">${specialtyIconInline(q.domain, 13)}</span><span class="skill-font text-[13.5px] sm:text-[15px] truncate">${esc(q.domain)}</span>
+            <span title="${esc(q.domain)}" class="inline-flex items-center gap-0.5 sm:gap-1 px-1.5 py-0.5 rounded-full border text-[10px] sm:text-xs leading-none min-w-0 shrink overflow-hidden h-[20px] sm:h-[23px]" style="background: color-mix(in srgb, ${(SPECIALTY_META[q.domain]?.color || 'var(--chart-4)')} 14%, transparent); border-color: color-mix(in srgb, ${(SPECIALTY_META[q.domain]?.color || 'var(--chart-4)')} 45%, transparent); color: ${(SPECIALTY_META[q.domain]?.color || 'var(--chart-4)')};">
+              <span class="shrink-0 flex items-center">${specialtyIconInline(q.domain, 11)}</span><span class="skill-font text-[11px] sm:text-[13px] leading-none truncate">${esc(q.domain)}</span>
             </span>
-            <div class="flex items-center gap-1 ml-auto shrink-0">
-              <button id="btn-ai-review-current" type="button" class="px-1.5 sm:px-2 py-0.5 sm:py-1 rounded-md text-[10.5px] sm:text-[12px] font-semibold cursor-pointer whitespace-nowrap shrink-0" title="Ask your configured AI to review and reconsider this question">✦ AI Review</button>
-              <button id="btn-feedback-current" type="button" class="px-1.5 sm:px-2 py-0.5 sm:py-1 rounded-md text-[10.5px] sm:text-[12px] font-medium cursor-pointer whitespace-nowrap shrink-0" title="Discard and send feedback on GitHub">Feedback</button>
-              <button id="btn-flag-current" type="button" class="px-1.5 sm:px-2 py-0.5 sm:py-1 rounded-md text-[10.5px] sm:text-[12px] font-medium cursor-pointer whitespace-nowrap shrink-0">${flag ? esc(flag.status === 'Open' ? 'Marked' : flag.status) : 'Mark for Review'}</button>
-              <button id="btn-discard-quick" type="button" class="px-1.5 sm:px-2 py-0.5 sm:py-1 rounded-md text-[10.5px] sm:text-[12px] font-medium cursor-pointer whitespace-nowrap shrink-0" title="Discard and exclude from future recycling">Discard</button>
+            <div class="flex items-center gap-0.5 sm:gap-1 ml-auto shrink-0">
+              <button id="btn-ai-review-current" type="button" class="px-1.5 sm:px-2 py-0.5 sm:py-1 rounded-md text-[10px] sm:text-xs leading-tight font-semibold cursor-pointer whitespace-nowrap shrink-0" title="Ask your configured AI to review and reconsider this question">AI Review</button>
+              <button id="btn-feedback-current" type="button" class="px-1.5 sm:px-2 py-0.5 sm:py-1 rounded-md text-[10px] sm:text-xs leading-tight font-medium cursor-pointer whitespace-nowrap shrink-0" title="Discard and send feedback on GitHub">Feedback</button>
+              <button id="btn-flag-current" type="button" class="px-1.5 sm:px-2 py-0.5 sm:py-1 rounded-md text-[10px] sm:text-xs leading-tight font-medium cursor-pointer whitespace-nowrap shrink-0">${flag ? esc(flag.status === 'Open' ? 'Marked' : flag.status) : 'Review'}</button>
+              <button id="btn-discard-quick" type="button" class="px-1.5 sm:px-2 py-0.5 sm:py-1 rounded-md text-[10px] sm:text-xs leading-tight font-medium cursor-pointer whitespace-nowrap shrink-0" title="Discard and exclude from future recycling">Discard</button>
             </div>
           </div>
 
@@ -8508,9 +8514,12 @@ Return ONLY a JSON object with keys:
       const ex = state.flags[q.id];
       document.getElementById('flag-modal-subtitle').textContent = `${q.id} • ${q.domain} • ${getSubCategory(q)}`;
       document.getElementById('flag-status').value = ex?.status || 'Open';
-      document.getElementById('flag-category').value = ex?.category || (q.origin === 'generated' ? 'Generator Logic Error' : 'Inaccurate / Outdated Fact');
-      document.getElementById('flag-severity').value = ex?.severity || 'Medium';
-      document.getElementById('flag-role').value = ex?.role || 'Pharmacist';
+      const catSel = document.getElementById('flag-category');
+      if (catSel) {
+        const desiredCat = ex?.category || (q.origin === 'generated' ? 'Generator Logic Error' : 'Inaccurate / Outdated Fact');
+        const hasCat = Array.from(catSel.options || []).some(o => o.value === desiredCat);
+        catSel.value = hasCat ? desiredCat : 'Other';
+      }
       document.getElementById('flag-notes').value = ex?.notes || '';
       document.getElementById('flag-suggestion').value = ex?.suggestion || '';
       document.getElementById('flag-delete-btn').classList.toggle('hidden', !ex);
@@ -8551,7 +8560,6 @@ Return ONLY a JSON object with keys:
           <div class="flex flex-wrap items-center justify-between gap-2">
             <div class="flex flex-wrap items-center gap-1.5">
               <span class="font-mono font-semibold px-2 py-0.5 rounded border border-[var(--border)] bg-[var(--content)]">${esc(f.id)}</span>
-              <span class="px-2 py-0.5 rounded-full border font-medium" style="${severityStyle(f.severity)}">${esc(f.severity)}</span>
               <span class="px-2 py-0.5 rounded-full border font-medium" style="background: color-mix(in srgb, var(--chart-5) 13%, transparent); border-color: color-mix(in srgb, var(--chart-5) 38%, transparent); color: var(--chart-5);">${esc(f.category)}</span>
             </div>
             <select data-rq-st="${esc(f.id)}" class="rounded-lg border px-2 py-1 text-xs font-medium cursor-pointer" style="${statusStyle(f.status)}">
@@ -8915,8 +8923,8 @@ Return ONLY a JSON object with keys:
     document.getElementById('btn-export-json').addEventListener('click', () => { downloadFile('titrate_review_queue.json', JSON.stringify({ exportedAt: new Date().toISOString(), items: Object.values(state.flags) }, null, 2), 'application/json'); showToast('Exported JSON'); });
     document.getElementById('btn-export-csv').addEventListener('click', () => {
       const c = v => `"${String(v ?? '').replace(/"/g, '""')}"`;
-      const rows = Object.values(state.flags).map(f => { const q = f.snapshot || findQuestionById(f.id); return [f.id, f.status, f.severity, f.category, f.role, f.notes, f.suggestion, q?.citation].map(c).join(','); });
-      downloadFile('titrate_review_queue.csv', ['ID,Status,Severity,Category,Role,Notes,Suggestion,Citation', ...rows].join('\n'), 'text/csv'); showToast('Exported CSV');
+      const rows = Object.values(state.flags).map(f => { const q = f.snapshot || findQuestionById(f.id); return [f.id, f.status, f.category, f.notes, f.suggestion, q?.citation].map(c).join(','); });
+      downloadFile('titrate_review_queue.csv', ['ID,Status,Category,Notes,Suggestion,Citation', ...rows].join('\n'), 'text/csv'); showToast('Exported CSV');
     });
     document.getElementById('btn-clear-flags').addEventListener('click', () => { state.flags = {}; saveState(); updateHeaderMetrics(); renderReviewQueue(); showToast('Cleared review queue'); });
     document.getElementById('audit-search').addEventListener('input', renderAudit);
@@ -9006,8 +9014,8 @@ Return ONLY a JSON object with keys:
       const now = new Date().toISOString(), id = flagModalQuestionObj.id, prev = state.flags[id];
       const status = document.getElementById('flag-status').value;
       state.flags[id] = {
-        id, status, category: document.getElementById('flag-category').value, severity: document.getElementById('flag-severity').value,
-        role: document.getElementById('flag-role').value, notes: document.getElementById('flag-notes').value.trim(),
+        id, status, category: document.getElementById('flag-category').value,
+        notes: document.getElementById('flag-notes').value.trim(),
         suggestion: document.getElementById('flag-suggestion').value.trim(),
         createdAt: prev?.createdAt || now, updatedAt: now, snapshot: flagModalQuestionObj
       };
@@ -9051,22 +9059,17 @@ Return ONLY a JSON object with keys:
     // =========================================================================
     function populateProviderSelects() {
       const prim = document.getElementById('set-ai-provider');
-      const back = document.getElementById('set-backup-provider');
-      if (!prim || !back) return;
+      if (!prim) return;
       prim.innerHTML = Object.entries(AI_PROVIDERS).map(([id, m]) => `<option value="${id}">${esc(m.label)}</option>`).join('');
-      back.innerHTML = '<option value="none">None (fail over straight to Free Local Engine)</option>' +
-        Object.entries(AI_PROVIDERS).filter(([id]) => id !== 'google-free').map(([id, m]) => `<option value="${id}">${esc(m.label)}</option>`).join('');
     }
 
     function populateModelSelect(selectEl, provId, currentVal) {
       if (!selectEl) return;
       const meta = AI_PROVIDERS[provId];
-      if (!meta) { selectEl.innerHTML = '<option value="">Built-in Free Local</option>'; selectEl.disabled = true; return; }
-      selectEl.disabled = false;
-      const optDefault = meta.kind !== 'local' ? '<option value="">Optional (Use Provider Default)</option>' : '';
-      selectEl.innerHTML = optDefault + meta.models.map(m => `<option value="${esc(m.id)}">${esc(m.label)}</option>`).join('');
-      if (meta.kind !== 'local' && currentVal === '') selectEl.value = '';
-      else selectEl.value = meta.models.some(m => m.id === currentVal) ? currentVal : meta.models[0].id;
+      if (!meta) { selectEl.innerHTML = '<option value="builtin-22">Built-in Free Local</option>'; selectEl.disabled = true; return; }
+      selectEl.disabled = meta.kind === 'local';
+      selectEl.innerHTML = meta.models.map(m => `<option value="${esc(m.id)}">${esc(m.label)}</option>`).join('');
+      selectEl.value = meta.models.some(m => m.id === currentVal) ? currentVal : meta.models[0].id;
     }
 
     function renderEngineLog() {
@@ -9098,6 +9101,7 @@ Return ONLY a JSON object with keys:
         box.innerHTML = '<div class="text-[var(--muted-foreground)]">No API keys saved yet.</div>';
         return;
       }
+      const showBu = entries.length > 2;
       box.innerHTML = `
         <table class="w-full text-left border-collapse text-xs">
           <thead>
@@ -9105,8 +9109,7 @@ Return ONLY a JSON object with keys:
               <th class="py-1.5 pr-2 font-semibold">#</th>
               <th class="py-1.5 px-2 font-semibold">API Key</th>
               <th class="py-1.5 px-2 font-semibold">Provider</th>
-              <th class="py-1.5 px-2 font-semibold">Model (Optional)</th>
-              <th class="py-1.5 px-2 font-semibold whitespace-nowrap">Date Saved</th>
+              <th class="py-1.5 px-2 font-semibold whitespace-nowrap">Date</th>
               <th class="py-1.5 pl-2 font-semibold text-right">Actions</th>
             </tr>
           </thead>
@@ -9119,11 +9122,11 @@ Return ONLY a JSON object with keys:
                   <span class="font-medium text-[var(--foreground)]">${esc(e.providerLabel)}</span>
                   ${(e.role === 'Primary' || e.role === 'Backup') ? `<span class="ml-1 px-1.5 py-0.5 rounded-full border text-[10px] font-semibold" style="background: color-mix(in srgb, ${e.role === 'Primary' ? 'var(--success)' : 'var(--chart-1)'} 13%, transparent); border-color: color-mix(in srgb, ${e.role === 'Primary' ? 'var(--success)' : 'var(--chart-1)'} 40%, transparent); color: ${e.role === 'Primary' ? 'var(--success)' : 'var(--chart-1)'};">${esc(e.role)}</span>` : ''}
                 </td>
-                <td class="py-2 px-2 text-[var(--muted-foreground)]">${esc(e.modelLabel)}</td>
                 <td class="py-2 px-2 text-[var(--muted-foreground)] tabular-nums whitespace-nowrap">${esc(e.dateSaved)}</td>
                 <td class="py-2 pl-2 text-right whitespace-nowrap">
                   <div class="inline-flex items-center gap-1">
                     ${e.role !== 'Primary' ? `<button type="button" data-key-use="${esc(e.id)}" class="px-2 py-0.5 rounded-md text-[10.5px] font-semibold cursor-pointer">Use</button>` : ''}
+                    ${(showBu && e.role !== 'Primary' && e.role !== 'Backup') ? `<button type="button" data-key-bu="${esc(e.id)}" class="px-2 py-0.5 rounded-md text-[10.5px] font-semibold cursor-pointer">B/U</button>` : ''}
                     <button type="button" data-key-del="${esc(e.id)}" aria-label="Remove key ${e.num}" class="px-1.5 py-0.5 rounded-md text-[10.5px] font-semibold cursor-pointer">✕</button>
                   </div>
                 </td>
@@ -9133,64 +9136,86 @@ Return ONLY a JSON object with keys:
       box.querySelectorAll('[data-key-use]').forEach(btn => btn.addEventListener('click', () => {
         const entry = savedKeysRegistry.find(x => x.id === btn.dataset.keyUse);
         if (!entry || !AI_PROVIDERS[entry.providerId]) return;
-        settings.aiProvider = entry.providerId;
-        settings.aiModel = entry.modelId && AI_PROVIDERS[entry.providerId].models.some(m => m.id === entry.modelId) ? entry.modelId : '';
-        settings.aiCustomModel = entry.modelId && !AI_PROVIDERS[entry.providerId].models.some(m => m.id === entry.modelId) ? entry.modelId : '';
-        settings.aiApiKey = entry.apiKey;
-        settings.aiKeyProvider = entry.providerId;
-        settings.aiKeyModel = entry.modelId || '';
-        sessionMemoryKeys.primary = entry.apiKey;
+        const wasBackup = entry.role === 'Backup';
+        const prevPrimary = savedKeysRegistry.find(x => x.role === 'Primary' && x !== entry);
         savedKeysRegistry.forEach(x => { if (x.role === 'Primary') x.role = 'Saved'; });
+        if (wasBackup && prevPrimary && !savedKeysRegistry.some(x => x !== entry && x.role === 'Backup')) {
+          prevPrimary.role = 'Backup';
+        }
         entry.role = 'Primary';
+        stagedProvider = null;
+        stagedModel = null;
+        syncSettingsFromKeyRegistry();
         delete providerHealth[entry.providerId];
         saveSavedKeysRegistry(); saveSettings(); applySettingsToUI(); renderSettings();
         showSetStatus(true, `Switched primary engine to ${AI_PROVIDERS[entry.providerId].shortLabel}.`);
         maybePrefetchAiQueue({ setting: 'All', domain: 'All' });
       }));
+      box.querySelectorAll('[data-key-bu]').forEach(btn => btn.addEventListener('click', () => {
+        const entry = savedKeysRegistry.find(x => x.id === btn.dataset.keyBu);
+        if (!entry || !AI_PROVIDERS[entry.providerId] || entry.role === 'Primary') return;
+        savedKeysRegistry.forEach(x => { if (x.role === 'Backup') x.role = 'Saved'; });
+        entry.role = 'Backup';
+        syncSettingsFromKeyRegistry();
+        delete providerHealth[entry.providerId];
+        saveSavedKeysRegistry(); saveSettings(); renderSettings();
+        showSetStatus(true, `Assigned ${AI_PROVIDERS[entry.providerId].shortLabel} as Backup key.`);
+        showToast(`Set ${AI_PROVIDERS[entry.providerId].shortLabel} as Backup`);
+      }));
       box.querySelectorAll('[data-key-del]').forEach(btn => btn.addEventListener('click', () => {
         const idx = savedKeysRegistry.findIndex(x => x.id === btn.dataset.keyDel);
         if (idx === -1) return;
         const removed = savedKeysRegistry.splice(idx, 1)[0];
-        if (settings.aiApiKey === removed.apiKey) { settings.aiApiKey = ''; settings.aiKeyProvider = ''; settings.aiKeyModel = ''; sessionMemoryKeys.primary = ''; }
-        if (settings.backupApiKey === removed.apiKey) { settings.backupApiKey = ''; settings.backupKeyProvider = ''; settings.backupKeyModel = ''; sessionMemoryKeys.backup = ''; }
+        if (savedKeysRegistry.length === 0) {
+          settings.aiProvider = 'google-free';
+          settings.aiModel = 'builtin-22';
+          stagedProvider = null;
+          stagedModel = null;
+        } else {
+          if (removed.role === 'Primary' || !savedKeysRegistry.some(x => x.role === 'Primary')) {
+            const nextPrim = savedKeysRegistry.find(x => x.role === 'Backup') || savedKeysRegistry[0];
+            nextPrim.role = 'Primary';
+          }
+          if (savedKeysRegistry.length >= 2 && !savedKeysRegistry.some(x => x.role === 'Backup')) {
+            const nextBack = savedKeysRegistry.find(x => x.role !== 'Primary');
+            if (nextBack) nextBack.role = 'Backup';
+          }
+        }
+        syncSettingsFromKeyRegistry();
         saveSavedKeysRegistry(); saveSettings(); applySettingsToUI(); renderSettings();
         showToast('Removed saved API key');
       }));
     }
 
-    function renderSettings() {
+    function renderSettings(opts = {}) {
+      const primInp = document.getElementById('set-ai-key');
+      const draftKey = opts.preserveDraftKey && primInp ? primInp.value : '';
       populateProviderSelects();
       const primMeta = AI_PROVIDERS[settings.aiProvider] || AI_PROVIDERS['google-free'];
-      document.getElementById('set-ai-provider').value = settings.aiProvider;
-      populateModelSelect(document.getElementById('set-ai-model'), settings.aiProvider, settings.aiModel);
-      const primKeySet = Boolean(getPrimaryKey());
-      const primInp = document.getElementById('set-ai-key');
+      const shownProvider = (stagedProvider && AI_PROVIDERS[stagedProvider]) ? stagedProvider : settings.aiProvider;
+      const shownMeta = AI_PROVIDERS[shownProvider] || primMeta;
+      const shownModel = stagedProvider
+        ? (stagedModel && shownMeta.models.some(m => m.id === stagedModel) ? stagedModel : shownMeta.models[0].id)
+        : settings.aiModel;
+      document.getElementById('set-ai-provider').value = shownProvider;
+      populateModelSelect(document.getElementById('set-ai-model'), shownProvider, shownModel);
+      const hasKeyForShown = shownProvider !== 'google-free' && (
+        savedKeysRegistry.some(e => e.providerId === shownProvider) ||
+        (shownProvider === settings.aiProvider && Boolean(getPrimaryKey()))
+      );
       if (primInp) {
         primInp.type = 'password';
-        primInp.value = '';
-        primInp.placeholder = primKeySet ? '*********** (saved — paste new key to replace)' : 'Paste API key (stored locally only)...';
+        primInp.value = draftKey;
+        primInp.placeholder = hasKeyForShown ? '*********** (saved — paste new key to add/replace)' : 'Paste API key (stored locally only)...';
       }
-      document.getElementById('set-ai-key-status')?.classList.toggle('hidden', !primKeySet);
-      document.getElementById('set-ai-custom-model').value = settings.aiCustomModel || '';
-      document.getElementById('set-ai-base-url').value = settings.aiBaseUrl || primMeta.endpoint || '';
-      document.getElementById('set-key-hint').textContent = primMeta.keyHint || '';
+      document.getElementById('set-ai-key-status')?.classList.toggle('hidden', !hasKeyForShown);
+      document.getElementById('set-ai-base-url').value = settings.aiBaseUrl || shownMeta.endpoint || '';
+      document.getElementById('set-key-hint').textContent = shownMeta.keyHint || '';
       document.getElementById('set-primary-api-fields').classList.remove('hidden');
-      document.getElementById('set-custom-url-wrap').classList.toggle('hidden', settings.aiProvider !== 'custom');
+      document.getElementById('set-custom-url-wrap').classList.toggle('hidden', shownProvider !== 'custom');
 
       document.getElementById('set-failover-enabled').checked = Boolean(settings.autoFailover);
-      document.getElementById('set-backup-provider').value = settings.backupProvider || 'none';
-      populateModelSelect(document.getElementById('set-backup-model'), settings.backupProvider, settings.backupModel);
-      const backKeySet = Boolean(getBackupKey());
-      const backInp = document.getElementById('set-backup-key');
-      if (backInp) {
-        backInp.type = 'password';
-        backInp.value = '';
-        backInp.placeholder = backKeySet ? '*********** (saved — paste new key to replace)' : 'Optional separate key for backup provider...';
-      }
-      document.getElementById('set-backup-key-status')?.classList.toggle('hidden', !backKeySet);
-      document.getElementById('set-backup-key-wrap').classList.toggle('hidden', !settings.backupProvider || settings.backupProvider === 'none');
-      document.getElementById('set-ai-timeout').value = ['10', '15', '25', '35', '45'].includes(String(settings.aiTimeoutSec)) ? String(settings.aiTimeoutSec) : '25';
-      document.getElementById('set-remember-keys').checked = Boolean(settings.rememberKeys);
+      document.getElementById('set-ai-timeout').value = ['10', '15', '25', '35', '45', '60'].includes(String(settings.aiTimeoutSec)) ? String(settings.aiTimeoutSec) : '45';
 
       document.getElementById('set-theme').value = settings.theme === 'light' ? 'light' : 'dark';
       document.getElementById('set-font-scale').value = settings.fontScale || 'default';
@@ -9210,7 +9235,7 @@ Return ONLY a JSON object with keys:
       const keyReady = primMeta.kind === 'local' || !primMeta.needsKey || Boolean(getPrimaryKey());
       badge.textContent = primMeta.kind === 'local'
         ? 'Active: Free Local Engine (No Key)'
-        : keyReady ? `Active: ${primMeta.shortLabel} (${getEffectiveModel(settings.aiProvider, settings.aiModel, settings.aiCustomModel)})`
+        : keyReady ? `Active: ${primMeta.shortLabel} (${getEffectiveModel(settings.aiProvider, settings.aiModel, '')})`
         : `${primMeta.shortLabel}: Missing Key → Auto-Fallback Active`;
 
       renderSavedApiKeys();
@@ -9229,81 +9254,111 @@ Return ONLY a JSON object with keys:
     }
 
     function bindSettingsEvents() {
-      const sync = (fn) => { fn(); saveSettings(); applySettingsToUI(); renderSettings(); };
-      document.getElementById('set-ai-provider').addEventListener('change', e => sync(() => {
-        settings.aiProvider = e.target.value;
-        settings.aiModel = AI_PROVIDERS[settings.aiProvider].models[0].id;
-        settings.aiCustomModel = '';
-        settings.aiBaseUrl = AI_PROVIDERS[settings.aiProvider].endpoint || '';
-        delete providerHealth[settings.aiProvider];
-      }));
-      document.getElementById('set-ai-model').addEventListener('change', e => sync(() => { settings.aiModel = e.target.value; }));
+      const sync = (fn, renderOpts) => { fn(); saveSettings(); applySettingsToUI(); renderSettings(renderOpts); };
+      document.getElementById('set-ai-provider').addEventListener('change', e => {
+        const nextProv = e.target.value;
+        const activePrim = savedKeysRegistry.find(x => x.role === 'Primary') || null;
+        if (nextProv === 'google-free') {
+          stagedProvider = null;
+          stagedModel = null;
+          sync(() => {
+            settings.aiProvider = 'google-free';
+            settings.aiModel = 'builtin-22';
+            settings.aiCustomModel = '';
+            delete providerHealth[settings.aiProvider];
+          }, { preserveDraftKey: true });
+          return;
+        }
+        if (!activePrim || activePrim.providerId === nextProv) {
+          stagedProvider = null;
+          stagedModel = null;
+          sync(() => {
+            settings.aiProvider = nextProv;
+            settings.aiModel = activePrim ? (activePrim.modelId || AI_PROVIDERS[nextProv].models[0].id) : AI_PROVIDERS[nextProv].models[0].id;
+            settings.aiCustomModel = '';
+            settings.aiBaseUrl = AI_PROVIDERS[nextProv].endpoint || '';
+            delete providerHealth[nextProv];
+          }, { preserveDraftKey: true });
+        } else {
+          // Stage provider for adding a backup/additional key without overwriting active Primary key
+          stagedProvider = nextProv;
+          stagedModel = AI_PROVIDERS[nextProv].models[0].id;
+          renderSettings({ preserveDraftKey: true });
+        }
+      });
+      document.getElementById('set-ai-model').addEventListener('change', e => {
+        const nextModel = e.target.value;
+        if (stagedProvider) {
+          stagedModel = nextModel;
+          renderSettings({ preserveDraftKey: true });
+          return;
+        }
+        sync(() => {
+          settings.aiModel = nextModel;
+          settings.aiCustomModel = '';
+          const activePrim = savedKeysRegistry.find(x => x.role === 'Primary' && x.providerId === settings.aiProvider);
+          if (activePrim) {
+            activePrim.modelId = nextModel;
+            settings.aiKeyModel = nextModel;
+            saveSavedKeysRegistry();
+          }
+        }, { preserveDraftKey: true });
+      });
       const savePrimaryApiKey = (quiet = false) => {
         const inp = document.getElementById('set-ai-key');
         const val = String(inp?.value || '').trim();
         if (!val) { if (!quiet) showToast('Enter an API key first'); return false; }
-        let switched = false;
-        if (settings.aiProvider === 'google-free') {
-          settings.aiProvider = detectProviderFromApiKey(val);
-          settings.aiBaseUrl = AI_PROVIDERS[settings.aiProvider]?.endpoint || '';
-          switched = true;
+        const uiProv = document.getElementById('set-ai-provider')?.value || settings.aiProvider;
+        let prov = uiProv;
+        let autoDetected = false;
+        if (uiProv === 'google-free') {
+          prov = detectProviderFromApiKey(val);
+          autoDetected = true;
+        } else if (uiProv !== 'custom' && hasExplicitKeyPrefix(val) && uiProv === settings.aiProvider && savedKeysRegistry.some(x => x.role === 'Primary' && x.providerId === uiProv)) {
+          const detected = detectProviderFromApiKey(val);
+          if (detected !== uiProv) {
+            prov = detected;
+            autoDetected = true;
+          }
         }
-        const designatedModel = String(settings.aiCustomModel || settings.aiModel || '').trim();
-        const cleanModel = designatedModel === 'builtin-22' ? '' : designatedModel;
-        settings.aiApiKey = val;
-        settings.aiKeyProvider = settings.aiProvider;
-        settings.aiKeyModel = cleanModel;
-        if (switched && !settings.aiCustomModel) settings.aiModel = '';
-        sessionMemoryKeys.primary = val;
-        upsertSavedKeyEntry({ providerId: settings.aiProvider, modelId: cleanModel, apiKey: val, role: 'Primary' });
-        delete providerHealth[settings.aiProvider];
+        const meta = AI_PROVIDERS[prov] || AI_PROVIDERS['google-gemini'];
+        const uiModel = document.getElementById('set-ai-model')?.value || '';
+        const chosenModel = (prov === uiProv && meta.models.some(m => m.id === uiModel))
+          ? uiModel
+          : meta.models[0].id;
+        if (prov === 'custom' && !settings.aiBaseUrl) {
+          settings.aiBaseUrl = meta.endpoint || '';
+        }
+        const savedEntry = upsertSavedKeyEntry({ providerId: prov, modelId: chosenModel, apiKey: val });
+        stagedProvider = null;
+        stagedModel = null;
+        syncSettingsFromKeyRegistry();
+        delete providerHealth[prov];
         saveSettings();
         renderSettings();
-        if (!quiet) {
-          const pName = AI_PROVIDERS[settings.aiProvider]?.shortLabel || settings.aiProvider;
-          showSetStatus(true, switched ? `API key saved & switched primary provider to ${pName}.` : 'API key saved securely (hidden).');
-          showToast(switched ? `Saved & activated ${pName}` : 'API key saved');
+        if (!quiet && savedEntry) {
+          const pName = meta.shortLabel || prov;
+          if (savedEntry.role === 'Primary') {
+            showSetStatus(true, autoDetected ? `Saved & activated ${pName} as Primary key.` : `Saved ${pName} as Primary key (hidden).`);
+            showToast(`Saved ${pName} (Primary)`);
+          } else if (savedEntry.role === 'Backup') {
+            showSetStatus(true, `Saved ${pName} and automatically assigned it as Backup key.`);
+            showToast(`Saved ${pName} as Backup key`);
+          } else {
+            showSetStatus(true, `Saved ${pName} key — tap Use or B/U in the table to assign it.`);
+            showToast(`Saved ${pName} key`);
+          }
         }
         maybePrefetchAiQueue({ setting: 'All', domain: 'All' });
         return true;
       };
-      document.getElementById('btn-save-api-key').addEventListener('click', savePrimaryApiKey);
+      document.getElementById('btn-save-api-key').addEventListener('click', () => savePrimaryApiKey(false));
       document.getElementById('set-ai-key').addEventListener('keydown', e => {
-        if (e.key === 'Enter') { e.preventDefault(); savePrimaryApiKey(); }
+        if (e.key === 'Enter') { e.preventDefault(); savePrimaryApiKey(false); }
       });
-      document.getElementById('set-ai-custom-model').addEventListener('input', e => { settings.aiCustomModel = e.target.value.trim(); saveSettings(); renderSavedApiKeys(); });
       document.getElementById('set-ai-base-url').addEventListener('input', e => { settings.aiBaseUrl = e.target.value.trim(); saveSettings(); });
       document.getElementById('set-failover-enabled').addEventListener('change', e => sync(() => { settings.autoFailover = e.target.checked; }));
-      document.getElementById('set-backup-provider').addEventListener('change', e => sync(() => {
-        settings.backupProvider = e.target.value;
-        settings.backupModel = AI_PROVIDERS[settings.backupProvider]?.models?.[0]?.id || '';
-      }));
-      document.getElementById('set-backup-model').addEventListener('change', e => sync(() => { settings.backupModel = e.target.value; }));
-      const saveBackupApiKey = (quiet = false) => {
-        const inp = document.getElementById('set-backup-key');
-        const val = String(inp?.value || '').trim();
-        if (!val) { if (!quiet) showToast('Enter a backup API key first'); return false; }
-        const cleanModel = String(settings.backupModel || '').trim();
-        settings.backupApiKey = val;
-        settings.backupKeyProvider = settings.backupProvider;
-        settings.backupKeyModel = cleanModel;
-        sessionMemoryKeys.backup = val;
-        upsertSavedKeyEntry({ providerId: settings.backupProvider, modelId: cleanModel, apiKey: val, role: 'Backup' });
-        if (settings.backupProvider) delete providerHealth[settings.backupProvider];
-        saveSettings();
-        renderSettings();
-        if (!quiet) {
-          showSetStatus(true, 'Backup API key saved securely (hidden).');
-          showToast('Backup API key saved');
-        }
-        return true;
-      };
-      document.getElementById('btn-save-backup-key').addEventListener('click', saveBackupApiKey);
-      document.getElementById('set-backup-key').addEventListener('keydown', e => {
-        if (e.key === 'Enter') { e.preventDefault(); saveBackupApiKey(); }
-      });
-      document.getElementById('set-ai-timeout').addEventListener('change', e => sync(() => { settings.aiTimeoutSec = Number(e.target.value) || 25; }));
-      document.getElementById('set-remember-keys').addEventListener('change', e => sync(() => { settings.rememberKeys = e.target.checked; }));
+      document.getElementById('set-ai-timeout').addEventListener('change', e => sync(() => { settings.aiTimeoutSec = Number(e.target.value) || 45; }));
       document.getElementById('btn-clear-keys').addEventListener('click', () => {
         openConfirmModal({
           title: 'Clear Saved API Keys?',
@@ -9311,15 +9366,16 @@ Return ONLY a JSON object with keys:
           body: 'Are you sure you want to remove all saved primary and backup API keys from this device? Live generation will fall back to the free local engine until new keys are saved.',
           confirmLabel: 'Clear Saved Keys',
           onConfirm: () => {
-            settings.aiApiKey = '';
-            settings.backupApiKey = '';
-            settings.aiKeyProvider = '';
-            settings.aiKeyModel = '';
-            settings.backupKeyProvider = '';
-            settings.backupKeyModel = '';
-            sessionMemoryKeys = { primary: '', backup: '' };
+            settings.aiProvider = 'google-free';
+            settings.aiModel = 'builtin-22';
+            settings.aiCustomModel = '';
+            settings.backupProvider = 'none';
+            settings.backupModel = '';
+            stagedProvider = null;
+            stagedModel = null;
             savedKeysRegistry = [];
             try { localStorage.removeItem(SAVED_KEYS_REGISTRY_KEY); } catch {}
+            syncSettingsFromKeyRegistry();
             saveSettings();
             applySettingsToUI();
             renderSettings();
@@ -9328,11 +9384,23 @@ Return ONLY a JSON object with keys:
           }
         });
       });
-      document.getElementById('btn-clear-engine-log').addEventListener('click', () => { engineLog = []; renderEngineLog(); });
+      document.getElementById('btn-clear-engine-log').addEventListener('click', () => {
+        openConfirmModal({
+          title: 'Clear Engine & Gate Log?',
+          subtitle: 'This action cannot be undone.',
+          body: 'Are you sure you want to clear all recent AI engine and quality gate log entries?',
+          confirmLabel: 'Clear Log',
+          onConfirm: () => {
+            engineLog = [];
+            renderEngineLog();
+            closeResetConfirmModal();
+            showToast('Cleared engine log');
+          }
+        });
+      });
       const pfBtn = document.getElementById('btn-prefetch-now');
       if (pfBtn) pfBtn.addEventListener('click', async () => {
         if (document.getElementById('set-ai-key')?.value?.trim()) savePrimaryApiKey(true);
-        if (document.getElementById('set-backup-key')?.value?.trim()) saveBackupApiKey(true);
         if (!hasConfiguredCloudProvider()) {
           showToast('Select a cloud AI provider with an API key to queue AI questions');
           return;
@@ -9348,7 +9416,6 @@ Return ONLY a JSON object with keys:
       });
       document.getElementById('btn-set-test').addEventListener('click', async () => {
         if (document.getElementById('set-ai-key')?.value?.trim()) savePrimaryApiKey(true);
-        if (document.getElementById('set-backup-key')?.value?.trim()) saveBackupApiKey(true);
         showSetStatus(true, 'Testing active engine chain…');
         const res = await generateWithFailover({ setting: 'All', domain: 'All' }, true);
         if (res.q) showSetStatus(!res.failedOver, res.failedOver ? `Primary error: ${res.primaryError || 'unavailable'} — failed over to ${res.provider} (${res.q.id}).` : `Ready! ${res.provider} responded cleanly (${res.q.id} — ${res.q.domain}).`);
@@ -9356,7 +9423,6 @@ Return ONLY a JSON object with keys:
       });
       document.getElementById('btn-set-try-gen').addEventListener('click', async () => {
         if (document.getElementById('set-ai-key')?.value?.trim()) savePrimaryApiKey(true);
-        if (document.getElementById('set-backup-key')?.value?.trim()) saveBackupApiKey(true);
         const btn = document.getElementById('btn-set-try-gen');
         btn.disabled = true; btn.textContent = 'Generating…';
         try {
@@ -9425,9 +9491,10 @@ Return ONLY a JSON object with keys:
             const keptPrim = settings.aiApiKey, keptBack = settings.backupApiKey;
             const keptPrimP = settings.aiKeyProvider, keptPrimM = settings.aiKeyModel;
             const keptBackP = settings.backupKeyProvider, keptBackM = settings.backupKeyModel;
-            settings = { ...DEFAULT_SETTINGS, ...parsed.settings, aiApiKey: keptPrim, backupApiKey: keptBack, aiKeyProvider: keptPrimP, aiKeyModel: keptPrimM, backupKeyProvider: keptBackP, backupKeyModel: keptBackM };
+            settings = { ...DEFAULT_SETTINGS, ...parsed.settings, rememberKeys: true, aiCustomModel: '', aiApiKey: keptPrim, backupApiKey: keptBack, aiKeyProvider: keptPrimP, aiKeyModel: keptPrimM, backupKeyProvider: keptBackP, backupKeyModel: keptBackM };
             if (!AI_PROVIDERS[settings.aiProvider]) settings.aiProvider = 'google-free';
             if (settings.theme !== 'light' && settings.theme !== 'dark') settings.theme = 'dark';
+            if (Number(settings.aiTimeoutSec) === 12 || Number(settings.aiTimeoutSec) === 25) settings.aiTimeoutSec = 45;
             settings.defaultRecycleRate = Number(settings.defaultRecycleRate);
             if (!Number.isFinite(settings.defaultRecycleRate)) settings.defaultRecycleRate = 0;
             saveSettings(); applySettingsToUI();
@@ -9444,7 +9511,7 @@ Return ONLY a JSON object with keys:
           body: 'Are you sure you want to reset all preferences, theme, and saved API keys back to the Free Local defaults? Your study progress and XP will be kept.',
           confirmLabel: 'Reset Settings',
           onConfirm: () => {
-            settings = { ...DEFAULT_SETTINGS }; sessionMemoryKeys = { primary: '', backup: '' }; savedKeysRegistry = [];
+            settings = { ...DEFAULT_SETTINGS }; sessionMemoryKeys = { primary: '', backup: '' }; savedKeysRegistry = []; stagedProvider = null; stagedModel = null;
             try { localStorage.removeItem(SAVED_KEYS_REGISTRY_KEY); } catch {}
             saveSettings(); applySettingsToUI(); renderSettings();
             closeResetConfirmModal();
@@ -9654,6 +9721,8 @@ Return ONLY a JSON object with keys:
                 ...DEFAULT_SETTINGS,
                 ...settings,
                 ...cloudData.settings,
+                rememberKeys: true,
+                aiCustomModel: '',
                 aiApiKey: keptPrim,
                 backupApiKey: keptBack,
                 aiKeyProvider: keptPrimP,
@@ -9662,6 +9731,7 @@ Return ONLY a JSON object with keys:
                 backupKeyModel: keptBackM
               };
               if (settings.theme !== 'light' && settings.theme !== 'dark') settings.theme = 'dark';
+              if (Number(settings.aiTimeoutSec) === 12 || Number(settings.aiTimeoutSec) === 25) settings.aiTimeoutSec = 45;
               settings.defaultRecycleRate = Number(settings.defaultRecycleRate);
               if (!Number.isFinite(settings.defaultRecycleRate)) settings.defaultRecycleRate = 0;
               saveSettings();
@@ -9697,6 +9767,24 @@ Return ONLY a JSON object with keys:
       }, 2500);
     }
 
+    const FIREBASE_WEB_CLIENT_ID = '369478502567-1kat0ed2b5po4sno7hmufn9va2kuvct5.apps.googleusercontent.com';
+
+    function formatGoogleSignInError(err) {
+      const code = String(err?.code || '');
+      const msg = String(err?.message || err || '');
+      if (code === '12501' || code === 'auth/popup-closed-by-user' || code === 'auth/cancelled-popup-request' || /cancel/i.test(msg)) {
+        return 'Google sign-in canceled';
+      }
+      if (code === 'auth/unauthorized-domain') {
+        const host = (typeof window !== 'undefined' && window.location?.hostname) ? window.location.hostname : 'this domain';
+        return `Authorize "${host}" in Firebase Console → Authentication → Settings → Authorized domains`;
+      }
+      if (code === '10' || /code 10\b|developer_error/i.test(msg)) {
+        return 'Google Sign-In config mismatch (code 10) — reinstall the latest signed Titrate APK matching Firebase SHA-1';
+      }
+      return `Google sign-in failed: ${msg || code || 'Unknown error'}`;
+    }
+
     async function initFirebaseIfConfigured(forceReinit = false) {
       const cfg = getActiveFirebaseConfig();
       renderFirebaseSettings();
@@ -9721,7 +9809,9 @@ Return ONLY a JSON object with keys:
         if (typeof authMod.getRedirectResult === 'function') {
           authMod.getRedirectResult(auth).then((res) => {
             if (res && res.user) showToast('Signed in with Google — progress synced');
-          }).catch(() => {});
+          }).catch((err) => {
+            showFbFeedback(false, formatGoogleSignInError(err));
+          });
         }
         renderFirebaseSettings();
         return true;
@@ -9741,8 +9831,23 @@ Return ONLY a JSON object with keys:
         return ok;
       };
       const triggerGoogleSignIn = async () => {
-        if (!(await ensureReady())) return;
+        const homeLbl = document.getElementById('home-google-signin-label');
+        if (homeLbl) homeLbl.textContent = 'Signing in…';
         try {
+          if (!(await ensureReady())) return;
+          const cap = typeof window !== 'undefined' ? window.Capacitor : null;
+          const nativeGoogle = (cap && typeof cap.isNativePlatform === 'function' && cap.isNativePlatform())
+            ? cap.Plugins?.NativeGoogleAuth
+            : null;
+          if (nativeGoogle && typeof nativeGoogle.signIn === 'function') {
+            const res = await nativeGoogle.signIn({ serverClientId: FIREBASE_WEB_CLIENT_ID });
+            if (!res || !res.idToken) throw new Error('No Google ID token returned.');
+            const { GoogleAuthProvider, signInWithCredential } = fbRuntime.sdk.authMod;
+            const credential = GoogleAuthProvider.credential(res.idToken);
+            await signInWithCredential(fbRuntime.auth, credential);
+            showToast('Signed in with Google — progress saved');
+            return;
+          }
           const { GoogleAuthProvider, signInWithPopup, signInWithRedirect } = fbRuntime.sdk.authMod;
           const provider = new GoogleAuthProvider();
           provider.setCustomParameters({ prompt: 'select_account' });
@@ -9757,8 +9862,9 @@ Return ONLY a JSON object with keys:
             }
           }
         } catch (err) {
-          const msg = `Google sign-in failed: ${err?.message || err}`;
-          showFbFeedback(false, msg);
+          showFbFeedback(false, formatGoogleSignInError(err));
+        } finally {
+          renderFirebaseSettings();
         }
       };
       document.getElementById('btn-home-google-signin')?.addEventListener('click', async () => {

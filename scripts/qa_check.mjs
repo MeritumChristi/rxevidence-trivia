@@ -52,9 +52,17 @@ console.log(`  [PASS 1/8] CSS braces (${openBraces}/${closeBraces}), JS syntax, 
 // 2. DOM ID integrity & removed-section assertions
 // ---------------------------------------------------------------------------
 assert(!html.includes('home-domain'), 'Removed #home-domain reference still present');
-for (const removed of ['set-haptics', 'set-auto-advance', 'set-show-hints', 'set-failover-chain', 'fb-signed-out-panel', 'btn-toggle-key', 'bg-dots']) {
+for (const removed of ['set-haptics', 'set-auto-advance', 'set-show-hints', 'set-failover-chain', 'fb-signed-out-panel', 'btn-toggle-key', 'bg-dots', 'set-ai-custom-model', 'set-backup-provider', 'set-backup-model', 'set-backup-key', 'btn-save-backup-key', 'set-remember-keys', 'flag-severity', 'flag-role']) {
   assert(!html.includes(removed), `Removed UI token "${removed}" still present in HTML`);
 }
+assert(html.includes('<option value="Other">Other</option>'), 'Expected Other option in #flag-category');
+assert(!html.includes('✦ AI Review'), 'Expected star removed from AI Review button');
+assert(html.includes('>AI Review</button>'), 'Expected compact AI Review button label');
+assert(!html.includes("'Mark for Review'"), 'Expected Mark for Review renamed to Review');
+assert(html.includes('>Verify answer</button>') && html.includes('>Explain answers</button>') && html.includes('>Check guidelines</button>'), 'Expected updated AI review quick-chip labels');
+assert(html.includes('data-ai-quick="Verify whether the keyed answer is clinically accurate per current US guidelines."') &&
+  html.includes('data-ai-quick="Explain clearly why each of the 4 options is right or wrong."') &&
+  html.includes('data-ai-quick="Check for any guideline nuances, caveats, or ambiguity in the stem."'), 'Expected AI review quick-chip prompts unchanged');
 const sumStart = js.indexOf('function renderSessionSummary');
 const sumEnd = js.indexOf('function renderQuiz');
 const sumFn = js.slice(sumStart, sumEnd);
@@ -91,6 +99,9 @@ const missingIds = [...new Set(jsIds)].filter(id => !htmlIds.has(id) && !dynamic
 assert(missingIds.length === 0, `Missing static DOM IDs: ${missingIds.join(', ')}`);
 assert(html.includes('<title>Titrate.</title>'), 'Expected <title>Titrate.</title>');
 assert(html.includes('>Stats</span>'), 'Expected bottom nav tab renamed to Stats');
+assert(html.includes('<th>Date</th>') || html.includes('whitespace-nowrap">Date</th>'), 'Expected Saved API Keys column header renamed to Date');
+assert(!html.includes('Model (Optional)'), 'Expected Model (Optional) column removed from Saved API Keys table');
+assert(html.includes('B/U</button>'), 'Expected B/U button template in Saved API Keys table');
 console.log(`  [PASS 2/8] DOM ID integrity verified (${htmlIds.size} static IDs, 0 broken refs)`);
 
 // ---------------------------------------------------------------------------
@@ -240,6 +251,11 @@ vm.runInContext(
     getSettings: () => settings,
     getEngineLog: () => engineLog,
     getSavedApiKeysSummary,
+    getSavedKeysRegistry: () => savedKeysRegistry,
+    clearSavedKeysRegistry: () => { savedKeysRegistry = []; },
+    upsertSavedKeyEntry,
+    syncSettingsFromKeyRegistry,
+    formatShortKeyDate,
     buildClinicalPrompt,
     validateLiveAiQuestion,
     generateWithFailover,
@@ -466,8 +482,12 @@ const runAsyncTests = async () => {
   assert(!QA.isOptionStruck('Q-TEST', 'Option A'), 'Strike-through clear failed');
 
   assert(
-    QA.DEFAULT_SETTINGS.soundEffects === true && QA.DEFAULT_SETTINGS.defaultRecycleRate === 0 && QA.DEFAULT_SETTINGS.theme === 'dark',
-    `Expected soundEffects===true, defaultRecycleRate===0, theme==='dark'; got sound=${QA.DEFAULT_SETTINGS.soundEffects}, recycle=${QA.DEFAULT_SETTINGS.defaultRecycleRate}, theme=${QA.DEFAULT_SETTINGS.theme}`
+    QA.DEFAULT_SETTINGS.soundEffects === true &&
+    QA.DEFAULT_SETTINGS.defaultRecycleRate === 0 &&
+    QA.DEFAULT_SETTINGS.theme === 'dark' &&
+    QA.DEFAULT_SETTINGS.aiTimeoutSec === 45 &&
+    QA.DEFAULT_SETTINGS.rememberKeys === true,
+    `Expected soundEffects===true, defaultRecycleRate===0, theme==='dark', aiTimeoutSec===45, rememberKeys===true; got sound=${QA.DEFAULT_SETTINGS.soundEffects}, recycle=${QA.DEFAULT_SETTINGS.defaultRecycleRate}, theme=${QA.DEFAULT_SETTINGS.theme}, timeout=${QA.DEFAULT_SETTINGS.aiTimeoutSec}, remember=${QA.DEFAULT_SETTINGS.rememberKeys}`
   );
 
   const cumHtml = QA.renderCumulativeLevelPanel(QA.getSpecialtyProgression());
@@ -478,20 +498,43 @@ const runAsyncTests = async () => {
     aiModel: cfgSettings.aiModel,
     aiApiKey: cfgSettings.aiApiKey
   };
-  cfgSettings.aiProvider = 'openai';
-  cfgSettings.aiModel = 'gpt-6.2-sol';
-  cfgSettings.aiApiKey = 'sk-secret-qa-test';
+  QA.clearSavedKeysRegistry();
+  cfgSettings.aiApiKey = '';
+  cfgSettings.backupApiKey = '';
+  const k1 = QA.upsertSavedKeyEntry({ providerId: 'openai', modelId: 'gpt-6.2-sol', apiKey: 'sk-secret-qa-test' });
+  QA.syncSettingsFromKeyRegistry();
+  const k2 = QA.upsertSavedKeyEntry({ providerId: 'google-gemini', modelId: 'gemini-3.8-flash', apiKey: 'AIza-secret-backup-2' });
+  QA.syncSettingsFromKeyRegistry();
+  const k3 = QA.upsertSavedKeyEntry({ providerId: 'anthropic', modelId: 'claude-sonnet-5-6', apiKey: 'sk-ant-secret-3' });
+  QA.syncSettingsFromKeyRegistry();
+  assert(
+    k1.role === 'Primary' && k2.role === 'Backup' && k3.role === 'Saved' &&
+    cfgSettings.backupProvider === 'google-gemini' && cfgSettings.backupApiKey === 'AIza-secret-backup-2',
+    `Expected 1st=Primary, 2nd=auto Backup, 3rd=Saved; got k1=${k1.role}, k2=${k2.role}, k3=${k3.role}, backupProvider=${cfgSettings.backupProvider}`
+  );
   const keySummary = QA.getSavedApiKeysSummary();
   const keySummaryJson = JSON.stringify(keySummary);
   assert(
-    keySummary.length >= 1 &&
+    keySummary.length === 3 &&
     keySummary[0].num === 1 &&
     keySummary[0].maskedKey === '***********' &&
-    Boolean(keySummary[0].dateSaved) &&
-    Boolean(keySummary[0].modelLabel) &&
-    !keySummaryJson.includes('sk-secret-qa-test'),
+    /^\d{2}\/\d{2}\/\d{2}$/.test(keySummary[0].dateSaved) &&
+    keySummary[0].role === 'Primary' &&
+    keySummary[1].role === 'Backup' &&
+    keySummary[2].role === 'Saved' &&
+    !keySummaryJson.includes('sk-secret-qa-test') &&
+    !keySummaryJson.includes('AIza-secret-backup-2') &&
+    !keySummaryJson.includes('sk-ant-secret-3'),
     `Numbered masked API key summary invalid: ${keySummaryJson}`
   );
+  const buEligible = keySummary.filter(e => keySummary.length > 2 && e.role !== 'Primary' && e.role !== 'Backup');
+  assert(buEligible.length === 1 && buEligible[0].num === 3, `Expected B/U eligible only on 3rd non-Primary/non-Backup row, got ${JSON.stringify(buEligible)}`);
+  QA.clearSavedKeysRegistry();
+  cfgSettings.aiProvider = 'openai';
+  cfgSettings.aiModel = 'gpt-6.2-sol';
+  cfgSettings.aiApiKey = 'sk-secret-qa-test';
+  cfgSettings.backupProvider = 'none';
+  cfgSettings.backupApiKey = '';
 
   // Test manual AI question review & reconsideration
   const reviewBodiesSent = [];
