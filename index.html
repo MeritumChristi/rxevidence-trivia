@@ -6518,7 +6518,7 @@ Return ONLY the JSON object matching the schema: {"questions":[...${count} items
             const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(modelId)}:generateContent?key=${encodeURIComponent(node.apiKey)}`;
             const doPost = async (useSchema) => {
               const genCfg = isPing
-                ? { maxOutputTokens: spec.maxTokens || 32 }
+                ? { maxOutputTokens: spec.maxTokens || 256 }
                 : { responseMimeType: 'application/json' };
               if (useSchema) genCfg.responseJsonSchema = spec.geminiSchema || spec.jsonSchema;
               return fetch(url, {
@@ -6545,6 +6545,11 @@ Return ONLY the JSON object matching the schema: {"questions":[...${count} items
             const parts = data?.candidates?.[0]?.content?.parts || [];
             text = parts.filter(p => p && !p.thought && typeof p.text === 'string').map(p => p.text).join('\n')
               || parts.map(p => (typeof p?.text === 'string' ? p.text : '')).join('\n');
+            if (!String(text || '').trim()) {
+              node.lastFinishReason = data?.candidates?.[0]?.finishReason || data?.promptFeedback?.blockReason || 'unknown';
+            } else {
+              node.lastFinishReason = '';
+            }
           } else if (meta.kind === 'anthropic') {
             const doPost = async (useSchema) => {
               const body = {
@@ -6766,7 +6771,7 @@ Return ONLY the JSON object matching the schema: {"questions":[...${count} items
       const timeoutMs = Math.min(20000, Math.max(4000, (Number(settings.aiTimeoutSec) || 45) * 1000));
       const pingSpec = {
         isPing: true,
-        maxTokens: 16,
+        maxTokens: 256,
         system: 'Reply only with OK.',
         user: 'Reply with OK'
       };
@@ -6778,7 +6783,10 @@ Return ONLY the JSON object matching the schema: {"questions":[...${count} items
         try {
           const raw = await callCloudProvider(node, pingSpec, timeoutMs);
           const reply = String(raw || '').trim();
-          if (!reply) throw new Error('Empty response from API');
+          if (!reply) {
+            const reason = node.lastFinishReason ? ` (finishReason: ${node.lastFinishReason})` : '';
+            throw new Error(`Empty response from API${reason}`);
+          }
           const ms = Date.now() - a0;
           providerHealth[node.provId] = { failures: 0, pausedUntil: 0 };
           logEngineEvent({ provider: node.label, model: node.model, status: 'OK', ms, detail: 'Connectivity ping OK', failedOver: triedFailed });

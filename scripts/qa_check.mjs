@@ -783,7 +783,24 @@ const runAsyncTests = async () => {
     return { ok: true, status: 200, json: async () => ({ candidates: [{ content: { parts: [{ text: 'OK' }] } }] }) };
   };
   const gemPing = await QA.testEngineConnectivity();
-  assert(gemPing.ok && gemPingBody?.generationConfig?.maxOutputTokens === 16 && !gemPingBody?.generationConfig?.responseJsonSchema, `Gemini ping invalid: ${JSON.stringify(gemPingBody)}`);
+  assert(
+    gemPing.ok &&
+    gemPingBody?.generationConfig?.maxOutputTokens === 256 &&
+    !gemPingBody?.generationConfig?.responseMimeType &&
+    !gemPingBody?.generationConfig?.responseJsonSchema,
+    `Gemini ping invalid: ${JSON.stringify(gemPingBody)}`
+  );
+
+  // Verify empty Gemini response logs finishReason
+  fetchMockImpl = async () => ({
+    ok: true, status: 200,
+    json: async () => ({ candidates: [{ content: { parts: [] }, finishReason: 'MAX_TOKENS' }] })
+  });
+  const gemEmpty = await QA.testEngineConnectivity();
+  assert(
+    !gemEmpty.ok && /finishReason:\s*MAX_TOKENS/.test(gemEmpty.primaryError),
+    `Expected empty Gemini ping to log finishReason MAX_TOKENS, got ${JSON.stringify(gemEmpty)}`
+  );
 
   cfgSettings.aiProvider = 'anthropic';
   cfgSettings.aiModel = 'default';
@@ -794,7 +811,7 @@ const runAsyncTests = async () => {
     return { ok: true, status: 200, json: async () => ({ content: [{ type: 'text', text: 'OK' }] }) };
   };
   const anthPing = await QA.testEngineConnectivity();
-  assert(anthPing.ok && anthPingBody?.max_tokens === 16 && !anthPingBody?.output_config, `Anthropic ping invalid: ${JSON.stringify(anthPingBody)}`);
+  assert(anthPing.ok && anthPingBody?.max_tokens === 256 && !anthPingBody?.output_config, `Anthropic ping invalid: ${JSON.stringify(anthPingBody)}`);
 
   cfgSettings.aiProvider = 'openai';
   cfgSettings.aiModel = 'gpt-6.2-sol';
