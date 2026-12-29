@@ -52,9 +52,13 @@ console.log(`  [PASS 1/8] CSS braces (${openBraces}/${closeBraces}), JS syntax, 
 // 2. DOM ID integrity & removed-section assertions
 // ---------------------------------------------------------------------------
 assert(!html.includes('home-domain'), 'Removed #home-domain reference still present');
-for (const removed of ['set-haptics', 'set-auto-advance', 'set-show-hints', 'set-failover-chain', 'fb-signed-out-panel', 'btn-toggle-key', 'bg-dots', 'set-ai-custom-model', 'set-backup-provider', 'set-backup-model', 'set-backup-key', 'btn-save-backup-key', 'set-remember-keys', 'flag-severity', 'flag-role']) {
+for (const removed of ['set-haptics', 'set-auto-advance', 'set-show-hints', 'set-failover-chain', 'fb-signed-out-panel', 'btn-toggle-key', 'bg-dots', 'set-ai-custom-model', 'set-backup-provider', 'set-backup-model', 'set-backup-key', 'btn-save-backup-key', 'set-remember-keys', 'flag-severity', 'flag-role', 'set-level-toasts', 'meta-eligible-count', 'meta-recycled-count', 'meta-excluded-count', 'Unica One']) {
   assert(!html.includes(removed), `Removed UI token "${removed}" still present in HTML`);
 }
+assert(html.includes("font-family: 'Bebas Neue'") && html.includes("--font-skill: 'Bebas Neue', sans-serif;"), 'Expected Bebas Neue embedded inline as --font-skill');
+assert(html.includes('>Live Engines</h3>'), 'Expected Live Engines heading in Settings');
+assert(html.includes('https://aistudio.google.com/apikey'), 'Expected Google AI Studio API key link in Settings');
+assert(html.indexOf('id="set-test-status"') > html.indexOf('id="btn-set-test"'), 'Expected #set-test-status placed beneath #btn-set-test');
 assert(html.includes('<option value="Other">Other</option>'), 'Expected Other option in #flag-category');
 assert(!html.includes('✦ AI Review'), 'Expected star removed from AI Review button');
 assert(html.includes('>AI Review</button>'), 'Expected compact AI Review button label');
@@ -280,7 +284,9 @@ vm.runInContext(
     toggleOptionStrike,
     clearStruckForQuestion,
     parseFirebaseConfigInput,
-    mergeCloudAndLocalState
+    mergeCloudAndLocalState,
+    recordSeen,
+    buildCloudSyncPayload
   };`,
   sandbox
 );
@@ -611,6 +617,24 @@ const runAsyncTests = async () => {
     { answers: { B: { timestamp: 20, correct: true } }, itemStats: {}, attemptLog: [], flags: {}, customCore: [], streak: 4, bestStreak: 9, generatedCount: 3, recycledCount: 1, genSeq: 4 }
   );
   assert(merged.answers.A && merged.answers.B && merged.bestStreak === 9, 'Firebase cloud/local state merge failed');
+
+  // Verify Firestore payload contains zero undefined fields after recordSeen & keepLiveQuestionInCore
+  QA.recordSeen(QA.CORE_QUESTIONS[0]);
+  const liveForCloud = QA.GENERATORS[1].generate('777');
+  QA.keepLiveQuestionInCore(liveForCloud, { silent: true });
+  const fbPayload = QA.buildCloudSyncPayload();
+  const findUndefined = (obj, path = '') => {
+    if (obj === undefined) return path || '<root>';
+    if (obj && typeof obj === 'object') {
+      for (const [k, v] of Object.entries(obj)) {
+        const hit = findUndefined(v, path ? `${path}.${k}` : k);
+        if (hit) return hit;
+      }
+    }
+    return null;
+  };
+  const undefPath = findUndefined(fbPayload);
+  assert(!undefPath, `Firestore sync payload contains unsupported undefined at "${undefPath}"`);
 
   console.log('  [PASS 8/8] Runtime VM tests: AI Gate, Keyword Rules, Retries/Failover, Prefetch, Key Table, AI Review, Dedup, Live Badge & Firebase Sync ALL PASSED');
   console.log('\nALL 8 QA CHECKS PASSED.');
