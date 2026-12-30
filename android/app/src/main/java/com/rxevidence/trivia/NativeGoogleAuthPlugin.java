@@ -1,5 +1,6 @@
 package com.rxevidence.trivia;
 
+import android.app.Activity;
 import android.content.Intent;
 import androidx.activity.result.ActivityResult;
 import com.getcapacitor.JSObject;
@@ -21,6 +22,10 @@ public class NativeGoogleAuthPlugin extends Plugin {
         "369478502567-1kat0ed2b5po4sno7hmufn9va2kuvct5.apps.googleusercontent.com";
 
     private GoogleSignInClient buildClient(PluginCall call) {
+        Activity activity = getActivity();
+        if (activity == null) {
+            return null;
+        }
         String webClientId = call != null ? call.getString("serverClientId") : null;
         if (webClientId == null || webClientId.trim().isEmpty()) {
             int resId = getContext().getResources().getIdentifier(
@@ -35,15 +40,24 @@ public class NativeGoogleAuthPlugin extends Plugin {
         }
         GoogleSignInOptions gso = new GoogleSignInOptions.Builder(GoogleSignInOptions.DEFAULT_SIGN_IN)
             .requestEmail()
+            .requestProfile()
             .requestIdToken(webClientId)
             .build();
-        return GoogleSignIn.getClient(getActivity(), gso);
+        return GoogleSignIn.getClient(activity, gso);
     }
 
     @PluginMethod
     public void signIn(PluginCall call) {
         GoogleSignInClient client = buildClient(call);
+        if (client == null) {
+            call.reject("Activity unavailable for Google Sign-In.", "NO_ACTIVITY");
+            return;
+        }
         client.signOut().addOnCompleteListener(task -> {
+            if (getActivity() == null) {
+                call.reject("Activity unavailable for Google Sign-In.", "NO_ACTIVITY");
+                return;
+            }
             Intent signInIntent = client.getSignInIntent();
             startActivityForResult(call, signInIntent, "handleSignInResult");
         });
@@ -54,8 +68,13 @@ public class NativeGoogleAuthPlugin extends Plugin {
         if (call == null) {
             return;
         }
+        Intent data = result != null ? result.getData() : null;
+        boolean wasCanceledResult = (result != null && result.getResultCode() == Activity.RESULT_CANCELED);
+        if (wasCanceledResult && data == null) {
+            call.reject("Google sign-in canceled", "12501");
+            return;
+        }
         try {
-            Intent data = result != null ? result.getData() : null;
             Task<GoogleSignInAccount> task = GoogleSignIn.getSignedInAccountFromIntent(data);
             GoogleSignInAccount account = task.getResult(ApiException.class);
             if (account == null || account.getIdToken() == null || account.getIdToken().trim().isEmpty()) {
@@ -68,11 +87,16 @@ public class NativeGoogleAuthPlugin extends Plugin {
             ret.put("displayName", account.getDisplayName() != null ? account.getDisplayName() : "");
             call.resolve(ret);
         } catch (ApiException e) {
-            call.reject(
-                "Google Sign-In error (code " + e.getStatusCode() + ")",
-                String.valueOf(e.getStatusCode()),
-                e
-            );
+            int code = e.getStatusCode();
+            if (code == 12501 || code == 16 || (wasCanceledResult && (code == 13 || code == 8))) {
+                call.reject("Google sign-in canceled", "12501", e);
+            } else {
+                call.reject(
+                    "Google Sign-In error (code " + code + ")",
+                    String.valueOf(code),
+                    e
+                );
+            }
         } catch (Exception e) {
             call.reject("Google Sign-In failed: " + e.getMessage(), "ERROR", e);
         }
@@ -81,6 +105,10 @@ public class NativeGoogleAuthPlugin extends Plugin {
     @PluginMethod
     public void signOut(PluginCall call) {
         GoogleSignInClient client = buildClient(call);
+        if (client == null) {
+            call.resolve();
+            return;
+        }
         client.signOut().addOnCompleteListener(task -> call.resolve());
     }
 }

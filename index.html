@@ -1126,9 +1126,9 @@
           </div>
           <div class="pt-2.5 border-t border-[var(--card-border)] flex flex-wrap items-center justify-between gap-2 text-xs">
             <div class="flex flex-wrap items-center gap-x-2.5 gap-y-1 text-[var(--muted-foreground)]">
-              <span>Version <strong id="app-version-label" class="text-[var(--foreground)] tabular-nums">1.11.0</strong></span>
+              <span>Version <strong id="app-version-label" class="text-[var(--foreground)] tabular-nums">1.12.0</strong></span>
               <span aria-hidden="true" class="opacity-40">•</span>
-              <span>Updated <strong id="app-updated-label" class="text-[var(--foreground)]">Dec 29, 2026</strong></span>
+              <span>Updated <strong id="app-updated-label" class="text-[var(--foreground)]">Dec 30, 2026</strong></span>
             </div>
             <button id="btn-check-updates" type="button" class="px-3 py-1.5 rounded-xl text-xs font-semibold cursor-pointer whitespace-nowrap">Check for Updates</button>
           </div>
@@ -10443,19 +10443,26 @@ Return ONLY the JSON object matching the schema: {"questions":[...${count} items
     }
 
     const FIREBASE_WEB_CLIENT_ID = '369478502567-1kat0ed2b5po4sno7hmufn9va2kuvct5.apps.googleusercontent.com';
+    const FIREBASE_REDIRECT_PENDING_KEY = 'titrate_fb_redirect_pending_v1';
 
     function formatGoogleSignInError(err) {
       const code = String(err?.code || '');
       const msg = String(err?.message || err || '');
-      if (code === '12501' || code === 'auth/popup-closed-by-user' || code === 'auth/cancelled-popup-request' || /cancel/i.test(msg)) {
+      if (code === '12501' || code === '16' || code === 'auth/popup-closed-by-user' || code === 'auth/cancelled-popup-request' || /cancel/i.test(msg)) {
         return 'Google sign-in canceled';
+      }
+      if (code === '7' || code === 'auth/network-request-failed') {
+        return 'Network error during Google sign-in — check internet connection';
       }
       if (code === 'auth/unauthorized-domain') {
         const host = (typeof window !== 'undefined' && window.location?.hostname) ? window.location.hostname : 'this domain';
         return `Authorize "${host}" in Firebase Console → Authentication → Settings → Authorized domains`;
       }
       if (code === '10' || /code 10\b|developer_error/i.test(msg)) {
-        return 'Google Sign-In config mismatch (code 10) — reinstall the latest signed Titrate APK matching Firebase SHA-1';
+        return 'Google Sign-In SHA-1 mismatch (code 10) — install the signed Titrate APK rather than an unsigned CI build';
+      }
+      if (code === '12500' || /code 12500\b/i.test(msg)) {
+        return 'Google Sign-In configuration error (code 12500) — check Google Play Services and Firebase Google provider support email';
       }
       return `Google sign-in failed: ${msg || code || 'Unknown error'}`;
     }
@@ -10469,8 +10476,27 @@ Return ONLY the JSON object matching the schema: {"questions":[...${count} items
         const { appMod, authMod, fsMod } = await loadFirebaseSdks();
         const existing = appMod.getApps();
         const app = existing.length ? existing[0] : appMod.initializeApp(cfg);
-        const auth = authMod.getAuth(app);
-        const db = fsMod.getFirestore(app);
+        let auth;
+        if (isNativeAndroidApk() && typeof authMod.initializeAuth === 'function') {
+          try {
+            const persistences = [authMod.indexedDBLocalPersistence, authMod.browserLocalPersistence].filter(Boolean);
+            auth = authMod.initializeAuth(app, persistences.length ? { persistence: persistences } : undefined);
+          } catch {
+            auth = authMod.getAuth(app);
+          }
+        } else {
+          auth = authMod.getAuth(app);
+        }
+        let db;
+        if (typeof fsMod.initializeFirestore === 'function' && !existing.length) {
+          try {
+            db = fsMod.initializeFirestore(app, { experimentalAutoDetectLongPolling: true });
+          } catch {
+            db = fsMod.getFirestore(app);
+          }
+        } else {
+          db = fsMod.getFirestore(app);
+        }
         if (fbRuntime.unsubAuth) { try { fbRuntime.unsubAuth(); } catch {} }
         fbRuntime.app = app;
         fbRuntime.auth = auth;
@@ -10481,11 +10507,15 @@ Return ONLY the JSON object matching the schema: {"questions":[...${count} items
           renderFirebaseSettings();
           if (user) await syncFirebaseState('both');
         });
-        if (typeof authMod.getRedirectResult === 'function') {
+        let redirectPending = false;
+        try { redirectPending = typeof sessionStorage !== 'undefined' && sessionStorage.getItem(FIREBASE_REDIRECT_PENDING_KEY) === '1'; } catch {}
+        if (!isNativeAndroidApk() && redirectPending && typeof authMod.getRedirectResult === 'function') {
           authMod.getRedirectResult(auth).then((res) => {
             if (res && res.user) showToast('Signed in with Google — progress synced');
           }).catch((err) => {
             showFbFeedback(false, formatGoogleSignInError(err));
+          }).finally(() => {
+            try { sessionStorage.removeItem(FIREBASE_REDIRECT_PENDING_KEY); } catch {}
           });
         }
         renderFirebaseSettings();
@@ -10510,11 +10540,17 @@ Return ONLY the JSON object matching the schema: {"questions":[...${count} items
         if (homeLbl) homeLbl.textContent = 'Signing in…';
         try {
           if (!(await ensureReady())) return;
-          const cap = typeof window !== 'undefined' ? window.Capacitor : null;
-          const nativeGoogle = (cap && typeof cap.isNativePlatform === 'function' && cap.isNativePlatform())
-            ? cap.Plugins?.NativeGoogleAuth
-            : null;
-          if (nativeGoogle && typeof nativeGoogle.signIn === 'function') {
+          const isNative = isNativeAndroidApk();
+          if (isNative) {
+            const cap = typeof window !== 'undefined' ? window.Capacitor : null;
+            const nativeGoogle = (cap?.Plugins?.NativeGoogleAuth && typeof cap.Plugins.NativeGoogleAuth.signIn === 'function')
+              ? cap.Plugins.NativeGoogleAuth
+              : (typeof cap?.nativePromise === 'function'
+                ? { signIn: (opts) => cap.nativePromise('NativeGoogleAuth', 'signIn', opts) }
+                : null);
+            if (!nativeGoogle) {
+              throw new Error('Native Google Sign-In bridge unavailable — please reinstall the latest Titrate APK.');
+            }
             const res = await nativeGoogle.signIn({ serverClientId: FIREBASE_WEB_CLIENT_ID });
             if (!res || !res.idToken) throw new Error('No Google ID token returned.');
             const { GoogleAuthProvider, signInWithCredential } = fbRuntime.sdk.authMod;
@@ -10531,6 +10567,7 @@ Return ONLY the JSON object matching the schema: {"questions":[...${count} items
             showToast('Signed in with Google — progress saved');
           } catch (popErr) {
             if (popErr?.code === 'auth/popup-blocked' || popErr?.code === 'auth/operation-not-supported-in-this-environment') {
+              try { sessionStorage.setItem(FIREBASE_REDIRECT_PENDING_KEY, '1'); } catch {}
               await signInWithRedirect(fbRuntime.auth, provider);
             } else {
               throw popErr;
@@ -10552,8 +10589,8 @@ Return ONLY the JSON object matching the schema: {"questions":[...${count} items
       });
     }
 
-    const APP_VERSION = '1.11.0';
-    const APP_LAST_UPDATED = 'Dec 29, 2026';
+    const APP_VERSION = '1.12.0';
+    const APP_LAST_UPDATED = 'Dec 30, 2026';
     const APP_VERSION_JSON_URL = 'https://meritumchristi.github.io/rxevidence-trivia/version.json';
     const APP_RELEASE_PAGE_URL = 'https://github.com/MeritumChristi/rxevidence-trivia/releases/latest';
 

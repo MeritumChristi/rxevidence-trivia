@@ -324,7 +324,8 @@ vm.runInContext(
     checkForAppUpdates,
     TEST_ENGINE_COOLDOWN_MS,
     getTestEngineCooldownRemainingMs,
-    setLastTestEngineAt: (ts) => { lastTestEngineAt = ts; syncTestEngineCooldownUI(); }
+    setLastTestEngineAt: (ts) => { lastTestEngineAt = ts; syncTestEngineCooldownUI(); },
+    formatGoogleSignInError
   };`,
   sandbox
 );
@@ -927,7 +928,7 @@ const runAsyncTests = async () => {
   assert(fs.existsSync(versionJsonPath), 'Missing version.json in repository root');
   const versionJson = JSON.parse(fs.readFileSync(versionJsonPath, 'utf8'));
   assert(
-    QA.APP_VERSION === '1.11.0' &&
+    QA.APP_VERSION === '1.12.0' &&
     versionJson.version === QA.APP_VERSION &&
     versionJson.lastUpdated === QA.APP_LAST_UPDATED &&
     makeEl('app-version-label').textContent === QA.APP_VERSION &&
@@ -935,11 +936,18 @@ const runAsyncTests = async () => {
     `version.json / local constant mismatch: ${JSON.stringify({ local: QA.APP_VERSION, date: QA.APP_LAST_UPDATED, remote: versionJson })}`
   );
   assert(
-    QA.compareAppVersions('1.12.0', '1.11.0') === 1 &&
-    QA.compareAppVersions('1.11.0', '1.11.0') === 0 &&
-    QA.compareAppVersions('1.10.9', '1.11.0') === -1,
+    QA.compareAppVersions('1.13.0', '1.12.0') === 1 &&
+    QA.compareAppVersions('1.12.0', '1.12.0') === 0 &&
+    QA.compareAppVersions('1.11.0', '1.12.0') === -1,
     'compareAppVersions semver comparison failed'
   );
+
+  // Verify Google Sign-In error formatter mappings
+  assert(QA.formatGoogleSignInError({ code: '12501' }) === 'Google sign-in canceled', 'Code 12501 must map to canceled');
+  assert(QA.formatGoogleSignInError({ code: '16' }) === 'Google sign-in canceled', 'Code 16 must map to canceled');
+  assert(/Network error/i.test(QA.formatGoogleSignInError({ code: '7' })), 'Code 7 must map to network error');
+  assert(/SHA-1 mismatch/i.test(QA.formatGoogleSignInError({ code: '10' })), 'Code 10 must map to SHA-1 mismatch');
+  assert(/12500/.test(QA.formatGoogleSignInError({ code: '12500' })), 'Code 12500 must map to configuration error');
 
   const toastEl = makeEl('toast');
   const bannerEl = makeEl('app-update-banner');
@@ -952,7 +960,7 @@ const runAsyncTests = async () => {
   fetchMockImpl = async (url, opts) => {
     seenUpdateUrl = String(url);
     seenUpdateOpts = opts;
-    return { ok: true, status: 200, json: async () => ({ version: '1.11.0', lastUpdated: QA.APP_LAST_UPDATED }) };
+    return { ok: true, status: 200, json: async () => ({ version: '1.12.0', lastUpdated: QA.APP_LAST_UPDATED }) };
   };
   resetToast();
   const upToDateManual = await QA.checkForAppUpdates({ silent: false });
@@ -996,11 +1004,11 @@ const runAsyncTests = async () => {
   // Newer version on Web -> shows reload button
   fetchMockImpl = async () => ({
     ok: true, status: 200,
-    json: async () => ({ version: '1.12.0', lastUpdated: 'Jan 05, 2027', releaseUrl: QA.APP_RELEASE_PAGE_URL })
+    json: async () => ({ version: '1.13.0', lastUpdated: 'Jan 05, 2027', releaseUrl: QA.APP_RELEASE_PAGE_URL })
   });
   const webUpd = await QA.checkForAppUpdates({ silent: true });
   assert(
-    webUpd.ok && webUpd.updateAvailable && webUpd.remoteVersion === '1.12.0' &&
+    webUpd.ok && webUpd.updateAvailable && webUpd.remoteVersion === '1.13.0' &&
     !bannerEl.classList.contains('hidden') && !settingsNoticeEl.classList.contains('hidden') &&
     bannerEl.innerHTML.includes('data-update-reload') && settingsNoticeEl.innerHTML.includes('data-update-reload'),
     `Newer web version check failed: ${JSON.stringify({ webUpd, banner: bannerEl.innerHTML })}`
