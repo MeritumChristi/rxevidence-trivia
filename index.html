@@ -629,6 +629,8 @@
 
     <!-- MAIN CONTENT -->
     <main id="main-content" class="space-y-2.5 sm:space-y-4">
+      <div id="app-update-banner" class="hidden rounded-xl border px-3 py-2.5 text-xs fade-in" role="status" aria-live="polite"
+           style="background: color-mix(in srgb, var(--chart-1) 13%, var(--card)); border-color: color-mix(in srgb, var(--chart-1) 45%, transparent);"></div>
 
       <!-- ==================== HOME TAB ==================== -->
       <section id="tab-home" class="space-y-4 sm:space-y-5 fade-in">
@@ -1041,7 +1043,6 @@
           <div class="flex flex-wrap items-center gap-2">
             <button id="btn-set-test" type="button" class="px-3 py-1.5 rounded-xl text-xs font-semibold cursor-pointer">Test Engine</button>
             <button id="btn-set-try-gen" type="button" class="px-3 py-1.5 rounded-xl text-xs font-semibold cursor-pointer">Test Generate</button>
-            <button id="btn-prefetch-now" type="button" class="px-3 py-1.5 rounded-xl text-xs font-semibold cursor-pointer">Refill AI Queue</button>
           </div>
 
           <div id="set-test-status" class="hidden rounded-xl border px-3 py-2 text-xs"></div>
@@ -1096,10 +1097,10 @@
           </details>
         </div>
 
-        <!-- Box 4: Data, Backup & Reset -->
+        <!-- Box 4: Backup or Reset -->
         <div class="sleek-surface white-gold-box p-3 sm:p-4 space-y-2">
           <div class="border-b border-[var(--card-border)] pb-2">
-            <h3 class="text-sm sm:text-base font-semibold tracking-tight">Data, Backup &amp; Reset</h3>
+            <h3 class="text-sm sm:text-base font-semibold tracking-tight">Backup or Reset</h3>
             <p class="text-xs text-[var(--muted-foreground)] mt-0.5">Export or restore progress, flags, and settings (API keys are never exported).</p>
           </div>
           <div class="flex flex-wrap items-center justify-between gap-2 text-xs">
@@ -1115,10 +1116,10 @@
           </div>
         </div>
 
-        <!-- Box 5: Feedback -->
+        <!-- Box 5: Feedback & Version Info -->
         <div id="settings-feedback-card" class="sleek-surface white-gold-box p-3 sm:p-4 space-y-2">
           <div>
-            <h3 class="text-sm sm:text-base font-semibold tracking-tight">Feedback</h3>
+            <h3 class="text-sm sm:text-base font-semibold tracking-tight">Feedback &amp; Version Info</h3>
             <p class="text-xs text-[var(--muted-foreground)] mt-0.5">Report inaccuracies, bugs, or feature ideas on GitHub.</p>
           </div>
           <div class="flex flex-wrap items-center gap-2 text-xs">
@@ -1128,6 +1129,16 @@
               <span>Feedback &amp; Issues ↗</span>
             </a>
           </div>
+          <div class="pt-2.5 border-t border-[var(--card-border)] flex flex-wrap items-center justify-between gap-2 text-xs">
+            <div class="flex flex-wrap items-center gap-x-2.5 gap-y-1 text-[var(--muted-foreground)]">
+              <span>Version <strong id="app-version-label" class="text-[var(--foreground)] tabular-nums">1.11.0</strong></span>
+              <span aria-hidden="true" class="opacity-40">•</span>
+              <span>Updated <strong id="app-updated-label" class="text-[var(--foreground)]">Dec 29, 2026</strong></span>
+            </div>
+            <button id="btn-check-updates" type="button" class="px-3 py-1.5 rounded-xl text-xs font-semibold cursor-pointer whitespace-nowrap">Check for Updates</button>
+          </div>
+          <div id="settings-update-notice" class="hidden rounded-xl border px-3 py-2.5 text-xs" role="status" aria-live="polite"
+               style="background: color-mix(in srgb, var(--chart-1) 13%, var(--content)); border-color: color-mix(in srgb, var(--chart-1) 45%, transparent);"></div>
         </div>
       </section>
 
@@ -10017,19 +10028,15 @@ Return ONLY the JSON object matching the schema: {"questions":[...${count} items
           }
         });
       });
-      const pfBtn = document.getElementById('btn-prefetch-now');
-      if (pfBtn) pfBtn.addEventListener('click', async () => {
-        if (!hasConfiguredCloudProvider()) {
-          showToast('Select a cloud AI provider with an API key to queue AI questions');
-          return;
-        }
-        pfBtn.disabled = true; pfBtn.textContent = 'Queueing…';
+      const checkUpdatesBtn = document.getElementById('btn-check-updates');
+      if (checkUpdatesBtn) checkUpdatesBtn.addEventListener('click', async () => {
+        checkUpdatesBtn.disabled = true;
+        checkUpdatesBtn.textContent = 'Checking…';
         try {
-          const added = await maybePrefetchAiQueue({ setting: 'All', domain: 'All' }, { force: true });
-          showToast(added > 0 ? `Added ${added} quality-vetted question${added === 1 ? '' : 's'} to AI Queue` : 'Could not queue AI questions — check Engine Log');
+          await checkForAppUpdates({ silent: false });
         } finally {
-          pfBtn.disabled = false; pfBtn.textContent = 'Refill AI Queue';
-          updateAiQueueIndicator();
+          checkUpdatesBtn.disabled = false;
+          checkUpdatesBtn.textContent = 'Check for Updates';
         }
       });
       document.getElementById('btn-set-test').addEventListener('click', async () => {
@@ -10536,6 +10543,162 @@ Return ONLY the JSON object matching the schema: {"questions":[...${count} items
       });
     }
 
+    const APP_VERSION = '1.11.0';
+    const APP_LAST_UPDATED = 'Dec 29, 2026';
+    const APP_VERSION_JSON_URL = 'https://meritumchristi.github.io/rxevidence-trivia/version.json';
+    const APP_RELEASE_PAGE_URL = 'https://github.com/MeritumChristi/rxevidence-trivia/releases/latest';
+
+    function isNativeAndroidApk() {
+      const cap = typeof window !== 'undefined' ? window.Capacitor : null;
+      if (!cap) return false;
+      if (typeof cap.isNativePlatform === 'function') return Boolean(cap.isNativePlatform());
+      return typeof cap.getPlatform === 'function' && cap.getPlatform() === 'android';
+    }
+
+    function parseSemverParts(ver) {
+      const m = String(ver || '').match(/^\s*v?(\d+)\.(\d+)(?:\.(\d+))?\s*$/i);
+      if (!m) return null;
+      return [Number(m[1]), Number(m[2]), Number(m[3] || 0)];
+    }
+
+    function compareAppVersions(a, b) {
+      const pa = parseSemverParts(a);
+      const pb = parseSemverParts(b);
+      if (!pa || !pb) return null;
+      for (let i = 0; i < 3; i++) {
+        if (pa[i] > pb[i]) return 1;
+        if (pa[i] < pb[i]) return -1;
+      }
+      return 0;
+    }
+
+    function reloadWebAppBypassingCache() {
+      try {
+        const u = new URL(window.location.href);
+        u.searchParams.set('v', String(Date.now()));
+        if (typeof window.location.replace === 'function') {
+          window.location.replace(u.toString());
+          return;
+        }
+      } catch {}
+      try { window.location.reload(); } catch {}
+    }
+
+    function buildUpdateNoticeHtml(remoteInfo, { dismissible = false } = {}) {
+      const remoteVer = String(remoteInfo?.version || '').trim().replace(/^v/i, '');
+      const remoteDate = typeof remoteInfo?.lastUpdated === 'string' && remoteInfo.lastUpdated.trim()
+        ? ` (${esc(remoteInfo.lastUpdated.trim())})`
+        : '';
+      const rawUrl = typeof remoteInfo?.releaseUrl === 'string' ? remoteInfo.releaseUrl.trim() : '';
+      const safeReleaseUrl = rawUrl.startsWith('https://') ? rawUrl : APP_RELEASE_PAGE_URL;
+      const actionHtml = isNativeAndroidApk()
+        ? `<a href="${esc(safeReleaseUrl)}" target="_blank" rel="noopener noreferrer" data-update-release-link="1" class="btn-purple-ui inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs font-semibold whitespace-nowrap">Open Latest Release ↗</a>`
+        : `<button type="button" data-update-reload="1" class="px-2.5 py-1 rounded-lg text-xs font-semibold cursor-pointer whitespace-nowrap">Reload to Update</button>`;
+      const dismissHtml = dismissible
+        ? `<button type="button" data-update-dismiss="1" aria-label="Dismiss update notice" class="px-2 py-1 rounded-lg text-xs font-medium cursor-pointer whitespace-nowrap">Dismiss</button>`
+        : '';
+      return `
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div class="min-w-0 leading-snug">
+            <strong class="text-[var(--foreground)]">New version available: v${esc(remoteVer)}</strong>${remoteDate}
+            <span class="text-[var(--muted-foreground)] ml-1">(current: v${esc(APP_VERSION)})</span>
+          </div>
+          <div class="flex items-center gap-1.5 shrink-0">
+            ${actionHtml}
+            ${dismissHtml}
+          </div>
+        </div>`;
+    }
+
+    function renderUpdateNotice(remoteInfo) {
+      const banner = document.getElementById('app-update-banner');
+      const settingsNotice = document.getElementById('settings-update-notice');
+      if (banner) {
+        banner.innerHTML = buildUpdateNoticeHtml(remoteInfo, { dismissible: true });
+        banner.classList.remove('hidden');
+        banner.querySelectorAll('[data-update-reload]').forEach(btn => {
+          btn.addEventListener('click', reloadWebAppBypassingCache);
+        });
+        banner.querySelectorAll('[data-update-dismiss]').forEach(btn => {
+          btn.addEventListener('click', () => banner.classList.add('hidden'));
+        });
+      }
+      if (settingsNotice) {
+        settingsNotice.innerHTML = buildUpdateNoticeHtml(remoteInfo, { dismissible: false });
+        settingsNotice.classList.remove('hidden');
+        settingsNotice.querySelectorAll('[data-update-reload]').forEach(btn => {
+          btn.addEventListener('click', reloadWebAppBypassingCache);
+        });
+      }
+    }
+
+    function hideUpdateNotice() {
+      const banner = document.getElementById('app-update-banner');
+      const settingsNotice = document.getElementById('settings-update-notice');
+      if (banner) {
+        banner.classList.add('hidden');
+        banner.innerHTML = '';
+      }
+      if (settingsNotice) {
+        settingsNotice.classList.add('hidden');
+        settingsNotice.innerHTML = '';
+      }
+    }
+
+    function syncLocalVersionLabels() {
+      const vEl = document.getElementById('app-version-label');
+      const dEl = document.getElementById('app-updated-label');
+      if (vEl) vEl.textContent = APP_VERSION;
+      if (dEl) dEl.textContent = APP_LAST_UPDATED;
+    }
+
+    async function checkForAppUpdates({ silent = false } = {}) {
+      if (typeof navigator !== 'undefined' && navigator.onLine === false) {
+        if (!silent) showToast('Unable to connect');
+        return { ok: false, reason: 'offline' };
+      }
+      const sep = APP_VERSION_JSON_URL.includes('?') ? '&' : '?';
+      const url = `${APP_VERSION_JSON_URL}${sep}_=${Date.now()}`;
+      let timer = null;
+      let controller = null;
+      let data = null;
+      let failed = false;
+      try {
+        controller = typeof AbortController === 'function' ? new AbortController() : null;
+        if (controller) timer = setTimeout(() => { try { controller.abort(); } catch {} }, 10000);
+        const fetchOpts = { cache: 'no-store' };
+        if (controller && controller.signal) fetchOpts.signal = controller.signal;
+        const res = await fetch(url, fetchOpts);
+        if (!res || !res.ok) {
+          failed = true;
+        } else {
+          data = await res.json();
+          if (!data || !parseSemverParts(data.version)) failed = true;
+        }
+      } catch {
+        failed = true;
+      } finally {
+        if (timer !== null) clearTimeout(timer);
+      }
+      if (failed) {
+        if (!silent) showToast('Unable to connect');
+        return { ok: false, reason: 'error' };
+      }
+      const cmp = compareAppVersions(data.version, APP_VERSION);
+      if (cmp === null) {
+        if (!silent) showToast('Unable to connect');
+        return { ok: false, reason: 'error' };
+      }
+      const remoteVersion = String(data.version).trim();
+      if (cmp > 0) {
+        renderUpdateNotice(data);
+        return { ok: true, updateAvailable: true, remoteVersion };
+      }
+      hideUpdateNotice();
+      if (!silent) showToast('Up to date');
+      return { ok: true, updateAvailable: false, remoteVersion };
+    }
+
     function initCapacitorAndroidHooks() {
       try {
         const cap = typeof window !== 'undefined' ? window.Capacitor : null;
@@ -10586,9 +10749,11 @@ Return ONLY the JSON object matching the schema: {"questions":[...${count} items
     updateNavTabs();
     renderHome();
     renderFirebaseSettings();
+    syncLocalVersionLabels();
     initFirebaseIfConfigured();
     initCapacitorAndroidHooks();
     initClinicalDisclaimerModal();
+    checkForAppUpdates({ silent: true }).catch(() => {});
   </script>
 </body>
 </html>

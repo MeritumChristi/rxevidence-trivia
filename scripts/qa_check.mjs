@@ -52,7 +52,7 @@ console.log(`  [PASS 1/8] CSS braces (${openBraces}/${closeBraces}), JS syntax, 
 // 2. DOM ID integrity & removed-section assertions
 // ---------------------------------------------------------------------------
 assert(!html.includes('home-domain'), 'Removed #home-domain reference still present');
-for (const removed of ['set-haptics', 'set-auto-advance', 'set-show-hints', 'set-failover-chain', 'fb-signed-out-panel', 'btn-toggle-key', 'bg-dots', 'set-ai-custom-model', 'set-backup-provider', 'set-backup-model', 'set-backup-key', 'btn-save-backup-key', 'set-remember-keys', 'flag-severity', 'flag-role', 'set-level-toasts', 'meta-eligible-count', 'meta-recycled-count', 'meta-excluded-count', 'Unica One', 'set-ai-key-status']) {
+for (const removed of ['set-haptics', 'set-auto-advance', 'set-show-hints', 'set-failover-chain', 'fb-signed-out-panel', 'btn-toggle-key', 'bg-dots', 'set-ai-custom-model', 'set-backup-provider', 'set-backup-model', 'set-backup-key', 'btn-save-backup-key', 'set-remember-keys', 'flag-severity', 'flag-role', 'set-level-toasts', 'meta-eligible-count', 'meta-recycled-count', 'meta-excluded-count', 'Unica One', 'set-ai-key-status', 'btn-prefetch-now', 'Refill AI Queue']) {
   assert(!html.includes(removed), `Removed UI token "${removed}" still present in HTML`);
 }
 assert(html.includes("font-family: 'Bebas Neue'") && html.includes("--font-skill: 'Bebas Neue', sans-serif;"), 'Expected Bebas Neue embedded inline as --font-skill');
@@ -114,6 +114,8 @@ assert(thIdx.every(i => i !== -1) && thIdx.every((v, i) => i === 0 || v > thIdx[
 assert(html.includes('>Export Backup</button>') && !html.includes('Export Full Backup (JSON)'), 'Expected Export Full Backup (JSON) renamed to Export Backup');
 assert(html.includes('id="export-backup-modal"') && html.includes('id="clinical-disclaimer-modal"'), 'Expected export backup modal and clinical disclaimer modal in HTML');
 assert(html.includes('<option value="5">5</option>') && html.includes('<option value="10" selected>10</option>'), 'Expected 5Q option and 10Q selected default in #set-session-len');
+assert(html.includes('>Backup or Reset</h3>') && !html.includes('Data, Backup &amp; Reset'), 'Expected Data, Backup & Reset renamed to Backup or Reset');
+assert(html.includes('>Feedback &amp; Version Info</h3>') && html.includes('id="btn-check-updates"'), 'Expected Feedback & Version Info heading and #btn-check-updates button');
 console.log(`  [PASS 2/8] DOM ID integrity verified (${htmlIds.size} static IDs, 0 broken refs)`);
 
 // ---------------------------------------------------------------------------
@@ -313,7 +315,13 @@ vm.runInContext(
     isDisclaimerAcknowledged,
     acknowledgeClinicalDisclaimer,
     executeBackupExport,
-    buildBackupExportJson
+    buildBackupExportJson,
+    APP_VERSION,
+    APP_LAST_UPDATED,
+    APP_VERSION_JSON_URL,
+    APP_RELEASE_PAGE_URL,
+    compareAppVersions,
+    checkForAppUpdates
   };`,
   sandbox
 );
@@ -911,7 +919,105 @@ const runAsyncTests = async () => {
   const undefPath = findUndefined(fbPayload);
   assert(!undefPath, `Firestore sync payload contains unsupported undefined at "${undefPath}"`);
 
-  console.log('  [PASS 8/8] Runtime VM tests: Structured 5-Batch, 2-From-End Prefetch, Provider Default, 5Q/10Q, Disclaimer, Export, Key Table, AI Review & Firebase Sync ALL PASSED');
+  // Verify version.json parity and manual/background update checks
+  const versionJsonPath = path.resolve(__dirname, '..', 'version.json');
+  assert(fs.existsSync(versionJsonPath), 'Missing version.json in repository root');
+  const versionJson = JSON.parse(fs.readFileSync(versionJsonPath, 'utf8'));
+  assert(
+    QA.APP_VERSION === '1.11.0' &&
+    versionJson.version === QA.APP_VERSION &&
+    versionJson.lastUpdated === QA.APP_LAST_UPDATED &&
+    makeEl('app-version-label').textContent === QA.APP_VERSION &&
+    makeEl('app-updated-label').textContent === QA.APP_LAST_UPDATED,
+    `version.json / local constant mismatch: ${JSON.stringify({ local: QA.APP_VERSION, date: QA.APP_LAST_UPDATED, remote: versionJson })}`
+  );
+  assert(
+    QA.compareAppVersions('1.12.0', '1.11.0') === 1 &&
+    QA.compareAppVersions('1.11.0', '1.11.0') === 0 &&
+    QA.compareAppVersions('1.10.9', '1.11.0') === -1,
+    'compareAppVersions semver comparison failed'
+  );
+
+  const toastEl = makeEl('toast');
+  const bannerEl = makeEl('app-update-banner');
+  const settingsNoticeEl = makeEl('settings-update-notice');
+  const resetToast = () => { toastEl.textContent = ''; toastEl.classList.add('hidden'); };
+
+  // Current version (manual -> "Up to date" toast + cache:'no-store' + cache-busting query)
+  let seenUpdateUrl = '';
+  let seenUpdateOpts = null;
+  fetchMockImpl = async (url, opts) => {
+    seenUpdateUrl = String(url);
+    seenUpdateOpts = opts;
+    return { ok: true, status: 200, json: async () => ({ version: '1.11.0', lastUpdated: QA.APP_LAST_UPDATED }) };
+  };
+  resetToast();
+  const upToDateManual = await QA.checkForAppUpdates({ silent: false });
+  assert(
+    upToDateManual.ok && !upToDateManual.updateAvailable &&
+    seenUpdateUrl.startsWith(QA.APP_VERSION_JSON_URL) && /[?&]_=\d+/.test(seenUpdateUrl) &&
+    seenUpdateOpts?.cache === 'no-store' &&
+    !seenUpdateOpts?.headers &&
+    toastEl.textContent === 'Up to date' && !toastEl.classList.contains('hidden'),
+    `Manual current update check invalid: ${JSON.stringify({ res: upToDateManual, seenUpdateUrl, seenUpdateOpts, toast: toastEl.textContent })}`
+  );
+
+  // Current version (silent background -> no toast, no notice)
+  resetToast();
+  const upToDateSilent = await QA.checkForAppUpdates({ silent: true });
+  assert(
+    upToDateSilent.ok && !upToDateSilent.updateAvailable &&
+    toastEl.textContent === '' && toastEl.classList.contains('hidden') &&
+    bannerEl.classList.contains('hidden') && settingsNoticeEl.classList.contains('hidden'),
+    'Silent current update check must do nothing'
+  );
+
+  // Offline / network error (manual -> "Unable to connect", silent -> no-op)
+  sandbox.navigator.onLine = false;
+  resetToast();
+  const offlineManual = await QA.checkForAppUpdates({ silent: false });
+  assert(!offlineManual.ok && toastEl.textContent === 'Unable to connect' && !toastEl.classList.contains('hidden'), 'Offline manual check must show "Unable to connect" toast');
+  resetToast();
+  const offlineSilent = await QA.checkForAppUpdates({ silent: true });
+  assert(!offlineSilent.ok && toastEl.textContent === '' && toastEl.classList.contains('hidden'), 'Offline silent check must do nothing');
+  sandbox.navigator.onLine = true;
+
+  fetchMockImpl = async () => { throw new Error('Network down'); };
+  resetToast();
+  const errManual = await QA.checkForAppUpdates({ silent: false });
+  assert(!errManual.ok && toastEl.textContent === 'Unable to connect' && !toastEl.classList.contains('hidden'), 'Error manual check must show "Unable to connect" toast');
+  resetToast();
+  const errSilent = await QA.checkForAppUpdates({ silent: true });
+  assert(!errSilent.ok && toastEl.textContent === '' && toastEl.classList.contains('hidden'), 'Error silent check must do nothing');
+
+  // Newer version on Web -> shows reload button
+  fetchMockImpl = async () => ({
+    ok: true, status: 200,
+    json: async () => ({ version: '1.12.0', lastUpdated: 'Jan 05, 2027', releaseUrl: QA.APP_RELEASE_PAGE_URL })
+  });
+  const webUpd = await QA.checkForAppUpdates({ silent: true });
+  assert(
+    webUpd.ok && webUpd.updateAvailable && webUpd.remoteVersion === '1.12.0' &&
+    !bannerEl.classList.contains('hidden') && !settingsNoticeEl.classList.contains('hidden') &&
+    bannerEl.innerHTML.includes('data-update-reload') && settingsNoticeEl.innerHTML.includes('data-update-reload'),
+    `Newer web version check failed: ${JSON.stringify({ webUpd, banner: bannerEl.innerHTML })}`
+  );
+
+  // Newer version on Capacitor Android APK -> shows latest release page link
+  sandbox.window.Capacitor = { isNativePlatform: () => true };
+  try {
+    const apkUpd = await QA.checkForAppUpdates({ silent: false });
+    assert(
+      apkUpd.ok && apkUpd.updateAvailable &&
+      !bannerEl.classList.contains('hidden') && !settingsNoticeEl.classList.contains('hidden') &&
+      bannerEl.innerHTML.includes(QA.APP_RELEASE_PAGE_URL) && settingsNoticeEl.innerHTML.includes('data-update-release-link'),
+      `Newer APK version check failed: ${JSON.stringify({ apkUpd, banner: bannerEl.innerHTML })}`
+    );
+  } finally {
+    delete sandbox.window.Capacitor;
+  }
+
+  console.log('  [PASS 8/8] Runtime VM tests: Structured 5-Batch, 2-From-End Prefetch, Provider Default, 5Q/10Q, Disclaimer, Export, Key Table, AI Review, Version Check & Firebase Sync ALL PASSED');
   console.log('\nALL 8 QA CHECKS PASSED.');
 };
 

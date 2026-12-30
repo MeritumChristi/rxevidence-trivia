@@ -29,7 +29,7 @@ if (fs.existsSync(vendorTw)) {
 
 fs.writeFileSync(path.join(www, 'index.html'), html, 'utf8');
 
-for (const f of ['firebase-config.js', 'manifest.json']) {
+for (const f of ['firebase-config.js', 'manifest.json', 'version.json']) {
   const src = path.join(root, f);
   if (fs.existsSync(src)) fs.copyFileSync(src, path.join(www, f));
 }
