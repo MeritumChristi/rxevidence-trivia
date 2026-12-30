@@ -52,7 +52,7 @@ console.log(`  [PASS 1/8] CSS braces (${openBraces}/${closeBraces}), JS syntax, 
 // 2. DOM ID integrity & removed-section assertions
 // ---------------------------------------------------------------------------
 assert(!html.includes('home-domain'), 'Removed #home-domain reference still present');
-for (const removed of ['set-haptics', 'set-auto-advance', 'set-show-hints', 'set-failover-chain', 'fb-signed-out-panel', 'btn-toggle-key', 'bg-dots', 'set-ai-custom-model', 'set-backup-provider', 'set-backup-model', 'set-backup-key', 'btn-save-backup-key', 'set-remember-keys', 'flag-severity', 'flag-role', 'set-level-toasts', 'meta-eligible-count', 'meta-recycled-count', 'meta-excluded-count', 'Unica One', 'set-ai-key-status', 'btn-prefetch-now', 'Refill AI Queue']) {
+for (const removed of ['set-haptics', 'set-auto-advance', 'set-show-hints', 'set-failover-chain', 'fb-signed-out-panel', 'btn-toggle-key', 'bg-dots', 'set-ai-custom-model', 'set-backup-provider', 'set-backup-model', 'set-backup-key', 'btn-save-backup-key', 'set-remember-keys', 'flag-severity', 'flag-role', 'set-level-toasts', 'meta-eligible-count', 'meta-recycled-count', 'meta-excluded-count', 'Unica One', 'set-ai-key-status', 'btn-prefetch-now', 'Refill AI Queue', 'btn-set-try-gen', 'Test Generate', 'set-ai-queue-badge', 'Quality Gate: Active']) {
   assert(!html.includes(removed), `Removed UI token "${removed}" still present in HTML`);
 }
 assert(html.includes("font-family: 'Bebas Neue'") && html.includes("--font-skill: 'Bebas Neue', sans-serif;"), 'Expected Bebas Neue embedded inline as --font-skill');
@@ -321,7 +321,10 @@ vm.runInContext(
     APP_VERSION_JSON_URL,
     APP_RELEASE_PAGE_URL,
     compareAppVersions,
-    checkForAppUpdates
+    checkForAppUpdates,
+    TEST_ENGINE_COOLDOWN_MS,
+    getTestEngineCooldownRemainingMs,
+    setLastTestEngineAt: (ts) => { lastTestEngineAt = ts; syncTestEngineCooldownUI(); }
   };`,
   sandbox
 );
@@ -1017,7 +1020,46 @@ const runAsyncTests = async () => {
     delete sandbox.window.Capacitor;
   }
 
-  console.log('  [PASS 8/8] Runtime VM tests: Structured 5-Batch, 2-From-End Prefetch, Provider Default, 5Q/10Q, Disclaimer, Export, Key Table, AI Review, Version Check & Firebase Sync ALL PASSED');
+  // Verify 60-second cooldown on Test Engine button
+  assert(QA.TEST_ENGINE_COOLDOWN_MS === 60000, 'Expected TEST_ENGINE_COOLDOWN_MS to equal 60000');
+  QA.setLastTestEngineAt(0);
+  const testBtnEl = makeEl('btn-set-test');
+  const prevTestAi = {
+    aiProvider: cfgSettings.aiProvider,
+    aiModel: cfgSettings.aiModel,
+    aiApiKey: cfgSettings.aiApiKey
+  };
+  cfgSettings.aiProvider = 'openai';
+  cfgSettings.aiModel = 'default';
+  cfgSettings.aiApiKey = 'sk-cooldown-qa-test';
+  let testBtnCalls = 0;
+  fetchMockImpl = async () => {
+    testBtnCalls++;
+    return { ok: true, status: 200, json: async () => ({ choices: [{ message: { content: 'OK' } }] }) };
+  };
+  try {
+    await Promise.all((testBtnEl._listeners.click || []).map(fn => fn({})));
+    assert(
+      testBtnCalls === 1 && testBtnEl.disabled === true && QA.getTestEngineCooldownRemainingMs() > 0,
+      `First Test Engine click failed cooldown state (calls=${testBtnCalls}, disabled=${testBtnEl.disabled}, rem=${QA.getTestEngineCooldownRemainingMs()})`
+    );
+    await Promise.all((testBtnEl._listeners.click || []).map(fn => fn({})));
+    assert(testBtnCalls === 1, `Second immediate Test Engine click must be blocked by 60s cooldown (calls=${testBtnCalls})`);
+    QA.setLastTestEngineAt(Date.now() - 60001);
+    assert(
+      testBtnEl.disabled === false && testBtnEl.textContent === 'Test Engine',
+      `Test Engine button did not re-enable after 60s (disabled=${testBtnEl.disabled}, text="${testBtnEl.textContent}")`
+    );
+    await Promise.all((testBtnEl._listeners.click || []).map(fn => fn({})));
+    assert(testBtnCalls === 2, `Test Engine click after 60s cooldown should run a 2nd check (calls=${testBtnCalls})`);
+  } finally {
+    QA.setLastTestEngineAt(0);
+    cfgSettings.aiProvider = prevTestAi.aiProvider;
+    cfgSettings.aiModel = prevTestAi.aiModel;
+    cfgSettings.aiApiKey = prevTestAi.aiApiKey;
+  }
+
+  console.log('  [PASS 8/8] Runtime VM tests: Structured 5-Batch, 2-From-End Prefetch, Provider Default, 5Q/10Q, Disclaimer, Export, Key Table, AI Review, Version Check, Cooldown & Firebase Sync ALL PASSED');
   console.log('\nALL 8 QA CHECKS PASSED.');
 };
 

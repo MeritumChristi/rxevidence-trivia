@@ -1042,7 +1042,6 @@
 
           <div class="flex flex-wrap items-center gap-2">
             <button id="btn-set-test" type="button" class="px-3 py-1.5 rounded-xl text-xs font-semibold cursor-pointer">Test Engine</button>
-            <button id="btn-set-try-gen" type="button" class="px-3 py-1.5 rounded-xl text-xs font-semibold cursor-pointer">Test Generate</button>
           </div>
 
           <div id="set-test-status" class="hidden rounded-xl border px-3 py-2 text-xs"></div>
@@ -1053,10 +1052,6 @@
                 <svg class="pearl-chev w-3.5 h-3.5 text-[var(--muted-foreground)]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg>
                 <span>Backup Failover, Quality Gate &amp; Engine Log</span>
               </span>
-              <div class="flex items-center gap-1.5">
-                <span class="px-2 py-0.5 rounded-full border text-[10.5px] font-semibold" style="background: color-mix(in srgb, var(--success) 12%, transparent); border-color: color-mix(in srgb, var(--success) 35%, transparent); color: var(--success);">Quality Gate: Active</span>
-                <span id="set-ai-queue-badge" class="px-2 py-0.5 rounded-full border text-[10.5px] font-semibold tabular-nums" style="background: color-mix(in srgb, var(--chart-1) 13%, transparent); border-color: color-mix(in srgb, var(--chart-1) 40%, transparent); color: var(--chart-1);">AI Queue: 0 ready</span>
-              </div>
             </summary>
 
             <div class="pt-2 border-t border-[var(--card-border)] space-y-2">
@@ -7236,14 +7231,7 @@ Return ONLY the JSON object matching the schema: {"questions":[...${count} items
       return null;
     }
 
-    function updateAiQueueIndicator() {
-      const badge = document.getElementById('set-ai-queue-badge');
-      if (!badge) return;
-      const n = Array.isArray(state.aiQueue) ? state.aiQueue.length : 0;
-      badge.textContent = aiPrefetchInFlight
-        ? `AI Queue: ${n} ready (refilling…)`
-        : `AI Queue: ${n} ready`;
-    }
+    function updateAiQueueIndicator() {}
 
     async function maybePrefetchAiQueue(cfg = filters, opts = {}) {
       if (aiPrefetchInFlight) return 0;
@@ -9836,6 +9824,37 @@ Return ONLY the JSON object matching the schema: {"questions":[...${count} items
       return { ok: true, mode: 'download', filename: cleanName };
     }
 
+    const TEST_ENGINE_COOLDOWN_MS = 60000;
+    let lastTestEngineAt = 0;
+    let testEngineInFlight = false;
+    let testEngineCooldownTimer = null;
+
+    function getTestEngineCooldownRemainingMs(now = Date.now()) {
+      return lastTestEngineAt > 0 ? Math.max(0, (lastTestEngineAt + TEST_ENGINE_COOLDOWN_MS) - now) : 0;
+    }
+
+    function syncTestEngineCooldownUI() {
+      const btn = document.getElementById('btn-set-test');
+      if (!btn) return;
+      if (testEngineInFlight) {
+        btn.disabled = true;
+        btn.textContent = 'Testing…';
+        return;
+      }
+      const remMs = getTestEngineCooldownRemainingMs();
+      if (remMs > 0) {
+        btn.disabled = true;
+        btn.textContent = `Test Engine (${Math.ceil(remMs / 1000)}s)`;
+      } else {
+        if (testEngineCooldownTimer !== null && typeof clearInterval === 'function') {
+          clearInterval(testEngineCooldownTimer);
+        }
+        testEngineCooldownTimer = null;
+        btn.disabled = false;
+        btn.textContent = 'Test Engine';
+      }
+    }
+
     function bindSettingsEvents() {
       const sync = (fn, renderOpts) => { fn(); saveSettings(); applySettingsToUI(); renderSettings(renderOpts); };
       document.getElementById('set-ai-provider').addEventListener('change', e => {
@@ -10040,8 +10059,21 @@ Return ONLY the JSON object matching the schema: {"questions":[...${count} items
         }
       });
       document.getElementById('btn-set-test').addEventListener('click', async () => {
-        const btn = document.getElementById('btn-set-test');
-        btn.disabled = true; btn.textContent = 'Testing…';
+        const remMs = getTestEngineCooldownRemainingMs();
+        if (testEngineInFlight || remMs > 0) {
+          if (!testEngineInFlight && remMs > 0) {
+            showToast(`Please wait ${Math.ceil(remMs / 1000)}s before testing again`);
+          }
+          syncTestEngineCooldownUI();
+          return;
+        }
+        lastTestEngineAt = Date.now();
+        testEngineInFlight = true;
+        syncTestEngineCooldownUI();
+        if (typeof setInterval === 'function') {
+          if (testEngineCooldownTimer !== null && typeof clearInterval === 'function') clearInterval(testEngineCooldownTimer);
+          testEngineCooldownTimer = setInterval(syncTestEngineCooldownUI, 1000);
+        }
         showSetStatus(true, 'Testing API connectivity…');
         try {
           const res = await testEngineConnectivity();
@@ -10053,31 +10085,8 @@ Return ONLY the JSON object matching the schema: {"questions":[...${count} items
             showSetStatus(false, `Connection failed: ${res.primaryError || 'Check API key or endpoint.'}${res.localFallbackActive ? ' (Free Local Engine fallback active)' : ''}`);
           }
         } finally {
-          btn.disabled = false; btn.textContent = 'Test Engine';
-        }
-      });
-      document.getElementById('btn-set-try-gen').addEventListener('click', async () => {
-        const btn = document.getElementById('btn-set-try-gen');
-        btn.disabled = true; btn.textContent = 'Generating…';
-        try {
-          const res = await generateWithFailover({ setting: 'All', domain: 'All' }, true);
-          if (res.q) {
-            res.q = shuffleQuestionOptions(res.q);
-            res.q.subCategory = getSubCategory(res.q);
-            recordSeen(res.q);
-            if (state.streamSession) state.streamSession.showSummary = false;
-            state.streamHistory.push({ q: res.q, meta: { reason: 'generated', timestamp: Date.now(), answerRecord: null } });
-            state.streamPos = state.streamHistory.length - 1;
-            saveState();
-            quizMode = 'stream'; document.getElementById('filter-mode').value = 'stream';
-            switchTab('quiz');
-            const qSuffix = res.queuedCount > 0 ? ` (+${res.queuedCount} queued)` : '';
-            showToast(res.failedOver ? `Generated via failover (${res.provider})${qSuffix}` : `Generated via ${res.provider}${qSuffix}`);
-          } else {
-            showSetStatus(false, 'Could not generate a question — check API key or Auto-Failover.');
-          }
-        } finally {
-          btn.disabled = false; btn.textContent = 'Test Generate';
+          testEngineInFlight = false;
+          syncTestEngineCooldownUI();
         }
       });
 
