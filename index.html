@@ -702,6 +702,12 @@
         </div>
 
         <div id="quiz-controls-card" class="bg-[var(--card)] white-gold-box rounded-xl px-2.5 py-2 sm:px-4 sm:py-2.5 space-y-2">
+          <div id="exam-focus-bar" class="hidden">
+            <div class="flex items-center justify-between gap-2 text-xs pb-2 border-b border-[var(--card-border)]">
+              <span class="min-w-0"><strong id="exam-focus-label" style="color: var(--medgemma);"></strong> <span id="exam-focus-ready" class="text-[var(--muted-foreground)] tabular-nums"></span></span>
+              <button id="btn-exam-exit" type="button" class="px-2 py-0.5 rounded-lg text-[10.5px] sm:text-xs font-semibold cursor-pointer whitespace-nowrap">Exit Focus</button>
+            </div>
+          </div>
           <div class="flex flex-wrap items-center justify-between gap-2">
             <div class="flex flex-wrap items-center gap-x-3 gap-y-0.5 text-xs text-[var(--muted-foreground)] tabular-nums">
               <span>Core unseen: <strong id="meta-core-unseen" class="text-[var(--foreground)]">110</strong>/<span id="meta-core-total">110</span></span>
@@ -879,7 +885,7 @@
             <h2 class="skill-font text-2xl sm:text-3xl leading-none">MedGemma2</h2>
             <span id="exam-model-status" class="px-2 py-0.5 rounded-full border text-[10.5px] sm:text-xs font-semibold whitespace-nowrap">Not Loaded</span>
           </div>
-          <p class="text-[var(--muted-foreground)] leading-snug">Choose an exam and MedGemma 2 writes a practice question for it on this phone. No internet needed.</p>
+          <p class="text-[var(--muted-foreground)] leading-snug">Choose an exam and MedGemma 2 writes practice questions for it on this phone. Next continues with the same exam, and up to 5 questions are prepared ahead. No internet needed.</p>
           <label class="block space-y-1">
             <span class="font-semibold">Exam</span>
             <select id="exam-focus" class="w-full rounded-lg border border-[var(--border)] bg-[var(--content)] text-[var(--foreground)] px-2.5 py-2 text-sm"></select>
@@ -1052,11 +1058,13 @@
           </div>
 
           <div id="set-saved-keys-box" class="rounded-xl border border-[var(--border)] bg-[var(--content)] p-2.5 sm:p-3 text-xs space-y-2">
-            <div class="font-semibold text-[var(--foreground)]">Failover Chain</div>
+            <div class="font-semibold text-[var(--foreground)]">Failover Chain Engine</div>
             <div id="set-saved-keys-list" class="overflow-x-auto"></div>
-            <p class="text-[10.5px] text-[var(--muted-foreground)] leading-snug">Titrate tries these from top to bottom. Free Local always works, so models below it are only used for AI Review.</p>
-            <div class="pt-1 border-t border-[var(--card-border)] flex justify-end">
+            <p class="text-[10.5px] text-[var(--muted-foreground)] leading-snug">New questions try these from top to bottom and stop at Free Local, which always works. AI Review tries Live AI models first, then MedGemma2.</p>
+            <div class="pt-2 border-t border-[var(--card-border)] flex items-center justify-end gap-2">
+              <span id="chain-unsaved" class="hidden mr-auto font-medium" style="color: var(--warning);">Not saved yet</span>
               <button id="btn-clear-keys" type="button" class="px-2.5 py-1 rounded-lg text-[11px] font-medium cursor-pointer">Clear Saved Keys</button>
+              <button id="btn-save-chain" type="button" class="cta-primary px-4 py-1.5 rounded-lg text-xs font-semibold cursor-pointer disabled:opacity-45">Save</button>
             </div>
           </div>
 
@@ -1066,7 +1074,7 @@
             <button id="btn-set-test" type="button" class="px-3 py-1.5 rounded-xl text-xs font-semibold cursor-pointer">Test Engine</button>
           </div>
 
-          <div id="set-test-status" class="hidden rounded-xl border px-3 py-2 text-xs"></div>
+          <div id="set-test-status" class="hidden rounded-xl border px-3 py-2 text-xs whitespace-pre-line break-words"></div>
 
           <label class="flex items-center gap-2 text-xs sm:max-w-xs">
             <span class="text-[var(--muted-foreground)] font-medium whitespace-nowrap shrink-0">Request Timeout</span>
@@ -1114,7 +1122,7 @@
               <li>Open the <strong>MedGemma2</strong> tab, choose an exam and tap <strong>Generate Question</strong>.</li>
               <li><strong>Free up 4.7 GB:</strong> after importing, delete the file from your Downloads folder. Titrate keeps its own copy.</li>
             </ol>
-            <p class="text-[var(--muted-foreground)]">To use MedGemma 2 for new questions in regular quizzes too, move it to the top of the <strong>Failover Chain</strong> under Custom AI Rules. Restarting Titrate unloads the model, but keeps it imported. <a href="https://developers.google.com/edge/litert-lm/models/medgemma-2" target="_blank" rel="noopener noreferrer" class="underline" style="color: var(--link);">Google's MedGemma 2 guide ↗</a></p>
+            <p class="text-[var(--muted-foreground)]">To use MedGemma 2 for new questions in regular quizzes too, move it to the top of the <strong>Failover Chain Engine</strong> under Custom AI Rules. Restarting Titrate unloads the model, but keeps it imported. <a href="https://developers.google.com/edge/litert-lm/models/medgemma-2" target="_blank" rel="noopener noreferrer" class="underline" style="color: var(--link);">Google's MedGemma 2 guide ↗</a></p>
           </div>
         </div>
 
@@ -1164,7 +1172,7 @@
           </div>
           <div class="pt-2.5 border-t border-[var(--card-border)] flex flex-wrap items-center justify-between gap-2 text-xs">
             <div class="flex flex-wrap items-center gap-x-2.5 gap-y-1 text-[var(--muted-foreground)]">
-              <span>Version <strong id="app-version-label" class="text-[var(--foreground)] tabular-nums">2.0.0</strong></span>
+              <span>Version <strong id="app-version-label" class="text-[var(--foreground)] tabular-nums">2.1.0</strong></span>
               <span aria-hidden="true" class="opacity-40">•</span>
               <span>Updated <strong id="app-updated-label" class="text-[var(--foreground)]">Jan 1, 2027</strong></span>
             </div>
@@ -1359,13 +1367,13 @@
   <div id="ai-chain-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-3 sm:p-4" role="dialog" aria-modal="true" aria-labelledby="ai-chain-title" style="background: rgba(0,0,0,0.7);">
     <div class="bg-[var(--card)] white-gold-box rounded-xl w-full max-w-md p-3 sm:p-5 space-y-3 fade-in text-xs max-h-full overflow-y-auto">
       <div class="flex items-start justify-between gap-3">
-        <h2 id="ai-chain-title" class="text-sm sm:text-base font-semibold">Failover Chain</h2>
+        <h2 id="ai-chain-title" class="text-sm sm:text-base font-semibold">Failover Chain Engine</h2>
         <button id="ai-chain-close" type="button" aria-label="Close without saving" class="p-1.5 rounded-lg border border-[var(--border)] bg-[var(--content)] text-[var(--muted-foreground)] cursor-pointer hover:text-[var(--foreground)]">
           <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
         </button>
       </div>
       <div id="ai-chain-list" class="overflow-x-auto rounded-xl border border-[var(--border)] bg-[var(--content)] px-1.5 py-1"></div>
-      <p class="text-[10.5px] text-[var(--muted-foreground)] leading-snug">Titrate tries these from top to bottom. Free Local always works, so models below it are only used for AI Review.</p>
+      <p class="text-[10.5px] text-[var(--muted-foreground)] leading-snug">New questions try these from top to bottom and stop at Free Local, which always works. AI Review tries Live AI models first, then MedGemma2.</p>
       <div class="flex justify-end pt-2 border-t border-[var(--card-border)]">
         <button id="ai-chain-save" type="button" class="cta-primary px-4 py-2 rounded-lg text-xs font-semibold cursor-pointer">Save</button>
       </div>
@@ -5792,7 +5800,7 @@
         guideTitle: 'Use MedGemma 2 Offline (No API Key)',
         guideSteps: [
           'Import and load the model in the <strong>MedGemma2</strong> box below.',
-          'Move <strong>MedGemma2</strong> to the top of the Failover Chain with the ↑ arrow.'
+          'Move <strong>MedGemma2</strong> to the top of the Failover Chain Engine with the ↑ arrow.'
         ],
         defaultModel: 'medgemma-2-e4b-it',
         defaultCandidates: ['medgemma-2-e4b-it'],
@@ -6293,12 +6301,13 @@
     }
 
     // Build ordered failover chain of configured providers
-    function getFailoverChain() {
+    // everyRow: all rows of the table, also those that question generation would never reach
+    function getFailoverChain(everyRow = false) {
       const chain = [];
       const addNode = (provId, model, apiKey, customModel, baseUrl, role) => {
         if (!provId || provId === 'none' || !AI_PROVIDERS[provId]) return;
         // The free engine always works, so nothing after it is needed
-        if (chain.some(c => c.provId === 'google-free')) return;
+        if (!everyRow && chain.some(c => c.provId === 'google-free')) return;
         const meta = AI_PROVIDERS[provId];
         if (meta.kind === 'local') {
           chain.push({ provId: 'google-free', model: 'builtin-22', apiKey: '', baseUrl: '', role, label: meta.shortLabel, useProviderDefault: true });
@@ -6315,12 +6324,12 @@
         });
       };
       addNode(settings.aiProvider, settings.aiModel, getPrimaryKey(), settings.aiCustomModel, settings.aiProvider === 'custom' ? settings.aiBaseUrl : '', 'Primary');
-      if (settings.autoFailover) {
+      if (settings.autoFailover || everyRow) {
         addNode(settings.backupProvider, settings.backupModel, getBackupKey(), '', settings.backupProvider === 'custom' ? settings.aiBaseUrl : '', 'Backup');
         savedKeysRegistry.slice(2).forEach(e => addNode(e.providerId, e.modelId, e.apiKey, '', e.providerId === 'custom' ? settings.aiBaseUrl : '', 'Saved'));
       }
       // MedGemma can be unloaded at any time, so it always has the built-in questions behind it
-      if (settings.autoFailover || settings.aiProvider === 'medgemma') addNode('google-free', '', '', '', '', 'Auto-Fallback');
+      if (!everyRow && (settings.autoFailover || settings.aiProvider === 'medgemma')) addNode('google-free', '', '', '', '', 'Auto-Fallback');
       return chain;
     }
 
@@ -6692,7 +6701,8 @@ Output the JSON object only, starting with {"questions":[`;
           rationale: String(obj.rationale || '').trim() || 'Review the referenced US clinical evidence.',
           citation: String(obj.citation || 'US Clinical Guideline / RCT').trim(),
           sourceUrl: /^https?:\/\//.test(String(obj.sourceUrl || '')) ? String(obj.sourceUrl) : 'https://pubmed.ncbi.nlm.nih.gov/',
-          verifiedDate: 'AI Verified'
+          verifiedDate: 'AI Verified',
+          ...(cfg?.exam ? { exam: cfg.exam } : {})
         };
         const norm = typeof normalizeCoreStem === 'function' ? normalizeCoreStem(q.stem) : q.stem.toLowerCase();
         if (batchStems.has(norm)) {
@@ -6722,7 +6732,15 @@ Output the JSON object only, starting with {"questions":[`;
 
     const MODEL_UNAVAILABLE_RE = /\b(404|not[_\s-]?found|does not exist|do not have access|invalid model|unknown model|deprecated)\b/i;
 
-    async function callOnDeviceModel(spec, timeoutMs) {
+    let onDeviceTurn = Promise.resolve();
+    // The phone runs one request at a time, so the time limit only starts when it is this one's turn
+    function callOnDeviceModel(spec, timeoutMs) {
+      const result = onDeviceTurn.then(() => runOnDeviceModel(spec, timeoutMs));
+      onDeviceTurn = result.catch(() => {});
+      return result;
+    }
+
+    async function runOnDeviceModel(spec, timeoutMs) {
       const status = await MedGemma.getDeviceStatus();
       if (!status.isAndroid) throw new Error('only available in the Android app');
       if (!status.modelLoaded) throw new Error(MEDGEMMA_NOT_LOADED);
@@ -6915,7 +6933,7 @@ Output the JSON object only, starting with {"questions":[`;
         if (norm && CORE_QUESTIONS.some(x => normalizeCoreStem(x.stem) === norm)) continue;
         q.subCategory = getSubCategory(q);
         let upgraded = false;
-        if (quizMode === 'session' && state.session && !state.session.showSummary && Array.isArray(state.session.items)) {
+        if (!q.exam && quizMode === 'session' && state.session && !state.session.showSummary && Array.isArray(state.session.items)) {
           const sesStems = new Set(state.session.items.map(it => normalizeCoreStem(it?.q?.stem)));
           if (!norm || !sesStems.has(norm)) {
             const slot = state.session.items.find((it, sIdx) =>
@@ -6930,14 +6948,17 @@ Output the JSON object only, starting with {"questions":[`;
           }
         }
         if (!upgraded) {
-          if (state.aiQueue.length >= AI_QUEUE_MAX) break;
+          if (state.aiQueue.length >= AI_QUEUE_MAX) {
+            if (!q.exam) break;
+            // Make room by dropping a question for something else
+            state.aiQueue.splice(Math.max(0, state.aiQueue.findIndex(x => x.exam !== q.exam)), 1);
+          }
           state.aiQueue.push(q);
         }
         added += 1;
       }
       if (added > 0) {
         saveState();
-        updateAiQueueIndicator();
       }
       return added;
     }
@@ -6946,7 +6967,7 @@ Output the JSON object only, starting with {"questions":[`;
       // onDeviceOnly: the MedGemma2 tab shows its own errors instead of serving a built-in question
       const chain = opts.onDeviceOnly
         ? [{ provId: 'medgemma', model: getEffectiveModel('medgemma'), label: AI_PROVIDERS.medgemma.shortLabel }]
-        : getFailoverChain().filter(n => !opts.cloudOnly || n.provId !== 'google-free');
+        : getFailoverChain().filter(n => (!opts.cloudOnly || n.provId !== 'google-free') && (!opts.skipDevice || n.provId !== 'medgemma'));
       const timeoutMs = Math.max(4, Number(settings.aiTimeoutSec) || 45) * 1000;
       let triedFailed = false;
       let primaryError = '';
@@ -7022,15 +7043,8 @@ Output the JSON object only, starting with {"questions":[`;
       return { q: null, batch: [], queuedCount: 0, provider: 'none', failedOver: triedFailed, primaryError, deviceError };
     }
 
+    // Tests the primary and then the backup
     async function testEngineConnectivity() {
-      const chain = getFailoverChain();
-      const first = chain[0];
-      if (!first || first.provId === 'google-free') {
-        const ok = Array.isArray(GENERATORS) && GENERATORS.length > 0;
-        logEngineEvent({ provider: 'Free Local Engine', model: 'builtin-22', status: ok ? 'OK' : 'FAIL', ms: 0, detail: ok ? 'Local engine ready' : 'Local engine unavailable', failedOver: false });
-        return { ok, isLocal: true, provider: 'Free Local Engine', model: 'builtin-22', reply: 'OK', ms: 0, failedOver: false };
-      }
-      const cloudNodes = chain.filter(n => n.provId !== 'google-free');
       const timeoutMs = Math.min(20000, Math.max(4000, (Number(settings.aiTimeoutSec) || 45) * 1000));
       const pingSpec = {
         isPing: true,
@@ -7038,30 +7052,30 @@ Output the JSON object only, starting with {"questions":[`;
         system: 'Reply only with OK.',
         user: 'Reply with OK'
       };
-      let triedFailed = false;
-      let primaryError = '';
-      for (let i = 0; i < cloudNodes.length; i++) {
-        const node = cloudNodes[i];
+      const results = [];
+      for (const [i, node] of getFailoverChain(true).slice(0, 2).entries()) {
         const a0 = Date.now();
+        const res = { role: i ? 'Backup' : 'Primary', provider: node.label, model: node.model, ok: true, reply: '', error: '', ms: 0 };
+        results.push(res);
         try {
-          const raw = await callCloudProvider(node, pingSpec, timeoutMs);
-          const reply = String(raw || '').trim();
-          if (!reply) {
-            const reason = node.lastFinishReason ? ` (finishReason: ${node.lastFinishReason})` : '';
-            throw new Error(`Empty response from API${reason}`);
+          if (node.provId === 'google-free') {
+            if (!GENERATORS.length) throw new Error('Local engine unavailable');
+          } else if (i && node.provId === 'medgemma' && !(await MedGemma.getDeviceStatus()).modelPath) {
+            res.skipped = true;
+            continue;
+          } else {
+            res.reply = String(await callCloudProvider(node, pingSpec, timeoutMs) || '').trim().slice(0, 32);
+            if (!res.reply) throw new Error(`Empty response from API${node.lastFinishReason ? ` (finishReason: ${node.lastFinishReason})` : ''}`);
+            providerHealth[node.provId] = { failures: 0, pausedUntil: 0 };
           }
-          const ms = Date.now() - a0;
-          providerHealth[node.provId] = { failures: 0, pausedUntil: 0 };
-          logEngineEvent({ provider: node.label, model: node.model, status: 'OK', ms, detail: 'Connectivity ping OK', failedOver: triedFailed });
-          return { ok: true, provider: node.label, model: node.model, reply: reply.slice(0, 32), ms, failedOver: triedFailed, primaryError };
         } catch (err) {
-          const msg = err?.name === 'AbortError' ? `Timed out (${Math.round(timeoutMs / 1000)}s)` : String(err?.message || err);
-          if (!primaryError) primaryError = `${node.label} (${node.model}): ${msg}`;
-          triedFailed = true;
-          logEngineEvent({ provider: node.label, model: node.model, status: 'FAIL', ms: Date.now() - a0, detail: `Ping failed: ${msg}`, failedOver: i < cloudNodes.length - 1 });
+          res.ok = false;
+          res.error = err?.name === 'AbortError' ? `Timed out (${Math.round(timeoutMs / 1000)}s)` : String(err?.message || err);
         }
+        res.ms = Date.now() - a0;
+        logEngineEvent({ provider: node.label, model: node.model, status: res.ok ? 'OK' : 'FAIL', ms: res.ms, detail: res.ok ? `${res.role} test OK` : `${res.role} test failed: ${res.error}`, failedOver: false });
       }
-      return { ok: false, provider: 'none', model: '', failedOver: triedFailed, primaryError: primaryError || 'No API key configured', localFallbackActive: Boolean(settings.autoFailover) };
+      return { ok: results.every(x => x.ok), results };
     }
 
     const BASE_CORE_COUNT = CORE_QUESTIONS.length;
@@ -7498,45 +7512,135 @@ Output the JSON object only, starting with {"questions":[`;
         }
         state.aiQueue.splice(i, 1);
         saveState();
-        updateAiQueueIndicator();
         return shuffleQuestionOptions(cand);
       }
       return null;
     }
 
-    function updateAiQueueIndicator() {}
+    let aiPrefetchRun = null; // settles when the current background run ends
 
+    // Cloud models fill the queue near the end of the built-in questions. MedGemma takes about a
+    // minute per question, so it always keeps AI_QUEUE_TARGET questions ready.
     async function maybePrefetchAiQueue(cfg = filters, opts = {}) {
-      if (aiPrefetchInFlight) return 0;
-      if (!hasConfiguredCloudProvider()) return 0;
-      const models = getFailoverChain().filter(n => n.provId !== 'google-free');
-      const onDevice = models[0].provId === 'medgemma';
-      if (!models.some(n => n.provId === 'medgemma') && typeof navigator !== 'undefined' && navigator.onLine === false) return 0;
+      if (aiPrefetchInFlight || examGen.startedAt) return 0;
       if (!Array.isArray(state.aiQueue)) state.aiQueue = [];
-
-      const targetCfg = { setting: 'All', domain: cfg?.domain || 'All' };
-      const awayFromEnd = getQuestionsAwayFromEnd(targetCfg);
-      const shouldPrefetch = Boolean(opts.force) || (
+      const exam = cfg?.exam || '';
+      const targetCfg = { setting: 'All', domain: cfg?.domain || 'All', ...(exam ? { exam } : {}) };
+      const models = !exam && hasConfiguredCloudProvider() ? getFailoverChain().filter(n => n.provId !== 'google-free') : [];
+      const onDevice = Boolean(exam) || models[0]?.provId === 'medgemma';
+      const nearEnd = () => models.length > 0 && (Boolean(opts.force) || (
         state.aiQueue.length < AI_QUEUE_MAX &&
-        awayFromEnd <= (onDevice ? ON_DEVICE_PREFETCH_THRESHOLD : AI_PREFETCH_THRESHOLD)
-      );
-      if (!shouldPrefetch) return 0;
+        getQuestionsAwayFromEnd(targetCfg) <= (onDevice ? ON_DEVICE_PREFETCH_THRESHOLD : AI_PREFETCH_THRESHOLD)
+      ));
+      if (onDevice ? getQueuedAiCount(targetCfg) >= AI_QUEUE_TARGET : !nearEnd()) return 0;
+      if (!onDevice && !models.some(n => n.provId === 'medgemma') && typeof navigator !== 'undefined' && navigator.onLine === false) return 0;
 
       aiPrefetchInFlight = true;
-      updateAiQueueIndicator();
-      let added = 0;
-      try {
-        if (onDevice && models.length === 1 && !(await MedGemma.getDeviceStatus()).modelLoaded) {
-          notifyOnDeviceProblem(MEDGEMMA_NOT_LOADED, true);
-          return 0;
+      const run = (async () => {
+        let added = 0;
+        if (onDevice) {
+          const fill = await fillOnDeviceQueue(targetCfg);
+          added = fill.added;
+          if (exam) examProblem = fill.problem;
+          if (exam || added || !fill.problem || !nearEnd()) return added;
+          notifyOnDeviceProblem(fill.problem, true, models[1]);
+          if (models.length === 1) return 0;
         }
-        const res = await generateWithFailover(targetCfg, Boolean(opts.force), { cloudOnly: true, enqueueAll: true });
-        added = res.queuedCount || 0;
+        const res = await generateWithFailover(targetCfg, Boolean(opts.force), { cloudOnly: true, enqueueAll: true, skipDevice: onDevice });
+        return res.queuedCount || 0;
+      })();
+      aiPrefetchRun = run.catch(() => 0);
+      try {
+        refreshExamFocus();
+        return await run;
       } finally {
         aiPrefetchInFlight = false;
-        updateAiQueueIndicator();
+        // A run for something else may have kept the focused exam waiting
+        if (examWaiting && filters.exam && filters.exam !== exam) maybePrefetchAiQueue(filters);
+        refreshExamFocus();
       }
-      return added;
+    }
+
+    // Writes one question at a time until enough are ready, or until two in a row fail
+    async function fillOnDeviceQueue(cfg) {
+      let added = 0, failed = 0, problem = '';
+      const wanted = () => !examGen.startedAt && getQueuedAiCount(cfg) < AI_QUEUE_TARGET &&
+        (cfg.exam ? filters.exam === cfg.exam && quizMode === 'stream' : state.aiQueue.length < AI_QUEUE_MAX);
+      while (failed < 2 && wanted()) {
+        // The exam focus was started on purpose, so it may load the model again after a restart
+        const loaded = cfg.exam && !medGemma.error ? await ensureMedGemmaLoaded() : (await MedGemma.getDeviceStatus()).modelLoaded;
+        if (!loaded) { problem = medGemma.error || MEDGEMMA_NOT_LOADED; break; }
+        const res = await generateWithFailover(cfg.exam ? pickExamTopic(cfg.exam) : cfg, true, { onDeviceOnly: true, enqueueAll: true });
+        if (res.queuedCount) {
+          added += res.queuedCount;
+          failed = 0;
+          problem = '';
+          refreshExamFocus();
+        } else {
+          failed += 1;
+          problem = res.deviceError || 'the draft repeated an earlier question';
+        }
+      }
+      return { added, problem };
+    }
+
+    // ----- Exam focus: filters.exam keeps the stream on MedGemma questions for one exam -----
+    let examWaiting = false; // Next was tapped before a question was ready
+    let examProblem = '';
+
+    // Updates the card when a question arrives, and the count above it
+    function refreshExamFocus() {
+      if (!filters.exam || activeTab !== 'quiz' || quizMode !== 'stream') return;
+      if (examWaiting) renderQuiz();
+      else renderExamFocusBar();
+    }
+
+    function renderExamFocusBar() {
+      const show = Boolean(filters.exam) && quizMode === 'stream' && !state.streamSession?.showSummary;
+      document.getElementById('exam-focus-bar').classList.toggle('hidden', !show);
+      if (!show) return;
+      const ready = getQueuedAiCount(filters);
+      document.getElementById('exam-focus-label').textContent = `${filters.exam} focus`;
+      document.getElementById('exam-focus-ready').textContent = `${ready} of ${AI_QUEUE_TARGET} ready${aiPrefetchInFlight ? ', writing more…' : ''}`;
+    }
+
+    function renderExamWait(stage) {
+      const writing = aiPrefetchInFlight;
+      const loading = medGemma.busy === 'loading';
+      stage.innerHTML = `<div role="status" class="bg-[var(--card)] white-gold-box rounded-xl p-6 text-center space-y-3">
+        <div class="text-sm font-semibold">${writing ? (loading ? 'Loading MedGemma 2…' : `Writing your next ${esc(filters.exam)} question…`) : 'No question ready yet'}</div>
+        <p class="text-xs text-[var(--muted-foreground)] break-words">${writing ? 'This can take about a minute. It opens here by itself.' : esc(examProblem ? `MedGemma 2: ${examProblem}.` : 'MedGemma 2 is not writing right now.')}</p>
+        <div class="flex justify-center gap-2">
+          <button id="btn-exam-wait-back" type="button" class="px-3 py-1.5 rounded-lg text-xs font-medium cursor-pointer">← Previous</button>
+          ${writing ? '' : '<button id="btn-exam-wait-retry" type="button" class="cta-primary px-4 py-1.5 rounded-lg text-xs font-semibold cursor-pointer">Write Next Question</button>'}
+        </div>
+      </div>`;
+      document.getElementById('btn-exam-wait-back').addEventListener('click', handlePrev);
+      document.getElementById('btn-exam-wait-retry')?.addEventListener('click', async () => {
+        if (!(await confirmMedGemmaNotice())) return;
+        medGemma.error = '';
+        maybePrefetchAiQueue(filters);
+      });
+    }
+
+    function exitExamFocus() {
+      filters = { setting: 'All', domain: 'All' };
+      examWaiting = false;
+      syncFilterControls();
+      renderQuiz();
+    }
+
+    // Next stream question. In an exam focus it may have to be written first.
+    function advanceStream() {
+      const entry = pushNextStreamCard();
+      examWaiting = !entry && Boolean(filters.exam);
+      if (examWaiting) maybePrefetchAiQueue(filters);
+      return entry;
+    }
+
+    // Earlier stream question that fits the filters
+    function previousStreamPos() {
+      return state.streamHistory.slice(0, Math.max(0, state.streamPos)).findLastIndex(e => matchesFilters(e.q));
     }
 
     let flagModalQuestionObj = null;
@@ -7656,6 +7760,7 @@ Output the JSON object only, starting with {"questions":[`;
 
     function itemMatchesCfg(item, cfg = filters) {
       if (!item) return false;
+      if (cfg.exam && item.exam !== cfg.exam) return false;
       if (cfg.domain && cfg.domain !== 'All' && item.domain !== cfg.domain) return false;
       return true;
     }
@@ -7687,7 +7792,7 @@ Output the JSON object only, starting with {"questions":[`;
     }
 
     function describeFilters(cfg = filters) {
-      return (cfg.domain && cfg.domain !== 'All') ? cfg.domain : 'All Specialties';
+      return cfg.exam || ((cfg.domain && cfg.domain !== 'All') ? cfg.domain : 'All Specialties');
     }
 
     function recordSeen(q) {
@@ -7770,11 +7875,18 @@ Output the JSON object only, starting with {"questions":[`;
       const lastId = lastEntry?.q?.id || null;
       const lastNormStem = lastEntry?.q?.stem ? normalizeCoreStem(lastEntry.q.stem) : '';
       const isSameAsLast = (q) => Boolean(q && ((lastId && q.id === lastId) || (lastNormStem && normalizeCoreStem(q.stem) === lastNormStem)));
+      // An exam focus only serves its own questions, never built-in or repeated ones
+      if (cfg.exam) {
+        const q = dequeueAiQuestion(cfg);
+        if (!q) return null;
+        examWaiting = false;
+        chosen = { q, reason: 'generated' };
+      }
       const unansweredAll = CORE_QUESTIONS.filter(q => !isBlockedTopic(q) && !isExcludedFromRotation(q.id) && itemMatchesCfg(q, cfg) && !isCoreAnswered(q.id));
       const unansweredCore = unansweredAll.filter(q => !isSameAsLast(q));
       const matchingGens = GENERATORS.filter(g => generatorMatchesCfg(g, cfg));
 
-      if (opts.forceGenerated && matchingGens.length) {
+      if (!chosen && opts.forceGenerated && matchingGens.length) {
         const gq = generateNewQuestion(false, cfg);
         if (gq && !isSameAsLast(gq)) chosen = { q: gq, reason: 'generated' };
       }
@@ -8048,7 +8160,7 @@ Output the JSON object only, starting with {"questions":[`;
       if (p.homeShowsQuiz && quizOpen) {
         homeShowsQuiz = true;
         quizMode = p.quizMode;
-        filters = { setting: 'All', domain: p.filters?.domain || 'All' };
+        filters = { setting: 'All', domain: p.filters?.domain || 'All', ...(EXAM_FOCUS[p.filters?.exam] && isNativeAndroidApk() ? { exam: p.filters.exam } : {}) };
         bankIndex = Number(p.bankIndex) || 0;
         document.getElementById('filter-mode').value = quizMode;
         syncFilterControls();
@@ -8517,9 +8629,9 @@ Output the JSON object only, starting with {"questions":[`;
             <button id="btn-sum-analytics" type="button" class="px-4 py-2 rounded-lg border border-[var(--border)] bg-[var(--card)] text-xs sm:text-sm font-medium cursor-pointer hover:border-[var(--primary)]">
               View Full Stats
             </button>
-            <button id="btn-sum-review-q" type="button" class="px-3 py-2 rounded-lg text-xs font-medium cursor-pointer text-[var(--muted-foreground)] hover:text-[var(--foreground)]">
-              ${isStream ? '← Back to Stream' : `← Back to Q${Math.min(Math.max(1, (ses.index || 0) + 1), Math.max(1, total))}`}
-            </button>
+            ${isStream ? '' : `<button id="btn-sum-review-q" type="button" class="px-3 py-2 rounded-lg text-xs font-medium cursor-pointer text-[var(--muted-foreground)] hover:text-[var(--foreground)]">
+              ← Back to Q${Math.min(Math.max(1, (ses.index || 0) + 1), Math.max(1, total))}
+            </button>`}
           </div>
         </article>`;
 
@@ -8528,7 +8640,7 @@ Output the JSON object only, starting with {"questions":[`;
           state.streamSession = createStreamSession(ses.filters || filters);
           quizMode = 'stream';
           document.getElementById('filter-mode').value = 'stream';
-          pushNextStreamCard();
+          advanceStream();
           saveState();
           renderQuiz();
         } else {
@@ -8539,7 +8651,7 @@ Output the JSON object only, starting with {"questions":[`;
       if (b20) b20.addEventListener('click', () => startTwentyQuestionSession(ses.filters || filters));
       document.getElementById('btn-sum-home').addEventListener('click', () => switchTab('home'));
       document.getElementById('btn-sum-analytics').addEventListener('click', () => switchTab('analytics'));
-      document.getElementById('btn-sum-review-q').addEventListener('click', () => {
+      document.getElementById('btn-sum-review-q')?.addEventListener('click', () => {
         ses.showSummary = false;
         saveState();
         renderQuiz();
@@ -8726,7 +8838,8 @@ Output the JSON object only, starting with {"questions":[`;
       savedKeysRegistry.forEach(e => {
         add(e.providerId, e.modelId || 'default', e.apiKey, e.providerId === 'custom' ? settings.aiBaseUrl : '');
       });
-      return chain;
+      // Live AI models first, in chain order. MedGemma reviews when there is none or they fail.
+      return [...chain.filter(n => n.provId !== 'medgemma'), ...chain.filter(n => n.provId === 'medgemma')];
     }
 
     async function requestAiQuestionReview(q, userNote = '', rec = null) {
@@ -8794,6 +8907,7 @@ Output the JSON object only, starting with {"questions":[`;
       sesBanner.classList.toggle('hidden', !isSession);
       controlsCard.classList.toggle('hidden', isSession);
 
+      renderExamFocusBar();
       const streamEndBtn = document.getElementById('btn-stream-end');
       if (streamEndBtn) streamEndBtn.classList.toggle('hidden', !isStreamMode || Boolean(state.streamSession?.showSummary));
       const shuffleBankBtn = document.getElementById('btn-shuffle-bank');
@@ -8845,7 +8959,14 @@ Output the JSON object only, starting with {"questions":[`;
           return;
         }
         const cur = state.streamHistory[state.streamPos];
-        const e = (cur && cur.q && matchesFilters(cur.q)) ? cur : pushNextStreamCard();
+        const e = (!examWaiting && cur && cur.q && matchesFilters(cur.q)) ? cur : pushNextStreamCard();
+        examWaiting = !e && Boolean(filters.exam);
+        renderExamFocusBar();
+        if (examWaiting) {
+          shownQuizId = null;
+          renderExamWait(stage);
+          return;
+        }
         if (!e) {
           stage.innerHTML = `<div class="bg-[var(--card)] white-gold-box rounded-xl p-8 text-center space-y-3"><div class="text-sm font-semibold">No active questions match ${esc(describeFilters(filters))}</div><p class="text-xs text-[var(--muted-foreground)]">Try selecting a different specialty.</p><button id="empty-rst" type="button" class="px-4 py-1.5 rounded-lg text-xs font-medium cursor-pointer" style="background: var(--primary); color: var(--primary-foreground);">Reset Filters</button></div>`;
           document.getElementById('empty-rst').addEventListener('click', () => { filters = { setting: 'All', domain: 'All' }; syncFilterControls(); bankIndex = 0; pushNextStreamCard(); renderQuiz(); });
@@ -8954,7 +9075,7 @@ Output the JSON object only, starting with {"questions":[`;
           </div>
         </div>` : '';
 
-      const canPrev = isSession ? state.session.index > 0 : (quizMode === 'stream' ? state.streamPos > 0 : deckLen > 1);
+      const canPrev = isSession ? state.session.index > 0 : (quizMode === 'stream' ? previousStreamPos() >= 0 : deckLen > 1);
       const nextLabel = isSession
         ? (state.session.index >= state.session.items.length - 1 ? 'View Summary →' : 'Next Question →')
         : (quizMode === 'stream' ? (state.streamPos < state.streamHistory.length - 1 ? 'Forward →' : 'Next Question →') : 'Next Question →');
@@ -9030,18 +9151,12 @@ Output the JSON object only, starting with {"questions":[`;
           <div class="space-y-1.5 sm:space-y-2">${optsHtml}</div>
           ${debrief}
           ${aiReviewPanelHtml}
-          ${rec && EXAM_FOCUS[q.exam] && isNativeAndroidApk() ? `<button id="btn-exam-again" type="button" class="w-full px-3 py-2 rounded-lg text-xs font-semibold cursor-pointer">Generate Another ${esc(q.exam)} Question</button>` : ''}
           <div class="pt-2.5 border-t border-[var(--card-border)] flex items-center justify-between gap-2">
             <button id="btn-prev-bottom" type="button" ${canPrev ? '' : 'disabled'} class="px-3 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--content)] text-xs font-medium cursor-pointer disabled:opacity-40">← Previous</button>
             <button id="btn-next-bottom" type="button" class="px-3.5 py-1.5 rounded-lg text-xs font-semibold cursor-pointer" style="background: var(--primary); color: var(--primary-foreground);">${nextLabel}</button>
           </div>
         </article>`;
 
-      document.getElementById('btn-exam-again')?.addEventListener('click', () => {
-        document.getElementById('exam-focus').value = q.exam;
-        switchTab('medgemma');
-        generateExamQuestion();
-      });
       stage.querySelectorAll('[data-strike]').forEach(btn => btn.addEventListener('click', (e) => {
         e.stopPropagation();
         const optIdx = Number(btn.dataset.strike);
@@ -9264,7 +9379,8 @@ Output the JSON object only, starting with {"questions":[`;
         else if (state.session.index > 0) { state.session.index -= 1; saveState(); renderQuiz(); }
       } else if (quizMode === 'stream') {
         if (state.streamSession?.showSummary) { state.streamSession.showSummary = false; saveState(); renderQuiz(); }
-        else if (state.streamPos > 0) { state.streamPos -= 1; saveState(); renderQuiz(); }
+        else if (examWaiting) { examWaiting = false; renderQuiz(); }
+        else if (previousStreamPos() >= 0) { state.streamPos = previousStreamPos(); saveState(); renderQuiz(); }
       } else { bankIndex -= 1; renderQuiz(); }
     }
     function handleNext() {
@@ -9278,7 +9394,7 @@ Output the JSON object only, starting with {"questions":[`;
       } else if (quizMode === 'stream') {
         if (state.streamSession?.showSummary) { state.streamSession.showSummary = false; }
         if (state.streamPos < state.streamHistory.length - 1 && matchesFilters(state.streamHistory[state.streamPos + 1]?.q)) state.streamPos += 1;
-        else pushNextStreamCard();
+        else advanceStream();
         saveState(); renderQuiz();
       } else { bankIndex += 1; renderQuiz(); }
     }
@@ -9443,6 +9559,8 @@ Output the JSON object only, starting with {"questions":[`;
           chosenQ.subCategory = getSubCategory(chosenQ);
           recordSeen(chosenQ);
           if (state.streamSession) state.streamSession.showSummary = false;
+          if (!matchesFilters(chosenQ)) { filters = { setting: 'All', domain: 'All' }; syncFilterControls(); }
+          examWaiting = false;
           state.streamHistory.push({ q: chosenQ, meta: { reason: 'generated', timestamp: Date.now(), answerRecord: null } });
           state.streamPos = state.streamHistory.length - 1;
           saveState();
@@ -9657,7 +9775,7 @@ Output the JSON object only, starting with {"questions":[`;
     const applyFilterChange = () => {
       syncFilterControls();
       bankIndex = 0;
-      if (quizMode === 'stream') pushNextStreamCard();
+      if (quizMode === 'stream') advanceStream();
       else if (quizMode === 'session') { startTwentyQuestionSession({ ...filters }); return; }
       renderQuiz();
     };
@@ -9669,13 +9787,15 @@ Output the JSON object only, starting with {"questions":[`;
     document.getElementById('filter-mode').addEventListener('change', e => {
       quizMode = e.target.value;
       if (quizMode === 'session' && (!state.session || !state.session.items?.length)) startTwentyQuestionSession();
-      else if (quizMode === 'bank') { shuffleCoreBankOrder(true); renderQuiz(); }
+      else if (quizMode === 'bank') { filters = { setting: 'All', domain: filters.domain }; shuffleCoreBankOrder(true); renderQuiz(); }
       else renderQuiz();
     });
     document.getElementById('filter-recycle').addEventListener('change', e => { recycleRate = Number(e.target.value); settings.defaultRecycleRate = recycleRate; saveSettings(); showToast(`Recycle rate: ${Math.round(recycleRate * 100)}%`); });
-    document.getElementById('filter-domain').addEventListener('change', e => { filters.domain = e.target.value; applyFilterChange(); });
+    document.getElementById('filter-domain').addEventListener('change', e => { filters = { setting: 'All', domain: e.target.value }; applyFilterChange(); });
+    document.getElementById('btn-exam-exit').addEventListener('click', exitExamFocus);
     document.getElementById('btn-gen-fresh').addEventListener('click', async () => {
       quizMode = 'stream'; document.getElementById('filter-mode').value = 'stream';
+      if (filters.exam) { advanceStream(); renderQuiz(); return; }
       if (settings.aiProvider !== 'google-free') {
         const recentStems = new Set(state.streamHistory.slice(-15).map(e => e?.q?.stem));
         const preQueued = dequeueAiQuestion({ ...filters }, recentStems);
@@ -9848,7 +9968,7 @@ Output the JSON object only, starting with {"questions":[`;
       const q = quizMode === 'session'
         ? state.session?.items?.[state.session.index]?.q
         : (quizMode === 'stream' ? curStream?.q : CORE_QUESTIONS.filter(x => !isExcludedFromRotation(x.id) && matchesFilters(x))[bankIndex]);
-      if (!q) return;
+      if (!q || (quizMode === 'stream' && examWaiting)) return;
       const hasAnswer = quizMode === 'session'
         ? Boolean(state.session?.items?.[state.session.index]?.answerRecord)
         : ((quizMode === 'stream' && getCurrentStreamEntry().meta.answerRecord) || state.answers[q.id]);
@@ -9902,14 +10022,19 @@ Output the JSON object only, starting with {"questions":[`;
       }).join('')}</div>`;
     }
 
+    let chainDraft = null; // unsaved order in Settings
+
     function renderSavedApiKeys() {
-      renderFailoverTable(document.getElementById('set-saved-keys-list'), savedKeysRegistry, next => {
-        commitChain(next);
-        renderSettings({ preserveDraftKey: true });
+      renderFailoverTable(document.getElementById('set-saved-keys-list'), chainDraft || savedKeysRegistry.map(e => ({ ...e })), next => {
+        chainDraft = next;
+        renderSavedApiKeys();
       });
+      document.getElementById('btn-save-chain').disabled = !chainDraft;
+      document.getElementById('chain-unsaved').classList.toggle('hidden', !chainDraft);
     }
 
     function commitChain(next) {
+      chainDraft = null;
       savedKeysRegistry = next;
       syncSettingsFromKeyRegistry();
       savedKeysRegistry.forEach(e => { delete providerHealth[e.providerId]; });
@@ -9917,7 +10042,7 @@ Output the JSON object only, starting with {"questions":[`;
       saveSettings();
     }
 
-    // onChange gets the new order. Settings applies it right away, the AI review popup on Save.
+    // onChange gets the new order, which applies on Save
     function renderFailoverTable(box, list, onChange) {
       const entries = getSavedApiKeysSummary(list);
       const btnCls = 'w-6 h-6 inline-flex items-center justify-center rounded text-[11px] font-semibold cursor-pointer disabled:opacity-30';
@@ -10071,7 +10196,6 @@ Output the JSON object only, starting with {"questions":[`;
       if (akc) akc.checked = Boolean(settings.autoKeepLiveToCore);
 
       renderSavedApiKeys();
-      updateAiQueueIndicator();
       renderEngineLog();
       renderMedGemmaCard();
     }
@@ -10229,6 +10353,12 @@ Output the JSON object only, starting with {"questions":[`;
     async function generateExamQuestion() {
       const exam = document.getElementById('exam-focus').value;
       if (examGen.startedAt || medGemma.busy || !EXAM_FOCUS[exam]) return;
+      const ready = dequeueAiQuestion({ domain: 'All', exam });
+      if (ready) {
+        Object.assign(examGen, { error: '', question: ready });
+        openExamQuestion();
+        return;
+      }
       if (!(await confirmMedGemmaNotice())) return;
       if (examGen.startedAt || medGemma.busy) return;
       Object.assign(examGen, { error: '', question: null });
@@ -10237,9 +10367,14 @@ Output the JSON object only, starting with {"questions":[`;
       renderMedGemmaTab();
       const tick = setInterval(renderMedGemmaTab, 1000);
       try {
-        const res = await generateWithFailover(pickExamTopic(exam), true, { onDeviceOnly: true });
-        if (res.q) examGen.question = { ...res.q, exam };
-        else examGen.error = res.deviceError;
+        // A question that is already being written may be for this exam
+        await aiPrefetchRun;
+        examGen.question = dequeueAiQuestion({ domain: 'All', exam });
+        if (!examGen.question) {
+          const res = await generateWithFailover(pickExamTopic(exam), true, { onDeviceOnly: true });
+          if (res.q) examGen.question = res.q;
+          else examGen.error = res.deviceError;
+        }
       } catch (err) {
         examGen.error = String(err?.message || err);
       } finally {
@@ -10257,15 +10392,18 @@ Output the JSON object only, starting with {"questions":[`;
       examGen.question = null;
       q.subCategory = getSubCategory(q);
       recordSeen(q);
-      if (state.streamSession) state.streamSession.showSummary = false;
+      if (state.streamSession?.showSummary) state.streamSession = createStreamSession();
       state.streamHistory.push({ q, meta: { reason: 'generated', timestamp: Date.now(), answerRecord: null } });
       state.streamPos = state.streamHistory.length - 1;
       saveState();
-      // A specialty filter would hide a question from another specialty
-      if (!matchesFilters(q)) { filters = { setting: 'All', domain: 'All' }; syncFilterControls(); }
+      // Next stays on this exam until the user leaves the focus
+      filters = { setting: 'All', domain: 'All', exam: q.exam };
+      examWaiting = false;
+      syncFilterControls();
       quizMode = 'stream';
       document.getElementById('filter-mode').value = 'stream';
       switchTab('quiz');
+      maybePrefetchAiQueue(filters);
     }
 
     async function removeMedGemmaModel() {
@@ -10380,7 +10518,7 @@ Output the JSON object only, starting with {"questions":[`;
       return { ok: true, mode: 'download', filename: cleanName };
     }
 
-    const TEST_ENGINE_COOLDOWN_MS = 60000;
+    const TEST_ENGINE_COOLDOWN_MS = 30000; // only after a test that passed
     let lastTestEngineAt = 0;
     let testEngineInFlight = false;
     let testEngineCooldownTimer = null;
@@ -10476,6 +10614,8 @@ Output the JSON object only, starting with {"questions":[`;
           prov = detectProviderFromApiKey(val);
         }
         const modelId = (prov === uiProv && AI_PROVIDERS[prov].models.some(m => m.id === uiModel)) ? uiModel : 'default';
+        // Saving a key also keeps an order that was changed but not saved yet
+        if (chainDraft && (val || savedKeysRegistry.some(x => x.providerId === prov))) commitChain(chainDraft);
         const existing = val ? null : savedKeysRegistry.find(x => x.providerId === prov);
         if (existing) {
           if (BUILT_IN_CHAIN_PROVIDERS.includes(prov) && !makePrimary && existing.role !== 'Primary') {
@@ -10536,6 +10676,12 @@ Output the JSON object only, starting with {"questions":[`;
             showToast('Cleared saved API keys');
           }
         });
+      });
+      document.getElementById('btn-save-chain').addEventListener('click', () => {
+        if (!chainDraft) return;
+        commitChain(chainDraft);
+        renderSettings({ preserveDraftKey: true });
+        showToast('Failover chain saved');
       });
       document.getElementById('ai-chain-close').addEventListener('click', closeAiChainModal);
       document.getElementById('ai-chain-save').addEventListener('click', () => {
@@ -10608,16 +10754,12 @@ Output the JSON object only, starting with {"questions":[`;
           if (testEngineCooldownTimer !== null && typeof clearInterval === 'function') clearInterval(testEngineCooldownTimer);
           testEngineCooldownTimer = setInterval(syncTestEngineCooldownUI, 1000);
         }
-        showSetStatus(true, 'Testing API connectivity…');
+        showSetStatus(true, 'Testing the primary, then the backup…');
         try {
           const res = await testEngineConnectivity();
-          if (res.ok) {
-            if (res.isLocal) showSetStatus(true, 'Ready! Free Local Engine (22 built-in engines) is active.');
-            else if (res.failedOver) showSetStatus(false, `Primary failed (${res.primaryError || 'unavailable'}) — Backup ${res.provider} (${res.model}) is connected (${res.ms}ms).`);
-            else showSetStatus(true, `Connected! ${res.provider} (${res.model}) is ready (${res.ms}ms).`);
-          } else {
-            showSetStatus(false, `Connection failed: ${res.primaryError || 'Check API key or endpoint.'}${res.localFallbackActive ? ' (Free Local Engine fallback active)' : ''}`);
-          }
+          showSetStatus(res.ok, res.results.map(x => `${x.role}: ${x.provider} ${
+            x.skipped ? 'was skipped because the model is not imported.' : x.ok ? `is ready (${x.ms}ms).` : `failed: ${x.error}`}`).join('\n'));
+          if (!res.ok) lastTestEngineAt = 0;
         } finally {
           testEngineInFlight = false;
           syncTestEngineCooldownUI();
@@ -11177,7 +11319,7 @@ Output the JSON object only, starting with {"questions":[`;
       });
     }
 
-    const APP_VERSION = '2.0.0';
+    const APP_VERSION = '2.1.0';
     const APP_LAST_UPDATED = 'Jan 1, 2027';
     const APP_VERSION_JSON_URL = 'https://meritumchristi.github.io/rxevidence-trivia/version.json';
     const APP_RELEASE_PAGE_URL = 'https://github.com/MeritumChristi/rxevidence-trivia/releases/latest';
