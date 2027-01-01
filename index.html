@@ -1060,7 +1060,7 @@
           <div id="set-saved-keys-box" class="rounded-xl border border-[var(--border)] bg-[var(--content)] p-2.5 sm:p-3 text-xs space-y-2">
             <div class="font-semibold text-[var(--foreground)]">Failover Chain Engine</div>
             <div id="set-saved-keys-list" class="overflow-x-auto"></div>
-            <p class="text-[10.5px] text-[var(--muted-foreground)] leading-snug">New questions try these from top to bottom and stop at Free Local, which always works. AI Review tries Live AI models first, then MedGemma2.</p>
+            <p class="text-[10.5px] text-[var(--muted-foreground)] leading-snug">New questions try these from top to bottom and stop at Free Local, which always works. AI Review only uses the online models, unless you choose MedGemma2 there.</p>
             <div class="pt-2 border-t border-[var(--card-border)] flex items-center justify-end gap-2">
               <span id="chain-unsaved" class="hidden mr-auto font-medium" style="color: var(--warning);">Not saved yet</span>
               <button id="btn-clear-keys" type="button" class="px-2.5 py-1 rounded-lg text-[11px] font-medium cursor-pointer">Clear Saved Keys</button>
@@ -1172,7 +1172,7 @@
           </div>
           <div class="pt-2.5 border-t border-[var(--card-border)] flex flex-wrap items-center justify-between gap-2 text-xs">
             <div class="flex flex-wrap items-center gap-x-2.5 gap-y-1 text-[var(--muted-foreground)]">
-              <span>Version <strong id="app-version-label" class="text-[var(--foreground)] tabular-nums">2.1.0</strong></span>
+              <span>Version <strong id="app-version-label" class="text-[var(--foreground)] tabular-nums">2.1.1</strong></span>
               <span aria-hidden="true" class="opacity-40">•</span>
               <span>Updated <strong id="app-updated-label" class="text-[var(--foreground)]">Jan 1, 2027</strong></span>
             </div>
@@ -1373,7 +1373,7 @@
         </button>
       </div>
       <div id="ai-chain-list" class="overflow-x-auto rounded-xl border border-[var(--border)] bg-[var(--content)] px-1.5 py-1"></div>
-      <p class="text-[10.5px] text-[var(--muted-foreground)] leading-snug">New questions try these from top to bottom and stop at Free Local, which always works. AI Review tries Live AI models first, then MedGemma2.</p>
+      <p class="text-[10.5px] text-[var(--muted-foreground)] leading-snug">New questions try these from top to bottom and stop at Free Local, which always works. AI Review only uses the online models, unless you choose MedGemma2 there.</p>
       <div class="flex justify-end pt-2 border-t border-[var(--card-border)]">
         <button id="ai-chain-save" type="button" class="cta-primary px-4 py-2 rounded-lg text-xs font-semibold cursor-pointer">Save</button>
       </div>
@@ -6732,22 +6732,56 @@ Output the JSON object only, starting with {"questions":[`;
 
     const MODEL_UNAVAILABLE_RE = /\b(404|not[_\s-]?found|does not exist|do not have access|invalid model|unknown model|deprecated)\b/i;
 
-    let onDeviceTurn = Promise.resolve();
-    // The phone runs one request at a time, so the time limit only starts when it is this one's turn
+    // The phone runs one request at a time. An urgent one (AI Review) stops the question that is being
+    // written, goes first, and the question is then written again.
+    const onDeviceQueue = [];
+    let onDeviceJob = null;
+
     function callOnDeviceModel(spec, timeoutMs) {
-      const result = onDeviceTurn.then(() => runOnDeviceModel(spec, timeoutMs));
-      onDeviceTurn = result.catch(() => {});
-      return result;
+      return new Promise((resolve, reject) => {
+        const job = { spec, timeoutMs, resolve, reject, paused: false };
+        if (spec.urgent) {
+          onDeviceQueue.unshift(job);
+          if (onDeviceJob && !onDeviceJob.spec.urgent) {
+            onDeviceJob.paused = true;
+            MedGemma.cancelGeneration();
+          }
+        } else {
+          onDeviceQueue.push(job);
+        }
+        runNextOnDevice();
+      });
     }
 
-    async function runOnDeviceModel(spec, timeoutMs) {
+    async function runNextOnDevice() {
+      if (onDeviceJob || !onDeviceQueue.length) return;
+      const job = onDeviceJob = onDeviceQueue.shift();
+      job.paused = false;
+      refreshExamFocus();
+      try {
+        job.resolve(await runOnDeviceModel(job));
+      } catch (err) {
+        if (job.paused) onDeviceQueue.push(job);
+        else job.reject(err);
+      }
+      onDeviceJob = null;
+      runNextOnDevice();
+    }
+
+    // The time limit starts here, so waiting for a turn does not count
+    async function runOnDeviceModel(job) {
+      const { spec, timeoutMs } = job;
       const status = await MedGemma.getDeviceStatus();
       if (!status.isAndroid) throw new Error('only available in the Android app');
       if (!status.modelLoaded) throw new Error(MEDGEMMA_NOT_LOADED);
+      if (job.paused) throw new Error('paused');
       const limitMs = spec.isPing ? timeoutMs : ON_DEVICE_TIMEOUT_MS;
       let timer = null;
       const timeout = new Promise((_, reject) => {
-        timer = setTimeout(() => reject(new Error(`timed out (${Math.round(limitMs / 1000)}s)`)), limitMs);
+        timer = setTimeout(() => {
+          MedGemma.cancelGeneration();
+          reject(new Error(`timed out (${Math.round(limitMs / 1000)}s)`));
+        }, limitMs);
       });
       try {
         const res = await Promise.race([MedGemma.generateQuestion(buildOnDevicePrompt(spec)), timeout]);
@@ -7601,15 +7635,16 @@ Output the JSON object only, starting with {"questions":[`;
       if (!show) return;
       const ready = getQueuedAiCount(filters);
       document.getElementById('exam-focus-label').textContent = `${filters.exam} focus`;
-      document.getElementById('exam-focus-ready').textContent = `${ready} of ${AI_QUEUE_TARGET} ready${aiPrefetchInFlight ? ', writing more…' : ''}`;
+      document.getElementById('exam-focus-ready').textContent = `${ready} of ${AI_QUEUE_TARGET} ready${!aiPrefetchInFlight ? '' : onDeviceJob?.spec.urgent ? ', paused for AI Review' : ', writing more…'}`;
     }
 
     function renderExamWait(stage) {
       const writing = aiPrefetchInFlight;
       const loading = medGemma.busy === 'loading';
+      const reviewing = Boolean(onDeviceJob?.spec.urgent);
       stage.innerHTML = `<div role="status" class="bg-[var(--card)] white-gold-box rounded-xl p-6 text-center space-y-3">
-        <div class="text-sm font-semibold">${writing ? (loading ? 'Loading MedGemma 2…' : `Writing your next ${esc(filters.exam)} question…`) : 'No question ready yet'}</div>
-        <p class="text-xs text-[var(--muted-foreground)] break-words">${writing ? 'This can take about a minute. It opens here by itself.' : esc(examProblem ? `MedGemma 2: ${examProblem}.` : 'MedGemma 2 is not writing right now.')}</p>
+        <div class="text-sm font-semibold">${writing ? (loading ? 'Loading MedGemma 2…' : reviewing ? 'Finishing your AI review first…' : `Writing your next ${esc(filters.exam)} question…`) : 'No question ready yet'}</div>
+        <p class="text-xs text-[var(--muted-foreground)] break-words">${writing ? `${reviewing ? 'Then MedGemma 2 writes your next question.' : 'This can take about a minute.'} It opens here by itself.` : esc(examProblem ? `MedGemma 2: ${examProblem}.` : 'MedGemma 2 is not writing right now.')}</p>
         <div class="flex justify-center gap-2">
           <button id="btn-exam-wait-back" type="button" class="px-3 py-1.5 rounded-lg text-xs font-medium cursor-pointer">← Previous</button>
           ${writing ? '' : '<button id="btn-exam-wait-retry" type="button" class="cta-primary px-4 py-1.5 rounded-lg text-xs font-semibold cursor-pointer">Write Next Question</button>'}
@@ -8809,12 +8844,16 @@ Output the JSON object only, starting with {"questions":[`;
 
     const aiReviewState = {}; // { [qid]: { open, loading, userNote, result, error, providerLabel } }
 
-    function getCloudReviewChain() {
+    let reviewWithMedGemma = false; // checkbox in the AI Review panel, off at every app start
+
+    // Online models in chain order, or only MedGemma when the checkbox is on
+    function getReviewChain() {
+      const useDevice = reviewWithMedGemma && Boolean(medGemma.status?.modelPath);
       const chain = [];
       const seen = new Set();
       const add = (provId, modelId, apiKey, baseUrl, label) => {
         if (!provId || provId === 'google-free' || provId === 'none' || !AI_PROVIDERS[provId]) return;
-        if (provId === 'medgemma' && !medGemma.status?.modelPath) return;
+        if ((provId === 'medgemma') !== useDevice) return;
         const meta = AI_PROVIDERS[provId];
         const k = String(apiKey || '').trim();
         if (meta.needsKey && !k) return;
@@ -8838,14 +8877,13 @@ Output the JSON object only, starting with {"questions":[`;
       savedKeysRegistry.forEach(e => {
         add(e.providerId, e.modelId || 'default', e.apiKey, e.providerId === 'custom' ? settings.aiBaseUrl : '');
       });
-      // Live AI models first, in chain order. MedGemma reviews when there is none or they fail.
-      return [...chain.filter(n => n.provId !== 'medgemma'), ...chain.filter(n => n.provId === 'medgemma')];
+      return chain;
     }
 
     async function requestAiQuestionReview(q, userNote = '', rec = null) {
-      const chain = getCloudReviewChain();
+      const chain = getReviewChain();
       if (!chain.length) {
-        throw new Error('Add an AI API key or import MedGemma 2 in Settings to run AI question reviews.');
+        throw new Error('Add an online AI API key in Settings to run AI question reviews.');
       }
       const letters = ['A', 'B', 'C', 'D'];
       const optBlock = (q.options || []).map((o, i) => `${letters[i]}. ${o}`).join('\n');
@@ -8854,6 +8892,7 @@ Output the JSON object only, starting with {"questions":[`;
         ? `\nUSER CONCERN / CHALLENGE TO RECONSIDER (address directly):\n"${String(userNote).trim()}"\n`
         : '\nNo specific objection provided — perform a thorough clinical accuracy, clarity, and guideline review.\n';
       const spec = {
+        urgent: true,
         system: 'You are an objective, board-certified US clinical pharmacotherapy peer reviewer. Critically evaluate whether the provided question, keyed answer, distractors, and rationale are clinically accurate, unambiguous, and aligned with current US guidelines. Do NOT rubber-stamp a flawed live question. Output ONLY valid JSON.',
         user: `Review and reconsider this clinical pharmacotherapy question:\nSpecialty: ${q.domain || 'General'}\nSubtopic: ${getSubCategory(q)}\nStem: ${q.stem}\nOptions:\n${optBlock}\nCurrently Keyed Answer: ${letters[q.answer]} (${q.options?.[q.answer] || ''})${rec ? `\nUser Selected: ${letters[rec.selectedIndex]} (${rec.correct ? 'marked Correct' : 'marked Incorrect'})` : ''}\nCurrent Rationale: ${q.rationale || 'None'}\n${notesBlock ? `Option Notes:\n${notesBlock}\n` : ''}Citation: ${q.citation || 'None'}${concernLine}\nReturn ONLY JSON with keys:\n{"verdict":"Key Confirmed"|"Nuance / Caveat"|"Key Reconsidered","recommendedAnswer":0,"reconsideration":"Direct 2-4 sentence evaluation addressing the user's concern and whether the keyed answer holds.","optionBreakdown":["A: ...","B: ...","C: ...","D: ..."],"updatedRationale":"Improved concise clinical rationale"}`
       };
@@ -9081,7 +9120,7 @@ Output the JSON object only, starting with {"questions":[`;
         : (quizMode === 'stream' ? (state.streamPos < state.streamHistory.length - 1 ? 'Forward →' : 'Next Question →') : 'Next Question →');
 
       const revSt = aiReviewState[q.id] || { open: false, loading: false, userNote: '', result: null, error: null };
-      const revChain = getCloudReviewChain();
+      const revChain = getReviewChain();
       const revVerdictColor = revSt.result?.verdict === 'Key Confirmed' ? 'var(--success)' : (revSt.result?.verdict === 'Key Reconsidered' ? 'var(--error)' : 'var(--warning)');
       const revCanApply = Boolean(revSt.result && ((Number.isInteger(revSt.result.recommendedAnswer) && revSt.result.recommendedAnswer >= 0 && revSt.result.recommendedAnswer < 4 && revSt.result.recommendedAnswer !== q.answer) || revSt.result.updatedRationale));
       const aiReviewPanelHtml = revSt.open ? `
@@ -9090,6 +9129,11 @@ Output the JSON object only, starting with {"questions":[`;
             <div class="font-semibold text-[var(--foreground)]">✦ AI Question Review &amp; Reconsideration</div>
             <span class="px-2 py-0.5 rounded-full border text-[10.5px] font-medium" style="border-color: color-mix(in srgb, var(--chart-4) 45%, transparent); color: var(--chart-4); background: color-mix(in srgb, var(--chart-4) 12%, transparent);">${revChain.length ? esc(revChain[0].provId === 'medgemma' ? revChain[0].label : `${revChain[0].label} · ${revChain[0].model}`) : 'No AI Model'}</span>
           </div>
+          ${isNativeAndroidApk() ? `
+            <label class="flex items-center gap-2 cursor-pointer">
+              <input id="ai-review-medgemma" type="checkbox" class="shrink-0" ${reviewWithMedGemma && medGemma.status?.modelPath ? 'checked' : ''} ${revSt.loading || !medGemma.status?.modelPath ? 'disabled' : ''} />
+              <span>Use MedGemma2 <span class="text-[var(--muted-foreground)]">(${medGemma.status?.modelPath ? 'slower than online AI, about a minute' : 'slower than online AI, import the model in Settings first'})</span></span>
+            </label>` : ''}
           ${revChain.length ? `
             <textarea id="ai-review-note" rows="2" placeholder="Explain why this question or answer might be wrong, ambiguous, or missing context (added to AI prompt)..." class="w-full rounded-lg border border-[var(--border)] bg-[var(--card)] text-[var(--foreground)] px-2.5 py-2 text-xs">${esc(revSt.userNote || '')}</textarea>
             <div class="grid grid-cols-3 gap-1">
@@ -9102,7 +9146,7 @@ Output the JSON object only, starting with {"questions":[`;
             </div>
           ` : `
             <div class="flex flex-wrap items-center justify-between gap-2 text-[var(--muted-foreground)]">
-              <span>${isNativeAndroidApk() ? 'Add an AI API key or import MedGemma 2 in Settings' : 'Add a cloud AI API key in Settings'} to use AI review.</span>
+              <span>Add an online AI API key in Settings to use AI review.</span>
               <button id="btn-ai-review-open-settings" type="button" class="px-2.5 py-1 rounded-lg text-xs font-semibold cursor-pointer shrink-0">Open AI Settings</button>
             </div>
           `}
@@ -9214,6 +9258,10 @@ Output the JSON object only, starting with {"questions":[`;
       });
       document.getElementById('btn-modify-ai-chain')?.addEventListener('click', openAiChainModal);
       document.getElementById('btn-ai-review-open-settings')?.addEventListener('click', () => switchTab('settings'));
+      document.getElementById('ai-review-medgemma')?.addEventListener('change', e => {
+        reviewWithMedGemma = e.target.checked;
+        renderQuiz();
+      });
       const revNoteEl = document.getElementById('ai-review-note');
       if (revNoteEl) revNoteEl.addEventListener('input', () => {
         aiReviewState[q.id] = { ...(aiReviewState[q.id] || { open: true }), userNote: revNoteEl.value };
@@ -9227,7 +9275,7 @@ Output the JSON object only, starting with {"questions":[`;
       }));
       document.getElementById('btn-run-ai-review')?.addEventListener('click', async () => {
         const note = document.getElementById('ai-review-note')?.value?.trim() || aiReviewState[q.id]?.userNote || '';
-        if (getCloudReviewChain()[0]?.provId === 'medgemma' && !(await confirmMedGemmaNotice())) return;
+        if (getReviewChain()[0]?.provId === 'medgemma' && !(await confirmMedGemmaNotice())) return;
         aiReviewState[q.id] = { ...(aiReviewState[q.id] || {}), open: true, loading: true, userNote: note, error: null };
         renderQuiz();
         try {
@@ -11319,7 +11367,7 @@ Output the JSON object only, starting with {"questions":[`;
       });
     }
 
-    const APP_VERSION = '2.1.0';
+    const APP_VERSION = '2.1.1';
     const APP_LAST_UPDATED = 'Jan 1, 2027';
     const APP_VERSION_JSON_URL = 'https://meritumchristi.github.io/rxevidence-trivia/version.json';
     const APP_RELEASE_PAGE_URL = 'https://github.com/MeritumChristi/rxevidence-trivia/releases/latest';
@@ -11349,6 +11397,7 @@ Output the JSON object only, starting with {"questions":[`;
       },
       loadModel: (modelPath) => callMedGemma('loadModel', { modelPath }),
       generateQuestion: (prompt) => callMedGemma('generateQuestion', { prompt }),
+      cancelGeneration: () => callMedGemma('cancelGeneration'),
       unloadModel: () => callMedGemma('unloadModel'),
       // Opens the file picker. Resolves with { success, modelPath } once the file is copied, or { cancelled: true }
       async pickModelFile(onProgress) {
