@@ -871,6 +871,25 @@
       </section>
 
       <!-- ==================== SETTINGS TAB ==================== -->
+      <section id="tab-medgemma" class="hidden space-y-3 fade-in">
+        <div class="sleek-surface white-gold-box p-3 sm:p-4 space-y-3 text-xs sm:text-sm">
+          <div class="flex items-center justify-between gap-2 border-b border-[var(--card-border)] pb-2 min-w-0">
+            <h2 class="skill-font text-2xl sm:text-3xl leading-none">MedGemma2</h2>
+            <span id="exam-model-status" class="px-2 py-0.5 rounded-full border text-[10.5px] sm:text-xs font-semibold whitespace-nowrap">Not Loaded</span>
+          </div>
+          <p class="text-[var(--muted-foreground)] leading-snug">Choose an exam and MedGemma 2 writes a practice question for it on this phone. No internet needed.</p>
+          <label class="block space-y-1">
+            <span class="font-semibold">Exam</span>
+            <select id="exam-focus" class="w-full rounded-lg border border-[var(--border)] bg-[var(--content)] text-[var(--foreground)] px-2.5 py-2 text-sm"></select>
+          </label>
+          <button id="btn-exam-generate" type="button" class="cta-primary w-full px-4 py-2.5 rounded-xl text-sm font-semibold cursor-pointer disabled:opacity-45">Generate Question</button>
+          <p id="exam-progress" role="status" class="leading-snug break-words"></p>
+          <button id="btn-exam-open" type="button" class="hidden w-full px-4 py-2 rounded-xl font-semibold cursor-pointer">Open Question</button>
+          <button id="btn-exam-setup" type="button" class="hidden w-full px-4 py-2 rounded-xl font-semibold cursor-pointer">Set Up in Settings</button>
+          <p class="text-[11px] text-[var(--muted-foreground)] leading-snug border-t border-[var(--card-border)] pt-2">Questions are written by AI and can be wrong, including their citations. Check them against a trusted source. These are practice questions, not official exam content.</p>
+        </div>
+      </section>
+
       <section id="tab-settings" class="hidden space-y-2.5 sm:space-y-3 fade-in">
         <!-- Box 1 & 2: Preferences — Appearance & Practice -->
         <div class="grid grid-cols-1 md:grid-cols-2 gap-2.5 sm:gap-3 items-start">
@@ -1088,10 +1107,10 @@
               <li>Open the <a href="https://huggingface.co/litert-community/medgemma-2-e4b-it-litert-lm" target="_blank" rel="noopener noreferrer" class="underline font-semibold" style="color: var(--link);">MedGemma 2 download page ↗</a>, sign in to Hugging Face and accept Google's terms.</li>
               <li>Under <strong>Files</strong>, download <strong>medgemma-2-e4b-it.litertlm</strong> (4.7 GB). Use Wi-Fi.</li>
               <li>Tap <strong>Import .litertlm Model</strong>, choose the file, then tap <strong>Load Model</strong>.</li>
-              <li>Under <strong>Custom AI Rules</strong>, choose MedGemma 2 as Provider, check <strong>Make Primary</strong> and tap <strong>Save</strong>.</li>
+              <li>Open the <strong>MedGemma2</strong> tab, choose an exam and tap <strong>Generate Question</strong>.</li>
               <li><strong>Free up 4.7 GB:</strong> after importing, delete the file from your Downloads folder. Titrate keeps its own copy.</li>
             </ol>
-            <p class="text-[var(--muted-foreground)]">Load the model again each time you restart Titrate. <a href="https://developers.google.com/edge/litert-lm/models/medgemma-2" target="_blank" rel="noopener noreferrer" class="underline" style="color: var(--link);">Google's MedGemma 2 guide ↗</a></p>
+            <p class="text-[var(--muted-foreground)]">To use MedGemma 2 for new questions in regular quizzes too, choose it as Provider under <strong>Custom AI Rules</strong>, check <strong>Make Primary</strong> and tap <strong>Save</strong>. Restarting Titrate unloads the model, but keeps it imported. <a href="https://developers.google.com/edge/litert-lm/models/medgemma-2" target="_blank" rel="noopener noreferrer" class="underline" style="color: var(--link);">Google's MedGemma 2 guide ↗</a></p>
           </div>
         </div>
 
@@ -1332,6 +1351,22 @@
     </div>
   </div>
 
+  <!-- ==================== MEDGEMMA 2 NOTICE MODAL ==================== -->
+  <div id="medgemma-notice-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-3 sm:p-4" role="dialog" aria-modal="true" aria-labelledby="medgemma-notice-title" style="background: rgba(0,0,0,0.7);">
+    <div class="bg-[var(--card)] white-gold-box rounded-xl w-full max-w-md p-4 sm:p-5 space-y-3.5 fade-in">
+      <h2 id="medgemma-notice-title" class="text-base font-semibold tracking-tight">Close Other Apps First</h2>
+      <p class="text-xs leading-relaxed">MedGemma 2 uses about 4–5 GB of memory. Close your other apps before you continue, or Android may slow down or close Titrate. Your phone may get warm and use more battery.</p>
+      <label class="flex items-center gap-2.5 rounded-lg border border-[var(--border)] bg-[var(--content)] p-3 text-xs cursor-pointer select-none">
+        <input id="medgemma-notice-hide" type="checkbox" class="shrink-0 accent-[#7c3aed] cursor-pointer" />
+        <span>Do not show this again</span>
+      </label>
+      <div class="flex justify-end gap-2 pt-1">
+        <button id="btn-medgemma-notice-cancel" type="button" class="px-4 py-2 rounded-lg text-xs font-semibold cursor-pointer">Cancel</button>
+        <button id="btn-medgemma-notice-continue" type="button" class="cta-primary px-4 py-2 rounded-lg text-xs font-semibold cursor-pointer">Continue</button>
+      </div>
+    </div>
+  </div>
+
   <!-- ==================== EXPORT BACKUP MODAL ==================== -->
   <div id="export-backup-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-3 sm:p-4" role="dialog" aria-modal="true" aria-labelledby="export-modal-title" style="background: rgba(0,0,0,0.58);">
     <div class="bg-[var(--card)] white-gold-box rounded-xl w-full max-w-md p-4 sm:p-5 space-y-3.5 fade-in">
@@ -1387,7 +1422,7 @@
 
   <!-- Fixed Floating Bottom Navigation Dock -->
   <nav aria-label="Main navigation" class="bottom-dock p-1.5">
-    <div class="grid grid-cols-5 gap-0.5 sm:flex sm:items-center sm:justify-between sm:gap-1">
+    <div id="nav-tabs" class="grid grid-cols-5 gap-0.5 sm:flex sm:items-center sm:justify-between sm:gap-1">
       <button data-tab="home" type="button" class="nav-tab relative flex flex-col sm:flex-row sm:flex-1 items-center justify-center gap-1 sm:gap-1.5 px-0.5 sm:px-3.5 py-2 font-semibold leading-tight text-center cursor-pointer min-w-0">
         <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" class="shrink-0 sm:w-4 sm:h-4" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V20a1 1 0 0 0 1 1h4.5v-6h3v6H18a1 1 0 0 0 1-1V9.5"/></svg>
         <span class="truncate max-w-full">Home</span>
@@ -1405,6 +1440,10 @@
       <button data-tab="analytics" type="button" aria-label="Stats" class="nav-tab relative flex flex-col sm:flex-row sm:flex-1 items-center justify-center gap-1 sm:gap-1.5 px-0.5 sm:px-3.5 py-2 font-semibold leading-tight text-center cursor-pointer min-w-0">
         <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" class="shrink-0 sm:w-4 sm:h-4" aria-hidden="true"><path d="M3 3v18h18"/><path d="M7 16v-4"/><path d="M12 16V8"/><path d="M17 16v-6"/></svg>
         <span class="truncate max-w-full">Stats</span>
+      </button>
+      <button id="nav-medgemma" data-tab="medgemma" type="button" aria-label="MedGemma2" class="nav-tab hidden relative flex-col sm:flex-row sm:flex-1 items-center justify-center gap-1 sm:gap-1.5 px-1 sm:px-3.5 py-2 font-semibold leading-tight text-center cursor-pointer min-w-0">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" class="shrink-0 sm:w-4 sm:h-4" aria-hidden="true"><rect x="6" y="6" width="12" height="12" rx="2.5"/><path d="M12 9.5v5M9.5 12h5"/><path d="M9 2.5V6M15 2.5V6M9 18v3.5M15 18v3.5M2.5 9H6M2.5 15H6M18 9h3.5M18 15h3.5"/></svg>
+        <span class="whitespace-nowrap max-w-full">MedGemma2</span>
       </button>
       <button data-tab="settings" type="button" class="nav-tab relative flex flex-col sm:flex-row sm:flex-1 items-center justify-center gap-1 sm:gap-1.5 px-0.5 sm:px-3.5 py-2 font-semibold leading-tight text-center cursor-pointer min-w-0">
         <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" class="shrink-0 sm:w-4 sm:h-4" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.77 1.02 1.42 1.08H21a2 2 0 1 1 0 4h-.09c-.65.06-1.16.48-1.51 1.08Z"/></svg>
@@ -6479,6 +6518,34 @@
       return { isFocused, slots };
     }
 
+    // Exam choices in the MedGemma2 tab. Topics are a whole specialty, or "Specialty: Subtopic" for one part of it.
+    const ALL_SPECIALTIES = GENERATORS.map(g => g.domain);
+    const EXAM_FOCUS = {
+      'General': { name: 'All Specialties', topics: ALL_SPECIALTIES, style: 'general pharmacist practice across care settings' },
+      'NAPLEX': { name: 'Pharmacist Licensure', topics: ALL_SPECIALTIES.filter(d => d !== 'Critical Care'), style: 'the NAPLEX licensure exam: entry-level, covering person-centered assessment, treatment planning, medication use and counseling' },
+      'BCACP': { name: 'Ambulatory Care', topics: ['Cardiology', 'Endocrinology', 'Pulmonology', 'Anticoagulation', 'Nephrology', 'Psychiatry', 'GI', 'Rheumatology', 'Urology', 'Weight Loss', 'Evidence-Based Medicine'], style: 'the BCACP (Board Certified Ambulatory Care Pharmacist) exam: specialist-level outpatient chronic disease management' },
+      'BCCP': { name: 'Cardiology', topics: ['Cardiology', 'Anticoagulation'], style: 'the BCCP (Board Certified Cardiology Pharmacist) exam: specialist-level inpatient and outpatient cardiovascular care' },
+      'BCCCP': { name: 'Critical Care', topics: ['Critical Care', 'Anticoagulation: Anticoagulant Reversal & Major Bleeding Emergencies', 'Anticoagulation: Heparin-Induced Thrombocytopenia (HIT)', 'Neurology: Status Epilepticus Emergency Management', 'Nephrology: Renal Dose Adjustment & Dialysis Drug Removal'], style: 'the BCCCP (Board Certified Critical Care Pharmacist) exam: specialist-level care of an adult ICU patient' },
+      'BCEMP': { name: 'Emergency Medicine', topics: ['Critical Care: Sepsis & Septic Shock Resuscitation', 'Critical Care: Hypertensive Emergencies & Intravenous Vasodilators', 'Critical Care: Diabetic Ketoacidosis (DKA) & Hyperosmolar Hyperglycemic State (HHS)', 'Critical Care: Severe Electrolyte Emergencies (Hyperkalemia & Hyponatremia)', 'Critical Care: Acute Toxicological Overdoses & Antidotes', 'Allergy: Anaphylaxis & Epinephrine Use', 'Allergy: Angioedema (Histaminergic vs Bradykinin-Mediated)', 'Anticoagulation: Anticoagulant Reversal & Major Bleeding Emergencies', 'Cardiology: Acute Coronary Syndromes & Dual Antiplatelet Therapy', 'Cardiology: Ventricular Arrhythmias & Antiarrhythmic Toxicity', 'Neurology: Acute Ischemic Stroke Thrombolysis & Secondary Prevention', 'Neurology: Status Epilepticus Emergency Management', 'Pain and Sedation: Procedural Sedation & Reversal Agents', 'Pulmonology: Acute Asthma Exacerbations'], style: 'the BCEMP (Board Certified Emergency Medicine Pharmacist) exam: specialist-level care of an emergency department patient' },
+      'BCGP': { name: 'Geriatrics', topics: ['General: Geriatric Pharmacotherapy & Deprescribing Principles', 'Neurology: Alzheimer Disease & Dementia Pharmacotherapy', 'Neurology: Parkinson Disease Motor & Non-Motor Pharmacotherapy', 'Pain and Sedation: Skeletal Muscle Relaxants & Sedative Safety in Older Adults', 'Pain and Sedation: Insomnia Pharmacotherapy', 'Endocrinology: Osteoporosis & Metabolic Bone Disease', 'Medication Safety: Medication Reconciliation & Transitions of Care', 'Cardiology', 'Anticoagulation', 'Urology'], style: 'the BCGP (Board Certified Geriatric Pharmacist) exam: specialist-level care of a patient aged 65 or older, weighing frailty, polypharmacy and the AGS Beers Criteria' },
+      'BCIDP': { name: 'Infectious Diseases', topics: ['Infectious Diseases'], style: 'the BCIDP (Board Certified Infectious Diseases Pharmacist) exam: specialist-level antimicrobial selection, resistance and stewardship' },
+      'BCOP': { name: 'Oncology', topics: ['Hematology/Oncology'], style: 'the BCOP (Board Certified Oncology Pharmacist) exam: specialist-level cancer treatment, toxicity management and supportive care' },
+      'BCPMP': { name: 'Pain Management', topics: ['Pain and Sedation'], style: 'the BCPMP (Board Certified Pain Management Pharmacist) exam: specialist-level acute, chronic and cancer pain management' },
+      'BCPPS': { name: 'Pediatrics', topics: ['Pediatrics'], style: 'the BCPPS (Board Certified Pediatric Pharmacy Specialist) exam: specialist-level care of a neonate, child or adolescent' },
+      'BCPS': { name: 'Pharmacotherapy', topics: ALL_SPECIALTIES, style: 'the BCPS (Board Certified Pharmacotherapy Specialist) exam: specialist-level evidence-based drug therapy, including study interpretation' },
+      'BCPP': { name: 'Psychiatry', topics: ['Psychiatry', 'Neurology: Alzheimer Disease & Dementia Pharmacotherapy', 'Pain and Sedation: Opioid Use Disorder (Buprenorphine, Methadone & Naltrexone)', 'Pain and Sedation: Insomnia Pharmacotherapy'], style: 'the BCPP (Board Certified Psychiatric Pharmacist) exam: specialist-level care of psychiatric and substance use disorders' }
+    };
+
+    // Picks a random topic for the exam, as settings for buildClinicalBatchPrompt
+    function pickExamTopic(exam) {
+      const topics = EXAM_FOCUS[exam].topics.flatMap(t => {
+        const [domain, subtopic] = t.split(/: (.*)/);
+        return (subtopic ? [subtopic] : SPECIALTY_SUBTOPICS[domain]).map(sub => ({ setting: 'All', domain, subtopic: sub, exam }));
+      });
+      const fresh = topics.filter(t => `${t.domain}::${t.subtopic}` !== lastPromptPair);
+      return pick(fresh);
+    }
+
     function buildClinicalBatchPrompt(cfg = filters, count = AI_BATCH_SIZE) {
       const { isFocused, slots } = pickBatchSlots(cfg, count);
       const first = slots[0];
@@ -6505,7 +6572,7 @@
 ${isFocused ? `Focused Specialty: ${first.domain}` : 'Each question covers a distinct clinical specialty randomly selected from 22 specialties.'}
 Required slot assignments (1 question per slot, in order):
 ${slotLines}
-
+${cfg?.exam ? `Exam style: write for ${EXAM_FOCUS[cfg.exam].style}.\n` : ''}
 Rules for EVERY question:
 - Focus squarely on each slot's assigned specialty and subtopic, testing diverse pharmacotherapeutic reasoning (drug selection, interactions, toxicity/monitoring, dosing safeguards, pharmacology/mechanism, duration/washouts, counseling, or clinical outcomes).
 - Keep all ${count} stems clinically distinct (no duplicate concepts or repeated drugs as the primary answer).
@@ -6941,10 +7008,14 @@ Output the JSON object only, starting with {"questions":[`;
     }
 
     async function generateWithFailover(cfg = filters, bypassCooldown = false, opts = {}) {
-      const chain = getFailoverChain().filter(n => !opts.cloudOnly || n.provId !== 'google-free');
+      // onDeviceOnly: the MedGemma2 tab shows its own errors instead of serving a built-in question
+      const chain = opts.onDeviceOnly
+        ? [{ provId: 'medgemma', model: getEffectiveModel('medgemma'), label: AI_PROVIDERS.medgemma.shortLabel }]
+        : getFailoverChain().filter(n => !opts.cloudOnly || n.provId !== 'google-free');
       const timeoutMs = Math.max(4, Number(settings.aiTimeoutSec) || 45) * 1000;
       let triedFailed = false;
       let primaryError = '';
+      let deviceError = '';
       for (let i = 0; i < chain.length; i++) {
         const node = chain[i];
         const t0 = Date.now();
@@ -6999,7 +7070,8 @@ Output the JSON object only, starting with {"questions":[`;
             }
             const status = err?.isQualityGate ? 'GATE' : 'FAIL';
             if (onDevice) {
-              notifyOnDeviceProblem(err?.isQualityGate ? 'the draft did not pass the quality checks' : msg, Boolean(opts.enqueueAll));
+              deviceError = err?.isQualityGate ? 'the draft did not pass the quality checks' : msg;
+              if (!opts.onDeviceOnly) notifyOnDeviceProblem(deviceError, Boolean(opts.enqueueAll));
             } else if (!err?.isQualityGate) {
               h.failures = (h.failures || 0) + 1;
               if (h.failures >= 2) h.pausedUntil = Date.now() + 5 * 60 * 1000;
@@ -7012,7 +7084,7 @@ Output the JSON object only, starting with {"questions":[`;
           }
         }
       }
-      return { q: null, batch: [], queuedCount: 0, provider: 'none', failedOver: triedFailed, primaryError };
+      return { q: null, batch: [], queuedCount: 0, provider: 'none', failedOver: triedFailed, primaryError, deviceError };
     }
 
     async function testEngineConnectivity() {
@@ -7984,7 +8056,13 @@ Output the JSON object only, starting with {"questions":[`;
         btn.classList.toggle('is-active', a);
         btn.setAttribute('aria-current', a ? 'page' : 'false');
       });
-      ['home', 'quiz', 'review', 'audit', 'analytics', 'settings'].forEach(t => document.getElementById(`tab-${t}`).classList.toggle('hidden', t !== activeTab));
+      // The MedGemma2 tab needs the on-device model, so it only shows in the Android app
+      const isApk = isNativeAndroidApk();
+      document.getElementById('nav-medgemma').classList.toggle('hidden', !isApk);
+      document.getElementById('nav-medgemma').classList.toggle('flex', isApk);
+      document.getElementById('nav-tabs').classList.toggle('grid-cols-5', !isApk);
+      document.getElementById('nav-tabs').classList.toggle('grid-cols-[repeat(4,minmax(0,1fr))_auto_minmax(0,1fr)]', isApk);
+      ['home', 'quiz', 'review', 'audit', 'analytics', 'medgemma', 'settings'].forEach(t => document.getElementById(`tab-${t}`).classList.toggle('hidden', t !== activeTab));
     }
 
     function switchTab(tab) {
@@ -7999,6 +8077,7 @@ Output the JSON object only, starting with {"questions":[`;
       if (tab === 'review') renderReviewQueue();
       if (tab === 'audit') renderAudit();
       if (tab === 'analytics') renderAnalytics();
+      if (tab === 'medgemma') { renderMedGemmaTab(); refreshMedGemmaStatus(); }
       if (tab === 'settings') { renderSettings(); refreshMedGemmaStatus(); }
     }
 
@@ -8973,12 +9052,18 @@ Output the JSON object only, starting with {"questions":[`;
           <div class="space-y-1.5 sm:space-y-2">${optsHtml}</div>
           ${debrief}
           ${aiReviewPanelHtml}
+          ${rec && EXAM_FOCUS[q.exam] && isNativeAndroidApk() ? `<button id="btn-exam-again" type="button" class="w-full px-3 py-2 rounded-lg text-xs font-semibold cursor-pointer">Generate Another ${esc(q.exam)} Question</button>` : ''}
           <div class="pt-2.5 border-t border-[var(--card-border)] flex items-center justify-between gap-2">
             <button id="btn-prev-bottom" type="button" ${canPrev ? '' : 'disabled'} class="px-3 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--content)] text-xs font-medium cursor-pointer disabled:opacity-40">← Previous</button>
             <button id="btn-next-bottom" type="button" class="px-3.5 py-1.5 rounded-lg text-xs font-semibold cursor-pointer" style="background: var(--primary); color: var(--primary-foreground);">${nextLabel}</button>
           </div>
         </article>`;
 
+      document.getElementById('btn-exam-again')?.addEventListener('click', () => {
+        document.getElementById('exam-focus').value = q.exam;
+        switchTab('medgemma');
+        generateExamQuestion();
+      });
       stage.querySelectorAll('[data-strike]').forEach(btn => btn.addEventListener('click', (e) => {
         e.stopPropagation();
         const optIdx = Number(btn.dataset.strike);
@@ -9765,6 +9850,7 @@ Output the JSON object only, starting with {"questions":[`;
       if (!settings.keyboardShortcuts && e.key !== 'Escape') return;
       if (e.key === 'Escape' && expModal && !expModal.classList.contains('hidden')) { closeExportBackupModal(); return; }
       const choiceModal = document.getElementById('primary-choice-modal');
+      if (e.key === 'Escape' && !document.getElementById('medgemma-notice-modal').classList.contains('hidden')) { closeMedGemmaNotice(false); return; }
       if (e.key === 'Escape' && !choiceModal.classList.contains('hidden')) { closePrimaryChoiceModal(); return; }
       if (e.key === 'Escape' && !document.getElementById('reset-confirm-modal').classList.contains('hidden')) { closeResetConfirmModal(); return; }
       if (e.key === 'Escape' && !document.getElementById('feedback-github-modal').classList.contains('hidden')) { closeFeedbackModal(); return; }
@@ -10026,33 +10112,39 @@ Output the JSON object only, starting with {"questions":[`;
       renderMedGemmaCard();
     }
 
-    function renderMedGemmaCard() {
-      const isApk = isNativeAndroidApk();
-      document.getElementById('medgemma-card').classList.toggle('hidden', !isApk);
-      if (!isApk) return;
-      const { status, busy, percent, error } = medGemma;
-      const ram = Number(status?.totalRamGb) || 0;
+    function paintMedGemmaBadge(badge) {
+      const { status, busy, percent } = medGemma;
       const ready = Boolean(status?.modelLoaded);
-      const imported = Boolean(status?.modelPath);
-      document.getElementById('medgemma-ram').textContent = ram ? `Device RAM: ${ram} GB` : 'Device RAM: checking…';
-      document.getElementById('medgemma-ram-warning').classList.toggle('hidden', !ram || ram >= MEDGEMMA_MIN_RAM_GB);
       const label = busy === 'loading' ? 'Loading...'
         : busy === 'importing' ? `Importing...${percent === null ? '' : ` ${percent}%`}`
         : busy === 'removing' ? 'Removing...'
         : ready ? `Ready (${status.backendUsed || 'CPU'})` : 'Not Loaded';
       const tone = busy ? 'var(--warning)' : ready ? 'var(--success)' : 'var(--muted-foreground)';
-      const badge = document.getElementById('medgemma-status');
       badge.textContent = label;
       badge.style.color = tone;
       badge.style.borderColor = `color-mix(in srgb, ${tone} 40%, transparent)`;
       badge.style.background = `color-mix(in srgb, ${tone} 13%, transparent)`;
+    }
+
+    function renderMedGemmaCard() {
+      renderMedGemmaTab();
+      const isApk = isNativeAndroidApk();
+      document.getElementById('medgemma-card').classList.toggle('hidden', !isApk);
+      if (!isApk) return;
+      const { status, busy, error } = medGemma;
+      const ram = Number(status?.totalRamGb) || 0;
+      const ready = Boolean(status?.modelLoaded);
+      const imported = Boolean(status?.modelPath);
+      document.getElementById('medgemma-ram').textContent = ram ? `Device RAM: ${ram} GB` : 'Device RAM: checking…';
+      document.getElementById('medgemma-ram-warning').classList.toggle('hidden', !ram || ram >= MEDGEMMA_MIN_RAM_GB);
+      paintMedGemmaBadge(document.getElementById('medgemma-status'));
       document.getElementById('medgemma-detail').textContent = error ? `Error: ${error}`
         : busy === 'importing' ? 'Copying the model. Keep Titrate open.'
         : busy === 'loading' ? 'This can take a minute the first time.'
         : !imported ? 'No model imported yet.'
         : !ready ? 'Model imported. Tap Load Model to use it.'
         : settings.aiProvider === 'medgemma' ? 'Writing new questions offline.'
-        : 'To use it, choose it as Provider under Custom AI Rules and check Make Primary.';
+        : 'Ready to use in the MedGemma2 tab.';
       document.getElementById('btn-medgemma-import').disabled = Boolean(busy);
       document.getElementById('btn-medgemma-load').disabled = Boolean(busy) || !imported || ready;
       document.getElementById('btn-medgemma-remove').disabled = Boolean(busy) || !imported;
@@ -10062,6 +10154,7 @@ Output the JSON object only, starting with {"questions":[`;
       if (!isNativeAndroidApk()) return;
       medGemma.status = await MedGemma.getDeviceStatus();
       if (activeTab === 'settings') renderSettings({ preserveDraftKey: true });
+      else renderMedGemmaTab();
     }
 
     // Runs one model action at a time and keeps the card in step with it
@@ -10085,10 +10178,101 @@ Output the JSON object only, starting with {"questions":[`;
 
     async function loadMedGemmaModel() {
       const path = medGemma.status?.modelPath;
-      if (!path || medGemma.busy) return;
+      if (!path || medGemma.busy) return false;
       notifyAndroid('Loading MedGemma 2...');
       const res = await runMedGemmaAction('loading', () => MedGemma.loadModel(path));
       notifyAndroid(res.success ? `MedGemma 2 is ready (${res.backendUsed}).` : `MedGemma 2 could not load: ${res.error}`);
+      return res.success;
+    }
+
+    const MEDGEMMA_NOTICE_KEY = 'titrate_medgemma_notice_hidden_v1';
+    let closeMedGemmaNotice = () => {};
+    // Resolves true when the user continues, or has turned the notice off
+    function confirmMedGemmaNotice() {
+      try { if (localStorage.getItem(MEDGEMMA_NOTICE_KEY) === '1') return Promise.resolve(true); } catch {}
+      const m = document.getElementById('medgemma-notice-modal');
+      document.getElementById('medgemma-notice-hide').checked = false;
+      m.classList.remove('hidden');
+      m.classList.add('flex');
+      return new Promise(resolve => {
+        closeMedGemmaNotice = proceed => {
+          m.classList.add('hidden');
+          m.classList.remove('flex');
+          if (proceed && document.getElementById('medgemma-notice-hide').checked) {
+            try { localStorage.setItem(MEDGEMMA_NOTICE_KEY, '1'); } catch {}
+          }
+          resolve(proceed);
+        };
+      });
+    }
+
+    // MedGemma2 tab: one question at a time. question: written while the user was on another tab
+    const examGen = { startedAt: 0, error: '', question: null };
+
+    function renderMedGemmaTab() {
+      if (!isNativeAndroidApk()) return;
+      const { status, busy, error } = medGemma;
+      const writing = Boolean(examGen.startedAt);
+      const needsSetup = Boolean(status) && !status.modelPath;
+      paintMedGemmaBadge(document.getElementById('exam-model-status'));
+      const btn = document.getElementById('btn-exam-generate');
+      btn.disabled = writing || Boolean(busy) || !status?.modelPath;
+      btn.textContent = writing ? 'Writing…' : 'Generate Question';
+      document.getElementById('exam-focus').disabled = writing;
+      const problem = examGen.error || error;
+      const line = document.getElementById('exam-progress');
+      line.textContent = writing ? `Writing your question: ${Math.round((Date.now() - examGen.startedAt) / 1000)}s. This can take about a minute.`
+        : busy === 'loading' ? 'Loading the model. This can take a minute the first time.'
+        : examGen.question ? `Your ${examGen.question.exam} question is ready.`
+        : needsSetup ? 'Import the MedGemma 2 model first. The steps are in Settings.'
+        : problem ? `No question this time: ${problem}. Try again.`
+        : status?.modelPath && !status.modelLoaded ? 'The model loads when you tap Generate Question.' : '';
+      line.style.color = !writing && !busy && problem && !examGen.question ? 'var(--warning)' : 'var(--muted-foreground)';
+      document.getElementById('btn-exam-open').classList.toggle('hidden', writing || !examGen.question);
+      document.getElementById('btn-exam-setup').classList.toggle('hidden', !needsSetup);
+    }
+
+    async function generateExamQuestion() {
+      const exam = document.getElementById('exam-focus').value;
+      if (examGen.startedAt || medGemma.busy || !EXAM_FOCUS[exam]) return;
+      if (!(await confirmMedGemmaNotice())) return;
+      if (examGen.startedAt || medGemma.busy) return;
+      Object.assign(examGen, { error: '', question: null });
+      medGemma.status = await MedGemma.getDeviceStatus();
+      if (!medGemma.status.modelLoaded && !(await loadMedGemmaModel())) return;
+      examGen.startedAt = Date.now();
+      renderMedGemmaTab();
+      const tick = setInterval(renderMedGemmaTab, 1000);
+      try {
+        const res = await generateWithFailover(pickExamTopic(exam), true, { onDeviceOnly: true });
+        if (res.q) examGen.question = { ...res.q, exam };
+        else examGen.error = res.deviceError;
+      } catch (err) {
+        examGen.error = String(err?.message || err);
+      } finally {
+        clearInterval(tick);
+        examGen.startedAt = 0;
+        renderMedGemmaTab();
+      }
+      if (examGen.question && activeTab === 'medgemma') openExamQuestion();
+      else notifyAndroid(examGen.question ? `Your ${exam} question is ready in the MedGemma2 tab.` : `MedGemma 2: ${examGen.error}.`);
+    }
+
+    function openExamQuestion() {
+      const q = examGen.question;
+      if (!q) return;
+      examGen.question = null;
+      q.subCategory = getSubCategory(q);
+      recordSeen(q);
+      if (state.streamSession) state.streamSession.showSummary = false;
+      state.streamHistory.push({ q, meta: { reason: 'generated', timestamp: Date.now(), answerRecord: null } });
+      state.streamPos = state.streamHistory.length - 1;
+      saveState();
+      // A specialty filter would hide a question from another specialty
+      if (!matchesFilters(q)) { filters = { setting: 'All', domain: 'All' }; syncFilterControls(); }
+      quizMode = 'stream';
+      document.getElementById('filter-mode').value = 'stream';
+      switchTab('quiz');
     }
 
     async function removeMedGemmaModel() {
@@ -10420,7 +10604,18 @@ Output the JSON object only, starting with {"questions":[`;
         });
       });
       document.getElementById('btn-medgemma-import').addEventListener('click', importMedGemmaModel);
-      document.getElementById('btn-medgemma-load').addEventListener('click', loadMedGemmaModel);
+      document.getElementById('btn-medgemma-load').addEventListener('click', async () => {
+        if (await confirmMedGemmaNotice()) loadMedGemmaModel();
+      });
+      document.getElementById('btn-medgemma-notice-cancel').addEventListener('click', () => closeMedGemmaNotice(false));
+      document.getElementById('btn-medgemma-notice-continue').addEventListener('click', () => closeMedGemmaNotice(true));
+      document.getElementById('exam-focus').innerHTML = Object.entries(EXAM_FOCUS).map(([id, e]) => `<option value="${id}">${id} (${esc(e.name)})</option>`).join('');
+      document.getElementById('btn-exam-generate').addEventListener('click', generateExamQuestion);
+      document.getElementById('btn-exam-open').addEventListener('click', openExamQuestion);
+      document.getElementById('btn-exam-setup').addEventListener('click', () => {
+        switchTab('settings');
+        document.getElementById('medgemma-card').scrollIntoView();
+      });
       document.getElementById('btn-medgemma-remove').addEventListener('click', () => openConfirmModal({
         title: 'Remove MedGemma 2?',
         subtitle: 'This frees about 4.7 GB.',
@@ -10588,7 +10783,7 @@ Output the JSON object only, starting with {"questions":[`;
           confirmLabel: 'Reset Settings',
           onConfirm: () => {
             settings = { ...DEFAULT_SETTINGS }; sessionMemoryKeys = { primary: '', backup: '' }; savedKeysRegistry = []; stagedProvider = null; stagedModel = null; stagedBaseUrl = null;
-            try { localStorage.removeItem(SAVED_KEYS_REGISTRY_KEY); } catch {}
+            try { localStorage.removeItem(SAVED_KEYS_REGISTRY_KEY); localStorage.removeItem(MEDGEMMA_NOTICE_KEY); } catch {}
             saveSettings(); applySettingsToUI(); renderSettings();
             closeResetConfirmModal();
             showToast('Settings reset to Free Local defaults');
@@ -11272,6 +11467,10 @@ Output the JSON object only, starting with {"questions":[`;
             const expModal = document.getElementById('export-backup-modal');
             if (expModal && !expModal.classList.contains('hidden')) {
               closeExportBackupModal();
+              return;
+            }
+            if (!document.getElementById('medgemma-notice-modal').classList.contains('hidden')) {
+              closeMedGemmaNotice(false);
               return;
             }
             const choiceModal = document.getElementById('primary-choice-modal');

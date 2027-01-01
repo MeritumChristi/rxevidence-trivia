@@ -273,7 +273,7 @@ const sandbox = {
 vm.createContext(sandbox);
 vm.runInContext(
   js + `\nthis.__QA__ = {
-    getFailoverChain, generateWithFailover, renderSettings, CORE_QUESTIONS, GENERATORS, SPECIALTY_SUBTOPICS, DEFAULT_SETTINGS, SETTINGS_STORAGE_KEY, AI_PROVIDERS, AI_BATCH_SIZE, AI_PREFETCH_THRESHOLD,
+    getFailoverChain, generateWithFailover, renderSettings, EXAM_FOCUS, pickExamTopic, CORE_QUESTIONS, GENERATORS, SPECIALTY_SUBTOPICS, DEFAULT_SETTINGS, SETTINGS_STORAGE_KEY, AI_PROVIDERS, AI_BATCH_SIZE, AI_PREFETCH_THRESHOLD,
     getState: () => state,
     getSettings: () => settings,
     setQuizMode: (m) => { quizMode = m; },
@@ -1075,6 +1075,21 @@ const runAsyncTests = async () => {
   const mgUnloaded = await QA.generateWithFailover(mgCfg, true);
   assert([mgBad, mgFail, mgUnloaded].every(x => x.q && !x.q.aiProvider && x.failedOver) && mgPrompts.length === 4, `MedGemma failures must fall back to built-in questions (${mgPrompts.length} prompts)`);
   assert(mgToasts.length === 3 && mgToasts[1].includes('native error') && mgToasts[2].includes('not loaded'), `MedGemma failures must show an Android toast (${mgToasts.join(' | ')})`);
+  // MedGemma2 tab: every exam uses real topics, and a failure never serves a built-in question
+  assert(Object.keys(QA.EXAM_FOCUS).join() === 'General,NAPLEX,BCACP,BCCP,BCCCP,BCEMP,BCGP,BCIDP,BCOP,BCPMP,BCPPS,BCPS,BCPP', 'Unexpected exam list');
+  for (const [exam, focus] of Object.entries(QA.EXAM_FOCUS)) {
+    for (const t of focus.topics) {
+      const [d, sub] = t.split(/: (.*)/);
+      assert(QA.SPECIALTY_SUBTOPICS[d] && (!sub || QA.SPECIALTY_SUBTOPICS[d].includes(sub)), `${exam} uses an unknown topic: ${t}`);
+    }
+    const topic = QA.pickExamTopic(exam);
+    const examPrompt = QA.buildClinicalBatchPrompt(topic, 1).user;
+    assert(examPrompt.includes(topic.subtopic) && examPrompt.includes(focus.style), `${exam} prompt is missing its topic or style`);
+  }
+  const mgToastCount = mgToasts.length;
+  const mgExam = await QA.generateWithFailover(QA.pickExamTopic('BCCP'), true, { onDeviceOnly: true });
+  assert(!mgExam.q && mgExam.deviceError.includes('not loaded') && mgToasts.length === mgToastCount, 'MedGemma2 tab must report its own errors');
+  assert(['tab-medgemma', 'medgemma-notice-modal', 'medgemma-notice-hide'].every(id => html.includes(`id="${id}"`)), 'MedGemma2 tab or notice missing');
   sandbox.navigator.onLine = true;
   sandbox.window.Capacitor = prevCap;
   cfgSettings.aiProvider = mgPrevProvider;
