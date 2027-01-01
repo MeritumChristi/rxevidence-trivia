@@ -253,116 +253,32 @@
       outline: 2px solid var(--primary);
       outline-offset: 2px;
     }
+    /* Neutral until the question is answered: red and green only ever mean wrong and right */
     .option-btn {
-      background: var(--btn-purple-bg);
-      color: var(--btn-purple-fg);
-      border: 1.5px solid rgba(255, 255, 255, 0.8);
-      transition: border-color 150ms ease, background 150ms ease, transform 120ms ease, box-shadow 150ms ease;
+      min-height: 48px;
+      background: var(--content);
+      color: var(--foreground);
+      border: 1.5px solid color-mix(in srgb, var(--muted-foreground) 45%, transparent);
+      transition: border-color 150ms ease, background 150ms ease, transform 120ms ease;
     }
-    .option-btn:not(:disabled):not(.is-struck)[data-option="0"] {
-      background: linear-gradient(135deg, rgba(185, 28, 28, 0.44), rgba(127, 29, 29, 0.58));
-      border-color: rgba(248, 113, 113, 0.9);
-      color: #fff5f5;
-    }
-    .option-btn:not(:disabled):not(.is-struck)[data-option="0"] .option-letter {
-      background: rgba(239, 68, 68, 0.34);
-      border-color: rgba(254, 202, 202, 0.85);
-      color: #ffffff;
-    }
-    .option-btn:not(:disabled):not(.is-struck)[data-option="0"]:hover {
-      background: linear-gradient(135deg, rgba(220, 38, 38, 0.56), rgba(153, 27, 27, 0.68));
-      border-color: #fecaca;
-      box-shadow: 0 8px 20px -12px rgba(239, 68, 68, 0.65);
-    }
-    .option-btn:not(:disabled):not(.is-struck)[data-option="1"] {
-      background: linear-gradient(135deg, rgba(29, 78, 216, 0.44), rgba(30, 58, 138, 0.58));
-      border-color: rgba(96, 165, 250, 0.9);
-      color: #eff6ff;
-    }
-    .option-btn:not(:disabled):not(.is-struck)[data-option="1"] .option-letter {
-      background: rgba(59, 130, 246, 0.34);
-      border-color: rgba(191, 219, 254, 0.85);
-      color: #ffffff;
-    }
-    .option-btn:not(:disabled):not(.is-struck)[data-option="1"]:hover {
-      background: linear-gradient(135deg, rgba(37, 99, 235, 0.56), rgba(30, 64, 175, 0.68));
-      border-color: #bfdbfe;
-      box-shadow: 0 8px 20px -12px rgba(59, 130, 246, 0.65);
-    }
-    .option-btn:not(:disabled):not(.is-struck)[data-option="2"] {
-      background: linear-gradient(135deg, rgba(4, 120, 87, 0.44), rgba(6, 78, 59, 0.58));
-      border-color: rgba(52, 211, 153, 0.9);
-      color: #ecfdf5;
-    }
-    .option-btn:not(:disabled):not(.is-struck)[data-option="2"] .option-letter {
-      background: rgba(16, 185, 129, 0.34);
-      border-color: rgba(167, 243, 208, 0.85);
-      color: #ffffff;
-    }
-    .option-btn:not(:disabled):not(.is-struck)[data-option="2"]:hover {
-      background: linear-gradient(135deg, rgba(5, 150, 105, 0.56), rgba(6, 95, 70, 0.68));
-      border-color: #a7f3d0;
-      box-shadow: 0 8px 20px -12px rgba(16, 185, 129, 0.65);
-    }
-    .option-btn:not(:disabled):not(.is-struck)[data-option="3"] {
-      background: linear-gradient(135deg, rgba(109, 40, 217, 0.46), rgba(76, 29, 149, 0.6));
-      border-color: rgba(192, 132, 252, 0.9);
-      color: #f5f3ff;
-    }
-    .option-btn:not(:disabled):not(.is-struck)[data-option="3"] .option-letter {
-      background: rgba(139, 92, 246, 0.34);
-      border-color: rgba(233, 213, 255, 0.85);
-      color: #ffffff;
-    }
-    .option-btn:not(:disabled):not(.is-struck)[data-option="3"]:hover {
-      background: linear-gradient(135deg, rgba(124, 58, 237, 0.58), rgba(91, 33, 182, 0.7));
-      border-color: #e9d5ff;
-      box-shadow: 0 8px 20px -12px rgba(168, 85, 247, 0.65);
-    }
-    html[data-theme="light"] .option-btn:not(:disabled):not(.is-struck)[data-option="0"] {
-      background: linear-gradient(135deg, #fee2e2, #fecaca);
-      border-color: #dc2626;
-      color: #7f1d1d;
-    }
-    html[data-theme="light"] .option-btn:not(:disabled):not(.is-struck)[data-option="0"] .option-letter {
-      background: #dc2626; border-color: #b91c1c; color: #ffffff;
-    }
-    html[data-theme="light"] .option-btn:not(:disabled):not(.is-struck)[data-option="1"] {
-      background: linear-gradient(135deg, #dbeafe, #bfdbfe);
-      border-color: #2563eb;
-      color: #1e3a8a;
-    }
-    html[data-theme="light"] .option-btn:not(:disabled):not(.is-struck)[data-option="1"] .option-letter {
-      background: #2563eb; border-color: #1d4ed8; color: #ffffff;
-    }
-    html[data-theme="light"] .option-btn:not(:disabled):not(.is-struck)[data-option="2"] {
-      background: linear-gradient(135deg, #d1fae5, #a7f3d0);
-      border-color: #059669;
-      color: #064e3b;
-    }
-    html[data-theme="light"] .option-btn:not(:disabled):not(.is-struck)[data-option="2"] .option-letter {
-      background: #059669; border-color: #047857; color: #ffffff;
-    }
-    html[data-theme="light"] .option-btn:not(:disabled):not(.is-struck)[data-option="3"] {
-      background: linear-gradient(135deg, #ede9fe, #ddd6fe);
-      border-color: #7c3aed;
-      color: #4c1d95;
-    }
-    html[data-theme="light"] .option-btn:not(:disabled):not(.is-struck)[data-option="3"] .option-letter {
-      background: #7c3aed; border-color: #6d28d9; color: #ffffff;
+    .option-btn .option-letter { border-color: color-mix(in srgb, var(--muted-foreground) 60%, transparent); }
+    /* On a touch screen the highlight would stay on after a tap */
+    @media (hover: hover) {
+      .option-btn:not(:disabled):not(.is-struck):hover {
+        border-color: var(--primary);
+        background: color-mix(in srgb, var(--primary) 10%, var(--content));
+      }
     }
     .option-btn:not(:disabled):active { transform: scale(0.992); }
     .option-btn.is-struck {
       opacity: 0.52;
       border-style: dashed !important;
-      border-color: rgba(255, 255, 255, 0.42) !important;
       background: var(--content) !important;
       color: var(--muted-foreground) !important;
       box-shadow: none !important;
     }
     .option-btn.is-struck:not(:disabled):hover {
       opacity: 0.72;
-      border-color: rgba(255, 255, 255, 0.65) !important;
     }
     .option-btn.is-struck .option-text {
       text-decoration: line-through;
@@ -374,22 +290,46 @@
       opacity: 0.55;
     }
     .strike-btn {
-      background: var(--btn-purple-bg);
-      color: var(--btn-purple-fg);
-      border: 1px solid rgba(255, 255, 255, 0.78);
+      background: transparent;
+      color: var(--muted-foreground);
+      border: 1px solid color-mix(in srgb, var(--muted-foreground) 30%, transparent);
       transition: background 140ms ease, border-color 140ms ease, color 140ms ease, transform 120ms ease;
     }
-    .strike-btn:hover {
-      border-color: #ffffff;
-      background: var(--btn-purple-hover);
-    }
-    .strike-btn.is-active {
-      border-color: #ffffff;
-      color: #fecaca;
-      background: color-mix(in srgb, var(--error) 28%, #2e1065);
+    .strike-btn:hover, .strike-btn.is-active {
+      border-color: var(--muted-foreground);
+      color: var(--foreground);
     }
     .strike-btn:active { transform: scale(0.92); }
-    html[data-theme="light"] .strike-btn:not(.is-active) { color: #ffffff; }
+    .plain-btn {
+      background: var(--content);
+      color: var(--foreground);
+      border: 1px solid color-mix(in srgb, var(--muted-foreground) 45%, transparent);
+    }
+    .plain-btn:hover:not(:disabled) { border-color: var(--primary); }
+    .plain-btn:disabled { opacity: 0.4; cursor: not-allowed; }
+    .question-menu {
+      position: absolute;
+      top: calc(100% + 4px);
+      right: 0;
+      z-index: 30;
+      width: min(280px, 100%);
+      padding: 4px;
+      border-radius: 14px;
+      background: var(--card);
+      border: 1px solid color-mix(in srgb, var(--muted-foreground) 45%, transparent);
+      box-shadow: 0 18px 40px -12px rgba(0, 0, 0, 0.55);
+    }
+    .question-menu button { width: 100%; min-height: 48px; padding: 6px 12px; border-radius: 10px; text-align: left; border-color: transparent; background: transparent; }
+    .question-menu button:hover { background: var(--content); }
+    /* Stays in reach above the tab bar */
+    .question-nav {
+      position: sticky;
+      bottom: calc(max(10px, env(safe-area-inset-bottom)) + 70px);
+      z-index: 20;
+      background: var(--nav-bg);
+      --nav-bg: color-mix(in srgb, var(--card) 93%, #f0d58a);
+    }
+    .question-nav::after { content: ''; position: absolute; inset: 100% 0 auto; height: 10px; background: inherit; }
     .home-display, .home-display * {
       font-family: 'Avenir Next', 'SF Pro Display', 'Futura', 'Segoe UI Variable Display', 'Trebuchet MS', system-ui, -apple-system, sans-serif !important;
       letter-spacing: -0.035em;
@@ -548,7 +488,7 @@
     }
     .spec-tile:hover::after { opacity: 1; }
     .spec-tile:active { transform: translateY(0) scale(0.985); }
-    button:not(.spec-tile):not(.nav-tab):not(.option-btn):not(.strike-btn),
+    button:not(.spec-tile):not(.nav-tab):not(.option-btn):not(.strike-btn):not(.plain-btn),
     .cta-primary,
     .cta-ghost,
     .btn-purple-ui {
@@ -560,7 +500,7 @@
         inset 0 1px 0 rgba(255, 255, 255, 0.22);
       transition: transform 140ms ease, background 150ms ease, border-color 150ms ease, box-shadow 150ms ease, opacity 150ms ease;
     }
-    button:not(.spec-tile):not(.nav-tab):not(.option-btn):not(.strike-btn):hover:not(:disabled),
+    button:not(.spec-tile):not(.nav-tab):not(.option-btn):not(.strike-btn):not(.plain-btn):hover:not(:disabled),
     .cta-primary:hover,
     .cta-ghost:hover,
     .btn-purple-ui:hover {
@@ -571,13 +511,13 @@
         0 10px 22px -10px rgba(32, 10, 68, 0.85),
         inset 0 1px 0 rgba(255, 255, 255, 0.3);
     }
-    button:not(.spec-tile):not(.nav-tab):not(.option-btn):not(.strike-btn):active:not(:disabled),
+    button:not(.spec-tile):not(.nav-tab):not(.option-btn):not(.strike-btn):not(.plain-btn):active:not(:disabled),
     .cta-primary:active,
     .cta-ghost:active,
     .btn-purple-ui:active {
       transform: translateY(0) scale(0.985);
     }
-    button:not(.spec-tile):not(.nav-tab):not(.option-btn):not(.strike-btn):disabled {
+    button:not(.spec-tile):not(.nav-tab):not(.option-btn):not(.strike-btn):not(.plain-btn):disabled {
       opacity: 0.45 !important;
       cursor: not-allowed;
     }
@@ -1467,7 +1407,7 @@
     </div>
   </div>
 
-  <div id="toast" class="fixed bottom-24 right-4 z-50 hidden px-3.5 py-2 rounded-xl border border-[var(--border)] bg-[var(--card)] text-xs font-medium shadow-lg fade-in" role="status" aria-live="polite"></div>
+  <div id="toast" class="fixed bottom-40 right-4 pointer-events-none z-50 hidden px-3.5 py-2 rounded-xl border border-[var(--border)] bg-[var(--card)] text-xs font-medium shadow-lg fade-in" role="status" aria-live="polite"></div>
 
   <!-- Fixed Floating Bottom Navigation Dock -->
   <nav aria-label="Main navigation" class="bottom-dock p-1.5">
@@ -9094,15 +9034,11 @@ Your question needs exactly 4 options of similar length with one best answer, a 
       return `${rat} ${optNote}`;
     }
 
-    function getIncorrectOptionNote(q, idx, rec, correctExp) {
-      if (!rec || idx === q.answer) return '';
+    // Only notes that say nothing ("Incorrect.") are left out
+    function getIncorrectOptionNote(q, idx) {
       const raw = q?.optionNotes?.[idx] || '';
       const cleaned = expandClinicalShorthand(stripFeedbackPrefix(raw));
-      if (!cleaned) return '';
-      if (GENERIC_WRONG_NOTE_RE.test(cleaned)) return '';
-      if (cleaned.length < 22) return '';
-      if (feedbackOverlap(cleaned, correctExp) >= 0.68) return '';
-      return cleaned;
+      return GENERIC_WRONG_NOTE_RE.test(cleaned) || /^see (?:above|(?:the )?correct answer)\.?$/i.test(cleaned) ? '' : cleaned;
     }
 
     // { [qid]: { open, loading, userNote (not sent yet), sentNote, result, error } }
@@ -9232,6 +9168,27 @@ Be brief. Each optionBreakdown line has at most 12 words${userNote ? ', and the 
       }
     }
 
+    const isQuestionMenuOpen = () => document.getElementById('btn-question-menu')?.getAttribute('aria-expanded') === 'true';
+    function toggleQuestionMenu(open = !isQuestionMenuOpen()) {
+      document.getElementById('question-menu')?.classList.toggle('hidden', !open);
+      document.getElementById('btn-question-menu')?.setAttribute('aria-expanded', String(open));
+    }
+
+    // A new question starts at its top, also after scrolling through a long explanation
+    function showQuestionTop() {
+      if (document.getElementById('question-stage').getBoundingClientRect().top < 0) window.scrollTo(0, 0);
+    }
+
+    // Scrolls only as far as needed to show the result after answering
+    function revealAnswerResult() {
+      const box = document.getElementById('answer-result')?.getBoundingClientRect?.();
+      const nav = document.getElementById('question-nav')?.getBoundingClientRect?.();
+      if (!box || !nav) return;
+      const top = box.top - 28;
+      const by = top < 0 ? top : Math.min(top, Math.max(0, box.bottom + 12 - nav.top));
+      if (by) window.scrollBy(0, by);
+    }
+
     function renderQuiz() {
       trackOpenExam();
 
@@ -9340,37 +9297,32 @@ Be brief. Each optionBreakdown line has at most 12 words${userNote ? ', and the 
         let styleStr = '';
         let badge = `<span class="option-letter shrink-0 w-5 h-5 sm:w-6 sm:h-6 rounded-md border flex items-center justify-center text-[11px] sm:text-xs font-semibold">${letters[idx]}</span>`;
         let note = '';
-        let inlineXpBadge = '';
         const struck = !rec && isOptionStruck(q.id, opt);
         if (rec) {
           let noteText = '';
           if (idx === q.answer) {
             styleStr = 'background: color-mix(in srgb, var(--success) 11%, var(--card)); border-color: var(--success); color: var(--foreground);';
             badge = `<span class="shrink-0 w-5 h-5 sm:w-6 sm:h-6 rounded-md flex items-center justify-center text-[11px] sm:text-xs font-semibold" style="background: var(--success); color: #fff;">✓</span>`;
-            if (rec.correct && settings.showXpPanel) {
-              inlineXpBadge = `<span class="xp-pop shrink-0 px-1.5 py-0.5 rounded-full border text-[10.5px] sm:text-xs font-semibold tabular-nums whitespace-nowrap" title="${esc(xpTooltip)}" style="background: color-mix(in srgb, var(--success) 16%, var(--card)); border-color: color-mix(in srgb, var(--success) 45%, transparent); color: var(--success);">+${fmtXp(gained)} XP</span>`;
-            }
-            noteText = correctExp;
           } else {
             if (idx === displaySelectedIdx && !rec.correct) {
               styleStr = 'background: color-mix(in srgb, var(--error) 11%, var(--card)); border-color: var(--error); color: var(--foreground);';
               badge = `<span class="shrink-0 w-5 h-5 sm:w-6 sm:h-6 rounded-md flex items-center justify-center text-[11px] sm:text-xs font-semibold" style="background: var(--error); color: #fff;">✕</span>`;
             } else {
-              styleStr = 'background: var(--content); border-color: var(--card-border); color: var(--muted-foreground); opacity: 0.85;';
+              styleStr = 'background: var(--content); border-color: var(--card-border); color: var(--foreground);';
             }
-            noteText = getIncorrectOptionNote(q, idx, rec, correctExp);
+            noteText = getIncorrectOptionNote(q, idx);
           }
           if (noteText) {
-            note = `<div class="text-[13px] sm:text-[14px] mt-1 leading-snug" style="color: ${idx === q.answer ? 'var(--success)' : 'var(--error)'};">${esc(noteText)}</div>`;
+            note = `<div class="text-[13px] sm:text-[14px] mt-1 leading-snug ${idx === displaySelectedIdx ? '' : 'text-[var(--muted-foreground)]'}">${esc(noteText)}</div>`;
           }
-          return `<button type="button" data-option="${idx}" disabled class="option-btn w-full text-left rounded-xl border px-2.5 py-2 sm:p-2.5 flex items-start gap-2 cursor-default" style="${styleStr}">${badge}<div class="min-w-0 flex-1"><div class="flex items-start justify-between gap-2"><div class="option-text text-[13.5px] sm:text-[15px] leading-snug font-medium">${esc(opt)}</div>${inlineXpBadge}</div>${note}</div></button>`;
+          return `<button type="button" data-option="${idx}" disabled class="option-btn w-full text-left rounded-xl border px-2.5 py-2 sm:p-2.5 flex items-start gap-2 cursor-default" style="${styleStr}">${badge}<div class="min-w-0 flex-1"><div class="option-text text-[14px] sm:text-[15px] leading-snug font-medium">${esc(opt)}</div>${note}</div></button>`;
         }
         const strikeIcon = struck
           ? `<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg>`
           : `<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>`;
         return `<div class="flex items-stretch gap-1.5 min-w-0">
-          <button type="button" data-option="${idx}" data-struck="${struck ? 'true' : 'false'}" aria-disabled="${struck ? 'true' : 'false'}" class="option-btn ${struck ? 'is-struck' : ''} flex-1 min-w-0 text-left rounded-xl border px-2.5 py-2 sm:p-2.5 flex items-start gap-2 cursor-pointer" style="${styleStr}">${badge}<div class="min-w-0 flex-1"><div class="option-text text-[13.5px] sm:text-[15px] leading-snug font-medium">${esc(opt)}</div></div></button>
-          <button type="button" data-strike="${idx}" class="strike-btn ${struck ? 'is-active' : ''} shrink-0 w-7 sm:w-8 rounded-xl border border-[var(--border)] bg-[var(--content)] text-[var(--muted-foreground)] flex items-center justify-center cursor-pointer" aria-label="${struck ? 'Restore option' : 'Cross out option'}" title="${struck ? 'Restore eliminated choice' : 'Cross out choice (or long-press / right-click)'}">${strikeIcon}</button>
+          <button type="button" data-option="${idx}" data-struck="${struck ? 'true' : 'false'}" aria-disabled="${struck ? 'true' : 'false'}" class="option-btn ${struck ? 'is-struck' : ''} flex-1 min-w-0 text-left rounded-xl border px-2.5 py-3 flex items-start gap-2 cursor-pointer" style="${styleStr}">${badge}<div class="min-w-0 flex-1"><div class="option-text text-[14px] sm:text-[15px] leading-snug font-medium">${esc(opt)}</div></div></button>
+          <button type="button" data-strike="${idx}" class="strike-btn ${struck ? 'is-active' : ''} shrink-0 w-11 rounded-xl flex items-center justify-center cursor-pointer" aria-label="${struck ? 'Restore option' : 'Cross out option'}" title="${struck ? 'Restore eliminated choice' : 'Cross out choice (or long-press / right-click)'}">${strikeIcon}</button>
         </div>`;
       }).join('');
 
@@ -9385,18 +9337,23 @@ Be brief. Each optionBreakdown line has at most 12 words${userNote ? ', and the 
             : `<button id="btn-keep-core" type="button" class="px-2 py-0.5 rounded-full border text-[10.5px] sm:text-xs font-semibold cursor-pointer whitespace-nowrap" title="Permanently add this live question to your Core Bank" style="background: color-mix(in srgb, var(--primary) 13%, var(--card)); border-color: color-mix(in srgb, var(--primary) 38%, transparent); color: var(--primary);">+ Keep &amp; Add to Core</button>`)
       );
 
-      const debrief = rec ? `
-        <div class="mt-3 pt-3 border-t border-[var(--card-border)] space-y-2.5 fade-in">
-          <div class="rounded-xl border px-3 py-2" style="${rec.correct ? 'background: color-mix(in srgb, var(--success) 10%, transparent); border-color: color-mix(in srgb, var(--success) 35%, transparent);' : 'background: color-mix(in srgb, var(--error) 10%, transparent); border-color: color-mix(in srgb, var(--error) 35%, transparent);'}">
-            <div class="flex flex-wrap items-center justify-between gap-2">
-              <div class="text-xs sm:text-sm font-semibold shrink-0" style="color: ${rec.correct ? 'var(--success)' : 'var(--error)'};">${rec.correct ? 'Correct' : 'Incorrect'}</div>
-              <div class="flex flex-wrap items-center gap-1.5">
-                ${!rec.correct && settings.showXpPanel ? `<span class="text-xs text-[var(--muted-foreground)] tabular-nums" title="Added to your end-of-session XP total">+${fmtXp(gained)} XP (review)</span>` : ''}
-                ${state.streak > 1 && rec.correct ? `<span class="px-2 py-0.5 rounded-full border text-xs font-semibold tabular-nums" style="background: color-mix(in srgb, var(--primary) 12%, transparent); border-color: color-mix(in srgb, var(--primary) 30%, transparent); color: var(--primary);">Streak: ${state.streak}</span>` : ''}
-                ${keepCoreBtnHtml}
-              </div>
+      const resultColor = rec?.correct ? 'var(--success)' : 'var(--error)';
+      const resultHtml = rec ? `
+        <div id="answer-result" role="status" class="rounded-xl border p-3 space-y-1.5 fade-in" style="background: color-mix(in srgb, ${resultColor} 9%, var(--card)); border-color: color-mix(in srgb, ${resultColor} 50%, transparent);">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div class="text-base font-semibold" style="color: ${resultColor};">${rec.correct ? '✓ Correct' : '✕ Incorrect'}</div>
+            <div class="flex flex-wrap items-center gap-1.5 text-xs text-[var(--muted-foreground)] tabular-nums">
+              ${state.streak > 1 && rec.correct ? `<span>Streak: ${state.streak}</span>` : ''}
+              ${settings.showXpPanel ? `<span class="xp-pop" title="${esc(xpTooltip)}">+${fmtXp(gained)} XP</span>` : ''}
+              ${keepCoreBtnHtml}
             </div>
           </div>
+          ${rec.correct ? '' : `<p class="text-[14px] sm:text-[15px] leading-snug"><span class="text-[var(--muted-foreground)]">Answer:</span> <strong class="font-semibold">${letters[q.answer]}. ${esc(q.options[q.answer])}</strong></p>`}
+          ${correctExp ? `<p class="text-[14px] sm:text-[15px] leading-relaxed">${esc(correctExp)}</p>` : ''}
+        </div>` : '';
+
+      const debrief = rec ? `
+        <div class="fade-in">
           <div class="rounded-lg border border-[var(--border)] bg-[var(--content)] p-2.5 space-y-1.5 text-xs">
             <div class="flex flex-wrap items-center justify-between gap-2">
               <span class="font-semibold">Evidence Basis &amp; Source</span>
@@ -9407,9 +9364,10 @@ Be brief. Each optionBreakdown line has at most 12 words${userNote ? ', and the 
         </div>` : '';
 
       const canPrev = isSession ? state.session.index > 0 : (quizMode === 'stream' ? previousStreamPos() >= 0 : deckLen > 1);
-      const nextLabel = isSession
-        ? (state.session.index >= state.session.items.length - 1 ? 'View Summary →' : 'Next Question →')
-        : (quizMode === 'stream' ? (state.streamPos < state.streamHistory.length - 1 ? 'Forward →' : 'Next Question →') : 'Next Question →');
+      const isLastInSession = isSession && state.session.index >= state.session.items.length - 1;
+      const nextLabel = quizMode === 'stream' && state.streamPos < state.streamHistory.length - 1 ? 'Forward →'
+        : isLastInSession ? (rec ? 'View Summary →' : 'Skip to Summary →')
+        : rec ? 'Next Question →' : 'Skip →';
 
       const revSt = aiReviewState[q.id] || { open: false, loading: false, userNote: '', result: null, error: null };
       const revChain = getReviewChain();
@@ -9464,33 +9422,34 @@ Be brief. Each optionBreakdown line has at most 12 words${userNote ? ', and the 
 
       stage.innerHTML = `
         <article class="bg-[var(--card)] white-gold-box rounded-xl p-3 sm:p-5 space-y-2.5 sm:space-y-3.5 fade-in">
-          <div class="flex items-center gap-1 sm:gap-1.5 flex-nowrap w-full min-w-0">
+          <div class="relative flex items-center gap-1.5 flex-nowrap w-full min-w-0">
             ${originBadgeHtml((isSession || quizMode === 'stream') ? reason : 'core', q, rec)}
             <span title="${esc(q.domain)}" class="inline-flex items-center gap-0.5 sm:gap-1 px-1.5 py-0.5 rounded-full border text-[10px] sm:text-xs leading-none min-w-0 shrink overflow-hidden h-[20px] sm:h-[23px]" style="background: color-mix(in srgb, ${(SPECIALTY_META[q.domain]?.color || 'var(--chart-4)')} 14%, transparent); border-color: color-mix(in srgb, ${(SPECIALTY_META[q.domain]?.color || 'var(--chart-4)')} 45%, transparent); color: ${(SPECIALTY_META[q.domain]?.color || 'var(--chart-4)')};">
               <span class="shrink-0 flex items-center">${specialtyIconInline(q.domain, 11)}</span><span class="skill-font text-[12px] sm:text-[13.5px] leading-none tracking-[0.03em] truncate">${esc(q.domain)}</span>
             </span>
-            <div class="flex items-center gap-0.5 sm:gap-1 ml-auto shrink-0">
-              <button id="btn-ai-review-current" type="button" class="px-1.5 sm:px-2 py-0.5 sm:py-1 rounded-md text-[10px] sm:text-xs leading-tight font-semibold cursor-pointer whitespace-nowrap shrink-0" title="Ask your configured AI to review and reconsider this question">AI Review</button>
-              <button id="btn-feedback-current" type="button" class="px-1.5 sm:px-2 py-0.5 sm:py-1 rounded-md text-[10px] sm:text-xs leading-tight font-medium cursor-pointer whitespace-nowrap shrink-0" title="Discard and send feedback on GitHub">Feedback</button>
-              <button id="btn-flag-current" type="button" class="px-1.5 sm:px-2 py-0.5 sm:py-1 rounded-md text-[10px] sm:text-xs leading-tight font-medium cursor-pointer whitespace-nowrap shrink-0">${flag ? esc(flag.status === 'Open' ? 'Marked' : flag.status) : 'Review'}</button>
-              <button id="btn-discard-quick" type="button" class="px-1.5 sm:px-2 py-0.5 sm:py-1 rounded-md text-[10px] sm:text-xs leading-tight font-medium cursor-pointer whitespace-nowrap shrink-0" title="Discard and exclude from future recycling">Discard</button>
+            <button id="btn-question-menu" type="button" aria-haspopup="true" aria-expanded="false" aria-controls="question-menu" aria-label="Question options" title="Question options" class="plain-btn ml-auto shrink-0 w-11 h-11 rounded-xl flex items-center justify-center cursor-pointer">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg>
+            </button>
+            <div id="question-menu" class="question-menu hidden">
+              ${[
+                ['btn-ai-review-current', revSt.open ? 'Hide AI Review' : 'AI Review', 'Ask an AI to check this question'],
+                ['btn-flag-current', flag?.status === 'Open' ? 'Remove Flag' : 'Flag for Review', flag?.status === 'Open' ? 'Takes it off the Flagged tab' : 'Adds it to Flagged and keeps it in rotation'],
+                ['btn-feedback-current', 'Send Feedback', 'Discards it and reports it on GitHub'],
+                ['btn-discard-quick', 'Discard Question', 'You will not get it again']
+              ].map(([id, label, hint]) => `<button id="${id}" type="button" class="plain-btn cursor-pointer"><span class="block text-sm font-semibold">${label}</span><span class="block text-xs text-[var(--muted-foreground)]">${hint}</span></button>`).join('')}
             </div>
-          </div>
-
-          <div class="pb-2 border-b border-[var(--card-border)] flex items-center justify-between gap-2">
-            <button id="btn-prev" type="button" ${canPrev ? '' : 'disabled'} class="px-3 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--content)] text-xs font-medium cursor-pointer disabled:opacity-40">← Previous</button>
-            <button id="btn-next" type="button" class="px-3.5 py-1.5 rounded-lg text-xs font-semibold cursor-pointer" style="background: var(--primary); color: var(--primary-foreground);">${nextLabel}</button>
           </div>
 
           ${flag ? `<div class="rounded-lg border px-2.5 py-1.5 text-[11px] sm:text-xs flex flex-wrap items-center justify-between gap-2" style="${statusStyle(flag.status)}"><span><strong>${esc(flag.status === 'Open' ? 'Marked for Review' : flag.status)}:</strong> ${esc(flag.category)} — ${esc(flag.notes)}</span><button id="btn-edit-flag-banner" type="button" class="underline font-medium cursor-pointer">Edit / Restore</button></div>` : ''}
 
-          <h2 class="text-[15px] sm:text-[17px] font-medium leading-snug">${formatRich(q.stem)}</h2>
+          <h2 class="text-[16px] sm:text-[17px] font-medium leading-snug">${formatRich(q.stem)}</h2>
+          ${resultHtml}
           <div class="space-y-1.5 sm:space-y-2">${optsHtml}</div>
           ${debrief}
           ${aiReviewPanelHtml}
-          <div class="pt-2.5 border-t border-[var(--card-border)] flex items-center justify-between gap-2">
-            <button id="btn-prev-bottom" type="button" ${canPrev ? '' : 'disabled'} class="px-3 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--content)] text-xs font-medium cursor-pointer disabled:opacity-40">← Previous</button>
-            <button id="btn-next-bottom" type="button" class="px-3.5 py-1.5 rounded-lg text-xs font-semibold cursor-pointer" style="background: var(--primary); color: var(--primary-foreground);">${nextLabel}</button>
+          <div id="question-nav" class="question-nav -mx-3 px-3 sm:-mx-5 sm:px-5 py-2 border-t border-[var(--card-border)] flex items-center gap-2">
+            <button id="btn-prev-bottom" type="button" ${canPrev ? '' : 'disabled'} aria-label="Previous question" title="Previous question" class="plain-btn w-12 h-12 shrink-0 rounded-xl text-lg cursor-pointer">←</button>
+            <button id="btn-next-bottom" type="button" class="${rec ? '' : 'plain-btn'} flex-1 h-12 rounded-xl text-[15px] font-semibold cursor-pointer">${nextLabel}</button>
           </div>
         </article>`;
 
@@ -9540,10 +9499,9 @@ Be brief. Each optionBreakdown line has at most 12 words${userNote ? ', and the 
         else keepLiveQuestionInCore(q);
         renderQuiz();
       });
-      document.getElementById('btn-prev').addEventListener('click', handlePrev);
-      document.getElementById('btn-next').addEventListener('click', handleNext);
-      document.getElementById('btn-prev-bottom')?.addEventListener('click', handlePrev);
-      document.getElementById('btn-next-bottom')?.addEventListener('click', handleNext);
+      document.getElementById('btn-question-menu').addEventListener('click', () => toggleQuestionMenu());
+      document.getElementById('btn-prev-bottom').addEventListener('click', () => { handlePrev(); showQuestionTop(); });
+      document.getElementById('btn-next-bottom').addEventListener('click', () => { handleNext(); showQuestionTop(); });
       document.getElementById('btn-ai-review-current')?.addEventListener('click', () => {
         const cur = aiReviewState[q.id] || { open: false, loading: false, userNote: '', result: null, error: null };
         aiReviewState[q.id] = { ...cur, open: !cur.open };
@@ -9699,6 +9657,7 @@ Be brief. Each optionBreakdown line has at most 12 words${userNote ? ', and the 
       if (correct && (quizMode !== 'bank' || !rec.levelUps.length)) playChime('correct');
       cardShownId = null;
       saveState(); renderQuiz();
+      revealAnswerResult();
       maybePrefetchAiQueue(quizMode === 'session' ? (state.session?.filters || filters) : filters);
     }
 
@@ -10300,6 +10259,10 @@ Be brief. Each optionBreakdown line has at most 12 words${userNote ? ', and the 
       showToast(`${id} saved as "${status}"`);
     });
 
+    document.addEventListener('click', e => {
+      if (isQuestionMenuOpen() && !e.target.closest('#btn-question-menu')) toggleQuestionMenu(false);
+    });
+
     document.addEventListener('keydown', e => {
       const discModal = document.getElementById('clinical-disclaimer-modal');
       if (discModal && !discModal.classList.contains('hidden')) return;
@@ -10308,6 +10271,7 @@ Be brief. Each optionBreakdown line has at most 12 words${userNote ? ', and the 
       if (e.key === 'Escape' && expModal && !expModal.classList.contains('hidden')) { closeExportBackupModal(); return; }
       const choiceModal = document.getElementById('primary-choice-modal');
       const chainModal = document.getElementById('ai-chain-modal');
+      if (e.key === 'Escape' && isQuestionMenuOpen()) { toggleQuestionMenu(false); document.getElementById('btn-question-menu').focus(); return; }
       if (e.key === 'Escape' && !chainModal.classList.contains('hidden')) { closeAiChainModal(); return; }
       if (e.key === 'Escape' && !document.getElementById('medgemma-notice-modal').classList.contains('hidden')) { closeMedGemmaNotice(false); return; }
       if (e.key === 'Escape' && !choiceModal.classList.contains('hidden')) { closePrimaryChoiceModal(); return; }
@@ -11896,6 +11860,10 @@ Be brief. Each optionBreakdown line has at most 12 words${userNote ? ', and the 
             const expModal = document.getElementById('export-backup-modal');
             if (expModal && !expModal.classList.contains('hidden')) {
               closeExportBackupModal();
+              return;
+            }
+            if (isQuestionMenuOpen()) {
+              toggleQuestionMenu(false);
               return;
             }
             if (!document.getElementById('ai-chain-modal').classList.contains('hidden')) {

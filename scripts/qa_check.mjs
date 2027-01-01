@@ -61,7 +61,7 @@ assert(html.includes('https://aistudio.google.com/apikey'), 'Expected Google AI 
 assert(html.indexOf('id="set-test-status"') > html.indexOf('id="btn-set-test"'), 'Expected #set-test-status placed beneath #btn-set-test');
 assert(html.includes('<option value="Other">Other</option>'), 'Expected Other option in #flag-category');
 assert(!html.includes('✦ AI Review'), 'Expected star removed from AI Review button');
-assert(html.includes('>AI Review</button>'), 'Expected compact AI Review button label');
+assert(html.includes("'Hide AI Review' : 'AI Review'"), 'Expected AI Review in the question menu');
 assert(!html.includes("'Mark for Review'"), 'Expected Mark for Review renamed to Review');
 assert(html.includes('>Verify answer</button>') && html.includes('>Explain answers</button>') && html.includes('>Check guidelines</button>'), 'Expected updated AI review quick-chip labels');
 assert(html.includes('data-ai-quick="Verify whether the keyed answer is clinically accurate per current US guidelines."') &&
@@ -81,8 +81,10 @@ const dynamicAllowedIds = new Set([
   'btn-discard-quick',
   'btn-edit-flag-banner',
   'btn-keep-core',
-  'btn-prev',
-  'btn-next',
+  'btn-question-menu',
+  'question-menu',
+  'answer-result',
+  'question-nav',
   'btn-prev-bottom',
   'btn-next-bottom',
   'btn-ai-review-current',
@@ -271,7 +273,7 @@ const sandbox = {
 vm.createContext(sandbox);
 vm.runInContext(
   js + `\nthis.__QA__ = {
-    moveToPrimary, normalizeChain, getReviewChain, setReviewWithMedGemma: (on) => { reviewWithMedGemma = on; }, getFailoverChain, generateWithFailover, renderSettings, EXAM_FOCUS, pickExamTopic, CORE_QUESTIONS, GENERATORS, SPECIALTY_SUBTOPICS, DEFAULT_SETTINGS, SETTINGS_STORAGE_KEY, AI_PROVIDERS, AI_BATCH_SIZE, AI_PREFETCH_THRESHOLD,
+    moveToPrimary, getIncorrectOptionNote, normalizeChain, getReviewChain, setReviewWithMedGemma: (on) => { reviewWithMedGemma = on; }, getFailoverChain, generateWithFailover, renderSettings, EXAM_FOCUS, pickExamTopic, CORE_QUESTIONS, GENERATORS, SPECIALTY_SUBTOPICS, DEFAULT_SETTINGS, SETTINGS_STORAGE_KEY, AI_PROVIDERS, AI_BATCH_SIZE, AI_PREFETCH_THRESHOLD,
     getState: () => state,
     getSettings: () => settings,
     setQuizMode: (m) => { quizMode = m; },
@@ -937,19 +939,10 @@ const runAsyncTests = async () => {
   const rqEnd = js.indexOf('function handleAnswer');
   assert(rqStart !== -1 && rqEnd > rqStart, 'Could not locate renderQuiz() source');
   const rqFn = js.slice(rqStart, rqEnd);
-  const idxPrev = rqFn.indexOf('btn-prev');
-  const idxNext = rqFn.indexOf('btn-next');
-  const idxPrevBot = rqFn.indexOf('btn-prev-bottom');
-  const idxNextBot = rqFn.indexOf('btn-next-bottom');
-  const idxOpts = rqFn.indexOf('${optsHtml}');
-  const idxDebrief = rqFn.indexOf('${debrief}');
-  assert(
-    idxPrev !== -1 && idxNext !== -1 && idxPrevBot !== -1 && idxNextBot !== -1 && idxOpts !== -1 &&
-    idxPrev < idxOpts && idxNext < idxOpts &&
-    idxPrevBot > idxDebrief && idxNextBot > idxDebrief &&
-    rqFn.includes('btn-ai-review-current'),
-    `Expected top & bottom prev/next buttons and AI Review button in renderQuiz()`
-  );
+  const order = ['btn-question-menu', 'btn-ai-review-current', '${resultHtml}', '${optsHtml}', '${debrief}', 'id="btn-prev-bottom"', 'id="btn-next-bottom"'].map(x => rqFn.indexOf(x));
+  assert(order.every((at, i) => at !== -1 && (!i || at > order[i - 1])), `Expected menu, result, options, evidence, then Previous and Next in renderQuiz() (${order})`);
+  assert(!html.includes('.option-btn:not(:disabled):not(.is-struck)[data-option='), 'Options must look the same until the question is answered');
+  assert(QA.getIncorrectOptionNote({ optionNotes: ['Incorrect: Higher mortality in MERINO.'] }, 0) === 'Higher mortality in MERINO.' && QA.getIncorrectOptionNote({ optionNotes: ['Incorrect.'] }, 0) === '', 'Only empty notes may be hidden');
 
   // Verify Live badge removed once answered + auto-save-only-live-once & no duplicate missed entry
   const liveTestQ = QA.GENERATORS[0].generate('999');
