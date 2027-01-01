@@ -325,6 +325,10 @@ vm.runInContext(
     mergeCloudSettings,
     saveState,
     removeFlag,
+    getGeneratedEntries,
+    keepLiveQuestionInCore,
+    removeCustomCoreQuestion,
+    isExcludedFromRotation,
     getSyncMeta,
     isDisclaimerAcknowledged,
     acknowledgeClinicalDisclaimer,
@@ -963,6 +967,16 @@ const runAsyncTests = async () => {
   const missedPool = QA.getPendingMissedPool({ domain: liveTestQ.domain });
   const sameStemMissed = missedPool.filter(x => x.q.stem.trim().toLowerCase() === liveTestQ.stem.trim().toLowerCase());
   assert(sameStemMissed.length <= 1, `Duplicate missed question stem in pool (count=${sameStemMissed.length})`);
+  // Live and MG2 questions saved to Core are listed as Generated, unless they also have a flag
+  assert(!QA.getGeneratedEntries().length, 'A saved built-in question is not a Generated one');
+  const mgSaved = QA.keepLiveQuestionInCore({ ...modelTestQ, id: 'AI-MED-900', stem: `Saved MG2 question. ${liveTestQ.stem}` }, { silent: true });
+  const liveSaved = QA.keepLiveQuestionInCore({ ...modelTestQ, id: 'AI-GOO-901', stem: `Saved live question. ${liveTestQ.stem}` }, { silent: true });
+  assert(QA.getGeneratedEntries().map(e => `${e.id}:${e.category}`).join() === `${mgSaved.id}:MG2,${liveSaved.id}:Live`, 'Saved Live and MG2 questions must be listed as Generated');
+  st.flags['AI-MED-900'] = { id: 'AI-MED-900', status: 'Discarded' };
+  assert(QA.getGeneratedEntries().length === 1 && QA.isExcludedFromRotation(mgSaved.id) && !QA.isExcludedFromRotation(liveSaved.id), 'Discarding a saved question must also stop its Core copy');
+  delete st.flags['AI-MED-900'];
+  QA.removeCustomCoreQuestion(mgSaved.id, { silent: true });
+  QA.removeCustomCoreQuestion(liveSaved.id, { silent: true });
   // Duplicate check on pushNextStreamCard
   const card1 = QA.pushNextStreamCard({ forceGenerated: true });
   const card2 = QA.pushNextStreamCard({ forceGenerated: true });

@@ -759,7 +759,7 @@
 
       <!-- ==================== REVIEW & DISCARD TAB ==================== -->
       <section id="tab-review" class="hidden space-y-4 fade-in">
-        <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 items-stretch">
+        <div class="grid grid-cols-2 sm:grid-cols-5 gap-3 items-stretch">
           <div class="bg-[var(--card)] white-gold-box rounded-xl p-3.5">
             <div class="text-xs text-[var(--muted-foreground)]">Flagged (Open)</div>
             <div id="rq-open" class="text-xl font-semibold tabular-nums mt-1">0</div>
@@ -776,6 +776,10 @@
             <div class="text-xs text-[var(--muted-foreground)]">Resolved (Active)</div>
             <div id="rq-resolved" class="text-xl font-semibold tabular-nums mt-1" style="color: var(--success);">0</div>
           </div>
+          <div class="col-span-2 sm:col-span-1 bg-[var(--card)] white-gold-box rounded-xl p-3.5">
+            <div class="text-xs text-[var(--muted-foreground)]">Generated (Saved to Core)</div>
+            <div id="rq-generated" class="text-xl font-semibold tabular-nums mt-1" style="color: var(--medgemma);">0</div>
+          </div>
         </div>
 
         <div class="bg-[var(--card)] white-gold-box rounded-xl p-3 sm:p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
@@ -786,8 +790,9 @@
               <option value="Under Review">Under Review (Paused)</option>
               <option value="Discarded">Discarded (Excluded)</option>
               <option value="Resolved">Resolved (Active)</option>
+              <option value="Generated">Generated (Saved to Core)</option>
             </select>
-            <input id="rq-search" type="search" placeholder="Search flagged or discarded items..." class="rounded-lg border border-[var(--border)] bg-[var(--content)] text-[var(--foreground)] px-3 py-1.5 text-xs w-48 sm:w-56" />
+            <input id="rq-search" type="search" placeholder="Search flagged or generated items..." class="rounded-lg border border-[var(--border)] bg-[var(--content)] text-[var(--foreground)] px-3 py-1.5 text-xs w-48 sm:w-56" />
           </div>
           <div class="flex flex-wrap items-center gap-2">
             <button id="btn-export-csv" type="button" class="px-3 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--content)] text-xs font-medium cursor-pointer hover:border-[var(--primary)]">
@@ -798,7 +803,7 @@
             </button>
             <button id="btn-clear-flags" type="button" class="px-3 py-1.5 rounded-lg border text-xs font-medium cursor-pointer"
                     style="border-color: color-mix(in srgb, var(--error) 35%, transparent); color: var(--error); background: color-mix(in srgb, var(--error) 8%, transparent);">
-              Clear All
+              Clear Flags
             </button>
           </div>
         </div>
@@ -7430,7 +7435,7 @@ Output the JSON object only, starting with {"questions":[`;
       const normStem = normalizeCoreStem(q.stem);
       const promoted = {
         id: newId,
-        sourceLiveId: q.id,
+        sourceLiveId: q.sourceLiveId || q.id,
         origin: 'core',
         promotedFromLive: true,
         promotedAt: new Date().toISOString(),
@@ -7699,7 +7704,8 @@ Output the JSON object only, starting with {"questions":[`;
     // Older questions are ASSUMED VALID unless manually marked Discarded or Under Review (immunizations permanently blocked)
     const isExcludedFromRotation = (qid) => {
       if (BLOCKED_TOPIC_REGEX.test(String(qid || ''))) return true;
-      const f = state.flags[qid];
+      // A question flagged before or while it was saved to Core has its flag under the original ID
+      const f = state.flags[qid] || state.flags[state.customCore.find(x => x.id === qid)?.sourceLiveId];
       return f && (f.status === 'Discarded' || f.status === 'Under Review');
     };
 
@@ -9501,9 +9507,28 @@ Be brief. Each optionBreakdown line has at most 12 words${userNote ? ', and the 
       flagModalQuestionObj = null;
     }
 
+    // Live and MG2 questions saved to Core. One that also has a flag is listed under the flag's status instead.
+    function getGeneratedEntries() {
+      return state.customCore
+        .filter(q => /^AI-/.test(q.sourceLiveId) && !state.flags[q.id] && !state.flags[q.sourceLiveId])
+        .map(q => ({
+          id: q.id,
+          status: 'Generated',
+          category: /^AI-MED-/.test(q.sourceLiveId) ? 'MG2' : 'Live',
+          notes: '',
+          suggestion: '',
+          updatedAt: q.promotedAt,
+          snapshot: q
+        }));
+    }
+
+    const getFlaggedTabEntries = () => [...Object.values(state.flags), ...getGeneratedEntries()]
+      .sort((a, b) => new Date(b.updatedAt) - new Date(a.updatedAt));
+
     // Review Queue
     function renderReviewQueue() {
-      const all = Object.values(state.flags).sort((a, b) => new Date(b.updatedAt) - new Date(a.updatedAt));
+      const all = getFlaggedTabEntries();
+      document.getElementById('rq-generated').textContent = String(all.filter(f => f.status === 'Generated').length);
       document.getElementById('rq-open').textContent = String(all.filter(f => f.status === 'Open').length);
       document.getElementById('rq-reviewing').textContent = String(all.filter(f => f.status === 'Under Review').length);
       document.getElementById('rq-discarded').textContent = String(all.filter(f => f.status === 'Discarded').length);
@@ -9519,38 +9544,48 @@ Be brief. Each optionBreakdown line has at most 12 words${userNote ? ', and the 
 
       const list = document.getElementById('review-queue-list');
       if (all.length === 0) {
-        list.innerHTML = `<div class="bg-[var(--card)] white-gold-box rounded-xl p-8 text-center space-y-2.5"><div class="text-sm font-semibold">No flagged or discarded questions</div><p class="text-xs text-[var(--muted-foreground)] max-w-md mx-auto">All questions are assumed valid and eligible to recycle until you manually flag, pause, or discard them here.</p></div>`;
+        list.innerHTML = `<div class="bg-[var(--card)] white-gold-box rounded-xl p-8 text-center space-y-2.5"><div class="text-sm font-semibold">No flagged or discarded questions</div><p class="text-xs text-[var(--muted-foreground)] max-w-md mx-auto">All questions are assumed valid and eligible to recycle until you manually flag, pause, or discard them here. Live and MG2 questions saved to Core are also listed here.</p></div>`;
         return;
       }
       if (filtered.length === 0) { list.innerHTML = `<div class="bg-[var(--card)] white-gold-box rounded-xl p-6 text-center text-xs text-[var(--muted-foreground)]">No items match this filter.</div>`; return; }
 
       list.innerHTML = filtered.map(f => {
         const q = f.snapshot || findQuestionById(f.id);
+        const isGen = f.status === 'Generated';
+        const tone = !isGen ? 'var(--chart-5)' : f.category === 'MG2' ? 'var(--medgemma)' : 'var(--primary)';
         return `<div class="bg-[var(--card)] white-gold-box rounded-xl p-4 space-y-2.5 text-xs">
           <div class="flex flex-wrap items-center justify-between gap-2">
             <div class="flex flex-wrap items-center gap-1.5">
               <span class="font-mono font-semibold px-2 py-0.5 rounded border border-[var(--border)] bg-[var(--content)]">${esc(f.id)}</span>
-              <span class="px-2 py-0.5 rounded-full border font-medium" style="background: color-mix(in srgb, var(--chart-5) 13%, transparent); border-color: color-mix(in srgb, var(--chart-5) 38%, transparent); color: var(--chart-5);">${esc(f.category)}</span>
+              <span class="px-2 py-0.5 rounded-full border font-medium" style="background: color-mix(in srgb, ${tone} 13%, transparent); border-color: color-mix(in srgb, ${tone} 38%, transparent); color: ${tone};">${esc(f.category)}</span>
             </div>
             <select data-rq-st="${esc(f.id)}" class="rounded-lg border px-2 py-1 text-xs font-medium cursor-pointer" style="${statusStyle(f.status)}">
-              ${['Open', 'Under Review', 'Discarded', 'Resolved'].map(s => `<option value="${s}" ${f.status === s ? 'selected' : ''}>${s}</option>`).join('')}
+              ${[...(isGen ? ['Generated'] : []), 'Open', 'Under Review', 'Discarded', 'Resolved'].map(s => `<option value="${s}" ${f.status === s ? 'selected' : ''}>${s}</option>`).join('')}
             </select>
           </div>
           ${q ? `<div class="text-[var(--muted-foreground)] leading-snug"><strong class="text-[var(--foreground)]">Stem:</strong> ${formatRich(q.stem)}</div>` : ''}
-          <div class="rounded-lg border border-[var(--border)] bg-[var(--content)] p-2.5"><strong>Note:</strong> ${esc(f.notes)}${f.suggestion ? ` &middot; <strong>Fix:</strong> ${esc(f.suggestion)}` : ''}</div>
+          <div class="rounded-lg border border-[var(--border)] bg-[var(--content)] p-2.5">${isGen ? `<strong>Answer:</strong> ${esc(q.options[q.answer])}${q.rationale ? ` &middot; ${esc(q.rationale)}` : ''}` : `<strong>Note:</strong> ${esc(f.notes)}`}${f.suggestion ? ` &middot; <strong>Fix:</strong> ${esc(f.suggestion)}` : ''}</div>
           <div class="flex justify-end gap-2">
             <button type="button" data-rq-edit="${esc(f.id)}" class="px-2.5 py-1 rounded-lg border border-[var(--border)] bg-[var(--content)] font-medium cursor-pointer">Edit</button>
-            <button type="button" data-rq-restore="${esc(f.id)}" class="px-2.5 py-1 rounded-lg border font-medium cursor-pointer" style="border-color: color-mix(in srgb, var(--success) 35%, transparent); color: var(--success); background: color-mix(in srgb, var(--success) 8%, transparent);">Restore &amp; Clear</button>
+            ${isGen ? `<button type="button" data-rq-uncore="${esc(f.id)}" class="px-2.5 py-1 rounded-lg border font-medium cursor-pointer" style="border-color: color-mix(in srgb, var(--error) 35%, transparent); color: var(--error); background: color-mix(in srgb, var(--error) 8%, transparent);">Remove from Core</button>` : `<button type="button" data-rq-restore="${esc(f.id)}" class="px-2.5 py-1 rounded-lg border font-medium cursor-pointer" style="border-color: color-mix(in srgb, var(--success) 35%, transparent); color: var(--success); background: color-mix(in srgb, var(--success) 8%, transparent);">Restore &amp; Clear</button>`}
           </div>
         </div>`;
       }).join('');
 
       list.querySelectorAll('[data-rq-st]').forEach(sel => sel.addEventListener('change', () => {
-        state.flags[sel.dataset.rqSt].status = sel.value;
-        state.flags[sel.dataset.rqSt].updatedAt = new Date().toISOString();
+        const id = sel.dataset.rqSt;
+        const now = new Date().toISOString();
+        // A Generated question gets its flag here
+        state.flags[id] ??= { id, category: 'Needs Review', severity: 'Medium', role: 'Pharmacist', notes: 'Generated question saved to Core.', suggestion: '', createdAt: now, snapshot: findQuestionById(id) };
+        state.flags[id].status = sel.value;
+        state.flags[id].updatedAt = now;
         saveState(); updateHeaderMetrics(); renderReviewQueue(); showToast(`${sel.dataset.rqSt} → ${sel.value}`);
       }));
       list.querySelectorAll('[data-rq-edit]').forEach(b => b.addEventListener('click', () => openFlagModal(b.dataset.rqEdit)));
+      list.querySelectorAll('[data-rq-uncore]').forEach(b => b.addEventListener('click', () => {
+        removeCustomCoreQuestion(b.dataset.rqUncore);
+        renderReviewQueue();
+      }));
       list.querySelectorAll('[data-rq-restore]').forEach(b => b.addEventListener('click', () => {
         removeFlag(b.dataset.rqRestore); saveState(); updateHeaderMetrics(); renderReviewQueue(); showToast('Restored to active rotation');
       }));
@@ -9912,13 +9947,13 @@ Be brief. Each optionBreakdown line has at most 12 words${userNote ? ', and the 
     });
     document.getElementById('rq-status-filter').addEventListener('change', renderReviewQueue);
     document.getElementById('rq-search').addEventListener('input', renderReviewQueue);
-    document.getElementById('btn-export-json').addEventListener('click', () => { downloadFile('titrate_review_queue.json', JSON.stringify({ exportedAt: new Date().toISOString(), items: Object.values(state.flags) }, null, 2), 'application/json'); showToast('Exported JSON'); });
+    document.getElementById('btn-export-json').addEventListener('click', () => { downloadFile('titrate_review_queue.json', JSON.stringify({ exportedAt: new Date().toISOString(), items: getFlaggedTabEntries() }, null, 2), 'application/json'); showToast('Exported JSON'); });
     document.getElementById('btn-export-csv').addEventListener('click', () => {
       const c = v => `"${String(v ?? '').replace(/"/g, '""')}"`;
-      const rows = Object.values(state.flags).map(f => { const q = f.snapshot || findQuestionById(f.id); return [f.id, f.status, f.category, f.notes, f.suggestion, q?.citation].map(c).join(','); });
+      const rows = getFlaggedTabEntries().map(f => { const q = f.snapshot || findQuestionById(f.id); return [f.id, f.status, f.category, f.notes, f.suggestion, q?.citation].map(c).join(','); });
       downloadFile('titrate_review_queue.csv', ['ID,Status,Category,Notes,Suggestion,Citation', ...rows].join('\n'), 'text/csv'); showToast('Exported CSV');
     });
-    document.getElementById('btn-clear-flags').addEventListener('click', () => { Object.keys(state.flags).forEach(removeFlag); saveState(); updateHeaderMetrics(); renderReviewQueue(); showToast('Cleared review queue'); });
+    document.getElementById('btn-clear-flags').addEventListener('click', () => { Object.keys(state.flags).forEach(removeFlag); saveState(); updateHeaderMetrics(); renderReviewQueue(); showToast('Cleared flags'); });
     document.getElementById('audit-search').addEventListener('input', renderAudit);
     document.getElementById('btn-export-stats-csv').addEventListener('click', () => {
       const c = v => `"${String(v ?? '').replace(/"/g, '""')}"`;
