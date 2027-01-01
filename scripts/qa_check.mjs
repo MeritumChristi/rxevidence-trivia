@@ -52,11 +52,11 @@ console.log(`  [PASS 1/8] CSS braces (${openBraces}/${closeBraces}), JS syntax, 
 // 2. DOM ID integrity & removed-section assertions
 // ---------------------------------------------------------------------------
 assert(!html.includes('home-domain'), 'Removed #home-domain reference still present');
-for (const removed of ['set-haptics', 'set-auto-advance', 'set-show-hints', 'set-failover-chain', 'fb-signed-out-panel', 'btn-toggle-key', 'bg-dots', 'set-ai-custom-model', 'set-backup-provider', 'set-backup-model', 'set-backup-key', 'btn-save-backup-key', 'set-remember-keys', 'flag-severity', 'flag-role', 'set-level-toasts', 'meta-eligible-count', 'meta-recycled-count', 'meta-excluded-count', 'Unica One', 'set-ai-key-status', 'btn-prefetch-now', 'Refill AI Queue', 'btn-set-try-gen', 'Test Generate', 'set-ai-queue-badge', 'Quality Gate: Active']) {
+for (const removed of ['set-haptics', 'set-auto-advance', 'set-show-hints', 'set-failover-chain', 'fb-signed-out-panel', 'btn-toggle-key', 'bg-dots', 'set-ai-custom-model', 'set-backup-provider', 'set-backup-model', 'set-backup-key', 'btn-save-backup-key', 'set-remember-keys', 'flag-severity', 'flag-role', 'set-level-toasts', 'meta-eligible-count', 'meta-recycled-count', 'meta-excluded-count', 'Unica One', 'set-ai-key-status', 'btn-prefetch-now', 'Refill AI Queue', 'btn-set-try-gen', 'Test Generate', 'set-ai-queue-badge', 'Quality Gate: Active', 'Recent Engine &amp; Gate Log', 'Hidden &amp; local only', 'automatically assigned as Backup', 'Import Backup (JSON)', 'firebaseAutoSync']) {
   assert(!html.includes(removed), `Removed UI token "${removed}" still present in HTML`);
 }
 assert(html.includes("font-family: 'Bebas Neue'") && html.includes("--font-skill: 'Bebas Neue', sans-serif;"), 'Expected Bebas Neue embedded inline as --font-skill');
-assert(html.includes('>Live Engines</h3>'), 'Expected Live Engines heading in Settings');
+assert(html.includes('>Custom AI Rules</h3>'), 'Expected Custom AI Rules heading in Settings');
 assert(html.includes('https://aistudio.google.com/apikey'), 'Expected Google AI Studio API key link in Settings');
 assert(html.indexOf('id="set-test-status"') > html.indexOf('id="btn-set-test"'), 'Expected #set-test-status placed beneath #btn-set-test');
 assert(html.includes('<option value="Other">Other</option>'), 'Expected Other option in #flag-category');
@@ -114,7 +114,11 @@ assert(thIdx.every(i => i !== -1) && thIdx.every((v, i) => i === 0 || v > thIdx[
 assert(html.includes('>Export Backup</button>') && !html.includes('Export Full Backup (JSON)'), 'Expected Export Full Backup (JSON) renamed to Export Backup');
 assert(html.includes('id="export-backup-modal"') && html.includes('id="clinical-disclaimer-modal"'), 'Expected export backup modal and clinical disclaimer modal in HTML');
 assert(html.includes('<option value="5">5</option>') && html.includes('<option value="10" selected>10</option>'), 'Expected 5Q option and 10Q selected default in #set-session-len');
-assert(html.includes('>Backup or Reset</h3>') && !html.includes('Data, Backup &amp; Reset'), 'Expected Data, Backup & Reset renamed to Backup or Reset');
+assert(html.includes('>Backup/Reset &amp; Account Sync</h3>'), 'Expected Backup/Reset & Account Sync heading');
+assert(html.includes('id="btn-settings-google-signin"') && html.includes('id="set-auto-sync" type="checkbox" />'), 'Expected Settings Google sign-in and Auto-Sync toggle (unchecked)');
+assert(html.includes('id="set-make-primary" type="checkbox" class'), 'Expected unchecked Make Primary checkbox');
+const aiBoxOrder = ['>Custom AI Rules</h3>', 'id="set-failover-enabled"', 'id="set-ai-provider"', 'id="set-ai-key"', 'id="set-key-hint"', 'id="set-make-primary"', 'id="btn-save-api-key"', 'id="btn-set-test"', 'id="set-ai-timeout"', '>Model Response Log<', 'id="set-engine-log"'].map(t => html.indexOf(t));
+assert(aiBoxOrder.every((v, i) => v !== -1 && (i === 0 || v > aiBoxOrder[i - 1])), `Unexpected Custom AI Rules layout order: ${aiBoxOrder.join(',')}`);
 assert(html.includes('>Feedback &amp; Version Info</h3>') && html.includes('id="btn-check-updates"'), 'Expected Feedback & Version Info heading and #btn-check-updates button');
 console.log(`  [PASS 2/8] DOM ID integrity verified (${htmlIds.size} static IDs, 0 broken refs)`);
 
@@ -752,6 +756,57 @@ const runAsyncTests = async () => {
     `Save Key failed to commit deferred settings or show 2.5s toast (prov=${cfgSettings.aiProvider}, model=${cfgSettings.aiModel}, toast="${makeEl('toast').textContent}", ms=${lastTimeoutMs})`
   );
 
+  QA.clearSavedKeysRegistry();
+  cfgSettings.aiProvider = 'openai';
+  cfgSettings.aiModel = 'gpt-6.2-sol';
+  cfgSettings.aiApiKey = 'sk-secret-qa-test';
+  cfgSettings.backupProvider = 'none';
+  cfgSettings.backupApiKey = '';
+
+  // Test Make Primary checkbox + first-key popup
+  const click = id => (makeEl(id)._listeners.click || []).forEach(fn => fn({ target: makeEl(id) }));
+  const change = (id, props) => { Object.assign(makeEl(id), props); (makeEl(id)._listeners.change || []).forEach(fn => fn({ target: makeEl(id) })); };
+  const saveKey = (prov, key, primary) => {
+    change('set-ai-provider', { value: prov });
+    makeEl('set-ai-key').value = key;
+    makeEl('set-make-primary').checked = primary;
+    click('btn-save-api-key');
+  };
+  const roles = () => QA.getSavedKeysRegistry().map(e => `${e.providerId}:${e.role}`).join(',');
+  const choiceOpen = () => makeEl('primary-choice-modal').classList.contains('flex');
+  const resetKeys = () => { QA.clearSavedKeysRegistry(); cfgSettings.aiProvider = 'google-free'; QA.syncSettingsFromKeyRegistry(); };
+  assert(QA.DEFAULT_SETTINGS.autoSyncOnLogin === false, 'Auto-sync must default to off');
+  resetKeys();
+  saveKey('groq', 'gsk_one', false);
+  assert(choiceOpen() && roles() === '', `First unchecked key must open popup before saving (${roles()})`);
+  click('primary-choice-cancel');
+  assert(!choiceOpen() && roles() === '', 'Cancelling the popup must not save the key');
+  click('btn-save-api-key');
+  click('primary-choice-save');
+  assert(roles() === 'groq:Backup' && cfgSettings.aiProvider === 'google-free', `Free choice must keep free primary (${roles()}, ${cfgSettings.aiProvider})`);
+  saveKey('openai', 'sk-two', false);
+  assert(!choiceOpen() && roles() === 'groq:Backup,openai:Saved' && cfgSettings.aiProvider === 'google-free', `Later unchecked key must not prompt or change primary (${roles()})`);
+  saveKey('anthropic', 'sk-ant-three', true);
+  assert(roles() === 'groq:Backup,openai:Saved,anthropic:Primary' && cfgSettings.aiProvider === 'anthropic' && !makeEl('set-make-primary').checked, `Make Primary failed (${roles()})`);
+  saveKey('google-free', '', false);
+  assert(cfgSettings.aiProvider === 'anthropic', 'Free model must not become primary while unchecked');
+  saveKey('google-free', '', true);
+  assert(cfgSettings.aiProvider === 'google-free' && roles() === 'groq:Backup,openai:Saved,anthropic:Saved' && !cfgSettings.aiApiKey, `Free model must become primary when checked (${roles()})`);
+  resetKeys();
+  saveKey('groq', 'gsk_one', false);
+  change('primary-choice-new', { checked: true });
+  assert(makeEl('primary-choice-free').checked === false, 'Popup checkboxes must be mutually exclusive');
+  click('primary-choice-save');
+  assert(roles() === 'groq:Primary' && cfgSettings.aiProvider === 'groq', `New-model choice failed (${roles()})`);
+  saveKey('openai', 'sk-two', true);
+  assert(roles() === 'groq:Backup,openai:Primary', `Previous primary must become backup (${roles()})`);
+  saveKey('groq', '', false);
+  assert(roles() === 'groq:Backup,openai:Primary', `Saving a model for a backup key must keep its role (${roles()})`);
+  for (const [id, m] of Object.entries(QA.AI_PROVIDERS)) {
+    if (id === 'google-free') continue;
+    change('set-ai-provider', { value: id });
+    assert(makeEl('set-key-guide').innerHTML.includes(m.guideTitle), `Key guide did not follow provider ${id}`);
+  }
   QA.clearSavedKeysRegistry();
   cfgSettings.aiProvider = 'openai';
   cfgSettings.aiModel = 'gpt-6.2-sol';
