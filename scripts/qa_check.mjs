@@ -1234,7 +1234,7 @@ const runAsyncTests = async () => {
   assert(fs.existsSync(versionJsonPath), 'Missing version.json in repository root');
   const versionJson = JSON.parse(fs.readFileSync(versionJsonPath, 'utf8'));
   assert(
-    QA.APP_VERSION === '2.1.1' &&
+    QA.APP_VERSION === '2.1.2' &&
     versionJson.version === QA.APP_VERSION &&
     versionJson.lastUpdated === QA.APP_LAST_UPDATED &&
     makeEl('app-version-label').textContent === QA.APP_VERSION &&
@@ -1242,9 +1242,9 @@ const runAsyncTests = async () => {
     `version.json / local constant mismatch: ${JSON.stringify({ local: QA.APP_VERSION, date: QA.APP_LAST_UPDATED, remote: versionJson })}`
   );
   assert(
-    QA.compareAppVersions('2.2.0', '2.1.1') === 1 &&
-    QA.compareAppVersions('2.1.1', '2.1.1') === 0 &&
-    QA.compareAppVersions('2.1.0', '2.1.1') === -1,
+    QA.compareAppVersions('2.2.0', '2.1.2') === 1 &&
+    QA.compareAppVersions('2.1.2', '2.1.2') === 0 &&
+    QA.compareAppVersions('2.1.0', '2.1.2') === -1,
     'compareAppVersions semver comparison failed'
   );
 
@@ -1266,7 +1266,7 @@ const runAsyncTests = async () => {
   fetchMockImpl = async (url, opts) => {
     seenUpdateUrl = String(url);
     seenUpdateOpts = opts;
-    return { ok: true, status: 200, json: async () => ({ version: '2.1.1', lastUpdated: QA.APP_LAST_UPDATED }) };
+    return { ok: true, status: 200, json: async () => ({ version: '2.1.2', lastUpdated: QA.APP_LAST_UPDATED }) };
   };
   resetToast();
   const upToDateManual = await QA.checkForAppUpdates({ silent: false });
