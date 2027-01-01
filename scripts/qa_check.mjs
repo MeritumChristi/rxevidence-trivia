@@ -7,7 +7,7 @@
  *  2. Static DOM ID integrity and removed UI section assertions
  *  3. 22 x 5 = 110 Core bank balance, unique stems/IDs, and 22 Live Engines
  *  4. Zero True/False questions (Core & Live Engines)
- *  5. Zero blocked topics (immunizations/vaccines, Women's Health contraception)
+ *  5. Zero blocked topics (PrEP, Women's Health contraception)
  *  6. Hematology/Oncology -mab/-nib pharmacologic mechanism enforcement
  *  7. Balanced option lengths & zero stem/subgroup giveaways across all templates
  *  8. Runtime VM tests: Client-side AI Quality Gate, Auto-Retry/Failover,
@@ -177,14 +177,12 @@ for (const g of GENERATORS) {
 }
 console.log('  [PASS 4/8] Zero True/False questions across Core and all 22 Live Engines');
 
-// 5. Zero blocked topics (vaccines/immunizations, PrEP, Women's Health contraception; pathogen terms allowed)
-const BLOCKED_IMM_RE = /\b(immuniz\w*|vaccin\w*|pcv\d+|ppsv\d+|prevnar|capvaxive|vaxneuvance|acip|shingrix|tdap|dtap|mmr|inoculat\w*|toxoid|com-05)\b/i;
+// 5. Zero blocked topics (PrEP, Women's Health contraception)
 const BLOCKED_PREP_RE = /\b(pre-exposure prophylaxis|prep)\b/i;
 const BLOCKED_WH_RE = /\b(contracept\w*|birth control|ulipristal|levonorgestrel|plan b|iud\b|intrauterine device|combined (?:oral|hormonal|estrogen)|estrogen-progestin|progestin-only|u\.s\.\s*mec|emergency contraception|wh-01|wh-03|wh-05)\b/i;
 
 function checkNotBlocked(q, label) {
   const hay = `${q.id || ''} ${q.domain || ''} ${q.subCategory || ''} ${q.stem || ''} ${(q.options || []).join(' ')} ${q.citation || ''}`;
-  assert(!BLOCKED_IMM_RE.test(hay), `Blocked immunization/vaccine topic in ${label}`);
   assert(!BLOCKED_PREP_RE.test(hay), `Blocked PrEP topic in ${label}`);
   if (q.domain === "Women's Health") {
     assert(!BLOCKED_WH_RE.test(hay), `Blocked Women's Health contraception topic in ${label}`);
@@ -194,7 +192,7 @@ CORE_QUESTIONS.forEach(q => checkNotBlocked(q, `CORE ${q.id}`));
 GENERATORS.forEach(g => {
   for (let i = 0; i < 30; i++) checkNotBlocked(g.generate(String(i)), `GEN ${g.code}`);
 });
-console.log('  [PASS 5/8] Zero blocked topics (vaccines/immunizations, PrEP & Women\'s Health contraception)');
+console.log('  [PASS 5/8] Zero blocked topics (PrEP & Women\'s Health contraception)');
 
 // 6. Hem/Onc -mab / -nib mechanism check (at least one parenthetical mechanism per unique drug)
 const oncChecks = [
@@ -423,8 +421,6 @@ assert(QA.validateLiveAiQuestion(validSample).ok, 'Valid AI sample should pass g
 const badCases = [
   ['True/False stem', { ...validSample, stem: 'True or False: Amiodarone requires baseline thyroid monitoring before initiation?' }],
   ['3 options', { ...validSample, options: validSample.options.slice(0, 3) }],
-  ['Blocked vaccine', { ...validSample, stem: 'Which adult vaccine schedule is recommended for a 65-year-old pharmacist?' }],
-  ['Blocked immunization', { ...validSample, stem: 'Which routine immunization is recommended for healthy adults aged 50 years and older?' }],
   ['Blocked PrEP', { ...validSample, domain: 'Infectious Diseases', stem: 'Which oral antiretroviral regimen is approved for HIV pre-exposure prophylaxis (PrEP) in adults?' }],
   ['Blocked WH contraception', { ...validSample, domain: "Women's Health", stem: 'Which oral contraceptive pill is preferred in a 29-year-old patient with migraine with aura?' }],
   ['Unbalanced option length', { ...validSample, options: ['Obtain baseline thyroid function tests, liver transaminases, pulmonary function testing, chest radiograph, and ophthalmic evaluation', 'Check lipids only', 'Check iron only', 'Check sodium only'] }],
@@ -436,13 +432,15 @@ for (const [name, q] of badCases) {
   const r = QA.validateLiveAiQuestion(q);
   assert(!r.ok, `Quality gate MUST reject [${name}]`);
 }
-// Verify pathogen/disease terms requested by user are ALLOWED (not blocked!)
-const allowedPathogenCases = [
+// Vaccines and pathogen/disease terms are allowed
+const allowedTopicCases = [
+  ['Vaccines', { ...validSample, stem: 'Which adult vaccine schedule is recommended for a 65-year-old pharmacist?' }],
+  ['Immunizations', { ...validSample, stem: 'Which routine immunization is recommended for healthy adults aged 50 years and older?' }],
   ['Pneumococcal pneumonia', { ...validSample, domain: 'Infectious Diseases', stem: 'Which empiric antibiotic treats outpatient pneumococcal pneumonia in a healthy adult where macrolide resistance is high?' }],
   ['Haemophilus influenzae', { ...validSample, domain: 'Infectious Diseases', stem: 'Which beta-lactam regimen covers beta-lactamase-producing Haemophilus influenzae in acute bacterial sinusitis?' }],
   ['Meningococcal meningitis', { ...validSample, domain: 'Infectious Diseases', stem: 'Which empiric antibiotic regimen treats suspected bacterial meningococcal meningitis in a young adult inpatient?' }]
 ];
-for (const [name, q] of allowedPathogenCases) {
+for (const [name, q] of allowedTopicCases) {
   const r = QA.validateLiveAiQuestion(q, { checkDuplicate: false });
   assert(r.ok, `Quality gate MUST allow [${name}], rejected with: ${r.reasons.join('; ')}`);
 }
@@ -1212,13 +1210,13 @@ const runAsyncTests = async () => {
     st.itemStats = {};
     QA.setFilters({ setting: 'All', domain: 'All', exam });
     const own = QA.CORE_QUESTIONS.filter(q => ['General', 'NAPLEX', 'BCPS'].includes(exam) || QA.isExamTopic(q, exam));
-    const first = QA.pushNextStreamCard();
-    assert(first?.q.exam === exam && first.meta.builtIn && (own.length ? own.some(q => q.id === first.q.id) : QA.isExamTopic(first.q, exam)), `${exam} must start with a built-in question on its topics (${first?.q.id})`);
+    const first = QA.pushNextStreamCard({ startsFocus: true });
+    assert(first?.q.exam === exam && first.meta.builtIn === 'first' && (own.length ? own.some(q => q.id === first.q.id) : QA.isExamTopic(first.q, exam)), `${exam} must start with a built-in question on its topics (${first?.q.id})`);
     if (own.length) {
       own.forEach(q => { st.answers[q.id] = { correct: true }; });
       st.itemStats[own[0].id] = { seenCount: 1, lastSeenAt: 1, lastCorrect: false, wrongCount: 1, correctCount: 0 };
       const missed = QA.pushNextStreamCard();
-      assert(missed.q.id === own[0].id && missed.meta.reason === 'recycled-missed' && missed.meta.builtIn, `${exam} must repeat a missed question once all are seen (${missed.q.id})`);
+      assert(missed.q.id === own[0].id && missed.meta.reason === 'recycled-missed' && missed.meta.builtIn === 'empty', `${exam} must repeat a missed question once all are seen (${missed.q.id})`);
       st.answers[own[0].id] = { correct: true };
       st.itemStats[own[0].id].lastCorrect = true;
     }
