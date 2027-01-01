@@ -279,6 +279,8 @@ vm.runInContext(
     setQuizMode: (m) => { quizMode = m; },
     setFilters: (f) => { filters = f; },
     callCloudProvider,
+    buildOnDevicePrompt,
+    medGemma,
     prefetchSettled: () => aiPrefetchRun,
     getEngineLog: () => engineLog,
     getEffectiveModel,
@@ -323,6 +325,12 @@ vm.runInContext(
     mergeCloudSettings,
     saveState,
     removeFlag,
+    getLiveCheckers,
+    checkWithLiveAi,
+    getGeneratedEntries,
+    keepLiveQuestionInCore,
+    removeCustomCoreQuestion,
+    isExcludedFromRotation,
     getSyncMeta,
     isDisclaimerAcknowledged,
     acknowledgeClinicalDisclaimer,
@@ -916,6 +924,9 @@ const runAsyncTests = async () => {
   const revResult = await QA.requestAiQuestionReview(QA.CORE_QUESTIONS[0], 'Check guideline nuance please', null);
   const matchedReviewBody = reviewBodiesSent.find(b => b.includes('Check guideline nuance please'));
   assert(revResult.verdict === 'Nuance / Caveat' && Boolean(matchedReviewBody), 'Manual AI question review failed');
+  await QA.requestAiQuestionReview(QA.CORE_QUESTIONS[0], 'And in dialysis?', null, revResult);
+  const followUp = reviewBodiesSent.at(-1);
+  assert(followUp.includes('YOUR PREVIOUS REVIEW: Nuance / Caveat. The keyed option') && followUp.includes('And in dialysis?'), 'A clarification must include the earlier review');
   // Verify temperature is omitted for OpenAI GPT-6 reasoning models
   assert(!JSON.parse(matchedReviewBody).temperature, 'OpenAI GPT-6 request must omit custom temperature');
 
@@ -958,6 +969,16 @@ const runAsyncTests = async () => {
   const missedPool = QA.getPendingMissedPool({ domain: liveTestQ.domain });
   const sameStemMissed = missedPool.filter(x => x.q.stem.trim().toLowerCase() === liveTestQ.stem.trim().toLowerCase());
   assert(sameStemMissed.length <= 1, `Duplicate missed question stem in pool (count=${sameStemMissed.length})`);
+  // Live and MG2 questions saved to Core are listed as Generated, unless they also have a flag
+  assert(!QA.getGeneratedEntries().length, 'A saved built-in question is not a Generated one');
+  const mgSaved = QA.keepLiveQuestionInCore({ ...modelTestQ, id: 'AI-MED-900', stem: `Saved MG2 question. ${liveTestQ.stem}` }, { silent: true });
+  const liveSaved = QA.keepLiveQuestionInCore({ ...modelTestQ, id: 'AI-GOO-901', stem: `Saved live question. ${liveTestQ.stem}` }, { silent: true });
+  assert(QA.getGeneratedEntries().map(e => `${e.id}:${e.category}`).join() === `${mgSaved.id}:MG2,${liveSaved.id}:Live`, 'Saved Live and MG2 questions must be listed as Generated');
+  st.flags['AI-MED-900'] = { id: 'AI-MED-900', status: 'Discarded' };
+  assert(QA.getGeneratedEntries().length === 1 && QA.isExcludedFromRotation(mgSaved.id) && !QA.isExcludedFromRotation(liveSaved.id), 'Discarding a saved question must also stop its Core copy');
+  delete st.flags['AI-MED-900'];
+  QA.removeCustomCoreQuestion(mgSaved.id, { silent: true });
+  QA.removeCustomCoreQuestion(liveSaved.id, { silent: true });
   // Duplicate check on pushNextStreamCard
   const card1 = QA.pushNextStreamCard({ forceGenerated: true });
   const card2 = QA.pushNextStreamCard({ forceGenerated: true });
@@ -1116,13 +1137,45 @@ const runAsyncTests = async () => {
   QA.moveToPrimary(QA.getSavedKeysRegistry().find(e => e.providerId === 'groq'));
   QA.syncSettingsFromKeyRegistry();
   assert(QA.getFailoverChain().map(n => n.provId).join() === 'groq,medgemma,google-free', 'Generation must follow the chain order');
-  assert(QA.getReviewChain().map(n => n.provId).join() === 'groq', 'AI Review must only use online models by default');
-  QA.setReviewWithMedGemma(true);
-  const reviewIds = QA.getReviewChain().map(n => n.provId).join();
+  assert(QA.getReviewChain().map(n => n.provId).join() === 'groq', 'AI Review must use online models while MedGemma is not imported');
+  const reviewStatus = QA.medGemma.status;
+  QA.medGemma.status = { modelPath: '/m' };
+  const reviewOnDevice = QA.getReviewChain().map(n => n.provId).join();
   QA.setReviewWithMedGemma(false);
-  assert(['medgemma', 'groq'].includes(reviewIds), `The MedGemma checkbox must review with one kind of model (${reviewIds})`);
+  const reviewOnline = QA.getReviewChain().map(n => n.provId).join();
+  QA.setReviewWithMedGemma(true);
+  QA.medGemma.status = reviewStatus;
+  assert(reviewOnDevice === 'medgemma' && reviewOnline === 'groq', `The MedGemma checkbox must decide which model reviews (${reviewOnDevice} / ${reviewOnline})`);
   const chainRows = QA.getSavedApiKeysSummary();
   assert(chainRows[1].providerLabel === 'MedGemma2' && chainRows[1].maskedKey === 'N/A' && !chainRows[1].canRemove && chainRows[0].maskedKey === '***********', 'MedGemma row must show N/A and stay in the chain');
+  // Live AI Check: confirms, corrects or drops a MedGemma question, and shows it unchecked when no online model answers
+  QA.upsertSavedKeyEntry({ providerId: 'openrouter', modelId: 'default', apiKey: 'sk-or-chain' });
+  QA.moveToPrimary(QA.getSavedKeysRegistry().find(e => e.providerId === 'medgemma'));
+  QA.moveToPrimary(QA.getSavedKeysRegistry().find(e => e.providerId === 'groq'));
+  QA.syncSettingsFromKeyRegistry();
+  assert(QA.getLiveCheckers().map(n => n.provId).join() === 'openrouter,groq', `The check must start with the online model after MedGemma (${QA.getLiveCheckers().map(n => n.provId)})`);
+  const draft = { ...JSON.parse(mgQuestion).questions[0], id: 'AI-MED-77', origin: 'generated' };
+  const fetchBefore = fetchMockImpl;
+  const onLineBefore = sandbox.navigator.onLine;
+  sandbox.navigator.onLine = true;
+  const checkWith = async (...replies) => {
+    fetchMockImpl = async () => {
+      const r = replies.shift();
+      return { ok: Boolean(r), status: r ? 200 : 401, json: async () => ({ choices: [{ message: { content: JSON.stringify(r) } }] }) };
+    };
+    return QA.checkWithLiveAi(draft);
+  };
+  const okCheck = await checkWith({ verdict: 'ok' });
+  assert(okCheck.q.stem === draft.stem && okCheck.q.liveCheck.startsWith('Checked by'), 'A confirmed question must be kept');
+  const fixCheck = (await checkWith({ verdict: 'fixed', question: { ...draft, answer: 2, rationale: 'Corrected rationale.' } })).q;
+  assert(fixCheck.id === draft.id && fixCheck.options[fixCheck.answer] === draft.options[2] && fixCheck.rationale === 'Corrected rationale.' && fixCheck.liveCheck.includes('corrected'), 'A correction must replace the draft and keep its ID');
+  assert((await checkWith({ verdict: 'fixed', question: { stem: 'x' } })).q === null && (await checkWith({ verdict: 'reject', reason: 'no' })).reason === 'no', 'A wrong question without a usable correction must be dropped');
+  assert((await checkWith(null, { verdict: 'ok' })).q.liveCheck.startsWith('Checked by') && (await checkWith()).q.liveCheck.startsWith('Not checked'), 'A failed check must try the next online model, then show the question as unchecked');
+  cfgSettings.medgemmaLiveCheck = false;
+  assert(!(await checkWith()).q.liveCheck && !QA.getLiveCheckers().length, 'The check must be skipped when it is turned off');
+  cfgSettings.medgemmaLiveCheck = true;
+  fetchMockImpl = fetchBefore;
+  sandbox.navigator.onLine = onLineBefore;
   QA.clearSavedKeysRegistry();
   chainBefore.forEach(e => QA.getSavedKeysRegistry().push(e));
   QA.syncSettingsFromKeyRegistry();
@@ -1149,6 +1202,8 @@ const runAsyncTests = async () => {
   QA.setFilters({ setting: 'All', domain: 'All' });
   st.aiQueue = queueBefore;
   const mgToastCount = mgToasts.length;
+  const shortSpec = QA.buildClinicalBatchPrompt(QA.pickExamTopic('BCCP'), 1);
+  assert(QA.buildOnDevicePrompt({ ...shortSpec, short: true }).includes('stem under 35 words') && QA.buildOnDevicePrompt(shortSpec).includes('stem under 90 words'), 'Only the first question must be asked for as a short one');
   const mgExam = await QA.generateWithFailover(QA.pickExamTopic('BCCP'), true, { onDeviceOnly: true });
   assert(!mgExam.q && mgExam.deviceError.includes('not loaded') && mgToasts.length === mgToastCount, 'MedGemma2 tab must report its own errors');
   assert(['tab-medgemma', 'medgemma-notice-modal', 'medgemma-notice-hide'].every(id => html.includes(`id="${id}"`)), 'MedGemma2 tab or notice missing');
@@ -1179,7 +1234,7 @@ const runAsyncTests = async () => {
   assert(fs.existsSync(versionJsonPath), 'Missing version.json in repository root');
   const versionJson = JSON.parse(fs.readFileSync(versionJsonPath, 'utf8'));
   assert(
-    QA.APP_VERSION === '2.1.1' &&
+    QA.APP_VERSION === '2.1.2' &&
     versionJson.version === QA.APP_VERSION &&
     versionJson.lastUpdated === QA.APP_LAST_UPDATED &&
     makeEl('app-version-label').textContent === QA.APP_VERSION &&
@@ -1187,9 +1242,9 @@ const runAsyncTests = async () => {
     `version.json / local constant mismatch: ${JSON.stringify({ local: QA.APP_VERSION, date: QA.APP_LAST_UPDATED, remote: versionJson })}`
   );
   assert(
-    QA.compareAppVersions('2.2.0', '2.1.1') === 1 &&
-    QA.compareAppVersions('2.1.1', '2.1.1') === 0 &&
-    QA.compareAppVersions('2.1.0', '2.1.1') === -1,
+    QA.compareAppVersions('2.2.0', '2.1.2') === 1 &&
+    QA.compareAppVersions('2.1.2', '2.1.2') === 0 &&
+    QA.compareAppVersions('2.1.0', '2.1.2') === -1,
     'compareAppVersions semver comparison failed'
   );
 
@@ -1211,7 +1266,7 @@ const runAsyncTests = async () => {
   fetchMockImpl = async (url, opts) => {
     seenUpdateUrl = String(url);
     seenUpdateOpts = opts;
-    return { ok: true, status: 200, json: async () => ({ version: '2.1.1', lastUpdated: QA.APP_LAST_UPDATED }) };
+    return { ok: true, status: 200, json: async () => ({ version: '2.1.2', lastUpdated: QA.APP_LAST_UPDATED }) };
   };
   resetToast();
   const upToDateManual = await QA.checkForAppUpdates({ silent: false });

@@ -705,7 +705,6 @@
           <div id="exam-focus-bar" class="hidden">
             <div class="flex items-center justify-between gap-2 text-xs pb-2 border-b border-[var(--card-border)]">
               <span class="min-w-0"><strong id="exam-focus-label" style="color: var(--medgemma);"></strong> <span id="exam-focus-ready" class="text-[var(--muted-foreground)] tabular-nums"></span></span>
-              <button id="btn-exam-exit" type="button" class="px-2 py-0.5 rounded-lg text-[10.5px] sm:text-xs font-semibold cursor-pointer whitespace-nowrap">Exit Focus</button>
             </div>
           </div>
           <div class="flex flex-wrap items-center justify-between gap-2">
@@ -760,7 +759,7 @@
 
       <!-- ==================== REVIEW & DISCARD TAB ==================== -->
       <section id="tab-review" class="hidden space-y-4 fade-in">
-        <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 items-stretch">
+        <div class="grid grid-cols-2 sm:grid-cols-5 gap-3 items-stretch">
           <div class="bg-[var(--card)] white-gold-box rounded-xl p-3.5">
             <div class="text-xs text-[var(--muted-foreground)]">Flagged (Open)</div>
             <div id="rq-open" class="text-xl font-semibold tabular-nums mt-1">0</div>
@@ -777,6 +776,10 @@
             <div class="text-xs text-[var(--muted-foreground)]">Resolved (Active)</div>
             <div id="rq-resolved" class="text-xl font-semibold tabular-nums mt-1" style="color: var(--success);">0</div>
           </div>
+          <div class="col-span-2 sm:col-span-1 bg-[var(--card)] white-gold-box rounded-xl p-3.5">
+            <div class="text-xs text-[var(--muted-foreground)]">Generated (Saved to Core)</div>
+            <div id="rq-generated" class="text-xl font-semibold tabular-nums mt-1" style="color: var(--medgemma);">0</div>
+          </div>
         </div>
 
         <div class="bg-[var(--card)] white-gold-box rounded-xl p-3 sm:p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
@@ -787,8 +790,9 @@
               <option value="Under Review">Under Review (Paused)</option>
               <option value="Discarded">Discarded (Excluded)</option>
               <option value="Resolved">Resolved (Active)</option>
+              <option value="Generated">Generated (Saved to Core)</option>
             </select>
-            <input id="rq-search" type="search" placeholder="Search flagged or discarded items..." class="rounded-lg border border-[var(--border)] bg-[var(--content)] text-[var(--foreground)] px-3 py-1.5 text-xs w-48 sm:w-56" />
+            <input id="rq-search" type="search" placeholder="Search flagged or generated items..." class="rounded-lg border border-[var(--border)] bg-[var(--content)] text-[var(--foreground)] px-3 py-1.5 text-xs w-48 sm:w-56" />
           </div>
           <div class="flex flex-wrap items-center gap-2">
             <button id="btn-export-csv" type="button" class="px-3 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--content)] text-xs font-medium cursor-pointer hover:border-[var(--primary)]">
@@ -799,7 +803,7 @@
             </button>
             <button id="btn-clear-flags" type="button" class="px-3 py-1.5 rounded-lg border text-xs font-medium cursor-pointer"
                     style="border-color: color-mix(in srgb, var(--error) 35%, transparent); color: var(--error); background: color-mix(in srgb, var(--error) 8%, transparent);">
-              Clear All
+              Clear Flags
             </button>
           </div>
         </div>
@@ -885,11 +889,18 @@
             <h2 class="skill-font text-2xl sm:text-3xl leading-none">MedGemma2</h2>
             <span id="exam-model-status" class="px-2 py-0.5 rounded-full border text-[10.5px] sm:text-xs font-semibold whitespace-nowrap">Not Loaded</span>
           </div>
-          <p class="text-[var(--muted-foreground)] leading-snug">Choose an exam and MedGemma 2 writes practice questions for it on this phone. Next continues with the same exam, and up to 5 questions are prepared ahead. No internet needed.</p>
+          <p class="text-[var(--muted-foreground)] leading-snug">Choose an exam and MedGemma 2 writes practice questions for it on this phone. Next continues with the same exam, and up to 5 questions are prepared ahead.</p>
           <label class="block space-y-1">
             <span class="font-semibold">Exam</span>
             <select id="exam-focus" class="w-full rounded-lg border border-[var(--border)] bg-[var(--content)] text-[var(--foreground)] px-2.5 py-2 text-sm"></select>
           </label>
+          <div class="flex items-center justify-between gap-3">
+            <div>
+              <div class="font-semibold">Live AI Check</div>
+              <p id="live-check-detail" class="text-[11px] text-[var(--muted-foreground)] leading-snug"></p>
+            </div>
+            <label class="toggle-switch shrink-0" aria-label="Live AI check"><input id="set-live-check" type="checkbox" /><span class="toggle-track"></span><span class="toggle-thumb"></span></label>
+          </div>
           <button id="btn-exam-generate" type="button" class="cta-primary w-full px-4 py-2.5 rounded-xl text-sm font-semibold cursor-pointer disabled:opacity-45">Generate Question</button>
           <p id="exam-progress" role="status" class="leading-snug break-words"></p>
           <button id="btn-exam-open" type="button" class="hidden w-full px-4 py-2 rounded-xl font-semibold cursor-pointer">Open Question</button>
@@ -1060,7 +1071,7 @@
           <div id="set-saved-keys-box" class="rounded-xl border border-[var(--border)] bg-[var(--content)] p-2.5 sm:p-3 text-xs space-y-2">
             <div class="font-semibold text-[var(--foreground)]">Failover Chain Engine</div>
             <div id="set-saved-keys-list" class="overflow-x-auto"></div>
-            <p class="text-[10.5px] text-[var(--muted-foreground)] leading-snug">New questions try these from top to bottom and stop at Free Local, which always works. AI Review only uses the online models, unless you choose MedGemma2 there.</p>
+            <p class="text-[10.5px] text-[var(--muted-foreground)] leading-snug">New questions try these from top to bottom and stop at Free Local, which always works. AI Review uses MedGemma2 while its box is ticked there, otherwise the online models.</p>
             <div class="pt-2 border-t border-[var(--card-border)] flex items-center justify-end gap-2">
               <span id="chain-unsaved" class="hidden mr-auto font-medium" style="color: var(--warning);">Not saved yet</span>
               <button id="btn-clear-keys" type="button" class="px-2.5 py-1 rounded-lg text-[11px] font-medium cursor-pointer">Clear Saved Keys</button>
@@ -1103,6 +1114,7 @@
             <h3 class="skill-font text-xl sm:text-2xl leading-none">MedGemma2</h3>
             <span id="medgemma-status" role="status" class="px-2 py-0.5 rounded-full border text-[10.5px] sm:text-xs font-semibold whitespace-nowrap">Not Loaded</span>
           </div>
+          <p class="text-[var(--muted-foreground)] leading-snug">MedGemma 2 is an open AI model from Google, trained on medical content. Titrate runs it on your phone to write practice questions and review answers, with no internet or API key needed. It can make mistakes, so check its answers.</p>
           <div class="flex flex-wrap items-center gap-2">
             <span id="medgemma-ram" class="font-semibold"></span>
             <span id="medgemma-ram-warning" class="hidden px-2 py-0.5 rounded-full border text-[10.5px] font-semibold" style="background: color-mix(in srgb, var(--warning) 13%, transparent); border-color: color-mix(in srgb, var(--warning) 40%, transparent); color: var(--warning);">⚠ Below 12 GB: may not load</span>
@@ -1118,11 +1130,11 @@
             <ol class="list-decimal list-inside text-[var(--muted-foreground)] space-y-0.5">
               <li>Open the <a href="https://huggingface.co/litert-community/medgemma-2-e4b-it-litert-lm" target="_blank" rel="noopener noreferrer" class="underline font-semibold" style="color: var(--link);">MedGemma 2 download page ↗</a>, sign in to Hugging Face and accept Google's terms.</li>
               <li>Under <strong>Files</strong>, download <strong>medgemma-2-e4b-it.litertlm</strong> (4.7 GB). Use Wi-Fi.</li>
-              <li>Tap <strong>Import .litertlm Model</strong>, choose the file, then tap <strong>Load Model</strong>.</li>
+              <li>Tap <strong>Import .litertlm Model</strong>, and choose the file. The model then loads by itself. On phones with less than 12 GB of RAM, tap <strong>Load Model</strong>.</li>
               <li>Open the <strong>MedGemma2</strong> tab, choose an exam and tap <strong>Generate Question</strong>.</li>
               <li><strong>Free up 4.7 GB:</strong> after importing, delete the file from your Downloads folder. Titrate keeps its own copy.</li>
             </ol>
-            <p class="text-[var(--muted-foreground)]">To use MedGemma 2 for new questions in regular quizzes too, move it to the top of the <strong>Failover Chain Engine</strong> under Custom AI Rules. Restarting Titrate unloads the model, but keeps it imported. <a href="https://developers.google.com/edge/litert-lm/models/medgemma-2" target="_blank" rel="noopener noreferrer" class="underline" style="color: var(--link);">Google's MedGemma 2 guide ↗</a></p>
+            <p class="text-[var(--muted-foreground)]">To use MedGemma 2 for new questions in regular quizzes too, move it to the top of the <strong>Failover Chain Engine</strong> under Custom AI Rules. Restarting Titrate unloads the model, but keeps it imported. The MedGemma2 tab and AI Review load it again when needed. <a href="https://developers.google.com/edge/litert-lm/models/medgemma-2" target="_blank" rel="noopener noreferrer" class="underline" style="color: var(--link);">Google's MedGemma 2 guide ↗</a></p>
           </div>
         </div>
 
@@ -1172,7 +1184,7 @@
           </div>
           <div class="pt-2.5 border-t border-[var(--card-border)] flex flex-wrap items-center justify-between gap-2 text-xs">
             <div class="flex flex-wrap items-center gap-x-2.5 gap-y-1 text-[var(--muted-foreground)]">
-              <span>Version <strong id="app-version-label" class="text-[var(--foreground)] tabular-nums">2.1.1</strong></span>
+              <span>Version <strong id="app-version-label" class="text-[var(--foreground)] tabular-nums">2.1.2</strong></span>
               <span aria-hidden="true" class="opacity-40">•</span>
               <span>Updated <strong id="app-updated-label" class="text-[var(--foreground)]">Jan 1, 2027</strong></span>
             </div>
@@ -1373,7 +1385,7 @@
         </button>
       </div>
       <div id="ai-chain-list" class="overflow-x-auto rounded-xl border border-[var(--border)] bg-[var(--content)] px-1.5 py-1"></div>
-      <p class="text-[10.5px] text-[var(--muted-foreground)] leading-snug">New questions try these from top to bottom and stop at Free Local, which always works. AI Review only uses the online models, unless you choose MedGemma2 there.</p>
+      <p class="text-[10.5px] text-[var(--muted-foreground)] leading-snug">New questions try these from top to bottom and stop at Free Local, which always works. AI Review uses MedGemma2 while its box is ticked there, otherwise the online models.</p>
       <div class="flex justify-end pt-2 border-t border-[var(--card-border)]">
         <button id="ai-chain-save" type="button" class="cta-primary px-4 py-2 rounded-lg text-xs font-semibold cursor-pointer">Save</button>
       </div>
@@ -5799,7 +5811,7 @@
         kind: 'device',
         guideTitle: 'Use MedGemma 2 Offline (No API Key)',
         guideSteps: [
-          'Import and load the model in the <strong>MedGemma2</strong> box below.',
+          'Import the model in the <strong>MedGemma2</strong> box below. It then loads by itself.',
           'Move <strong>MedGemma2</strong> to the top of the Failover Chain Engine with the ↑ arrow.'
         ],
         defaultModel: 'medgemma-2-e4b-it',
@@ -5982,7 +5994,8 @@
       autoKeepLiveToCore: true,
       soundEffects: true,
       confirmBeforeDiscard: true,
-      autoSyncOnLogin: false
+      autoSyncOnLogin: false,
+      medgemmaLiveCheck: true
     };
 
     // API keys never leave the device, so the provider choices that depend on them stay local too
@@ -6355,7 +6368,7 @@
     const ON_DEVICE_BATCH_SIZE = 1;
     const ON_DEVICE_PREFETCH_THRESHOLD = 5;
     const ON_DEVICE_GATE_MAX_RETRIES = 1;
-    const ON_DEVICE_TIMEOUT_MS = 180000;
+    const ON_DEVICE_TIMEOUT_MS = 75000;
     const AI_QUEUE_TARGET = 5;
     const AI_QUEUE_LOW_WATER = 2;
     const AI_QUEUE_MAX = 15;
@@ -6542,7 +6555,9 @@ ${spec.user}
 
 Each item in "questions" must match this JSON schema exactly:
 ${JSON.stringify(spec.jsonSchema.properties.questions.items)}
-Be concise: stem under 90 words, each option under 20 words, each option note under 20 words, rationale under 50 words.
+${spec.short
+  ? 'Keep this question short: ask it directly or with a one-sentence case, stem under 35 words, each option under 8 words, each option note under 8 words, rationale under 20 words.'
+  : 'Be concise: stem under 90 words, each option under 20 words, each option note under 20 words, rationale under 50 words.'}
 Output the JSON object only, starting with {"questions":[`;
     }
 
@@ -6997,6 +7012,98 @@ Output the JSON object only, starting with {"questions":[`;
       return added;
     }
 
+    function noteProviderFailure(provId) {
+      const h = providerHealth[provId] || { failures: 0, pausedUntil: 0 };
+      h.failures = (h.failures || 0) + 1;
+      if (h.failures >= 2) h.pausedUntil = Date.now() + 5 * 60 * 1000;
+      providerHealth[provId] = h;
+    }
+
+    // ----- Live AI Check: an online model checks each MedGemma question before it is shown -----
+    let liveChecksRunning = 0;
+
+    // Online models in chain order, starting with the one after MedGemma
+    function getLiveCheckers() {
+      if (!settings.medgemmaLiveCheck) return [];
+      const chain = getFailoverChain(true);
+      const at = chain.findIndex(n => n.provId === 'medgemma');
+      return [...chain.slice(at + 1), ...chain.slice(0, Math.max(at, 0))].filter(n => {
+        const meta = AI_PROVIDERS[n.provId];
+        return meta.kind !== 'local' && meta.kind !== 'device' && (!meta.needsKey || n.apiKey);
+      });
+    }
+
+    function buildLiveCheckSpec(q) {
+      const draft = Object.fromEntries(['stem', 'options', 'answer', 'optionNotes', 'rationale', 'citation', 'sourceUrl'].map(k => [k, q[k]]));
+      return {
+        system: 'You are a board-certified US clinical pharmacotherapy editor. You check practice questions drafted by a small AI model before pharmacists see them. Output ONLY valid JSON.',
+        user: `Work out the best answer yourself first, then check this draft against current US guidelines and FDA labeling: the keyed answer, whether exactly one option is best, the option notes, the rationale and the citation.
+Specialty: ${q.domain}
+Subtopic: ${q.subCategory}${q.exam ? `\nExam: ${q.exam}` : ''}
+Draft ("answer" is the 0-based index of the keyed option):
+${JSON.stringify(draft)}
+
+Return ONLY one of these JSON objects:
+- Everything is correct: {"verdict":"ok"}
+- It can be corrected: {"verdict":"fixed","question":{"stem":"...","options":["...","...","...","..."],"answer":0,"optionNotes":["...","...","...","..."],"rationale":"...","citation":"...","sourceUrl":"https://..."}}
+- It cannot be corrected: {"verdict":"reject","reason":"one short sentence"}
+When correcting, change only what is wrong, return the complete question, keep 4 options of similar length, do not give the answer away in the stem, and word treatment changes as recommendations to the provider.`
+      };
+    }
+
+    // Resolves { q } with the question to show, or { q: null, reason } when it should be dropped.
+    // A question that no online model could check is still shown, and says so.
+    async function checkWithLiveAi(q) {
+      if (!settings.medgemmaLiveCheck) return { q };
+      const unchecked = { q: { ...q, liveCheck: 'Not checked by a live AI' } };
+      const checkers = getLiveCheckers();
+      if (!checkers.length || (typeof navigator !== 'undefined' && navigator.onLine === false)) return unchecked;
+      const timeoutMs = Math.max(10, Number(settings.aiTimeoutSec) || 45) * 1000;
+      liveChecksRunning += 1;
+      refreshExamFocus();
+      try {
+        for (const node of checkers) {
+          if ((providerHealth[node.provId]?.pausedUntil || 0) > Date.now()) continue;
+          const t0 = Date.now();
+          const log = (status, detail) => logEngineEvent({ provider: node.label, model: node.model, status, ms: Date.now() - t0, detail: `Live AI check: ${detail}`, failedOver: false });
+          let reply;
+          try {
+            const raw = String(await callCloudProvider(node, buildLiveCheckSpec(q), timeoutMs) || '');
+            reply = JSON.parse(raw.slice(raw.indexOf('{'), raw.lastIndexOf('}') + 1));
+            if (!['ok', 'fixed', 'reject'].includes(reply.verdict)) throw new Error('Unexpected reply');
+          } catch (err) {
+            noteProviderFailure(node.provId);
+            log('FAIL', err?.name === 'AbortError' ? `timed out (${timeoutMs / 1000}s)` : String(err?.message || err));
+            continue;
+          }
+          providerHealth[node.provId] = { failures: 0, pausedUntil: 0 };
+          if (reply.verdict === 'ok') {
+            log('OK', 'confirmed');
+            return { q: { ...q, liveCheck: `Checked by ${node.label}` } };
+          }
+          if (reply.verdict === 'reject') {
+            const reason = String(reply.reason || 'not accurate').slice(0, 200);
+            log('GATE', `dropped (${reason})`);
+            return { q: null, reason };
+          }
+          try {
+            const [fixed] = parseAndValidateAiBatch(JSON.stringify({ questions: [reply.question] }), { domain: q.domain, subtopic: q.subCategory }, { provId: 'medgemma' }, { domain: q.domain });
+            log('OK', 'corrected');
+            const { stem, options, answer, optionNotes, rationale, citation, sourceUrl } = fixed;
+            return { q: { ...q, stem, options, answer, optionNotes, rationale, citation, sourceUrl, liveCheck: `Checked and corrected by ${node.label}` } };
+          } catch (err) {
+            // The draft was wrong and the correction can't be used
+            log('GATE', `dropped (${err?.message || err})`);
+            return { q: null, reason: 'the draft was wrong and its correction did not pass the quality checks' };
+          }
+        }
+        return unchecked;
+      } finally {
+        liveChecksRunning -= 1;
+        refreshExamFocus();
+      }
+    }
+
     async function generateWithFailover(cfg = filters, bypassCooldown = false, opts = {}) {
       // onDeviceOnly: the MedGemma2 tab shows its own errors instead of serving a built-in question
       const chain = opts.onDeviceOnly
@@ -7028,14 +7135,25 @@ Output the JSON object only, starting with {"questions":[`;
         const onDevice = AI_PROVIDERS[node.provId].kind === 'device';
         const batchSize = onDevice ? ON_DEVICE_BATCH_SIZE : AI_BATCH_SIZE;
         const maxRetries = onDevice ? ON_DEVICE_GATE_MAX_RETRIES : AI_GATE_MAX_RETRIES;
-        const baseSpec = buildClinicalBatchPrompt(cfg, batchSize);
+        const baseSpec = { ...buildClinicalBatchPrompt(cfg, batchSize), short: Boolean(opts.short) };
         let attemptSpec = baseSpec;
         for (let retry = 0; retry <= maxRetries; retry++) {
           const a0 = Date.now();
           try {
             const raw = await callCloudProvider(node, attemptSpec, timeoutMs);
-            const batch = parseAndValidateAiBatch(raw, attemptSpec, node, cfg);
+            let batch = parseAndValidateAiBatch(raw, attemptSpec, node, cfg);
             state.genSeq += batch.length;
+            if (onDevice) {
+              batch = batch.slice(0, 1);
+              // deferCheck: the caller checks the question, so that MedGemma can go on writing meanwhile
+              if (!opts.deferCheck) {
+                const check = checkWithLiveAi(batch[0]);
+                if (settings.aiProvider === 'medgemma' && getLiveCheckers().length) maybePrefetchAiQueue(cfg);
+                const { q, reason } = await check;
+                if (!q) throw Object.assign(new Error(`Live AI check: ${reason}`), { isQualityGate: true, dropped: true });
+                batch = [q];
+              }
+            }
             state.generatedCount += batch.length;
             providerHealth[node.provId] = { failures: 0, pausedUntil: 0 };
             if (onDevice) lastOnDeviceProblem = '';
@@ -7049,7 +7167,7 @@ Output the JSON object only, starting with {"questions":[`;
             return { q: batch[0], batch, queuedCount, provider: node.label, failedOver: triedFailed, retried: retry > 0, primaryError };
           } catch (err) {
             const msg = err?.name === 'AbortError' ? `Timed out (${Math.round(timeoutMs / 1000)}s)` : String(err?.message || err);
-            if (err?.isQualityGate && retry < maxRetries) {
+            if (err?.isQualityGate && !err.dropped && retry < maxRetries) {
               logEngineEvent({ provider: node.label, model: node.model, status: 'GATE', ms: Date.now() - a0, detail: `${msg} (retrying)`, failedOver: false });
               const fixLines = (err.gateReasons || [msg]).slice(0, 8).map(r => `- ${r}`).join('\n');
               attemptSpec = {
@@ -7063,9 +7181,7 @@ Output the JSON object only, starting with {"questions":[`;
               deviceError = err?.isQualityGate ? 'the draft did not pass the quality checks' : msg;
               if (!opts.onDeviceOnly) notifyOnDeviceProblem(deviceError, Boolean(opts.enqueueAll), chain[i + 1]);
             } else if (!err?.isQualityGate) {
-              h.failures = (h.failures || 0) + 1;
-              if (h.failures >= 2) h.pausedUntil = Date.now() + 5 * 60 * 1000;
-              providerHealth[node.provId] = h;
+              noteProviderFailure(node.provId);
             }
             if (!primaryError) primaryError = `${node.label} (${node.model}): ${msg}`;
             triedFailed = true;
@@ -7428,7 +7544,7 @@ Output the JSON object only, starting with {"questions":[`;
       const normStem = normalizeCoreStem(q.stem);
       const promoted = {
         id: newId,
-        sourceLiveId: q.id,
+        sourceLiveId: q.sourceLiveId || q.id,
         origin: 'core',
         promotedFromLive: true,
         promotedAt: new Date().toISOString(),
@@ -7441,7 +7557,8 @@ Output the JSON object only, starting with {"questions":[`;
         rationale: q.rationale || '',
         citation: q.citation || 'US Clinical Practice Guideline',
         sourceUrl: q.sourceUrl || 'https://pubmed.ncbi.nlm.nih.gov/',
-        verifiedDate: new Date().toISOString().slice(0, 10)
+        verifiedDate: new Date().toISOString().slice(0, 10),
+        ...(q.liveCheck ? { liveCheck: q.liveCheck } : {})
       };
       state.customCore.push(promoted);
       const prevSt = state.itemStats[q.id] || { seenCount: 1, correctCount: 0, wrongCount: 0, domain: q.domain, subCategory: getSubCategory(q) };
@@ -7556,7 +7673,7 @@ Output the JSON object only, starting with {"questions":[`;
     // Cloud models fill the queue near the end of the built-in questions. MedGemma takes about a
     // minute per question, so it always keeps AI_QUEUE_TARGET questions ready.
     async function maybePrefetchAiQueue(cfg = filters, opts = {}) {
-      if (aiPrefetchInFlight || examGen.startedAt) return 0;
+      if (aiPrefetchInFlight || (examGen.startedAt && !examGen.checking)) return 0;
       if (!Array.isArray(state.aiQueue)) state.aiQueue = [];
       const exam = cfg?.exam || '';
       const targetCfg = { setting: 'All', domain: cfg?.domain || 'All', ...(exam ? { exam } : {}) };
@@ -7595,25 +7712,45 @@ Output the JSON object only, starting with {"questions":[`;
       }
     }
 
-    // Writes one question at a time until enough are ready, or until two in a row fail
+    // Writes one question at a time until enough are ready, or until two in a row fail.
+    // While an online model checks a question, MedGemma already writes the next one.
     async function fillOnDeviceQueue(cfg) {
       let added = 0, failed = 0, problem = '';
-      const wanted = () => !examGen.startedAt && getQueuedAiCount(cfg) < AI_QUEUE_TARGET &&
-        (cfg.exam ? filters.exam === cfg.exam && quizMode === 'stream' : state.aiQueue.length < AI_QUEUE_MAX);
-      while (failed < 2 && wanted()) {
+      const checks = new Set();
+      const wanted = () => (!examGen.startedAt || examGen.checking) && getQueuedAiCount(cfg) + checks.size < AI_QUEUE_TARGET &&
+        (cfg.exam ? examGen.checking === cfg.exam || (filters.exam === cfg.exam && quizMode === 'stream') : state.aiQueue.length + checks.size < AI_QUEUE_MAX);
+      const fail = reason => { failed += 1; problem = reason; };
+      const check = async (draft) => {
+        const { q } = await checkWithLiveAi(draft);
+        if (!q) return fail('the live AI check dropped the draft');
+        if (!enqueueValidatedAiQuestions([q])) return fail('the draft repeated an earlier question');
+        added += 1;
+        failed = 0;
+        problem = '';
+      };
+      while (true) {
+        if (failed >= 2 || !wanted()) {
+          if (!checks.size) break;
+          await Promise.race(checks);
+          continue;
+        }
         // The exam focus was started on purpose, so it may load the model again after a restart
         const loaded = cfg.exam && !medGemma.error ? await ensureMedGemmaLoaded() : (await MedGemma.getDeviceStatus()).modelLoaded;
-        if (!loaded) { problem = medGemma.error || MEDGEMMA_NOT_LOADED; break; }
-        const res = await generateWithFailover(cfg.exam ? pickExamTopic(cfg.exam) : cfg, true, { onDeviceOnly: true, enqueueAll: true });
-        if (res.queuedCount) {
-          added += res.queuedCount;
-          failed = 0;
-          problem = '';
-          refreshExamFocus();
-        } else {
-          failed += 1;
-          problem = res.deviceError || 'the draft repeated an earlier question';
+        if (!loaded) {
+          await Promise.all(checks);
+          problem = medGemma.error || MEDGEMMA_NOT_LOADED;
+          break;
         }
+        const res = await generateWithFailover(cfg.exam ? pickExamTopic(cfg.exam) : cfg, true, { onDeviceOnly: true, deferCheck: true });
+        if (!res.q) {
+          fail(res.deviceError);
+          continue;
+        }
+        const job = check(res.q).finally(() => {
+          checks.delete(job);
+          refreshExamFocus();
+        });
+        checks.add(job);
       }
       return { added, problem };
     }
@@ -7635,7 +7772,7 @@ Output the JSON object only, starting with {"questions":[`;
       if (!show) return;
       const ready = getQueuedAiCount(filters);
       document.getElementById('exam-focus-label').textContent = `${filters.exam} focus`;
-      document.getElementById('exam-focus-ready').textContent = `${ready} of ${AI_QUEUE_TARGET} ready${!aiPrefetchInFlight ? '' : onDeviceJob?.spec.urgent ? ', paused for AI Review' : ', writing more…'}`;
+      document.getElementById('exam-focus-ready').textContent = `${ready} of ${AI_QUEUE_TARGET} ready${!aiPrefetchInFlight ? '' : onDeviceJob?.spec.urgent ? ', paused for AI Review' : onDeviceJob || !liveChecksRunning ? ', writing more…' : ', checking…'}`;
     }
 
     function renderExamWait(stage) {
@@ -7643,8 +7780,8 @@ Output the JSON object only, starting with {"questions":[`;
       const loading = medGemma.busy === 'loading';
       const reviewing = Boolean(onDeviceJob?.spec.urgent);
       stage.innerHTML = `<div role="status" class="bg-[var(--card)] white-gold-box rounded-xl p-6 text-center space-y-3">
-        <div class="text-sm font-semibold">${writing ? (loading ? 'Loading MedGemma 2…' : reviewing ? 'Finishing your AI review first…' : `Writing your next ${esc(filters.exam)} question…`) : 'No question ready yet'}</div>
-        <p class="text-xs text-[var(--muted-foreground)] break-words">${writing ? `${reviewing ? 'Then MedGemma 2 writes your next question.' : 'This can take about a minute.'} It opens here by itself.` : esc(examProblem ? `MedGemma 2: ${examProblem}.` : 'MedGemma 2 is not writing right now.')}</p>
+        <div class="text-sm font-semibold">${writing ? (loading ? 'Loading MedGemma 2…' : reviewing ? 'Finishing your AI review first…' : `${liveChecksRunning ? 'Checking' : 'Writing'} your next ${esc(filters.exam)} question…`) : 'No question ready yet'}</div>
+        <p class="text-xs text-[var(--muted-foreground)] break-words">${writing ? `${reviewing ? 'Then MedGemma 2 writes your next question.' : liveChecksRunning ? 'A live AI checks it before you see it.' : 'This can take about a minute.'} It opens here by itself.` : esc(examProblem ? `MedGemma 2: ${examProblem}.` : 'MedGemma 2 is not writing right now.')}</p>
         <div class="flex justify-center gap-2">
           <button id="btn-exam-wait-back" type="button" class="px-3 py-1.5 rounded-lg text-xs font-medium cursor-pointer">← Previous</button>
           ${writing ? '' : '<button id="btn-exam-wait-retry" type="button" class="cta-primary px-4 py-1.5 rounded-lg text-xs font-semibold cursor-pointer">Write Next Question</button>'}
@@ -7656,13 +7793,6 @@ Output the JSON object only, starting with {"questions":[`;
         medGemma.error = '';
         maybePrefetchAiQueue(filters);
       });
-    }
-
-    function exitExamFocus() {
-      filters = { setting: 'All', domain: 'All' };
-      examWaiting = false;
-      syncFilterControls();
-      renderQuiz();
     }
 
     // Next stream question. In an exam focus it may have to be written first.
@@ -7704,7 +7834,8 @@ Output the JSON object only, starting with {"questions":[`;
     // Older questions are ASSUMED VALID unless manually marked Discarded or Under Review (immunizations permanently blocked)
     const isExcludedFromRotation = (qid) => {
       if (BLOCKED_TOPIC_REGEX.test(String(qid || ''))) return true;
-      const f = state.flags[qid];
+      // A question flagged before or while it was saved to Core has its flag under the original ID
+      const f = state.flags[qid] || state.flags[state.customCore.find(x => x.id === qid)?.sourceLiveId];
       return f && (f.status === 'Discarded' || f.status === 'Under Review');
     };
 
@@ -8474,6 +8605,12 @@ Output the JSON object only, starting with {"questions":[`;
         saveState();
         renderQuiz();
       } else if (quizMode === 'stream') {
+        if (filters.exam) {
+          // Ending the session also leaves the exam focus
+          filters = { setting: 'All', domain: 'All' };
+          examWaiting = false;
+          syncFilterControls();
+        }
         if (!state.streamSession) state.streamSession = createStreamSession(filters);
         if (!state.streamSession.showSummary) {
           state.streamSession.showSummary = true;
@@ -8842,9 +8979,13 @@ Output the JSON object only, starting with {"questions":[`;
       return cleaned;
     }
 
-    const aiReviewState = {}; // { [qid]: { open, loading, userNote, result, error, providerLabel } }
+    // { [qid]: { open, loading, userNote (not sent yet), sentNote, result, error } }
+    const aiReviewState = {};
 
-    let reviewWithMedGemma = false; // checkbox in the AI Review panel, off at every app start
+    // Checkbox in the AI Review panel. While it is on, opening the panel starts the review.
+    const REVIEW_MEDGEMMA_KEY = 'titrate_review_medgemma_v1';
+    let reviewWithMedGemma = true;
+    try { reviewWithMedGemma = localStorage.getItem(REVIEW_MEDGEMMA_KEY) !== '0'; } catch {}
 
     // Online models in chain order, or only MedGemma when the checkbox is on
     function getReviewChain() {
@@ -8880,7 +9021,8 @@ Output the JSON object only, starting with {"questions":[`;
       return chain;
     }
 
-    async function requestAiQuestionReview(q, userNote = '', rec = null) {
+    // previous: the review that userNote replies to
+    async function requestAiQuestionReview(q, userNote = '', rec = null, previous = null) {
       const chain = getReviewChain();
       if (!chain.length) {
         throw new Error('Add an online AI API key in Settings to run AI question reviews.');
@@ -8889,20 +9031,25 @@ Output the JSON object only, starting with {"questions":[`;
       const optBlock = (q.options || []).map((o, i) => `${letters[i]}. ${o}`).join('\n');
       const notesBlock = (q.optionNotes || []).map((n, i) => `${letters[i]} note: ${n}`).join('\n');
       const concernLine = String(userNote || '').trim()
-        ? `\nUSER CONCERN / CHALLENGE TO RECONSIDER (address directly):\n"${String(userNote).trim()}"\n`
+        ? `${previous ? `\nYOUR PREVIOUS REVIEW: ${previous.verdict}. ${previous.reconsideration}` : ''}\nUSER CONCERN / CHALLENGE TO RECONSIDER (address directly):\n"${String(userNote).trim()}"\n`
         : '\nNo specific objection provided — perform a thorough clinical accuracy, clarity, and guideline review.\n';
-      const spec = {
+      // Writing the answer takes most of the time on the phone, so MedGemma is asked for a short one
+      const answerFormat = (onDevice) => onDevice
+        ? `{"verdict":"Key Confirmed"|"Nuance / Caveat"|"Key Reconsidered","recommendedAnswer":0,"reconsideration":"1-2 short sentences addressing the user's concern and whether the keyed answer holds.","optionBreakdown":${userNote ? '[]' : '["A: ...","B: ...","C: ...","D: ..."]'},"updatedRationale":""}
+Be brief. Each optionBreakdown line has at most 12 words${userNote ? ', and the list stays empty unless the user asks about the options' : ''}. Fill updatedRationale with one sentence only if the current rationale is wrong.`
+        : `{"verdict":"Key Confirmed"|"Nuance / Caveat"|"Key Reconsidered","recommendedAnswer":0,"reconsideration":"Direct 2-4 sentence evaluation addressing the user's concern and whether the keyed answer holds.","optionBreakdown":["A: ...","B: ...","C: ...","D: ..."],"updatedRationale":"Improved concise clinical rationale"}`;
+      const specFor = (onDevice) => ({
         urgent: true,
         system: 'You are an objective, board-certified US clinical pharmacotherapy peer reviewer. Critically evaluate whether the provided question, keyed answer, distractors, and rationale are clinically accurate, unambiguous, and aligned with current US guidelines. Do NOT rubber-stamp a flawed live question. Output ONLY valid JSON.',
-        user: `Review and reconsider this clinical pharmacotherapy question:\nSpecialty: ${q.domain || 'General'}\nSubtopic: ${getSubCategory(q)}\nStem: ${q.stem}\nOptions:\n${optBlock}\nCurrently Keyed Answer: ${letters[q.answer]} (${q.options?.[q.answer] || ''})${rec ? `\nUser Selected: ${letters[rec.selectedIndex]} (${rec.correct ? 'marked Correct' : 'marked Incorrect'})` : ''}\nCurrent Rationale: ${q.rationale || 'None'}\n${notesBlock ? `Option Notes:\n${notesBlock}\n` : ''}Citation: ${q.citation || 'None'}${concernLine}\nReturn ONLY JSON with keys:\n{"verdict":"Key Confirmed"|"Nuance / Caveat"|"Key Reconsidered","recommendedAnswer":0,"reconsideration":"Direct 2-4 sentence evaluation addressing the user's concern and whether the keyed answer holds.","optionBreakdown":["A: ...","B: ...","C: ...","D: ..."],"updatedRationale":"Improved concise clinical rationale"}`
-      };
+        user: `Review and reconsider this clinical pharmacotherapy question:\nSpecialty: ${q.domain || 'General'}\nSubtopic: ${getSubCategory(q)}\nStem: ${q.stem}\nOptions:\n${optBlock}\nCurrently Keyed Answer: ${letters[q.answer]} (${q.options?.[q.answer] || ''})${rec ? `\nUser Selected: ${letters[rec.selectedIndex]} (${rec.correct ? 'marked Correct' : 'marked Incorrect'})` : ''}\nCurrent Rationale: ${q.rationale || 'None'}\n${notesBlock ? `Option Notes:\n${notesBlock}\n` : ''}Citation: ${q.citation || 'None'}${concernLine}\nReturn ONLY JSON with keys:\n${answerFormat(onDevice)}`
+      });
       const timeoutMs = Math.max(10, Number(settings.aiTimeoutSec) || 45) * 1000;
       let lastErr = null;
       for (const node of chain) {
         const t0 = Date.now();
         try {
           if (node.provId === 'medgemma' && !(await ensureMedGemmaLoaded())) throw new Error('MedGemma 2 could not load');
-          const raw = await callCloudProvider(node, spec, timeoutMs);
+          const raw = await callCloudProvider(node, specFor(node.provId === 'medgemma'), timeoutMs);
           const cleaned = String(raw || '').trim().replace(/^```(?:json)?\s*/i, '').replace(/\s*```$/i, '').trim();
           let parsed = null;
           const fb = cleaned.indexOf('{');
@@ -8933,6 +9080,33 @@ Output the JSON object only, starting with {"questions":[`;
         }
       }
       throw lastErr || new Error('All configured AI providers failed.');
+    }
+
+    // Sends the text in the box, if any. After a first review, that text is a reply to it.
+    async function runAiReview(q, rec) {
+      if (getReviewChain()[0]?.provId === 'medgemma' && !(await confirmMedGemmaNotice())) return;
+      const before = aiReviewState[q.id];
+      if (before?.loading) return;
+      const note = String(before?.userNote || '').trim();
+      aiReviewState[q.id] = { ...before, open: true, loading: true, userNote: '', sentNote: note, error: null };
+      renderQuiz();
+      const t0 = Date.now();
+      try {
+        const result = await requestAiQuestionReview(q, note, rec, before?.result);
+        Object.assign(result, { question: note, seconds: Math.round((Date.now() - t0) / 1000) });
+        Object.assign(aiReviewState[q.id], { loading: false, result });
+      } catch (err) {
+        const cur = aiReviewState[q.id];
+        Object.assign(cur, { loading: false, sentNote: '', userNote: cur.userNote || note, error: String(err?.message || err) });
+      }
+      if (activeTab !== 'quiz') return;
+      const typing = document.activeElement?.id === 'ai-review-note';
+      renderQuiz();
+      const box = document.getElementById('ai-review-note');
+      if (typing && box) {
+        box.focus();
+        box.setSelectionRange(box.value.length, box.value.length);
+      }
     }
 
     function renderQuiz() {
@@ -9108,7 +9282,7 @@ Output the JSON object only, starting with {"questions":[`;
           <div class="rounded-lg border border-[var(--border)] bg-[var(--content)] p-2.5 space-y-1.5 text-xs">
             <div class="flex flex-wrap items-center justify-between gap-2">
               <span class="font-semibold">Evidence Basis &amp; Source</span>
-              <span class="text-[var(--muted-foreground)]">Baseline verified ${esc(q.verifiedDate)}</span>
+              <span class="text-[var(--muted-foreground)]">${q.liveCheck ? esc(q.liveCheck) : `Baseline verified ${esc(q.verifiedDate)}`}</span>
             </div>
             <div><span class="font-medium">Primary Source:</span> <a href="${esc(q.sourceUrl)}" target="_blank" rel="noopener noreferrer" class="underline" style="color: var(--link);">${esc(q.citation)} ↗</a></div>
           </div>
@@ -9134,30 +9308,14 @@ Output the JSON object only, starting with {"questions":[`;
               <input id="ai-review-medgemma" type="checkbox" class="shrink-0" ${reviewWithMedGemma && medGemma.status?.modelPath ? 'checked' : ''} ${revSt.loading || !medGemma.status?.modelPath ? 'disabled' : ''} />
               <span>Use MedGemma2 <span class="text-[var(--muted-foreground)]">(${medGemma.status?.modelPath ? 'slower than online AI, about a minute' : 'slower than online AI, import the model in Settings first'})</span></span>
             </label>` : ''}
-          ${revChain.length ? `
-            <textarea id="ai-review-note" rows="2" placeholder="Explain why this question or answer might be wrong, ambiguous, or missing context (added to AI prompt)..." class="w-full rounded-lg border border-[var(--border)] bg-[var(--card)] text-[var(--foreground)] px-2.5 py-2 text-xs">${esc(revSt.userNote || '')}</textarea>
-            <div class="grid grid-cols-3 gap-1">
-              <button type="button" data-ai-quick="Verify whether the keyed answer is clinically accurate per current US guidelines." class="px-1.5 py-1 rounded-md text-[9.5px] sm:text-[11px] font-medium cursor-pointer whitespace-nowrap truncate text-center">Verify answer</button>
-              <button type="button" data-ai-quick="Explain clearly why each of the 4 options is right or wrong." class="px-1.5 py-1 rounded-md text-[9.5px] sm:text-[11px] font-medium cursor-pointer whitespace-nowrap truncate text-center">Explain answers</button>
-              <button type="button" data-ai-quick="Check for any guideline nuances, caveats, or ambiguity in the stem." class="px-1.5 py-1 rounded-md text-[9.5px] sm:text-[11px] font-medium cursor-pointer whitespace-nowrap truncate text-center">Check guidelines</button>
-            </div>
-            <div class="flex justify-end">
-              <button id="btn-run-ai-review" type="button" ${revSt.loading ? 'disabled' : ''} class="px-3 py-1.5 rounded-lg text-xs font-semibold cursor-pointer">${revSt.loading ? (revChain[0].provId === 'medgemma' ? 'Reviewing (about a minute)…' : 'Reviewing with AI…') : 'Run AI Review'}</button>
-            </div>
-          ` : `
-            <div class="flex flex-wrap items-center justify-between gap-2 text-[var(--muted-foreground)]">
-              <span>Add an online AI API key in Settings to use AI review.</span>
-              <button id="btn-ai-review-open-settings" type="button" class="px-2.5 py-1 rounded-lg text-xs font-semibold cursor-pointer shrink-0">Open AI Settings</button>
-            </div>
-          `}
-          <button id="btn-modify-ai-chain" type="button" class="w-full px-3 py-2 rounded-lg text-xs font-semibold cursor-pointer">Modify AI Chain</button>
           ${revSt.error ? `<div class="rounded-lg border px-2.5 py-2" style="background: color-mix(in srgb, var(--warning) 10%, transparent); border-color: color-mix(in srgb, var(--warning) 35%, transparent); color: var(--warning);">${esc(revSt.error)}</div>` : ''}
           ${revSt.result ? `
             <div class="rounded-lg border border-[var(--border)] bg-[var(--card)] p-2.5 space-y-2">
               <div class="flex flex-wrap items-center justify-between gap-2">
                 <span class="px-2 py-0.5 rounded-full border font-semibold" style="background: color-mix(in srgb, ${revVerdictColor} 14%, transparent); border-color: color-mix(in srgb, ${revVerdictColor} 40%, transparent); color: ${revVerdictColor};">${esc(revSt.result.verdict)}${Number.isInteger(revSt.result.recommendedAnswer) ? ` · Rec: ${letters[revSt.result.recommendedAnswer]}` : ''}</span>
-                <span class="text-[10.5px] text-[var(--muted-foreground)]">${esc(revSt.result.providerLabel || '')}</span>
+                <span class="text-[10.5px] text-[var(--muted-foreground)]">${esc(revSt.result.providerLabel || '')} &middot; ${revSt.result.seconds}s</span>
               </div>
+              ${revSt.result.question ? `<p class="text-[11.5px] text-[var(--muted-foreground)] break-words"><strong>You asked:</strong> ${esc(revSt.result.question)}</p>` : ''}
               <p class="leading-relaxed text-[var(--foreground)]">${esc(revSt.result.reconsideration)}</p>
               ${revSt.result.optionBreakdown?.length ? `<ul class="space-y-1 text-[11.5px] text-[var(--muted-foreground)] border-t border-[var(--card-border)] pt-2">${revSt.result.optionBreakdown.map(line => `<li>${esc(line)}</li>`).join('')}</ul>` : ''}
               <div class="flex flex-wrap items-center gap-1.5 pt-1 border-t border-[var(--card-border)]">
@@ -9167,6 +9325,23 @@ Output the JSON object only, starting with {"questions":[`;
               </div>
             </div>
           ` : ''}
+          ${revChain.length ? `
+            <textarea id="ai-review-note" rows="2" placeholder="${revSt.result || revSt.loading ? 'Clarify or ask a follow-up (added to AI prompt)...' : 'Explain why this question or answer might be wrong, ambiguous, or missing context (added to AI prompt)...'}" class="w-full rounded-lg border border-[var(--border)] bg-[var(--card)] text-[var(--foreground)] px-2.5 py-2 text-xs">${esc(revSt.userNote || '')}</textarea>
+            <div class="grid grid-cols-3 gap-1">
+              <button type="button" data-ai-quick="Verify whether the keyed answer is clinically accurate per current US guidelines." class="px-1.5 py-1 rounded-md text-[9.5px] sm:text-[11px] font-medium cursor-pointer whitespace-nowrap truncate text-center">Verify answer</button>
+              <button type="button" data-ai-quick="Explain clearly why each of the 4 options is right or wrong." class="px-1.5 py-1 rounded-md text-[9.5px] sm:text-[11px] font-medium cursor-pointer whitespace-nowrap truncate text-center">Explain answers</button>
+              <button type="button" data-ai-quick="Check for any guideline nuances, caveats, or ambiguity in the stem." class="px-1.5 py-1 rounded-md text-[9.5px] sm:text-[11px] font-medium cursor-pointer whitespace-nowrap truncate text-center">Check guidelines</button>
+            </div>
+            <div class="flex justify-end">
+              <button id="btn-run-ai-review" type="button" ${revSt.loading ? 'disabled' : ''} class="px-3 py-1.5 rounded-lg text-xs font-semibold cursor-pointer">${revSt.loading ? (revChain[0].provId === 'medgemma' ? 'Reviewing (about a minute)…' : 'Reviewing with AI…') : revSt.result ? 'Review Again' : 'Run AI Review'}</button>
+            </div>
+          ` : `
+            <div class="flex flex-wrap items-center justify-between gap-2 text-[var(--muted-foreground)]">
+              <span>Add an online AI API key in Settings to use AI review.</span>
+              <button id="btn-ai-review-open-settings" type="button" class="px-2.5 py-1 rounded-lg text-xs font-semibold cursor-pointer shrink-0">Open AI Settings</button>
+            </div>
+          `}
+          <button id="btn-modify-ai-chain" type="button" class="w-full px-3 py-2 rounded-lg text-xs font-semibold cursor-pointer">Modify AI Chain</button>
         </div>` : '';
 
       stage.innerHTML = `
@@ -9255,11 +9430,13 @@ Output the JSON object only, starting with {"questions":[`;
         const cur = aiReviewState[q.id] || { open: false, loading: false, userNote: '', result: null, error: null };
         aiReviewState[q.id] = { ...cur, open: !cur.open };
         renderQuiz();
+        if (!cur.open && !cur.result && getReviewChain()[0]?.provId === 'medgemma') runAiReview(q, rec);
       });
       document.getElementById('btn-modify-ai-chain')?.addEventListener('click', openAiChainModal);
       document.getElementById('btn-ai-review-open-settings')?.addEventListener('click', () => switchTab('settings'));
       document.getElementById('ai-review-medgemma')?.addEventListener('change', e => {
         reviewWithMedGemma = e.target.checked;
+        try { localStorage.setItem(REVIEW_MEDGEMMA_KEY, reviewWithMedGemma ? '1' : '0'); } catch {}
         renderQuiz();
       });
       const revNoteEl = document.getElementById('ai-review-note');
@@ -9273,19 +9450,7 @@ Output the JSON object only, starting with {"questions":[`;
         aiReviewState[q.id] = cur;
         renderQuiz();
       }));
-      document.getElementById('btn-run-ai-review')?.addEventListener('click', async () => {
-        const note = document.getElementById('ai-review-note')?.value?.trim() || aiReviewState[q.id]?.userNote || '';
-        if (getReviewChain()[0]?.provId === 'medgemma' && !(await confirmMedGemmaNotice())) return;
-        aiReviewState[q.id] = { ...(aiReviewState[q.id] || {}), open: true, loading: true, userNote: note, error: null };
-        renderQuiz();
-        try {
-          const result = await requestAiQuestionReview(q, note, rec);
-          aiReviewState[q.id] = { ...(aiReviewState[q.id] || {}), open: true, loading: false, userNote: note, result, error: null };
-        } catch (err) {
-          aiReviewState[q.id] = { ...(aiReviewState[q.id] || {}), open: true, loading: false, userNote: note, error: String(err?.message || err) };
-        }
-        if (activeTab === 'quiz') renderQuiz();
-      });
+      document.getElementById('btn-run-ai-review')?.addEventListener('click', () => runAiReview(q, rec));
       document.getElementById('btn-ai-apply-fix')?.addEventListener('click', () => {
         const r = aiReviewState[q.id]?.result;
         if (!r) return;
@@ -9310,7 +9475,7 @@ Output the JSON object only, starting with {"questions":[`;
           category: st?.result?.verdict === 'Key Reconsidered' ? 'Inaccurate / Outdated Fact' : 'Needs Review',
           severity: st?.result?.verdict === 'Key Reconsidered' ? 'High' : 'Medium',
           role: 'Pharmacist',
-          notes: [st?.userNote ? `User: ${st.userNote}` : '', st?.result ? `AI (${st.result.verdict}): ${st.result.reconsideration}` : ''].filter(Boolean).join(' | ') || 'Flagged via AI Review.',
+          notes: [st?.sentNote || st?.userNote ? `User: ${st.sentNote || st.userNote}` : '', st?.result ? `AI (${st.result.verdict}): ${st.result.reconsideration}` : ''].filter(Boolean).join(' | ') || 'Flagged via AI Review.',
           suggestion: st?.result?.updatedRationale || '',
           createdAt: state.flags[q.id]?.createdAt || now,
           updatedAt: now,
@@ -9328,7 +9493,7 @@ Output the JSON object only, starting with {"questions":[`;
           category: 'Inaccurate / Outdated Fact',
           severity: 'High',
           role: 'Pharmacist',
-          notes: [st?.userNote ? `User: ${st.userNote}` : '', st?.result ? `AI (${st.result.verdict}): ${st.result.reconsideration}` : ''].filter(Boolean).join(' | ') || 'Discarded after AI Review.',
+          notes: [st?.sentNote || st?.userNote ? `User: ${st.sentNote || st.userNote}` : '', st?.result ? `AI (${st.result.verdict}): ${st.result.reconsideration}` : ''].filter(Boolean).join(' | ') || 'Discarded after AI Review.',
           suggestion: st?.result?.updatedRationale || '',
           createdAt: state.flags[q.id]?.createdAt || now,
           updatedAt: now,
@@ -9472,9 +9637,28 @@ Output the JSON object only, starting with {"questions":[`;
       flagModalQuestionObj = null;
     }
 
+    // Live and MG2 questions saved to Core. One that also has a flag is listed under the flag's status instead.
+    function getGeneratedEntries() {
+      return state.customCore
+        .filter(q => /^AI-/.test(q.sourceLiveId) && !state.flags[q.id] && !state.flags[q.sourceLiveId])
+        .map(q => ({
+          id: q.id,
+          status: 'Generated',
+          category: /^AI-MED-/.test(q.sourceLiveId) ? 'MG2' : 'Live',
+          notes: '',
+          suggestion: '',
+          updatedAt: q.promotedAt,
+          snapshot: q
+        }));
+    }
+
+    const getFlaggedTabEntries = () => [...Object.values(state.flags), ...getGeneratedEntries()]
+      .sort((a, b) => new Date(b.updatedAt) - new Date(a.updatedAt));
+
     // Review Queue
     function renderReviewQueue() {
-      const all = Object.values(state.flags).sort((a, b) => new Date(b.updatedAt) - new Date(a.updatedAt));
+      const all = getFlaggedTabEntries();
+      document.getElementById('rq-generated').textContent = String(all.filter(f => f.status === 'Generated').length);
       document.getElementById('rq-open').textContent = String(all.filter(f => f.status === 'Open').length);
       document.getElementById('rq-reviewing').textContent = String(all.filter(f => f.status === 'Under Review').length);
       document.getElementById('rq-discarded').textContent = String(all.filter(f => f.status === 'Discarded').length);
@@ -9490,38 +9674,48 @@ Output the JSON object only, starting with {"questions":[`;
 
       const list = document.getElementById('review-queue-list');
       if (all.length === 0) {
-        list.innerHTML = `<div class="bg-[var(--card)] white-gold-box rounded-xl p-8 text-center space-y-2.5"><div class="text-sm font-semibold">No flagged or discarded questions</div><p class="text-xs text-[var(--muted-foreground)] max-w-md mx-auto">All questions are assumed valid and eligible to recycle until you manually flag, pause, or discard them here.</p></div>`;
+        list.innerHTML = `<div class="bg-[var(--card)] white-gold-box rounded-xl p-8 text-center space-y-2.5"><div class="text-sm font-semibold">No flagged or discarded questions</div><p class="text-xs text-[var(--muted-foreground)] max-w-md mx-auto">All questions are assumed valid and eligible to recycle until you manually flag, pause, or discard them here. Live and MG2 questions saved to Core are also listed here.</p></div>`;
         return;
       }
       if (filtered.length === 0) { list.innerHTML = `<div class="bg-[var(--card)] white-gold-box rounded-xl p-6 text-center text-xs text-[var(--muted-foreground)]">No items match this filter.</div>`; return; }
 
       list.innerHTML = filtered.map(f => {
         const q = f.snapshot || findQuestionById(f.id);
+        const isGen = f.status === 'Generated';
+        const tone = !isGen ? 'var(--chart-5)' : f.category === 'MG2' ? 'var(--medgemma)' : 'var(--primary)';
         return `<div class="bg-[var(--card)] white-gold-box rounded-xl p-4 space-y-2.5 text-xs">
           <div class="flex flex-wrap items-center justify-between gap-2">
             <div class="flex flex-wrap items-center gap-1.5">
               <span class="font-mono font-semibold px-2 py-0.5 rounded border border-[var(--border)] bg-[var(--content)]">${esc(f.id)}</span>
-              <span class="px-2 py-0.5 rounded-full border font-medium" style="background: color-mix(in srgb, var(--chart-5) 13%, transparent); border-color: color-mix(in srgb, var(--chart-5) 38%, transparent); color: var(--chart-5);">${esc(f.category)}</span>
+              <span class="px-2 py-0.5 rounded-full border font-medium" style="background: color-mix(in srgb, ${tone} 13%, transparent); border-color: color-mix(in srgb, ${tone} 38%, transparent); color: ${tone};">${esc(f.category)}</span>
             </div>
             <select data-rq-st="${esc(f.id)}" class="rounded-lg border px-2 py-1 text-xs font-medium cursor-pointer" style="${statusStyle(f.status)}">
-              ${['Open', 'Under Review', 'Discarded', 'Resolved'].map(s => `<option value="${s}" ${f.status === s ? 'selected' : ''}>${s}</option>`).join('')}
+              ${[...(isGen ? ['Generated'] : []), 'Open', 'Under Review', 'Discarded', 'Resolved'].map(s => `<option value="${s}" ${f.status === s ? 'selected' : ''}>${s}</option>`).join('')}
             </select>
           </div>
           ${q ? `<div class="text-[var(--muted-foreground)] leading-snug"><strong class="text-[var(--foreground)]">Stem:</strong> ${formatRich(q.stem)}</div>` : ''}
-          <div class="rounded-lg border border-[var(--border)] bg-[var(--content)] p-2.5"><strong>Note:</strong> ${esc(f.notes)}${f.suggestion ? ` &middot; <strong>Fix:</strong> ${esc(f.suggestion)}` : ''}</div>
+          <div class="rounded-lg border border-[var(--border)] bg-[var(--content)] p-2.5">${isGen ? `<strong>Answer:</strong> ${esc(q.options[q.answer])}${q.rationale ? ` &middot; ${esc(q.rationale)}` : ''}` : `<strong>Note:</strong> ${esc(f.notes)}`}${f.suggestion ? ` &middot; <strong>Fix:</strong> ${esc(f.suggestion)}` : ''}</div>
           <div class="flex justify-end gap-2">
             <button type="button" data-rq-edit="${esc(f.id)}" class="px-2.5 py-1 rounded-lg border border-[var(--border)] bg-[var(--content)] font-medium cursor-pointer">Edit</button>
-            <button type="button" data-rq-restore="${esc(f.id)}" class="px-2.5 py-1 rounded-lg border font-medium cursor-pointer" style="border-color: color-mix(in srgb, var(--success) 35%, transparent); color: var(--success); background: color-mix(in srgb, var(--success) 8%, transparent);">Restore &amp; Clear</button>
+            ${isGen ? `<button type="button" data-rq-uncore="${esc(f.id)}" class="px-2.5 py-1 rounded-lg border font-medium cursor-pointer" style="border-color: color-mix(in srgb, var(--error) 35%, transparent); color: var(--error); background: color-mix(in srgb, var(--error) 8%, transparent);">Remove from Core</button>` : `<button type="button" data-rq-restore="${esc(f.id)}" class="px-2.5 py-1 rounded-lg border font-medium cursor-pointer" style="border-color: color-mix(in srgb, var(--success) 35%, transparent); color: var(--success); background: color-mix(in srgb, var(--success) 8%, transparent);">Restore &amp; Clear</button>`}
           </div>
         </div>`;
       }).join('');
 
       list.querySelectorAll('[data-rq-st]').forEach(sel => sel.addEventListener('change', () => {
-        state.flags[sel.dataset.rqSt].status = sel.value;
-        state.flags[sel.dataset.rqSt].updatedAt = new Date().toISOString();
+        const id = sel.dataset.rqSt;
+        const now = new Date().toISOString();
+        // A Generated question gets its flag here
+        state.flags[id] ??= { id, category: 'Needs Review', severity: 'Medium', role: 'Pharmacist', notes: 'Generated question saved to Core.', suggestion: '', createdAt: now, snapshot: findQuestionById(id) };
+        state.flags[id].status = sel.value;
+        state.flags[id].updatedAt = now;
         saveState(); updateHeaderMetrics(); renderReviewQueue(); showToast(`${sel.dataset.rqSt} → ${sel.value}`);
       }));
       list.querySelectorAll('[data-rq-edit]').forEach(b => b.addEventListener('click', () => openFlagModal(b.dataset.rqEdit)));
+      list.querySelectorAll('[data-rq-uncore]').forEach(b => b.addEventListener('click', () => {
+        removeCustomCoreQuestion(b.dataset.rqUncore);
+        renderReviewQueue();
+      }));
       list.querySelectorAll('[data-rq-restore]').forEach(b => b.addEventListener('click', () => {
         removeFlag(b.dataset.rqRestore); saveState(); updateHeaderMetrics(); renderReviewQueue(); showToast('Restored to active rotation');
       }));
@@ -9840,7 +10034,6 @@ Output the JSON object only, starting with {"questions":[`;
     });
     document.getElementById('filter-recycle').addEventListener('change', e => { recycleRate = Number(e.target.value); settings.defaultRecycleRate = recycleRate; saveSettings(); showToast(`Recycle rate: ${Math.round(recycleRate * 100)}%`); });
     document.getElementById('filter-domain').addEventListener('change', e => { filters = { setting: 'All', domain: e.target.value }; applyFilterChange(); });
-    document.getElementById('btn-exam-exit').addEventListener('click', exitExamFocus);
     document.getElementById('btn-gen-fresh').addEventListener('click', async () => {
       quizMode = 'stream'; document.getElementById('filter-mode').value = 'stream';
       if (filters.exam) { advanceStream(); renderQuiz(); return; }
@@ -9884,13 +10077,13 @@ Output the JSON object only, starting with {"questions":[`;
     });
     document.getElementById('rq-status-filter').addEventListener('change', renderReviewQueue);
     document.getElementById('rq-search').addEventListener('input', renderReviewQueue);
-    document.getElementById('btn-export-json').addEventListener('click', () => { downloadFile('titrate_review_queue.json', JSON.stringify({ exportedAt: new Date().toISOString(), items: Object.values(state.flags) }, null, 2), 'application/json'); showToast('Exported JSON'); });
+    document.getElementById('btn-export-json').addEventListener('click', () => { downloadFile('titrate_review_queue.json', JSON.stringify({ exportedAt: new Date().toISOString(), items: getFlaggedTabEntries() }, null, 2), 'application/json'); showToast('Exported JSON'); });
     document.getElementById('btn-export-csv').addEventListener('click', () => {
       const c = v => `"${String(v ?? '').replace(/"/g, '""')}"`;
-      const rows = Object.values(state.flags).map(f => { const q = f.snapshot || findQuestionById(f.id); return [f.id, f.status, f.category, f.notes, f.suggestion, q?.citation].map(c).join(','); });
+      const rows = getFlaggedTabEntries().map(f => { const q = f.snapshot || findQuestionById(f.id); return [f.id, f.status, f.category, f.notes, f.suggestion, q?.citation].map(c).join(','); });
       downloadFile('titrate_review_queue.csv', ['ID,Status,Category,Notes,Suggestion,Citation', ...rows].join('\n'), 'text/csv'); showToast('Exported CSV');
     });
-    document.getElementById('btn-clear-flags').addEventListener('click', () => { Object.keys(state.flags).forEach(removeFlag); saveState(); updateHeaderMetrics(); renderReviewQueue(); showToast('Cleared review queue'); });
+    document.getElementById('btn-clear-flags').addEventListener('click', () => { Object.keys(state.flags).forEach(removeFlag); saveState(); updateHeaderMetrics(); renderReviewQueue(); showToast('Cleared flags'); });
     document.getElementById('audit-search').addEventListener('input', renderAudit);
     document.getElementById('btn-export-stats-csv').addEventListener('click', () => {
       const c = v => `"${String(v ?? '').replace(/"/g, '""')}"`;
@@ -10332,12 +10525,23 @@ Output the JSON object only, starting with {"questions":[`;
     }
 
     // The native side shows its own toasts while importing
-    const importMedGemmaModel = () => runMedGemmaAction('importing', () => MedGemma.pickModelFile(e => {
-      medGemma.percent = e?.percent ?? null;
-      renderMedGemmaCard();
-    }));
+    async function importMedGemmaModel() {
+      const res = await runMedGemmaAction('importing', () => MedGemma.pickModelFile(e => {
+        medGemma.percent = e?.percent ?? null;
+        renderMedGemmaCard();
+      }));
+      // Phones below the recommended memory keep the choice, because loading could close the app
+      if (res?.success && medGemma.status.totalRamGb >= MEDGEMMA_MIN_RAM_GB) loadMedGemmaModel();
+    }
 
-    async function loadMedGemmaModel() {
+    let medGemmaLoad = null;
+    // Everything that needs the model shares one load
+    function loadMedGemmaModel() {
+      medGemmaLoad ??= startMedGemmaLoad().finally(() => { medGemmaLoad = null; });
+      return medGemmaLoad;
+    }
+
+    async function startMedGemmaLoad() {
       const path = medGemma.status?.modelPath;
       if (!path || medGemma.busy) return false;
       notifyAndroid('Loading MedGemma 2...');
@@ -10373,7 +10577,8 @@ Output the JSON object only, starting with {"questions":[`;
     }
 
     // MedGemma2 tab: one question at a time. question: written while the user was on another tab
-    const examGen = { startedAt: 0, error: '', question: null };
+    // checking: the exam whose question an online model is checking, while MedGemma writes the next one
+    const examGen = { startedAt: 0, checking: '', error: '', question: null };
 
     function renderMedGemmaTab() {
       if (!isNativeAndroidApk()) return;
@@ -10383,11 +10588,17 @@ Output the JSON object only, starting with {"questions":[`;
       paintMedGemmaBadge(document.getElementById('exam-model-status'));
       const btn = document.getElementById('btn-exam-generate');
       btn.disabled = writing || Boolean(busy) || !status?.modelPath;
-      btn.textContent = writing ? 'Writing…' : 'Generate Question';
+      btn.textContent = examGen.checking ? 'Checking…' : writing ? 'Writing…' : 'Generate Question';
+      const checker = getLiveCheckers()[0];
+      document.getElementById('set-live-check').checked = Boolean(settings.medgemmaLiveCheck);
+      document.getElementById('live-check-detail').textContent = !settings.medgemmaLiveCheck ? 'Off. Questions are shown as MedGemma 2 wrote them, with no internet needed.'
+        : checker ? `${checker.label} checks each question before you see it, and corrects or drops mistakes. This uses your API key. Without internet, questions are shown unchecked.`
+        : 'Add an online AI to the Failover Chain Engine in Settings to use this. Until then, questions are shown unchecked.';
       document.getElementById('exam-focus').disabled = writing;
       const problem = examGen.error || error;
       const line = document.getElementById('exam-progress');
-      line.textContent = writing ? `Writing your question: ${Math.round((Date.now() - examGen.startedAt) / 1000)}s. This can take about a minute.`
+      line.textContent = examGen.checking ? `Checking your question with a live AI: ${Math.round((Date.now() - examGen.startedAt) / 1000)}s in total.`
+        : writing ? `Writing your question: ${Math.round((Date.now() - examGen.startedAt) / 1000)}s. This can take about a minute.`
         : busy === 'loading' ? 'Loading the model. This can take a minute the first time.'
         : examGen.question ? `Your ${examGen.question.exam} question is ready.`
         : needsSetup ? 'Import the MedGemma 2 model first. The steps are in Settings.'
@@ -10415,19 +10626,35 @@ Output the JSON object only, starting with {"questions":[`;
       renderMedGemmaTab();
       const tick = setInterval(renderMedGemmaTab, 1000);
       try {
-        // A question that is already being written may be for this exam
-        await aiPrefetchRun;
-        examGen.question = dequeueAiQuestion({ domain: 'All', exam });
-        if (!examGen.question) {
-          const res = await generateWithFailover(pickExamTopic(exam), true, { onDeviceOnly: true });
-          if (res.q) examGen.question = res.q;
-          else examGen.error = res.deviceError;
+        for (let attempt = 0; ; attempt++) {
+          // A question that is already being written may be for this exam
+          await aiPrefetchRun;
+          examGen.question = dequeueAiQuestion({ domain: 'All', exam });
+          if (examGen.question || attempt === 2) break;
+          // The user is waiting for this one, so it is a short question. The ones written ahead are full length.
+          const res = await generateWithFailover(pickExamTopic(exam), true, { onDeviceOnly: true, deferCheck: true, short: true });
+          if (!res.q) {
+            examGen.error = res.deviceError;
+            break;
+          }
+          const check = checkWithLiveAi(res.q);
+          if (liveChecksRunning) {
+            examGen.checking = exam;
+            renderMedGemmaTab();
+            maybePrefetchAiQueue({ domain: 'All', exam });
+          }
+          examGen.question = (await check).q;
+          examGen.checking = '';
+          if (examGen.question) break;
+          examGen.error = 'the live AI check dropped the draft';
         }
+        if (examGen.question) examGen.error = '';
       } catch (err) {
         examGen.error = String(err?.message || err);
       } finally {
         clearInterval(tick);
         examGen.startedAt = 0;
+        examGen.checking = '';
         renderMedGemmaTab();
       }
       if (examGen.question && activeTab === 'medgemma') openExamQuestion();
@@ -10747,6 +10974,11 @@ Output the JSON object only, starting with {"questions":[`;
       document.getElementById('exam-focus').innerHTML = Object.entries(EXAM_FOCUS).map(([id, e]) => `<option value="${id}">${id} (${esc(e.name)})</option>`).join('');
       document.getElementById('btn-exam-generate').addEventListener('click', generateExamQuestion);
       document.getElementById('btn-exam-open').addEventListener('click', openExamQuestion);
+      document.getElementById('set-live-check').addEventListener('change', e => {
+        settings.medgemmaLiveCheck = e.target.checked;
+        saveSettings();
+        renderMedGemmaTab();
+      });
       document.getElementById('btn-exam-setup').addEventListener('click', () => {
         switchTab('settings');
         document.getElementById('medgemma-card').scrollIntoView();
@@ -10914,7 +11146,8 @@ Output the JSON object only, starting with {"questions":[`;
           confirmLabel: 'Reset Settings',
           onConfirm: () => {
             settings = { ...DEFAULT_SETTINGS }; sessionMemoryKeys = { primary: '', backup: '' }; stagedProvider = null; stagedModel = null; stagedBaseUrl = null;
-            try { localStorage.removeItem(SAVED_KEYS_REGISTRY_KEY); localStorage.removeItem(MEDGEMMA_NOTICE_KEY); } catch {}
+            try { localStorage.removeItem(SAVED_KEYS_REGISTRY_KEY); localStorage.removeItem(MEDGEMMA_NOTICE_KEY); localStorage.removeItem(REVIEW_MEDGEMMA_KEY); } catch {}
+            reviewWithMedGemma = true;
             commitChain([]); applySettingsToUI(); renderSettings();
             closeResetConfirmModal();
             showToast('Settings reset to Free Local defaults');
@@ -11367,7 +11600,7 @@ Output the JSON object only, starting with {"questions":[`;
       });
     }
 
-    const APP_VERSION = '2.1.1';
+    const APP_VERSION = '2.1.2';
     const APP_LAST_UPDATED = 'Jan 1, 2027';
     const APP_VERSION_JSON_URL = 'https://meritumchristi.github.io/rxevidence-trivia/version.json';
     const APP_RELEASE_PAGE_URL = 'https://github.com/MeritumChristi/rxevidence-trivia/releases/latest';
