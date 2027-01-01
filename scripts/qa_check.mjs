@@ -940,16 +940,18 @@ const runAsyncTests = async () => {
 
   // Verify Live badge removed once answered + auto-save-only-live-once & no duplicate missed entry
   const liveTestQ = QA.GENERATORS[0].generate('999');
-  assert(QA.originBadgeHtml('generated', liveTestQ, null).includes('Live'), 'Unanswered live question should show Live badge');
+  const modelTestQ = { ...liveTestQ, aiProvider: QA.AI_PROVIDERS['google-gemini'].shortLabel };
+  assert([null, { correct: true }].every(a => QA.originBadgeHtml('generated', liveTestQ, a).includes('>Core<')), 'Built-in engine question should show Core badge');
+  assert(QA.originBadgeHtml('generated', modelTestQ, null).includes('Live'), 'Unanswered model question should show Live badge');
   assert(QA.originBadgeHtml('generated', { ...liveTestQ, aiProvider: QA.AI_PROVIDERS.medgemma.shortLabel }, null).includes('MG2'), 'MedGemma question should show MG2 badge');
-  assert(QA.originBadgeHtml('generated', liveTestQ, { correct: true }) === '', 'Answered live question must hide Live badge');
+  assert(QA.originBadgeHtml('generated', modelTestQ, { correct: true }) === '', 'Answered live question must hide Live badge');
   assert(QA.canAutoSaveLiveQuestion(liveTestQ), 'Fresh live question should be eligible for auto-save once');
   const wrongIdx = (liveTestQ.answer + 1) % 4;
   cfgSettings.autoKeepLiveToCore = true;
   QA.handleAnswer(liveTestQ, wrongIdx);
   const promotedCount1 = st.customCore.length;
   assert(promotedCount1 === 1 && !QA.canAutoSaveLiveQuestion(liveTestQ), 'Live question must auto-save to Core exactly once');
-  assert(QA.hasQuestionBeenAnswered(liveTestQ, null) && QA.originBadgeHtml('generated', liveTestQ, null) === '', 'Previously answered live question must omit Live badge');
+  assert(QA.hasQuestionBeenAnswered(liveTestQ, null) && QA.originBadgeHtml('generated', modelTestQ, null) === '', 'Previously answered live question must omit Live badge');
   const missedPool = QA.getPendingMissedPool({ domain: liveTestQ.domain });
   const sameStemMissed = missedPool.filter(x => x.q.stem.trim().toLowerCase() === liveTestQ.stem.trim().toLowerCase());
   assert(sameStemMissed.length <= 1, `Duplicate missed question stem in pool (count=${sameStemMissed.length})`);

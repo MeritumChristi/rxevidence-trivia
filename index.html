@@ -802,7 +802,7 @@
       <!-- ==================== EVIDENCE LIBRARY TAB ==================== -->
       <section id="tab-audit" class="hidden space-y-4 fade-in">
         <div class="bg-[var(--card)] white-gold-box rounded-xl p-4 space-y-3">
-          <h3 class="text-sm font-semibold">Live Evidence-Locked Generators (22 Engines · 220 Subtopics)</h3>
+          <h3 class="text-sm font-semibold">Core Evidence-Locked Generators (22 Engines · 220 Subtopics)</h3>
           <div id="generator-audit-grid" class="grid grid-cols-1 md:grid-cols-2 gap-2.5 text-xs"></div>
         </div>
 
@@ -1337,7 +1337,7 @@
         <h2 id="disclaimer-modal-title" class="text-base font-semibold tracking-tight">Educational Use Only — Not for Patient Care</h2>
       </div>
       <p class="text-xs leading-relaxed text-[var(--foreground)]">
-        <strong>Titrate.</strong> (including built-in core questions, live templates, and AI-generated content) is intended strictly for educational study and pharmacotherapy review. It is <strong>not</strong> a substitute for professional clinical judgment, primary drug information references, or institutional protocols, and must <strong>not</strong> be used to make actual patient care, prescribing, or dispensing decisions.
+        <strong>Titrate.</strong> (including built-in core questions and templates, and AI-generated content) is intended strictly for educational study and pharmacotherapy review. It is <strong>not</strong> a substitute for professional clinical judgment, primary drug information references, or institutional protocols, and must <strong>not</strong> be used to make actual patient care, prescribing, or dispensing decisions.
       </p>
       <label class="flex items-start gap-2.5 rounded-lg border border-[var(--border)] bg-[var(--content)] p-3 text-xs leading-snug cursor-pointer select-none">
         <input id="disclaimer-ack-checkbox" type="checkbox" class="mt-0.5 shrink-0 accent-[#7c3aed] cursor-pointer" />
@@ -1639,7 +1639,7 @@
     // 1. Allergy
       {
         code: 'ALG_ENG',
-        name: 'Allergy Live Engine',
+        name: 'Allergy Core Engine',
         domain: 'Allergy',
         defaultSub: 'Allergic Rhinitis',
         ruleSummary: '10 subtopics: allergic rhinitis, anaphylaxis, beta-lactam cross-reactivity, urticaria, angioedema, allergic conjunctivitis, food allergy, contact dermatitis, SCARs, and contrast/NSAID hypersensitivity.',
@@ -1812,7 +1812,7 @@
       // 2. Anticoagulation
       {
         code: 'ANT_ENG',
-        name: 'Anticoagulation Live Engine',
+        name: 'Anticoagulation Core Engine',
         domain: 'Anticoagulation',
         defaultSub: 'Nonvalvular Atrial Fibrillation Anticoagulation',
         ruleSummary: '10 subtopics: NVAF DOACs, acute DVT/PE, warfarin interactions/INR, perioperative bridging, major bleed reversal, cancer-associated VTE, mechanical valves/APS, HIT, CKD/obesity dosing, and AF + PCI.',
@@ -2010,7 +2010,7 @@
       // 3. Cardiology
       {
         code: 'CARD_ENG',
-        name: 'Cardiology Live Engine',
+        name: 'Cardiology Core Engine',
         domain: 'Cardiology',
         defaultSub: 'Hypertension & Resistant Hypertension',
         ruleSummary: '10 subtopics: resistant hypertension, non-statin lipids, HFrEF, HFpEF/HFmrEF, ACS/DAPT, chronic coronary disease, AF rhythm/rate control, ventricular arrhythmias, PAD, and acute decompensated HF.',
@@ -2165,7 +2165,7 @@
       // 4. Critical Care
       {
         code: 'CC_ENG',
-        name: 'Critical Care Live Engine',
+        name: 'Critical Care Core Engine',
         domain: 'Critical Care',
         defaultSub: 'Sepsis & Septic Shock Resuscitation',
         ruleSummary: '10 subtopics: sepsis resuscitation/steroids, ICU sedation/delirium, ARDS/NMBAs, stress ulcer prophylaxis, ICU VTE prophylaxis, hypertensive emergencies, DKA/HHS, electrolyte crises, toxicology antidotes, and ICU alcohol withdrawal.',
@@ -2342,7 +2342,7 @@
       // 5. Dermatology
       {
         code: 'DERM_ENG',
-        name: 'Dermatology Live Engine',
+        name: 'Dermatology Core Engine',
         domain: 'Dermatology',
         defaultSub: 'Acne Vulgaris',
         ruleSummary: '10 subtopics: acne vulgaris, atopic dermatitis, plaque psoriasis, rosacea, superficial mycoses/onychomycosis, topical steroid potency, seborrheic dermatitis, hidradenitis suppurativa, impetigo/folliculitis, and scabies/photosensitivity.',
@@ -2497,7 +2497,7 @@
       // 6. Endocrinology
       {
         code: 'END_ENG',
-        name: 'Endocrinology Live Engine',
+        name: 'Endocrinology Core Engine',
         domain: 'Endocrinology',
         defaultSub: 'Type 2 Diabetes First-Line & Cardiorenal-Guided Therapy',
         ruleSummary: '10 subtopics: T2DM cardiorenal care, T1DM insulin, hypothyroidism, hyperthyroidism, osteoporosis, adrenal insufficiency/steroid taper, hypoglycemia rescue, PCOS, male hypogonadism, and calcium/vitamin D disorders.',
@@ -2652,7 +2652,7 @@
       // 7. Evidence-Based Medicine
       {
         code: 'EBP_ENG',
-        name: 'Evidence-Based Medicine Live Engine',
+        name: 'Evidence-Based Medicine Core Engine',
         domain: 'Evidence-Based Medicine',
         defaultSub: 'Randomized Controlled Trial Design & Blinding',
         ruleSummary: '10 subtopics: RCT design/blinding, RR/ARR/NNT, CIs & p-values, ITT vs per-protocol, non-inferiority, composite/surrogate endpoints, bias/confounding, meta-analysis heterogeneity, subgroup/early stopping, and diagnostic test metrics.',
@@ -2829,7 +2829,7 @@
       // 8. GI
       {
         code: 'GI_ENG',
-        name: 'GI Live Engine',
+        name: 'GI Core Engine',
         domain: 'GI',
         defaultSub: 'GERD & Long-Term PPI Stewardship',
         ruleSummary: '10 subtopics: GERD/PPI stewardship, PUD/NSAID gastroprotection, H. pylori, IBD, IBS, constipation/OIC, diarrhea, cirrhosis complications, nausea/gastroparesis, and MASLD/viral hepatitis.',
@@ -3006,7 +3006,7 @@
       // 9. General
       {
         code: 'GEN_ENG',
-        name: 'General Live Engine',
+        name: 'General Core Engine',
         domain: 'General',
         defaultSub: 'Cytochrome P450 & P-Glycoprotein Drug Interactions',
         ruleSummary: '10 subtopics: CYP/P-gp interactions, modified-release & enteral tubes, tobacco cessation, geriatric deprescribing, pharmacogenomics, OTC self-care, herbal/nutrient interactions, adherence/devices, clinical PK/TDM, and pharmacy law/MedWatch.',
@@ -3161,7 +3161,7 @@
       // 10. Hematology/Oncology  (CRITICAL RULE: EVERY -mab and -nib in stem/options MUST have "(pharmacologic mechanism)"!)
       {
         code: 'ONC_ENG',
-        name: 'Hematology/Oncology Live Engine',
+        name: 'Hematology/Oncology Core Engine',
         domain: 'Hematology/Oncology',
         defaultSub: 'Chemotherapy-Induced Nausea and Vomiting (CINV)',
         ruleSummary: '10 subtopics: CINV, febrile neutropenia/G-CSF, tumor lysis syndrome, checkpoint irAEs, targeted therapy organ toxicities, breast cancer, NSCLC, myeloma/lymphoma supportive care, nutritional anemias, and sickle cell disease.',
@@ -3316,7 +3316,7 @@
       // 11. Infectious Diseases  (Restrict immunizations/vaccines & PrEP; allow pathogen/disease terms like pneumococcal, influenza, meningococcal)
       {
         code: 'ID_ENG',
-        name: 'Infectious Diseases Live Engine',
+        name: 'Infectious Diseases Core Engine',
         domain: 'Infectious Diseases',
         defaultSub: 'Community-Acquired Pneumonia (CAP)',
         ruleSummary: '10 subtopics: CAP, UTI/pyelonephritis, SSTIs, C. difficile, intra-abdominal infections, AMR Gram-negatives, MRSA bacteremia & oral step-down, STIs, invasive fungal infections, and perioperative surgical antibiotic prophylaxis.',
@@ -3470,7 +3470,7 @@
     // 12. Medication Safety
       {
         code: 'SAF_ENG',
-        name: 'Medication Safety Live Engine',
+        name: 'Medication Safety Core Engine',
         domain: 'Medication Safety',
         defaultSub: 'High-Alert Medications (Insulin, Anticoagulants & Electrolytes)',
         ruleSummary: '10 subtopics: high-alert medications, LASA & Tall Man lettering, error-prone abbreviations/metric dosing, weekly methotrexate, med rec/TOC, FDA REMS, USP <800> hazardous drugs, BCMA/smart pumps, RCA/Just Culture, and wrong-route safeguards.',
@@ -3625,7 +3625,7 @@
       // 13. Nephrology
       {
         code: 'NEPH_ENG',
-        name: 'Nephrology Live Engine',
+        name: 'Nephrology Core Engine',
         domain: 'Nephrology',
         defaultSub: 'Acute Kidney Injury (AKI) Prevention & Drug Stewardship',
         ruleSummary: '10 subtopics: AKI stewardship (KDIGO 2012), CKD cardiorenal protection, kidney stones, nephrotoxins/pseudo-AKI, CKD anemia, CKD-MBD, hyperkalemia/acidosis, renal/dialysis dosing, contrast AKI, and glomerular/proteinuric disease.',
@@ -3802,7 +3802,7 @@
       // 14. Neurology
       {
         code: 'NEU_ENG',
-        name: 'Neurology Live Engine',
+        name: 'Neurology Core Engine',
         domain: 'Neurology',
         defaultSub: 'Acute Migraine Treatment & Medication-Overuse Headache',
         ruleSummary: '10 subtopics: acute migraine/MOH, migraine prevention, epilepsy PK/safety, acute ischemic stroke, Parkinson disease, multiple sclerosis, Alzheimer disease, status epilepticus, myasthenia gravis, and tremor/RLS.',
@@ -3957,7 +3957,7 @@
       // 15. Pain and Sedation
       {
         code: 'PAIN_ENG',
-        name: 'Pain and Sedation Live Engine',
+        name: 'Pain and Sedation Core Engine',
         domain: 'Pain and Sedation',
         defaultSub: 'Acute Non-Opioid & Multimodal Analgesia',
         ruleSummary: '10 subtopics: acute multimodal analgesia, neuropathic pain, opioid safety/naloxone, OUD/buprenorphine, cancer pain/rotation, procedural sedation/reversals, osteoarthritis pain, fibromyalgia, muscle relaxants, and insomnia.',
@@ -4112,7 +4112,7 @@
       // 16. Pediatrics  (CAREFUL: zero vaccines/immunizations and zero blocked words like rsv/influenza/pneumococc/zoster/hpv/tdap/mmr/booster!)
       {
         code: 'PED_ENG',
-        name: 'Pediatrics Live Engine',
+        name: 'Pediatrics Core Engine',
         domain: 'Pediatrics',
         defaultSub: 'Acute Otitis Media (2013 AAP Guideline)',
         ruleSummary: '10 subtopics: 2013 AAP AOM, 2012 IDSA GAS pharyngitis, pediatric asthma/croup, fever/Reye syndrome, pediatric CAP/UTI, ADHD, pediatric contraindications, atopic/diaper dermatitis, constipation/ORS/GERD, and liquid metric safety.',
@@ -4289,7 +4289,7 @@
       // 17. Psychiatry
       {
         code: 'PSY_ENG',
-        name: 'Psychiatry Live Engine',
+        name: 'Psychiatry Core Engine',
         domain: 'Psychiatry',
         defaultSub: 'Major Depressive Disorder',
         ruleSummary: '10 subtopics: MDD switching/selection, GAD/panic, bipolar mood stabilizers, schizophrenia/clozapine, antipsychotic EPS/TD/NMS, serotonin syndrome/MAOIs, OCD/PTSD, alcohol use disorder, benzodiazepine tapering, and antidepressant discontinuation.',
@@ -4466,7 +4466,7 @@
       // 18. Pulmonology
       {
         code: 'PULM_ENG',
-        name: 'Pulmonology Live Engine',
+        name: 'Pulmonology Core Engine',
         domain: 'Pulmonology',
         defaultSub: 'Asthma Maintenance & Reliever Therapy (MART)',
         ruleSummary: '10 subtopics: asthma MART/stepwise care, acute asthma exacerbations, COPD maintenance, acute COPD exacerbations, inhaler devices/spacers, PAH, IPF antifibrotics, cystic fibrosis CFTR modulators, asthma biologics, and bronchiectasis/drug-induced lung toxicity.',
@@ -4621,7 +4621,7 @@
       // 19. Rheumatology
       {
         code: 'RHE_ENG',
-        name: 'Rheumatology Live Engine',
+        name: 'Rheumatology Core Engine',
         domain: 'Rheumatology',
         defaultSub: 'Rheumatoid Arthritis (csDMARDs & Biologics)',
         ruleSummary: '10 subtopics: rheumatoid arthritis DMARDs, acute gout flare, chronic gout ULT, SLE/hydroxychloroquine, PsA/axSpA, osteoarthritis, JAK inhibitor safety, GCA/PMR, pre-biologic TB/HBV screening, and methotrexate/leflunomide safety.',
@@ -4776,7 +4776,7 @@
       // 20. Urology
       {
         code: 'URO_ENG',
-        name: 'Urology Live Engine',
+        name: 'Urology Core Engine',
         domain: 'Urology',
         defaultSub: 'Benign Prostatic Hyperplasia (BPH)',
         ruleSummary: '10 subtopics: BPH alpha-blockers/5-ARIs, OAB antimuscarinics/beta-3 agonists, ED/PDE-5 interactions, kidney stone MET, bacterial prostatitis, recurrent UTI prevention, urinary incontinence, interstitial cystitis, drug-induced urinary retention, and 5-ARI PSA interpretation.',
@@ -4931,7 +4931,7 @@
       // 21. Weight Loss
       {
         code: 'WL_ENG',
-        name: 'Weight Loss Live Engine',
+        name: 'Weight Loss Core Engine',
         domain: 'Weight Loss',
         defaultSub: 'GLP-1 Receptor Agonists (Semaglutide & Cardiovascular Outcomes)',
         ruleSummary: '10 subtopics: semaglutide/SELECT, tirzepatide/SURMOUNT, phentermine/topiramate ER, naltrexone/bupropion ER, orlistat, phentermine monotherapy, incretin GI titration, perioperative gastric emptying, drug-induced weight gain, and weight maintenance/lean mass.',
@@ -5086,7 +5086,7 @@
       // 22. Women's Health  (STRICT ZERO CONTRACEPTION / BIRTH CONTROL / IUD / COMBINED ORAL / ESTROGEN-PROGESTIN / PROGESTIN-ONLY!)
       {
         code: 'WH_ENG',
-        name: "Women's Health Live Engine",
+        name: "Women's Health Core Engine",
         domain: "Women's Health",
         defaultSub: 'Hypertensive Disorders of Pregnancy & Preeclampsia Prevention',
         ruleSummary: '10 subtopics: pregnancy hypertension/preeclampsia, gestational diabetes, nausea/vomiting of pregnancy, VVC/BV in pregnancy, pregnancy ASB/UTI, menopausal vasomotor symptoms, GSM, postpartum depression, lactation safety, and prenatal nutrition/teratogens.',
@@ -5753,14 +5753,14 @@
     const SETTINGS_STORAGE_KEY = 'rxevidence_trivia_settings_v1';
     const AI_PROVIDERS = {
       'google-free': {
-        label: 'Google Free (Built-in Live Engines — No API Key)',
+        label: 'Google Free (Built-in Core Engines — No API Key)',
         shortLabel: 'Free Local Engine',
         needsKey: false,
         kind: 'local',
         defaultModel: 'builtin-22',
         defaultCandidates: ['builtin-22'],
         models: [
-          { id: 'default', label: 'Provider Default (22 Built-in Live Engines)' }
+          { id: 'default', label: 'Provider Default (22 Built-in Core Engines)' }
         ]
       },
       'medgemma': {
@@ -7023,7 +7023,7 @@ Output the JSON object only, starting with {"questions":[`;
           const q = generateNewQuestion(false, cfg);
           const ms = Date.now() - t0;
           if (q) {
-            logEngineEvent({ provider: node.label, model: 'builtin-22', status: 'OK', ms, detail: triedFailed ? 'Served after failover' : 'Local live engine', failedOver: triedFailed });
+            logEngineEvent({ provider: node.label, model: 'builtin-22', status: 'OK', ms, detail: triedFailed ? 'Served after failover' : 'Local core engine', failedOver: triedFailed });
             return { q, batch: [q], queuedCount: 0, provider: node.label, failedOver: triedFailed, primaryError };
           }
           logEngineEvent({ provider: node.label, model: 'builtin-22', status: 'EMPTY', ms, detail: 'No matching local engine template', failedOver: triedFailed });
@@ -7956,9 +7956,10 @@ Output the JSON object only, starting with {"questions":[`;
       if (reason === 'recycled-missed') return `<span class="inline-flex items-center px-1.5 py-0.5 rounded-full border font-medium text-[10px] sm:text-xs leading-none whitespace-nowrap shrink-0 h-[20px] sm:h-[23px]" style="background: color-mix(in srgb, var(--warning) 14%, transparent); color: var(--warning); border-color: color-mix(in srgb, var(--warning) 35%, transparent);">↻ Missed</span>`;
       if (reason === 'recycled-spaced') return `<span class="inline-flex items-center px-1.5 py-0.5 rounded-full border font-medium text-[10px] sm:text-xs leading-none whitespace-nowrap shrink-0 h-[20px] sm:h-[23px]" style="background: color-mix(in srgb, var(--chart-4) 14%, transparent); color: var(--chart-4); border-color: color-mix(in srgb, var(--chart-4) 35%, transparent);">↻ Recycled</span>`;
       if (reason === 'recycled-oldest') return `<span class="inline-flex items-center px-1.5 py-0.5 rounded-full border font-medium text-[10px] sm:text-xs leading-none whitespace-nowrap shrink-0 h-[20px] sm:h-[23px]" style="background: color-mix(in srgb, var(--chart-3) 14%, transparent); color: var(--chart-3); border-color: color-mix(in srgb, var(--chart-3) 35%, transparent);">↻ Oldest</span>`;
-      if (reason === 'generated' || q?.origin === 'generated') {
+      // Live and MG2 are written by a model on the fly. Everything built in, including the local engines, is Core.
+      if (q?.aiProvider && (reason === 'generated' || q.origin === 'generated')) {
         if (hasQuestionBeenAnswered(q, rec)) return '';
-        return `<span class="inline-flex items-center px-1.5 py-0.5 rounded-full border font-medium text-[10px] sm:text-xs leading-none whitespace-nowrap shrink-0 h-[20px] sm:h-[23px]" style="background: color-mix(in srgb, var(--primary) 12%, transparent); color: var(--primary); border-color: color-mix(in srgb, var(--primary) 35%, transparent);">✦ ${q?.aiProvider === AI_PROVIDERS.medgemma.shortLabel ? 'MG2' : q?.aiProvider ? 'AI' : 'Live'}</span>`;
+        return `<span class="inline-flex items-center px-1.5 py-0.5 rounded-full border font-medium text-[10px] sm:text-xs leading-none whitespace-nowrap shrink-0 h-[20px] sm:h-[23px]" style="background: color-mix(in srgb, var(--primary) 12%, transparent); color: var(--primary); border-color: color-mix(in srgb, var(--primary) 35%, transparent);">✦ ${q.aiProvider === AI_PROVIDERS.medgemma.shortLabel ? 'MG2' : 'Live'}</span>`;
       }
       return `<span class="inline-flex items-center px-1.5 py-0.5 rounded-full border font-semibold text-[10px] sm:text-xs leading-none whitespace-nowrap shrink-0 h-[20px] sm:h-[23px]" style="background: color-mix(in srgb, var(--chart-3) 14%, transparent); border-color: color-mix(in srgb, var(--chart-3) 42%, transparent); color: var(--chart-3);">Core</span>`;
     }
@@ -9730,7 +9731,7 @@ Output the JSON object only, starting with {"questions":[`;
       renderQuiz();
       if (!entry) showToast(`No active questions match ${describeFilters(filters)}`);
       else if (entry.meta.reason === 'generated') showToast('Generated new matching case');
-      else showToast(`No live generator for ${describeFilters(filters)} — showing matching question`);
+      else showToast(`No built-in generator for ${describeFilters(filters)} — showing matching question`);
     });
     document.getElementById('rq-status-filter').addEventListener('change', renderReviewQueue);
     document.getElementById('rq-search').addEventListener('input', renderReviewQueue);
