@@ -10865,7 +10865,20 @@ Return ONLY the JSON object matching the schema: {"questions":[...${count} items
       },
       loadModel: (modelPath) => callMedGemma('loadModel', { modelPath }),
       generateQuestion: (prompt) => callMedGemma('generateQuestion', { prompt }),
-      unloadModel: () => callMedGemma('unloadModel')
+      unloadModel: () => callMedGemma('unloadModel'),
+      // Opens the file picker. Resolves with { success, modelPath } once the file is copied, or { cancelled: true }
+      async pickModelFile(onProgress) {
+        const plugin = isNativeAndroidApk() ? window.Capacitor?.Plugins?.MedGemma : null;
+        const listener = onProgress && typeof plugin?.addListener === 'function'
+          ? await plugin.addListener('modelImportProgress', onProgress)
+          : null;
+        try {
+          return await callMedGemma('pickModelFile');
+        } finally {
+          listener?.remove?.();
+        }
+      },
+      removeModelFile: () => callMedGemma('removeModelFile')
     };
 
     function parseSemverParts(ver) {
