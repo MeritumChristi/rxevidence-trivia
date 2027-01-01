@@ -52,6 +52,7 @@ class MedGemmaPlugin : Plugin() {
                 .put("totalRamGb", engine.checkDeviceRamGb())
                 .put("modelLoaded", engine.isModelLoaded)
                 .put("modelPath", engine.modelPath ?: store.savedPath ?: JSONObject.NULL)
+                .put("backendUsed", engine.backendUsed ?: JSONObject.NULL)
         )
     }
 
@@ -126,6 +127,13 @@ class MedGemmaPlugin : Plugin() {
                 call.fail(e.message)
             }
         }
+    }
+
+    /** Shows a native Android toast. */
+    @PluginMethod
+    fun showToast(call: PluginCall) {
+        call.getString("message")?.takeIf { it.isNotBlank() }?.let { toast(it) }
+        call.resolve(JSObject().put("success", true))
     }
 
     private fun importModel(call: PluginCall, uri: Uri) {

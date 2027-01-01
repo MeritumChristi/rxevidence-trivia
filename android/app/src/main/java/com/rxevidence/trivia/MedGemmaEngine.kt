@@ -36,6 +36,7 @@ class MedGemmaEngine(context: Context) {
 
     val isModelLoaded: Boolean get() = loaded != null
     val modelPath: String? get() = loaded?.path
+    val backendUsed: String? get() = loaded?.backend
 
     /** Loads a local .litertlm file, trying the GPU first and then the CPU. Replaces any loaded model. */
     fun loadModel(modelPath: String, onResult: (LoadResult) -> Unit) {

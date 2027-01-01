@@ -1009,7 +1009,8 @@
               <span class="text-[var(--muted-foreground)] font-medium block mb-1">Endpoint Base URL (OpenAI-compatible)</span>
               <input id="set-ai-base-url" type="url" placeholder="http://localhost:11434/v1/chat/completions" class="w-full rounded-lg border border-[var(--border)] bg-[var(--card)] text-[var(--foreground)] px-2.5 py-1.5 text-xs" />
             </label>
-            <div>
+            <p id="set-medgemma-web-note" class="hidden text-[10.5px] text-[var(--muted-foreground)] leading-snug">MedGemma 2 (On-Device Offline): Android APK only (12 GB+ RAM)</p>
+            <div id="set-key-row">
               <label class="flex items-center gap-2 min-w-0">
                 <span class="text-[var(--muted-foreground)] font-medium whitespace-nowrap shrink-0 w-14">API Key:</span>
                 <input id="set-ai-key" type="password" autocomplete="new-password" placeholder="Paste API key (stored locally only)" class="flex-1 min-w-0 rounded-lg border border-[var(--border)] bg-[var(--card)] text-[var(--foreground)] px-2.5 py-1.5 text-xs" />
@@ -1023,7 +1024,7 @@
               </label>
               <button id="btn-save-api-key" type="button" class="px-3 py-1.5 rounded-lg text-xs font-semibold cursor-pointer shrink-0">Save Key</button>
             </div>
-            <p class="text-[10.5px] text-[var(--muted-foreground)] leading-snug">
+            <p id="set-key-privacy" class="text-[10.5px] text-[var(--muted-foreground)] leading-snug">
               Keys stay hidden on this device only and are never revealed or exported.
             </p>
           </div>
@@ -1062,6 +1063,35 @@
               <button id="btn-clear-engine-log" type="button" class="px-2 py-0.5 rounded-md text-[11px] font-medium cursor-pointer">Clear</button>
             </div>
             <div id="set-engine-log" class="text-xs text-[var(--muted-foreground)] rounded-xl border border-[var(--border)] bg-[var(--content)] p-2.5">No live generation requests logged yet.</div>
+          </div>
+        </div>
+
+        <!-- MedGemma2 (Android app only) -->
+        <div id="medgemma-card" class="hidden sleek-surface white-gold-box p-3 sm:p-4 space-y-2.5 text-xs">
+          <div class="flex items-center justify-between gap-2 border-b border-[var(--card-border)] pb-2 min-w-0">
+            <h3 class="skill-font text-xl sm:text-2xl leading-none">MedGemma2</h3>
+            <span id="medgemma-status" role="status" class="px-2 py-0.5 rounded-full border text-[10.5px] sm:text-xs font-semibold whitespace-nowrap">Not Loaded</span>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <span id="medgemma-ram" class="font-semibold"></span>
+            <span id="medgemma-ram-warning" class="hidden px-2 py-0.5 rounded-full border text-[10.5px] font-semibold" style="background: color-mix(in srgb, var(--warning) 13%, transparent); border-color: color-mix(in srgb, var(--warning) 40%, transparent); color: var(--warning);">⚠ Below 12 GB: may not load</span>
+          </div>
+          <p id="medgemma-detail" class="text-[var(--muted-foreground)] leading-snug break-words"></p>
+          <div class="flex flex-wrap items-center gap-2">
+            <button id="btn-medgemma-import" type="button" class="px-3 py-1.5 rounded-xl font-semibold cursor-pointer">Import .litertlm Model</button>
+            <button id="btn-medgemma-load" type="button" class="px-3 py-1.5 rounded-xl font-semibold cursor-pointer">Load Model</button>
+            <button id="btn-medgemma-remove" type="button" class="px-3 py-1.5 rounded-xl font-semibold cursor-pointer">Remove Model</button>
+          </div>
+          <div class="rounded-xl border border-[var(--border)] bg-[var(--content)] px-3 py-2 text-[11px] leading-snug space-y-1">
+            <strong class="text-[var(--foreground)]">Set Up (about 10 GB of free space needed)</strong>
+            <ol class="list-decimal list-inside text-[var(--muted-foreground)] space-y-0.5">
+              <li>Open the <a href="https://huggingface.co/litert-community/medgemma-2-e4b-it-litert-lm" target="_blank" rel="noopener noreferrer" class="underline font-semibold" style="color: var(--link);">MedGemma 2 download page ↗</a>, sign in to Hugging Face and accept Google's terms.</li>
+              <li>Under <strong>Files</strong>, download <strong>medgemma-2-e4b-it.litertlm</strong> (4.7 GB). Use Wi-Fi.</li>
+              <li>Tap <strong>Import .litertlm Model</strong>, choose the file, then tap <strong>Load Model</strong>.</li>
+              <li>Under <strong>Custom AI Rules</strong>, choose MedGemma 2 as Provider, check <strong>Make Primary</strong> and tap <strong>Save</strong>.</li>
+              <li><strong>Free up 4.7 GB:</strong> after importing, delete the file from your Downloads folder. Titrate keeps its own copy.</li>
+            </ol>
+            <p class="text-[var(--muted-foreground)]">Load the model again each time you restart Titrate. <a href="https://developers.google.com/edge/litert-lm/models/medgemma-2" target="_blank" rel="noopener noreferrer" class="underline" style="color: var(--link);">Google's MedGemma 2 guide ↗</a></p>
           </div>
         </div>
 
@@ -5694,6 +5724,22 @@
           { id: 'default', label: 'Provider Default (22 Built-in Live Engines)' }
         ]
       },
+      'medgemma': {
+        label: 'MedGemma 2 (On-Device Offline)',
+        shortLabel: 'MedGemma 2 (On-Device)',
+        needsKey: false,
+        kind: 'device',
+        guideTitle: 'Use MedGemma 2 Offline (No API Key)',
+        guideSteps: [
+          'Import and load the model in the <strong>MedGemma2</strong> box below.',
+          'Check <strong>Make Primary</strong> above and tap <strong>Save</strong>.'
+        ],
+        defaultModel: 'medgemma-2-e4b-it',
+        defaultCandidates: ['medgemma-2-e4b-it'],
+        models: [
+          { id: 'default', label: 'MedGemma 2 E4B' }
+        ]
+      },
       'google-gemini': {
         label: 'Google Gemini API (AI Studio)',
         shortLabel: 'Google Gemini',
@@ -6071,9 +6117,9 @@
       }
     }
 
-    // True when the active primary is not backed by a saved key (free model, or a keyless custom endpoint)
+    // True when the active primary is not backed by a saved key (free or on-device model, or a keyless custom endpoint)
     function isKeylessPrimary() {
-      return settings.aiProvider === 'google-free' ||
+      return settings.aiProvider === 'google-free' || settings.aiProvider === 'medgemma' ||
         (settings.aiProvider === 'custom' && !savedKeysRegistry.some(e => e.providerId === 'custom'));
     }
 
@@ -6289,7 +6335,10 @@
         });
       };
       addNode(settings.aiProvider, settings.aiModel, getPrimaryKey(), settings.aiCustomModel, settings.aiProvider === 'custom' ? settings.aiBaseUrl : '', 'Primary');
-      if (settings.autoFailover) {
+      if (settings.aiProvider === 'medgemma') {
+        // On-device prompts never go to a cloud backup: fall back to the built-in questions only
+        addNode('google-free', '', '', '', '', 'Auto-Fallback');
+      } else if (settings.autoFailover) {
         if (settings.backupProvider && settings.backupProvider !== 'none') {
           addNode(settings.backupProvider, settings.backupModel, getBackupKey(), '', settings.backupProvider === 'custom' ? settings.aiBaseUrl : '', 'Backup');
         }
@@ -6318,6 +6367,12 @@
     const AI_BATCH_SIZE = 5;
     const AI_PREFETCH_THRESHOLD = 2;
     const AI_GATE_MAX_RETRIES = 2;
+    // On-device generation is slow (roughly 30-60 seconds per question) and its 4,096-token limit covers
+    // the prompt and the answer, so it writes one question at a time and starts further ahead
+    const ON_DEVICE_BATCH_SIZE = 1;
+    const ON_DEVICE_PREFETCH_THRESHOLD = 5;
+    const ON_DEVICE_GATE_MAX_RETRIES = 1;
+    const ON_DEVICE_TIMEOUT_MS = 180000;
     const AI_QUEUE_TARGET = 5;
     const AI_QUEUE_LOW_WATER = 2;
     const AI_QUEUE_MAX = 15;
@@ -6445,7 +6500,7 @@
         schemaName: 'clinical_mcq_batch',
         jsonSchema: MCQ_BATCH_JSON_SCHEMA,
         geminiSchema: MCQ_BATCH_GEMINI_SCHEMA,
-        system: 'You are a US board-certified clinical pharmacology question writer for pharmacists. Output ONLY valid JSON matching the exact JSON schema requested (object with a "questions" array of exactly 5 distinct MCQs). No markdown fences or prose.',
+        system: `You are a US board-certified clinical pharmacology question writer for pharmacists. Output ONLY valid JSON matching the exact JSON schema requested (object with a "questions" array of exactly ${count} distinct MCQ${count === 1 ? '' : 's'}). No markdown fences or prose.`,
         user: `Write EXACTLY ${count} distinct, high-yield 4-option clinical pharmacotherapy multiple-choice questions — patient case vignettes or direct clinical questions (NO True/False questions, NO math/dosing calculations, NO trivial brand-name recall, NO vaccines/immunizations, NO PrEP).
 ${isFocused ? `Focused Specialty: ${first.domain}` : 'Each question covers a distinct clinical specialty randomly selected from 22 specialties.'}
 Required slot assignments (1 question per slot, in order):
@@ -6465,6 +6520,19 @@ Rules for EVERY question:
 ${specialRules}
 Return ONLY the JSON object matching the schema: {"questions":[...${count} items...]}`
       };
+    }
+
+    // The on-device model has no structured-output mode, so the JSON schema goes in the prompt itself
+    function buildOnDevicePrompt(spec) {
+      if (!spec.jsonSchema) return `${spec.system}\n\n${spec.user}`;
+      return `${spec.system}
+
+${spec.user}
+
+Each item in "questions" must match this JSON schema exactly:
+${JSON.stringify(spec.jsonSchema.properties.questions.items)}
+Be concise: stem under 90 words, each option under 20 words, each option note under 20 words, rationale under 50 words.
+Output the JSON object only, starting with {"questions":[`;
     }
 
     function buildClinicalPrompt(cfg = filters) {
@@ -6572,13 +6640,15 @@ Return ONLY the JSON object matching the schema: {"questions":[...${count} items
       const firstBrace = cleaned.indexOf('{');
       const firstBracket = cleaned.indexOf('[');
       let parsed = null;
-      if (firstBrace !== -1 && (firstBracket === -1 || firstBrace < firstBracket)) {
-        const lastBrace = cleaned.lastIndexOf('}');
-        if (lastBrace > firstBrace) parsed = JSON.parse(cleaned.slice(firstBrace, lastBrace + 1));
-      } else if (firstBracket !== -1) {
-        const lastBracket = cleaned.lastIndexOf(']');
-        if (lastBracket > firstBracket) parsed = JSON.parse(cleaned.slice(firstBracket, lastBracket + 1));
-      }
+      try {
+        if (firstBrace !== -1 && (firstBracket === -1 || firstBrace < firstBracket)) {
+          const lastBrace = cleaned.lastIndexOf('}');
+          if (lastBrace > firstBrace) parsed = JSON.parse(cleaned.slice(firstBrace, lastBrace + 1));
+        } else if (firstBracket !== -1) {
+          const lastBracket = cleaned.lastIndexOf(']');
+          if (lastBracket > firstBracket) parsed = JSON.parse(cleaned.slice(firstBracket, lastBracket + 1));
+        }
+      } catch {} // malformed JSON is reported below, and retried
       if (!parsed) {
         const e = new Error('Model returned non-JSON output'); e.isQualityGate = true; throw e;
       }
@@ -6650,10 +6720,29 @@ Return ONLY the JSON object matching the schema: {"questions":[...${count} items
 
     const MODEL_UNAVAILABLE_RE = /\b(404|not[_\s-]?found|does not exist|do not have access|invalid model|unknown model|deprecated)\b/i;
 
+    async function callOnDeviceModel(spec, timeoutMs) {
+      const status = await MedGemma.getDeviceStatus();
+      if (!status.isAndroid) throw new Error('only available in the Android app');
+      if (!status.modelLoaded) throw new Error(MEDGEMMA_NOT_LOADED);
+      const limitMs = spec.isPing ? timeoutMs : ON_DEVICE_TIMEOUT_MS;
+      let timer = null;
+      const timeout = new Promise((_, reject) => {
+        timer = setTimeout(() => reject(new Error(`timed out (${Math.round(limitMs / 1000)}s)`)), limitMs);
+      });
+      try {
+        const res = await Promise.race([MedGemma.generateQuestion(buildOnDevicePrompt(spec)), timeout]);
+        if (!res?.success) throw new Error(res?.error || 'generation failed');
+        return res.responseText || '';
+      } finally {
+        clearTimeout(timer);
+      }
+    }
+
     async function callCloudProvider(node, spec, timeoutMs) {
       const meta = AI_PROVIDERS[node.provId];
       if (!meta) throw new Error('Unknown provider');
       if (meta.needsKey && !node.apiKey) throw new Error('No API key configured');
+      if (meta.kind === 'device') return callOnDeviceModel(spec, timeoutMs);
       if (typeof navigator !== 'undefined' && navigator.onLine === false) throw new Error('Browser is offline');
       const ctrl = typeof AbortController !== 'undefined' ? new AbortController() : null;
       const timer = ctrl ? setTimeout(() => ctrl.abort(), timeoutMs) : null;
@@ -6854,7 +6943,6 @@ Return ONLY the JSON object matching the schema: {"questions":[...${count} items
     async function generateWithFailover(cfg = filters, bypassCooldown = false, opts = {}) {
       const chain = getFailoverChain().filter(n => !opts.cloudOnly || n.provId !== 'google-free');
       const timeoutMs = Math.max(4, Number(settings.aiTimeoutSec) || 45) * 1000;
-      const baseSpec = buildClinicalBatchPrompt(cfg, AI_BATCH_SIZE);
       let triedFailed = false;
       let primaryError = '';
       for (let i = 0; i < chain.length; i++) {
@@ -6876,8 +6964,12 @@ Return ONLY the JSON object matching the schema: {"questions":[...${count} items
           triedFailed = true;
           continue;
         }
+        const onDevice = AI_PROVIDERS[node.provId].kind === 'device';
+        const batchSize = onDevice ? ON_DEVICE_BATCH_SIZE : AI_BATCH_SIZE;
+        const maxRetries = onDevice ? ON_DEVICE_GATE_MAX_RETRIES : AI_GATE_MAX_RETRIES;
+        const baseSpec = buildClinicalBatchPrompt(cfg, batchSize);
         let attemptSpec = baseSpec;
-        for (let retry = 0; retry <= AI_GATE_MAX_RETRIES; retry++) {
+        for (let retry = 0; retry <= maxRetries; retry++) {
           const a0 = Date.now();
           try {
             const raw = await callCloudProvider(node, attemptSpec, timeoutMs);
@@ -6885,6 +6977,7 @@ Return ONLY the JSON object matching the schema: {"questions":[...${count} items
             state.genSeq += batch.length;
             state.generatedCount += batch.length;
             providerHealth[node.provId] = { failures: 0, pausedUntil: 0 };
+            if (onDevice) lastOnDeviceProblem = '';
             const toQueue = opts.enqueueAll ? batch : batch.slice(1);
             const queuedCount = enqueueValidatedAiQuestions(toQueue);
             saveState();
@@ -6895,17 +6988,19 @@ Return ONLY the JSON object matching the schema: {"questions":[...${count} items
             return { q: batch[0], batch, queuedCount, provider: node.label, failedOver: triedFailed, retried: retry > 0, primaryError };
           } catch (err) {
             const msg = err?.name === 'AbortError' ? `Timed out (${Math.round(timeoutMs / 1000)}s)` : String(err?.message || err);
-            if (err?.isQualityGate && retry < AI_GATE_MAX_RETRIES) {
+            if (err?.isQualityGate && retry < maxRetries) {
               logEngineEvent({ provider: node.label, model: node.model, status: 'GATE', ms: Date.now() - a0, detail: `${msg} (retrying)`, failedOver: false });
               const fixLines = (err.gateReasons || [msg]).slice(0, 8).map(r => `- ${r}`).join('\n');
               attemptSpec = {
                 ...baseSpec,
-                user: `${baseSpec.user}\n\nIMPORTANT — PREVIOUS DRAFT FAILED CLIENT QUALITY GATE. FIX EVERY ISSUE BELOW AND WRITE ${AI_BATCH_SIZE} FRESH QUESTIONS:\n${fixLines}`
+                user: `${baseSpec.user}\n\nIMPORTANT — PREVIOUS DRAFT FAILED CLIENT QUALITY GATE. FIX EVERY ISSUE BELOW AND WRITE ${batchSize} FRESH QUESTION${batchSize === 1 ? '' : 'S'}:\n${fixLines}`
               };
               continue;
             }
             const status = err?.isQualityGate ? 'GATE' : 'FAIL';
-            if (!err?.isQualityGate) {
+            if (onDevice) {
+              notifyOnDeviceProblem(err?.isQualityGate ? 'the draft did not pass the quality checks' : msg, Boolean(opts.enqueueAll));
+            } else if (!err?.isQualityGate) {
               h.failures = (h.failures || 0) + 1;
               if (h.failures >= 2) h.pausedUntil = Date.now() + 5 * 60 * 1000;
               providerHealth[node.provId] = h;
@@ -7407,14 +7502,15 @@ Return ONLY the JSON object matching the schema: {"questions":[...${count} items
     async function maybePrefetchAiQueue(cfg = filters, opts = {}) {
       if (aiPrefetchInFlight) return 0;
       if (!hasConfiguredCloudProvider()) return 0;
-      if (typeof navigator !== 'undefined' && navigator.onLine === false) return 0;
+      const onDevice = settings.aiProvider === 'medgemma';
+      if (!onDevice && typeof navigator !== 'undefined' && navigator.onLine === false) return 0;
       if (!Array.isArray(state.aiQueue)) state.aiQueue = [];
 
       const targetCfg = { setting: 'All', domain: cfg?.domain || 'All' };
       const awayFromEnd = getQuestionsAwayFromEnd(targetCfg);
       const shouldPrefetch = Boolean(opts.force) || (
         state.aiQueue.length < AI_QUEUE_MAX &&
-        awayFromEnd <= AI_PREFETCH_THRESHOLD
+        awayFromEnd <= (onDevice ? ON_DEVICE_PREFETCH_THRESHOLD : AI_PREFETCH_THRESHOLD)
       );
       if (!shouldPrefetch) return 0;
 
@@ -7422,6 +7518,10 @@ Return ONLY the JSON object matching the schema: {"questions":[...${count} items
       updateAiQueueIndicator();
       let added = 0;
       try {
+        if (onDevice && !(await MedGemma.getDeviceStatus()).modelLoaded) {
+          notifyOnDeviceProblem(MEDGEMMA_NOT_LOADED, true);
+          return 0;
+        }
         const res = await generateWithFailover(targetCfg, Boolean(opts.force), { cloudOnly: true, enqueueAll: true });
         added = res.queuedCount || 0;
       } finally {
@@ -7899,7 +7999,7 @@ Return ONLY the JSON object matching the schema: {"questions":[...${count} items
       if (tab === 'review') renderReviewQueue();
       if (tab === 'audit') renderAudit();
       if (tab === 'analytics') renderAnalytics();
-      if (tab === 'settings') renderSettings();
+      if (tab === 'settings') { renderSettings(); refreshMedGemmaStatus(); }
     }
 
     function populateDomainFilter() {
@@ -8546,7 +8646,7 @@ Return ONLY the JSON object matching the schema: {"questions":[...${count} items
       const chain = [];
       const seen = new Set();
       const add = (provId, modelId, apiKey, baseUrl, label) => {
-        if (!provId || provId === 'google-free' || provId === 'none' || !AI_PROVIDERS[provId]) return;
+        if (!provId || provId === 'google-free' || provId === 'medgemma' || provId === 'none' || !AI_PROVIDERS[provId]) return;
         const meta = AI_PROVIDERS[provId];
         const k = String(apiKey || '').trim();
         if (meta.needsKey && !k) return;
@@ -9523,6 +9623,7 @@ Return ONLY the JSON object matching the schema: {"questions":[...${count} items
         }
         const btn = document.getElementById('btn-gen-fresh');
         const oldTxt = btn.textContent;
+        if (settings.aiProvider === 'medgemma' && medGemma.status?.modelLoaded) showToast('MedGemma 2 is writing a question. This can take about a minute.');
         btn.textContent = 'Generating…'; btn.disabled = true;
         try {
           const res = await generateWithFailover({ ...filters }, false);
@@ -9696,14 +9797,16 @@ Return ONLY the JSON object matching the schema: {"questions":[...${count} items
     function populateProviderSelects() {
       const prim = document.getElementById('set-ai-provider');
       if (!prim) return;
-      prim.innerHTML = Object.entries(AI_PROVIDERS).map(([id, m]) => `<option value="${id}">${esc(m.label)}</option>`).join('');
+      const isApk = isNativeAndroidApk();
+      prim.innerHTML = Object.entries(AI_PROVIDERS).map(([id, m]) => `<option value="${id}"${m.kind === 'device' && !isApk ? ' disabled' : ''}>${esc(m.label)}</option>`).join('');
+      document.getElementById('set-medgemma-web-note').classList.toggle('hidden', isApk);
     }
 
     function populateModelSelect(selectEl, provId, currentVal) {
       if (!selectEl) return;
       const meta = AI_PROVIDERS[provId];
       if (!meta) { selectEl.innerHTML = '<option value="default">Provider Default (Built-in Free Local)</option>'; selectEl.disabled = true; return; }
-      selectEl.disabled = meta.kind === 'local';
+      selectEl.disabled = meta.kind === 'local' || meta.kind === 'device';
       selectEl.innerHTML = meta.models.map(m => `<option value="${esc(m.id)}">${esc(m.label)}</option>`).join('');
       selectEl.value = (currentVal && meta.models.some(m => m.id === currentVal)) ? currentVal : 'default';
     }
@@ -9883,6 +9986,10 @@ Return ONLY the JSON object matching the schema: {"questions":[...${count} items
         : esc(shownMeta.keyNote || '');
       renderKeyGuide(shownProvider);
       document.getElementById('set-primary-api-fields').classList.remove('hidden');
+      const shownOnDevice = shownMeta.kind === 'device';
+      document.getElementById('set-key-row').classList.toggle('hidden', shownOnDevice);
+      document.getElementById('set-key-privacy').classList.toggle('hidden', shownOnDevice);
+      document.getElementById('btn-save-api-key').textContent = shownOnDevice ? 'Save' : 'Save Key';
       document.getElementById('set-custom-url-wrap').classList.toggle('hidden', shownProvider !== 'custom');
 
       document.getElementById('set-failover-enabled').checked = Boolean(settings.autoFailover);
@@ -9908,12 +10015,85 @@ Return ONLY the JSON object matching the schema: {"questions":[...${count} items
       const isProvDefault = !settings.aiModel || settings.aiModel === 'default';
       badge.textContent = primMeta.kind === 'local'
         ? 'Active: Free Local Engine (No Key)'
+        : primMeta.kind === 'device'
+        ? (medGemma.status?.modelLoaded ? `Active: ${primMeta.shortLabel}` : 'MedGemma 2: Not Loaded → Built-in Questions Active')
         : keyReady ? `Active: ${primMeta.shortLabel} (${isProvDefault ? `Default · ${effModel}` : effModel})`
         : `${primMeta.shortLabel}: Missing Key → Auto-Fallback Active`;
 
       renderSavedApiKeys();
       updateAiQueueIndicator();
       renderEngineLog();
+      renderMedGemmaCard();
+    }
+
+    function renderMedGemmaCard() {
+      const isApk = isNativeAndroidApk();
+      document.getElementById('medgemma-card').classList.toggle('hidden', !isApk);
+      if (!isApk) return;
+      const { status, busy, percent, error } = medGemma;
+      const ram = Number(status?.totalRamGb) || 0;
+      const ready = Boolean(status?.modelLoaded);
+      const imported = Boolean(status?.modelPath);
+      document.getElementById('medgemma-ram').textContent = ram ? `Device RAM: ${ram} GB` : 'Device RAM: checking…';
+      document.getElementById('medgemma-ram-warning').classList.toggle('hidden', !ram || ram >= MEDGEMMA_MIN_RAM_GB);
+      const label = busy === 'loading' ? 'Loading...'
+        : busy === 'importing' ? `Importing...${percent === null ? '' : ` ${percent}%`}`
+        : busy === 'removing' ? 'Removing...'
+        : ready ? `Ready (${status.backendUsed || 'CPU'})` : 'Not Loaded';
+      const tone = busy ? 'var(--warning)' : ready ? 'var(--success)' : 'var(--muted-foreground)';
+      const badge = document.getElementById('medgemma-status');
+      badge.textContent = label;
+      badge.style.color = tone;
+      badge.style.borderColor = `color-mix(in srgb, ${tone} 40%, transparent)`;
+      badge.style.background = `color-mix(in srgb, ${tone} 13%, transparent)`;
+      document.getElementById('medgemma-detail').textContent = error ? `Error: ${error}`
+        : busy === 'importing' ? 'Copying the model. Keep Titrate open.'
+        : busy === 'loading' ? 'This can take a minute the first time.'
+        : !imported ? 'No model imported yet.'
+        : !ready ? 'Model imported. Tap Load Model to use it.'
+        : settings.aiProvider === 'medgemma' ? 'Writing new questions offline.'
+        : 'To use it, choose it as Provider under Custom AI Rules and check Make Primary.';
+      document.getElementById('btn-medgemma-import').disabled = Boolean(busy);
+      document.getElementById('btn-medgemma-load').disabled = Boolean(busy) || !imported || ready;
+      document.getElementById('btn-medgemma-remove').disabled = Boolean(busy) || !imported;
+    }
+
+    async function refreshMedGemmaStatus() {
+      if (!isNativeAndroidApk()) return;
+      medGemma.status = await MedGemma.getDeviceStatus();
+      if (activeTab === 'settings') renderSettings({ preserveDraftKey: true });
+    }
+
+    // Runs one model action at a time and keeps the card in step with it
+    async function runMedGemmaAction(busy, action) {
+      if (medGemma.busy) return null;
+      Object.assign(medGemma, { busy, percent: null, error: '' });
+      renderMedGemmaCard();
+      const res = await action();
+      medGemma.busy = '';
+      if (!res.success && !res.cancelled) medGemma.error = res.error || 'Something went wrong.';
+      lastOnDeviceProblem = '';
+      await refreshMedGemmaStatus();
+      return res;
+    }
+
+    // The native side shows its own toasts while importing
+    const importMedGemmaModel = () => runMedGemmaAction('importing', () => MedGemma.pickModelFile(e => {
+      medGemma.percent = e?.percent ?? null;
+      renderMedGemmaCard();
+    }));
+
+    async function loadMedGemmaModel() {
+      const path = medGemma.status?.modelPath;
+      if (!path || medGemma.busy) return;
+      notifyAndroid('Loading MedGemma 2...');
+      const res = await runMedGemmaAction('loading', () => MedGemma.loadModel(path));
+      notifyAndroid(res.success ? `MedGemma 2 is ready (${res.backendUsed}).` : `MedGemma 2 could not load: ${res.error}`);
+    }
+
+    async function removeMedGemmaModel() {
+      const res = await runMedGemmaAction('removing', () => MedGemma.removeModelFile());
+      if (res) notifyAndroid(res.success ? 'MedGemma 2 removed from Titrate.' : `MedGemma 2 could not be removed: ${res.error}`);
     }
 
     function showSetStatus(ok, msg) {
@@ -10109,6 +10289,20 @@ Return ONLY the JSON object matching the schema: {"questions":[...${count} items
         };
         const roleToast = (entry) => `Settings saved — ${AI_PROVIDERS[entry.providerId].shortLabel} ${entry.role === 'Saved' ? 'key' : `(${entry.role})`}`;
 
+        if (uiProv === 'medgemma') {
+          if (settings.aiProvider !== 'medgemma') {
+            if (!makePrimary) {
+              showToast('Check "Make Primary" to use MedGemma 2');
+              return false;
+            }
+            settings.aiProvider = 'medgemma';
+            settings.aiModel = 'default';
+            demoteKeyBehindKeylessPrimary();
+          }
+          document.getElementById('set-ai-key').value = '';
+          return finish('medgemma', medGemma.status?.modelLoaded ? 'MedGemma 2 is now your primary model' : 'Saved. Load the model in the MedGemma2 box to start');
+        }
+
         demoteKeyBehindKeylessPrimary();
 
         if (val) {
@@ -10206,7 +10400,7 @@ Return ONLY the JSON object matching the schema: {"questions":[...${count} items
           body: 'Are you sure you want to remove all saved primary and backup API keys from this device? Live generation will fall back to the free local engine until new keys are saved.',
           confirmLabel: 'Clear Saved Keys',
           onConfirm: () => {
-            settings.aiProvider = 'google-free';
+            if (settings.aiProvider !== 'medgemma') settings.aiProvider = 'google-free';
             settings.aiModel = 'default';
             settings.aiCustomModel = '';
             settings.backupProvider = 'none';
@@ -10225,6 +10419,18 @@ Return ONLY the JSON object matching the schema: {"questions":[...${count} items
           }
         });
       });
+      document.getElementById('btn-medgemma-import').addEventListener('click', importMedGemmaModel);
+      document.getElementById('btn-medgemma-load').addEventListener('click', loadMedGemmaModel);
+      document.getElementById('btn-medgemma-remove').addEventListener('click', () => openConfirmModal({
+        title: 'Remove MedGemma 2?',
+        subtitle: 'This frees about 4.7 GB.',
+        body: 'This deletes the model from Titrate. To use it again, you will need the downloaded file. Your progress and settings are not affected.',
+        confirmLabel: 'Remove Model',
+        onConfirm: () => {
+          closeResetConfirmModal();
+          removeMedGemmaModel();
+        }
+      }));
       document.getElementById('btn-clear-engine-log').addEventListener('click', () => {
         openConfirmModal({
           title: 'Clear Model Response Log?',
@@ -10878,8 +11084,28 @@ Return ONLY the JSON object matching the schema: {"questions":[...${count} items
           listener?.remove?.();
         }
       },
-      removeModelFile: () => callMedGemma('removeModelFile')
+      removeModelFile: () => callMedGemma('removeModelFile'),
+      showToast: (message) => callMedGemma('showToast', { message })
     };
+
+    const MEDGEMMA_MIN_RAM_GB = 12;
+    const MEDGEMMA_NOT_LOADED = 'the model is not loaded. Open Settings and tap Load Model in the MedGemma2 box';
+    // busy: '', 'importing', 'loading' or 'removing'
+    const medGemma = { status: null, busy: '', percent: null, error: '' };
+    let lastOnDeviceProblem = '';
+
+    // Android toast in the app, in-page toast elsewhere
+    async function notifyAndroid(message) {
+      const res = await MedGemma.showToast(message);
+      if (!res.success) showToast(message);
+    }
+
+    // Background generation runs after every question, so it reports the same problem only once
+    function notifyOnDeviceProblem(reason, background) {
+      if (background && (medGemma.busy || reason === lastOnDeviceProblem)) return;
+      lastOnDeviceProblem = reason;
+      notifyAndroid(`MedGemma 2: ${reason}. Using built-in questions.`);
+    }
 
     function parseSemverParts(ver) {
       const m = String(ver || '').match(/^\s*v?(\d+)\.(\d+)(?:\.(\d+))?\s*$/i);
@@ -11081,6 +11307,7 @@ Return ONLY the JSON object matching the schema: {"questions":[...${count} items
     renderHome();
     renderFirebaseSettings();
     syncLocalVersionLabels();
+    refreshMedGemmaStatus();
     initFirebaseIfConfigured();
     window.addEventListener('online', async () => { if (await initFirebaseIfConfigured()) scheduleFirebaseCloudSync(); });
     initCapacitorAndroidHooks();
