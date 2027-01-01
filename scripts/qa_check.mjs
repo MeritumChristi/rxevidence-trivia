@@ -5,7 +5,8 @@
  * Checks:
  *  1. CSS brace balance, JS syntax validity, and inline font self-containment
  *  2. Static DOM ID integrity and removed UI section assertions
- *  3. 22 x 5 = 110 Core bank balance, unique stems/IDs, and 22 Live Engines
+ *  3. 210 Core questions (at least 5 per specialty), unique stems/IDs, 22 Live Engines,
+ *     and no answer giveaways in the 100 BCPS-level questions
  *  4. Zero True/False questions (Core & Live Engines)
  *  5. Zero blocked topics (PrEP, Women's Health contraception)
  *  6. Hematology/Oncology -mab/-nib pharmacologic mechanism enforcement
@@ -152,9 +153,35 @@ for (const q of CORE_QUESTIONS) {
 
 const domains = Object.keys(byDomain).sort();
 assert(domains.length === 22, `Expected 22 Core specialties, found ${domains.length}`);
-assert(CORE_QUESTIONS.length === 110, `Expected 110 Core questions (22x5), found ${CORE_QUESTIONS.length}`);
-const imbalanced = domains.filter(d => byDomain[d].length !== 5);
-assert(imbalanced.length === 0, `Domains not equal to 5 Core questions: ${imbalanced.map(d => `${d}=${byDomain[d].length}`).join(', ')}`);
+assert(CORE_QUESTIONS.length === 210, `Expected 210 Core questions, found ${CORE_QUESTIONS.length}`);
+const tooFew = domains.filter(d => byDomain[d].length < 5);
+assert(tooFew.length === 0, `Domains with fewer than 5 Core questions: ${tooFew.map(d => `${d}=${byDomain[d].length}`).join(', ')}`);
+
+// BCPS-level set: the right answer must not stand out by length, position or wording
+const bcps = CORE_QUESTIONS.filter(q => q.id.startsWith('BCPS-'));
+assert(bcps.length === 100, `Expected 100 BCPS-level questions, found ${bcps.length}`);
+const mean = a => a.reduce((x, y) => x + y, 0) / a.length;
+let longestCount = 0;
+const keyCounts = [0, 0, 0, 0], rightLengths = [], wrongLengths = [];
+for (const q of bcps) {
+  const right = q.options[q.answer].length;
+  const wrong = q.options.filter((_, i) => i !== q.answer).map(o => o.length);
+  keyCounts[q.answer] += 1;
+  rightLengths.push(right);
+  wrongLengths.push(mean(wrong));
+  if (right > Math.max(...wrong)) longestCount += 1;
+  assert(right - Math.max(...wrong) <= 6, `${q.id}: the right answer is clearly the longest option`);
+  assert(!q.options.some(o => /\b(all|none) of the above\b/i.test(o)), `${q.id}: uses "all/none of the above"`);
+  assert(!q.options.some((o, i) => i !== q.answer && /\b(always|never|only)\b/i.test(o)), `${q.id}: absolute word gives away a wrong option`);
+  q.optionNotes.forEach((n, i) => {
+    assert(n.startsWith(i === q.answer ? 'Correct: ' : 'Incorrect: '), `${q.id}: note ${i} does not match the answer key`);
+    assert(n.length >= 25, `${q.id}: note ${i} is too short to explain the option`);
+  });
+  assert(q.subCategory && q.rationale && q.citation && /^https:\/\//.test(q.sourceUrl), `${q.id}: missing subtopic, rationale or source`);
+}
+assert(Math.min(...keyCounts) >= 20, `BCPS answer key is unbalanced: ${keyCounts}`);
+assert(longestCount <= 25, `The right answer is the longest option in ${longestCount} of 100 BCPS questions`);
+assert(Math.abs(mean(rightLengths) / mean(wrongLengths) - 1) < 0.1, 'Right and wrong BCPS options differ in average length');
 assert(GENERATORS.length === 22, `Expected 22 Live Engines, found ${GENERATORS.length}`);
 for (const g of GENERATORS) {
   assert(Array.isArray(g.subtopics) && g.subtopics.length === 10 && new Set(g.subtopics).size === 10, `Engine ${g.code} must have 10 unique subtopics`);
@@ -163,7 +190,7 @@ for (const g of GENERATORS) {
 }
 assert(domains.includes('Evidence-Based Medicine'), 'Missing Evidence-Based Medicine specialty');
 assert(!domains.includes('Evidence Based Pharmacotherapy'), 'Old Evidence Based Pharmacotherapy domain still present');
-console.log(`  [PASS 3/8] 22 x 5 = 110 unique Core questions & 22 Live Engines (22 x 10 = ${GENERATORS.reduce((s, g) => s + g.items.length, 0)} subtopics/templates)`);
+console.log(`  [PASS 3/8] 210 unique Core questions (100 BCPS-level, no giveaways) & 22 Live Engines (22 x 10 = ${GENERATORS.reduce((s, g) => s + g.items.length, 0)} subtopics/templates)`);
 
 // 4. Zero True/False
 const isTfQuestion = (q) => {
@@ -355,7 +382,7 @@ vm.runInContext(
 );
 const QA = sandbox.__QA__;
 
-// 7. Validate all 110 Core Qs (preserving user edits) + removed designations + all 220 Live Engine templates
+// 7. Validate all 210 Core Qs (preserving user edits) + removed designations + all 220 Live Engine templates
 const REMOVED_KEYS = ['difficulty', 'format', 'evidenceTier', 'evidenceLabel', 'auditNote', 'setting'];
 for (const q of QA.CORE_QUESTIONS) {
   for (const rk of REMOVED_KEYS) {
@@ -407,7 +434,7 @@ for (let i = 0; i < 120; i++) {
   seenNephSubs.add(spec.subtopic);
 }
 assert(seenNephSubs.size === 10, `Expected focused Nephrology prompt to cover all 10 subtopics over 120 draws (got ${seenNephSubs.size})`);
-console.log('  [PASS 7/8] All 110 Core + all 220 Live Engine subtopics & random 22x10 AI prompt routing pass quality gate');
+console.log('  [PASS 7/8] All 210 Core + all 220 Live Engine subtopics & random 22x10 AI prompt routing pass quality gate');
 
 // 8A. AI Quality Gate negative tests (must REJECT every bad pattern!)
 const validSample = {
@@ -606,18 +633,18 @@ const runAsyncTests = async () => {
     };
   };
 
-  // Mark 107/110 answered => 3 unanswered Core remaining => MUST NOT prefetch (0 calls)
-  QA.CORE_QUESTIONS.slice(0, 107).forEach(q => {
+  // Mark 207/210 answered => 3 unanswered Core remaining => MUST NOT prefetch (0 calls)
+  QA.CORE_QUESTIONS.slice(0, 207).forEach(q => {
     st.answers[q.id] = { selectedIndex: q.answer, correct: true, domain: q.domain };
     st.itemStats[q.id] = { seenCount: 1, lastSeenAt: Date.now() - 1000, lastCorrect: true, correctCount: 1, wrongCount: 0, origin: 'core', domain: q.domain };
   });
   const addedAt3 = await QA.maybePrefetchAiQueue({ setting: 'All', domain: 'All' });
   assert(addedAt3 === 0 && prefetchCalls === 0 && QA.getQuestionsAwayFromEnd({ domain: 'All' }) === 3, `Must NOT prefetch when 3 away from end (calls=${prefetchCalls}, away=${QA.getQuestionsAwayFromEnd({ domain: 'All' })})`);
 
-  // Mark 108/110 answered => 2 unanswered Core remaining => MUST fetch exactly 1 batch of 5
-  const q108 = QA.CORE_QUESTIONS[107];
-  st.answers[q108.id] = { selectedIndex: q108.answer, correct: true, domain: q108.domain };
-  st.itemStats[q108.id] = { seenCount: 1, lastSeenAt: Date.now() - 1000, lastCorrect: true, correctCount: 1, wrongCount: 0, origin: 'core', domain: q108.domain };
+  // Mark 208/210 answered => 2 unanswered Core remaining => MUST fetch exactly 1 batch of 5
+  const q208 = QA.CORE_QUESTIONS[207];
+  st.answers[q208.id] = { selectedIndex: q208.answer, correct: true, domain: q208.domain };
+  st.itemStats[q208.id] = { seenCount: 1, lastSeenAt: Date.now() - 1000, lastCorrect: true, correctCount: 1, wrongCount: 0, origin: 'core', domain: q208.domain };
   const addedAt2 = await QA.maybePrefetchAiQueue({ setting: 'All', domain: 'All' });
   assert(addedAt2 === 5 && prefetchCalls === 1 && st.aiQueue.length === 5, `Expected 1 batch call queuing 5 items at 2 away (added=${addedAt2}, calls=${prefetchCalls}, queue=${st.aiQueue.length})`);
 
