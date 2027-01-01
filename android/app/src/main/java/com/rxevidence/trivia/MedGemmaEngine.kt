@@ -23,6 +23,8 @@ class MedGemmaEngine(context: Context) {
 
     data class LoadResult(val success: Boolean, val backendUsed: String? = null, val error: String? = null)
 
+    private class Request { @Volatile var cancelled = false }
+
     private class LoadedModel(val engine: Engine, val path: String, val backend: String)
 
     private val appContext = context.applicationContext
@@ -33,6 +35,12 @@ class MedGemmaEngine(context: Context) {
 
     // True whenever there is no open engine. Engine.close() throws if it is called twice.
     @Volatile private var isClosed = true
+
+    @Volatile private var latestRequest: Request? = null
+
+    // The lock keeps cancelGeneration() from touching a conversation that is being closed
+    private val conversationLock = Any()
+    private var activeConversation: Conversation? = null
 
     val isModelLoaded: Boolean get() = loaded != null
     val modelPath: String? get() = loaded?.path
@@ -45,7 +53,23 @@ class MedGemmaEngine(context: Context) {
 
     /** Sends one prompt in its own Conversation and returns the raw response text. */
     fun generateMcq(prompt: String, onResult: (Result<String>) -> Unit) {
-        submit({ onResult(Result.failure(IllegalStateException(it))) }) { onResult(generateOnExecutor(prompt)) }
+        val request = Request()
+        latestRequest = request
+        submit({ onResult(Result.failure(IllegalStateException(it))) }) { onResult(generateOnExecutor(prompt, request)) }
+    }
+
+    /** Stops the latest request, which then fails. Does nothing if it has already finished. */
+    fun cancelGeneration() {
+        latestRequest?.cancelled = true
+        synchronized(conversationLock) {
+            try {
+                activeConversation?.cancelProcess()
+            } catch (e: LiteRtLmJniException) {
+                android.util.Log.w(TAG, "Cancel failed", e)
+            } catch (e: IllegalStateException) {
+                android.util.Log.w(TAG, "Cancel failed", e)
+            }
+        }
     }
 
     /** Frees the model's memory. Waits for a request that is already running. */
@@ -124,21 +148,29 @@ class MedGemmaEngine(context: Context) {
         return LoadResult(true, backendName)
     }
 
-    private fun generateOnExecutor(prompt: String): Result<String> {
+    private fun generateOnExecutor(prompt: String, request: Request): Result<String> {
+        if (request.cancelled) return cancelledResult()
         val engine = loaded?.engine
             ?: return Result.failure(IllegalStateException("No model is loaded. Call loadModel first."))
         var conversation: Conversation? = null
         return try {
             conversation = engine.createConversation(ConversationConfig())
-            Result.success(conversation.sendMessage(prompt).toString())
+            synchronized(conversationLock) { activeConversation = conversation }
+            if (request.cancelled) return cancelledResult()
+            val text = conversation.sendMessage(prompt).toString()
+            // A cancelled request may still return the part that was already written
+            if (request.cancelled) cancelledResult() else Result.success(text)
         } catch (e: LiteRtLmJniException) {
             Result.failure(e)
         } catch (e: IllegalStateException) {
             Result.failure(e)
         } finally {
+            synchronized(conversationLock) { activeConversation = null }
             closeQuietly(conversation)
         }
     }
+
+    private fun cancelledResult(): Result<String> = Result.failure(IllegalStateException("The request was cancelled."))
 
     private fun closeEngine() {
         val engine = loaded?.engine

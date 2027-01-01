@@ -81,6 +81,13 @@ class MedGemmaPlugin : Plugin() {
         }
     }
 
+    /** Stops the running generateQuestion call, which then fails. */
+    @PluginMethod
+    fun cancelGeneration(call: PluginCall) {
+        engine.cancelGeneration()
+        call.resolve(JSObject().put("success", true))
+    }
+
     @PluginMethod
     fun unloadModel(call: PluginCall) {
         engine.unloadModel { call.resolve(JSObject().put("success", true)) }

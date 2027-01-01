@@ -278,6 +278,7 @@ vm.runInContext(
     getSettings: () => settings,
     setQuizMode: (m) => { quizMode = m; },
     setFilters: (f) => { filters = f; },
+    callCloudProvider,
     prefetchSettled: () => aiPrefetchRun,
     getEngineLog: () => engineLog,
     getEffectiveModel,
@@ -1080,6 +1081,28 @@ const runAsyncTests = async () => {
   const mgUnloaded = await QA.generateWithFailover(mgCfg, true);
   assert([mgBad, mgFail, mgUnloaded].every(x => x.q && !x.q.aiProvider && x.failedOver) && mgPrompts.length === 4, `MedGemma failures must fall back to built-in questions (${mgPrompts.length} prompts)`);
   assert(mgToasts.length === 3 && mgToasts[1].includes('native error') && mgToasts[2].includes('not loaded'), `MedGemma failures must show an Android toast (${mgToasts.join(' | ')})`);
+  // AI Review stops a question that is being written, goes first, and the question is then written again
+  const turnOrder = [];
+  let stopCurrent = null;
+  const turnCap = sandbox.window.Capacitor;
+  const device = { provId: 'medgemma', model: 'm', label: 'M' };
+  sandbox.window.Capacitor = { isNativePlatform: () => true, Plugins: { MedGemma: {
+    getDeviceStatus: async () => ({ isAndroid: true, modelLoaded: true, modelPath: '/m' }),
+    cancelGeneration: async () => { stopCurrent?.({ success: false, error: 'cancelled' }); return { success: true }; },
+    generateQuestion: ({ prompt }) => new Promise(res => {
+      const name = prompt.includes('REVIEW') ? 'review' : 'question';
+      turnOrder.push(name);
+      stopCurrent = res;
+      if (name === 'review' || turnOrder.length > 1) setTimeout(() => res({ success: true, responseText: name }), 5);
+    })
+  } } };
+  const writing = QA.callCloudProvider(device, { system: '', user: 'WRITE' }, 1000);
+  await new Promise(r => setTimeout(r, 5));
+  const reviewed = QA.callCloudProvider(device, { system: '', user: 'REVIEW', urgent: true }, 1000);
+  const turnResults = await Promise.all([reviewed, writing]);
+  sandbox.window.Capacitor = turnCap;
+  assert(turnOrder.join() === 'question,review,question' && turnResults.join() === 'review,question', `AI Review must go before a question and the question must resume (${turnOrder})`);
+
   // Failover chain: the order decides the roles, and MedGemma can sit anywhere in it
   const chainBefore = QA.getSavedKeysRegistry().slice();
   QA.clearSavedKeysRegistry();
@@ -1156,7 +1179,7 @@ const runAsyncTests = async () => {
   assert(fs.existsSync(versionJsonPath), 'Missing version.json in repository root');
   const versionJson = JSON.parse(fs.readFileSync(versionJsonPath, 'utf8'));
   assert(
-    QA.APP_VERSION === '2.1.0' &&
+    QA.APP_VERSION === '2.1.1' &&
     versionJson.version === QA.APP_VERSION &&
     versionJson.lastUpdated === QA.APP_LAST_UPDATED &&
     makeEl('app-version-label').textContent === QA.APP_VERSION &&
@@ -1164,9 +1187,9 @@ const runAsyncTests = async () => {
     `version.json / local constant mismatch: ${JSON.stringify({ local: QA.APP_VERSION, date: QA.APP_LAST_UPDATED, remote: versionJson })}`
   );
   assert(
-    QA.compareAppVersions('2.2.0', '2.1.0') === 1 &&
-    QA.compareAppVersions('2.1.0', '2.1.0') === 0 &&
-    QA.compareAppVersions('2.0.0', '2.1.0') === -1,
+    QA.compareAppVersions('2.2.0', '2.1.1') === 1 &&
+    QA.compareAppVersions('2.1.1', '2.1.1') === 0 &&
+    QA.compareAppVersions('2.1.0', '2.1.1') === -1,
     'compareAppVersions semver comparison failed'
   );
 
@@ -1188,7 +1211,7 @@ const runAsyncTests = async () => {
   fetchMockImpl = async (url, opts) => {
     seenUpdateUrl = String(url);
     seenUpdateOpts = opts;
-    return { ok: true, status: 200, json: async () => ({ version: '2.1.0', lastUpdated: QA.APP_LAST_UPDATED }) };
+    return { ok: true, status: 200, json: async () => ({ version: '2.1.1', lastUpdated: QA.APP_LAST_UPDATED }) };
   };
   resetToast();
   const upToDateManual = await QA.checkForAppUpdates({ silent: false });
