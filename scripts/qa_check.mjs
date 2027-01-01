@@ -1293,7 +1293,7 @@ const runAsyncTests = async () => {
   assert(fs.existsSync(versionJsonPath), 'Missing version.json in repository root');
   const versionJson = JSON.parse(fs.readFileSync(versionJsonPath, 'utf8'));
   assert(
-    QA.APP_VERSION === '2.2.0' &&
+    QA.APP_VERSION === '2.3.0' &&
     versionJson.version === QA.APP_VERSION &&
     versionJson.lastUpdated === QA.APP_LAST_UPDATED &&
     makeEl('app-version-label').textContent === QA.APP_VERSION &&
@@ -1301,9 +1301,9 @@ const runAsyncTests = async () => {
     `version.json / local constant mismatch: ${JSON.stringify({ local: QA.APP_VERSION, date: QA.APP_LAST_UPDATED, remote: versionJson })}`
   );
   assert(
-    QA.compareAppVersions('2.3.0', '2.2.0') === 1 &&
-    QA.compareAppVersions('2.2.0', '2.2.0') === 0 &&
-    QA.compareAppVersions('2.1.0', '2.2.0') === -1,
+    QA.compareAppVersions('2.4.0', '2.3.0') === 1 &&
+    QA.compareAppVersions('2.3.0', '2.3.0') === 0 &&
+    QA.compareAppVersions('2.1.0', '2.3.0') === -1,
     'compareAppVersions semver comparison failed'
   );
 
@@ -1325,7 +1325,7 @@ const runAsyncTests = async () => {
   fetchMockImpl = async (url, opts) => {
     seenUpdateUrl = String(url);
     seenUpdateOpts = opts;
-    return { ok: true, status: 200, json: async () => ({ version: '2.2.0', lastUpdated: QA.APP_LAST_UPDATED }) };
+    return { ok: true, status: 200, json: async () => ({ version: '2.3.0', lastUpdated: QA.APP_LAST_UPDATED }) };
   };
   resetToast();
   const upToDateManual = await QA.checkForAppUpdates({ silent: false });
@@ -1369,11 +1369,11 @@ const runAsyncTests = async () => {
   // Newer version on Web -> shows reload button
   fetchMockImpl = async () => ({
     ok: true, status: 200,
-    json: async () => ({ version: '2.3.0', lastUpdated: 'Jan 05, 2027', releaseUrl: QA.APP_RELEASE_PAGE_URL })
+    json: async () => ({ version: '2.4.0', lastUpdated: 'Jan 05, 2027', releaseUrl: QA.APP_RELEASE_PAGE_URL })
   });
   const webUpd = await QA.checkForAppUpdates({ silent: true });
   assert(
-    webUpd.ok && webUpd.updateAvailable && webUpd.remoteVersion === '2.3.0' &&
+    webUpd.ok && webUpd.updateAvailable && webUpd.remoteVersion === '2.4.0' &&
     !bannerEl.classList.contains('hidden') && !settingsNoticeEl.classList.contains('hidden') &&
     bannerEl.innerHTML.includes('data-update-reload') && settingsNoticeEl.innerHTML.includes('data-update-reload'),
     `Newer web version check failed: ${JSON.stringify({ webUpd, banner: bannerEl.innerHTML })}`
