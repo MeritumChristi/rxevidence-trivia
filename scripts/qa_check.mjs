@@ -316,6 +316,7 @@ vm.runInContext(
     mergeCloudAndLocalState,
     recordSeen,
     buildCloudSyncPayload,
+    MedGemma,
     mergeCloudSettings,
     saveState,
     removeFlag,
@@ -1022,6 +1023,23 @@ const runAsyncTests = async () => {
   st.answers = keepAnswers;
   assert(offItems.length > 0, 'Offline session must include built-in questions once Core is done');
   assert(!html.includes('antigravity/web') && html.includes('src="./vendor/tailwindcss.min.js"'), 'Styling must load from the app itself');
+
+  // On-device MedGemma bridge: safe on the web, passes arguments through in the Android app, never rejects
+  const webStatus = await QA.MedGemma.getDeviceStatus();
+  const webLoad = await QA.MedGemma.loadModel('/m.litertlm');
+  assert(webStatus.isAndroid === false && webStatus.modelLoaded === false && webLoad.success === false && webLoad.error, 'MedGemma must report unavailable on the web');
+  const prevCap = sandbox.window.Capacitor;
+  const mgCalls = [];
+  sandbox.window.Capacitor = { isNativePlatform: () => true, Plugins: { MedGemma: {
+    getDeviceStatus: async () => ({ isAndroid: true, totalRamGb: 12, modelLoaded: false, modelPath: null }),
+    loadModel: async a => { mgCalls.push(a.modelPath); return { success: true, backendUsed: 'GPU' }; },
+    generateQuestion: async a => { mgCalls.push(a.prompt); throw new Error('boom'); }
+  } } };
+  const appStatus = await QA.MedGemma.getDeviceStatus();
+  const appLoad = await QA.MedGemma.loadModel('/m.litertlm');
+  const appGen = await QA.MedGemma.generateQuestion('Q?');
+  sandbox.window.Capacitor = prevCap;
+  assert(appStatus.isAndroid && appStatus.totalRamGb === 12 && appLoad.backendUsed === 'GPU' && mgCalls.join() === '/m.litertlm,Q?' && appGen.success === false && appGen.error === 'boom', 'MedGemma bridge must pass arguments and convert rejections to errors');
 
   // Verify Firestore payload contains zero undefined fields after recordSeen & keepLiveQuestionInCore
   QA.recordSeen(QA.CORE_QUESTIONS[0]);

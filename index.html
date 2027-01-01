@@ -10847,6 +10847,27 @@ Return ONLY the JSON object matching the schema: {"questions":[...${count} items
       return typeof cap.getPlatform === 'function' && cap.getPlatform() === 'android';
     }
 
+    // On-device MedGemma, available only in the Android app (see MedGemmaPlugin.kt). These never reject:
+    // failures resolve as { success: false, error }.
+    async function callMedGemma(method, args = {}) {
+      const plugin = isNativeAndroidApk() ? window.Capacitor?.Plugins?.MedGemma : null;
+      if (typeof plugin?.[method] !== 'function') return { success: false, error: 'On-device AI is only available in the Android app.' };
+      try {
+        return await plugin[method](args);
+      } catch (err) {
+        return { success: false, error: err?.message || String(err) };
+      }
+    }
+    const MedGemma = {
+      async getDeviceStatus() {
+        const status = await callMedGemma('getDeviceStatus');
+        return status.isAndroid ? status : { isAndroid: false, totalRamGb: null, modelLoaded: false, modelPath: null };
+      },
+      loadModel: (modelPath) => callMedGemma('loadModel', { modelPath }),
+      generateQuestion: (prompt) => callMedGemma('generateQuestion', { prompt }),
+      unloadModel: () => callMedGemma('unloadModel')
+    };
+
     function parseSemverParts(ver) {
       const m = String(ver || '').match(/^\s*v?(\d+)\.(\d+)(?:\.(\d+))?\s*$/i);
       if (!m) return null;
