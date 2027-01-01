@@ -890,7 +890,7 @@
             <h2 class="skill-font text-2xl sm:text-3xl leading-none">MedGemma2</h2>
             <span id="exam-model-status" class="px-2 py-0.5 rounded-full border text-[10.5px] sm:text-xs font-semibold whitespace-nowrap">Not Loaded</span>
           </div>
-          <p class="text-[var(--muted-foreground)] leading-snug">Choose an exam and MedGemma 2 writes practice questions for it on this phone. Next continues with the same exam, and up to 5 questions are prepared ahead. If none are ready yet, you get a built-in question on the exam's topics.</p>
+          <p class="text-[var(--muted-foreground)] leading-snug">Choose an exam and MedGemma 2 writes practice questions for it on this phone. Next continues with the same exam, and up to 5 questions are prepared ahead. The first question, and any question when none are ready, can be a built-in one on the exam's topics.</p>
           <label class="block space-y-1">
             <span class="font-semibold">Exam</span>
             <select id="exam-focus" class="w-full rounded-lg border border-[var(--border)] bg-[var(--content)] text-[var(--foreground)] px-2.5 py-2 text-sm"></select>
@@ -3362,7 +3362,7 @@
         ]
       },
 
-      // 11. Infectious Diseases  (Restrict immunizations/vaccines & PrEP; allow pathogen/disease terms like pneumococcal, influenza, meningococcal)
+      // 11. Infectious Diseases  (no PrEP)
       {
         code: 'ID_ENG',
         name: 'Infectious Diseases Core Engine',
@@ -4158,7 +4158,7 @@
         ]
       },
 
-      // 16. Pediatrics  (CAREFUL: zero vaccines/immunizations and zero blocked words like rsv/influenza/pneumococc/zoster/hpv/tdap/mmr/booster!)
+      // 16. Pediatrics
       {
         code: 'PED_ENG',
         name: 'Pediatrics Core Engine',
@@ -6378,7 +6378,7 @@
     const ON_DEVICE_PREFETCH_THRESHOLD = 5;
     const ON_DEVICE_GATE_MAX_RETRIES = 1;
     const ON_DEVICE_TIMEOUT_MS = 75000;
-    const EXAM_RETRY_MS = 15000;
+    const EXAM_RETRIES = 3;
     const AI_QUEUE_TARGET = 5;
     const AI_QUEUE_LOW_WATER = 2;
     const AI_QUEUE_MAX = 15; // questions for an exam come on top, 5 for each
@@ -6535,7 +6535,7 @@
         jsonSchema: MCQ_BATCH_JSON_SCHEMA,
         geminiSchema: MCQ_BATCH_GEMINI_SCHEMA,
         system: `You are a US board-certified clinical pharmacology question writer for pharmacists. Output ONLY valid JSON matching the exact JSON schema requested (object with a "questions" array of exactly ${count} distinct MCQ${count === 1 ? '' : 's'}). No markdown fences or prose.`,
-        user: `Write EXACTLY ${count} distinct, high-yield 4-option clinical pharmacotherapy multiple-choice questions — patient case vignettes or direct clinical questions (NO True/False questions, NO math/dosing calculations, NO trivial brand-name recall, NO vaccines/immunizations, NO PrEP).
+        user: `Write EXACTLY ${count} distinct, high-yield 4-option clinical pharmacotherapy multiple-choice questions — patient case vignettes or direct clinical questions (NO True/False questions, NO math/dosing calculations, NO trivial brand-name recall, NO PrEP).
 ${isFocused ? `Focused Specialty: ${first.domain}` : 'Each question covers a distinct clinical specialty randomly selected from 22 specialties.'}
 Required slot assignments (1 question per slot, in order):
 ${slotLines}
@@ -6631,9 +6631,6 @@ Output the JSON object only, starting with {"questions":[`;
       }
 
       const fullHay = `${q?.id || ''} ${q?.domain || ''} ${q?.subCategory || ''} ${stem} ${(q?.options || []).join(' ')} ${q?.rationale || ''} ${q?.citation || ''}`;
-      if (isBlockedTopic(q) || BLOCKED_TOPIC_REGEX.test(fullHay)) {
-        reasons.push('Blocked topic (immunization/vaccine)');
-      }
       if (BLOCKED_PREP_REGEX.test(fullHay)) {
         reasons.push('Blocked topic (PrEP)');
       }
@@ -7057,7 +7054,7 @@ Return ONLY one of these JSON objects:
 - Everything is correct: {"verdict":"ok"}
 - Anything is wrong, unclear or outdated: {"verdict":"fixed","question":{"stem":"...","options":["...","...","...","..."],"answer":0,"optionNotes":["...","...","...","..."],"rationale":"...","citation":"...","sourceUrl":"https://..."}}
 You may change any part: the key, the options, the stem, the notes, the rationale and the citation. If the draft can't be saved, write a new question on the same specialty and subtopic. Always return the complete question.
-Your question needs exactly 4 options of similar length with one best answer, a stem that does not give the answer away, and treatment changes worded as "Ask the provider to...". No true/false, calculation, brand-name recall, vaccine or PrEP questions.${q.domain === 'Hematology/Oncology' ? ' Give the mechanism in parentheses after every -mab and -nib drug.' : ''}${redo ? `\n\nYour last version was not usable. Fix this: ${redo}` : ''}`
+Your question needs exactly 4 options of similar length with one best answer, a stem that does not give the answer away, and treatment changes worded as "Ask the provider to...". No true/false, calculation, brand-name recall or PrEP questions.${q.domain === 'Hematology/Oncology' ? ' Give the mechanism in parentheses after every -mab and -nib drug.' : ''}${redo ? `\n\nYour last version was not usable. Fix this: ${redo}` : ''}`
       };
     }
 
@@ -7259,7 +7256,6 @@ Your question needs exactly 4 options of similar length with one best answer, a 
       syncMeta: null     // { resetAt, deletedFlags: { [qid]: ms }, deletedCore: { [stem]: ms } }
     };
 
-    const BLOCKED_TOPIC_REGEX = /\b(immuniz\w*|vaccin\w*|pcv\d+|ppsv\d+|prevnar|capvaxive|vaxneuvance|acip|shingrix|tdap|dtap|mmr|inoculat\w*|toxoid|com-05)\b/i;
     const BLOCKED_PREP_REGEX = /\b(pre-exposure prophylaxis|prep)\b/i;
 
     const BLOCKED_WH_CONTRACEPTION_REGEX = /\b(contracept\w*|birth control|ulipristal|levonorgestrel|plan b|iud\b|intrauterine device|combined (?:oral|hormonal|estrogen)|estrogen-progestin|progestin-only|u\.s\.\s*mec|emergency contraception|wh-01|wh-03|wh-05)\b/i;
@@ -7267,7 +7263,7 @@ Your question needs exactly 4 options of similar length with one best answer, a 
     function isBlockedTopic(item) {
       if (!item) return false;
       const hay = `${item.id || ''} ${item.domain || ''} ${item.subCategory || ''} ${item.stem || ''} ${item.citation || ''}`;
-      if (BLOCKED_TOPIC_REGEX.test(hay) || BLOCKED_PREP_REGEX.test(hay)) return true;
+      if (BLOCKED_PREP_REGEX.test(hay)) return true;
       if ((item.domain === "Women's Health" || /^WH-(?:01|03|05)$/i.test(item.id || '')) && BLOCKED_WH_CONTRACEPTION_REGEX.test(hay)) return true;
       return false;
     }
@@ -7700,6 +7696,7 @@ Your question needs exactly 4 options of similar length with one best answer, a 
       }
       if (!onDevice && !models.some(n => n.provId === 'medgemma') && typeof navigator !== 'undefined' && navigator.onLine === false) return 0;
 
+      if (exam && examStopped) return 0;
       if (aiPrefetchInFlight) {
         if (exam !== prefetchExam) prefetchNext = { cfg: targetCfg, opts };
         return 0;
@@ -7732,8 +7729,7 @@ Your question needs exactly 4 options of similar length with one best answer, a 
         const next = prefetchNext;
         prefetchNext = null;
         if (next) maybePrefetchAiQueue(next.cfg, next.opts);
-        else if (!problem) topUpPriorityQueue();
-        else retryExamQueuesSoon();
+        else if (!problem || !exam) topUpPriorityQueue();
         refreshExamFocus();
       }
     }
@@ -7742,7 +7738,7 @@ Your question needs exactly 4 options of similar length with one best answer, a 
     const getPriorityExam = () => EXAM_FOCUS[settings.medgemmaPriorityExam] ? settings.medgemmaPriorityExam : '';
     let priorityProblem = '';
     let toastedProblem = '';
-    let examRetryTimer = null;
+    let examStopped = false; // after 3 failed retries, until the user starts it again
 
     // Runs while the app is open, and lets everything else go first
     function topUpPriorityQueue() {
@@ -7759,19 +7755,17 @@ Your question needs exactly 4 options of similar length with one best answer, a 
       else topUpPriorityQueue();
     }
 
-    function retryExamQueuesSoon() {
-      clearTimeout(examRetryTimer);
-      examRetryTimer = setTimeout(resumeExamQueues, EXAM_RETRY_MS);
-    }
-
-    const retryNote = () => medGemma.status?.modelLoaded ? ' Trying again.' : '';
+    const describeExamProblem = problem => examStopped
+      ? `MedGemma 2 stopped after ${EXAM_RETRIES} retries: ${problem}. Tap Generate Question in the MedGemma2 tab to try again.`
+      : `MedGemma 2: ${problem}.${medGemma.status?.modelLoaded ? ' Trying again.' : ''}`;
 
     function noteExamProblem(exam, problem) {
       if (exam === filters.exam) examProblem = problem;
       if (exam === getPriorityExam()) priorityProblem = problem;
-      // One toast for each new problem. A failed load already showed its own.
-      if (problem && problem !== toastedProblem && !medGemma.error) notifyAndroid(`MedGemma 2: ${problem}.${retryNote()}`);
+      // One toast for each new problem, and one when it stops. A failed load already showed its own.
+      if (problem && (problem !== toastedProblem || examStopped) && !medGemma.error) notifyAndroid(describeExamProblem(problem));
       toastedProblem = problem;
+      refreshExamFocus();
     }
 
     function renderPriorityExam() {
@@ -7788,7 +7782,7 @@ Your question needs exactly 4 options of similar length with one best answer, a 
         : `${ready} of ${AI_QUEUE_TARGET} ${saved} questions ready${ready >= AI_QUEUE_TARGET ? '.'
           : aiPrefetchInFlight && prefetchExam === saved ? ', writing more…'
           : !medGemma.status?.modelLoaded ? '. MedGemma 2 writes more once it is loaded.'
-          : priorityProblem ? `. MedGemma 2: ${priorityProblem}.${retryNote()}` : '.'} They stay saved on this phone until you use them.`;
+          : priorityProblem ? `. ${describeExamProblem(priorityProblem)}` : '.'} They stay saved on this phone until you use them.`;
     }
 
     const examsWritten = new Set(); // exams with a question written since the app started
@@ -7802,7 +7796,12 @@ Your question needs exactly 4 options of similar length with one best answer, a 
       const prioritized = () => getPriorityExam() === cfg.exam && !prefetchNext && !document.hidden;
       const wanted = () => getQueuedAiCount(cfg) + checks.size < AI_QUEUE_TARGET &&
         (cfg.exam ? focused() || prioritized() : getGeneralQueueCount() + checks.size < AI_QUEUE_MAX);
-      const fail = reason => { failed += 1; problem = reason; };
+      const maxFailures = cfg.exam ? 1 + EXAM_RETRIES : 2;
+      const fail = reason => {
+        failed += 1;
+        problem = reason;
+        if (cfg.exam && failed < maxFailures) noteExamProblem(cfg.exam, problem);
+      };
       const check = async (draft) => {
         const { q } = await checkWithLiveAi(draft);
         if (!q) return fail('the live AI check dropped the draft');
@@ -7812,7 +7811,7 @@ Your question needs exactly 4 options of similar length with one best answer, a 
         problem = '';
       };
       while (true) {
-        if (failed >= 2 || !wanted()) {
+        if (failed >= maxFailures || !wanted()) {
           if (!checks.size) break;
           await Promise.race(checks);
           continue;
@@ -7838,6 +7837,7 @@ Your question needs exactly 4 options of similar length with one best answer, a 
         });
         checks.add(job);
       }
+      if (cfg.exam && failed >= maxFailures) examStopped = true;
       return { added, problem };
     }
 
@@ -7858,10 +7858,12 @@ Your question needs exactly 4 options of similar length with one best answer, a 
       const ready = getQueuedAiCount(filters);
       document.getElementById('exam-focus-label').textContent = `${filters.exam} focus`;
       document.getElementById('exam-focus-ready').textContent = `${ready} of ${AI_QUEUE_TARGET} ready${!aiPrefetchInFlight ? '' : onDeviceJob?.spec.urgent ? ', paused for AI Review' : onDeviceJob || !liveChecksRunning ? ', writing more…' : ', checking…'}`;
+      const builtIn = state.streamHistory[state.streamPos]?.meta.builtIn;
       const note = document.getElementById('exam-focus-note');
       note.textContent = [
-        state.streamHistory[state.streamPos]?.meta.builtIn ? 'No AI question is ready yet, so this is a built-in one.' : '',
-        !ready && examProblem ? `MedGemma 2: ${examProblem}.${retryNote()}` : ''
+        builtIn === 'first' ? 'The first question is a built-in one. MedGemma 2 questions follow once they are ready.'
+          : builtIn ? 'No AI question is ready yet, so this is a built-in one.' : '',
+        !ready && examProblem ? describeExamProblem(examProblem) : ''
       ].filter(Boolean).join(' ');
       note.classList.toggle('hidden', !note.textContent);
     }
@@ -7894,9 +7896,8 @@ Your question needs exactly 4 options of similar length with one best answer, a 
       if (qid && struckOptions[qid]) delete struckOptions[qid];
     }
 
-    // Older questions are ASSUMED VALID unless manually marked Discarded or Under Review (immunizations permanently blocked)
+    // Older questions are ASSUMED VALID unless manually marked Discarded or Under Review
     const isExcludedFromRotation = (qid) => {
-      if (BLOCKED_TOPIC_REGEX.test(String(qid || ''))) return true;
       // A question flagged before or while it was saved to Core has its flag under the original ID
       const f = state.flags[qid] || state.flags[state.customCore.find(x => x.id === qid)?.sourceLiveId];
       return f && (f.status === 'Discarded' || f.status === 'Under Review');
@@ -8114,16 +8115,17 @@ Your question needs exactly 4 options of similar length with one best answer, a 
       const lastId = lastEntry?.q?.id || null;
       const lastNormStem = lastEntry?.q?.stem ? normalizeCoreStem(lastEntry.q.stem) : '';
       const isSameAsLast = (q) => Boolean(q && ((lastId && q.id === lastId) || (lastNormStem && normalizeCoreStem(q.stem) === lastNormStem)));
-      // An exam focus serves its own questions first, then other preloaded ones on its topics, and then
-      // built-in ones in the usual order
+      // An exam focus serves its own preloaded questions, then other preloaded ones on its topics, and then
+      // built-in ones in the usual order. Its first question prefers an unseen or missed built-in one.
       const exam = cfg.exam;
+      const takePreloaded = () => {
+        const q = dequeueAiQuestion({ domain: 'All', exam }) || dequeueAiQuestion(cfg);
+        return q && { q, reason: 'generated', preloaded: true };
+      };
       if (exam) {
-        const onTopic = getExamTopicCfg(exam);
-        const q = dequeueAiQuestion(cfg) || dequeueAiQuestion(onTopic);
-        if (q) chosen = { q, reason: 'generated' };
-        else cfg = onTopic;
+        cfg = getExamTopicCfg(exam);
+        if (!opts.startsFocus) chosen = takePreloaded();
       }
-      const builtIn = Boolean(exam) && !chosen;
       const unansweredAll = CORE_QUESTIONS.filter(q => !isBlockedTopic(q) && !isExcludedFromRotation(q.id) && itemMatchesCfg(q, cfg) && !isCoreAnswered(q.id));
       const unansweredCore = unansweredAll.filter(q => !isSameAsLast(q));
       const matchingGens = GENERATORS.filter(g => generatorMatchesCfg(g, cfg));
@@ -8148,6 +8150,8 @@ Your question needs exactly 4 options of similar length with one best answer, a 
           chosen = { q: missedPool[0].q, reason: 'recycled-missed' };
         }
       }
+
+      if (!chosen && exam) chosen = takePreloaded();
 
       // Priority 3: Once Core is answered and no missed questions remain, move to Live Engine (with optional >=30d recycle)
       if (!chosen && recycleRate > 0 && state.streamHistory.length >= 3 && Math.random() < recycleRate) {
@@ -8196,7 +8200,7 @@ Your question needs exactly 4 options of similar length with one best answer, a 
       if (exam) chosen.q.exam = exam;
       chosen.q.subCategory = getSubCategory(chosen.q);
       recordSeen(chosen.q);
-      state.streamHistory.push({ q: chosen.q, meta: { reason: chosen.reason, timestamp: Date.now(), answerRecord: null, ...(builtIn ? { builtIn } : {}) } });
+      state.streamHistory.push({ q: chosen.q, meta: { reason: chosen.reason, timestamp: Date.now(), answerRecord: null, ...(exam && !chosen.preloaded && !chosen.q.aiProvider ? { builtIn: opts.startsFocus ? 'first' : 'empty' } : {}) } });
       state.streamPos = state.streamHistory.length - 1;
       saveState();
       maybePrefetchAiQueue({ ...filters });
@@ -10591,6 +10595,7 @@ Be brief. Each optionBreakdown line has at most 12 words${userNote ? ', and the 
       medGemma.busy = '';
       if (!res.success && !res.cancelled) medGemma.error = res.error || 'Something went wrong.';
       lastOnDeviceProblem = '';
+      examStopped = false;
       await refreshMedGemmaStatus();
       return res;
     }
@@ -10676,13 +10681,14 @@ Be brief. Each optionBreakdown line has at most 12 words${userNote ? ', and the 
       if (!getQueuedAiCount({ domain: 'All', exam }) && !getQueuedAiCount(getExamTopicCfg(exam)) && !(await confirmMedGemmaNotice())) return;
       if (!medGemma.busy) medGemma.error = '';
       examProblem = '';
+      examStopped = false;
       if (state.streamSession?.showSummary) state.streamSession = createStreamSession();
       // Next stays on this exam until the user ends the session
       filters = { setting: 'All', domain: 'All', exam };
       syncFilterControls();
       quizMode = 'stream';
       document.getElementById('filter-mode').value = 'stream';
-      pushNextStreamCard();
+      pushNextStreamCard({ startsFocus: true });
       switchTab('quiz');
     }
 
@@ -10985,6 +10991,7 @@ Be brief. Each optionBreakdown line has at most 12 words${userNote ? ', and the 
         settings.medgemmaPriorityExam = prioritySel.value;
         saveSettings();
         priorityProblem = '';
+        examStopped = false;
         topUpPriorityQueue();
         renderPriorityExam();
         showToast(prioritySel.value ? `Priority category: ${prioritySel.value}` : 'Priority category turned off');
