@@ -941,6 +941,7 @@ const runAsyncTests = async () => {
   // Verify Live badge removed once answered + auto-save-only-live-once & no duplicate missed entry
   const liveTestQ = QA.GENERATORS[0].generate('999');
   assert(QA.originBadgeHtml('generated', liveTestQ, null).includes('Live'), 'Unanswered live question should show Live badge');
+  assert(QA.originBadgeHtml('generated', { ...liveTestQ, aiProvider: QA.AI_PROVIDERS.medgemma.shortLabel }, null).includes('MG2'), 'MedGemma question should show MG2 badge');
   assert(QA.originBadgeHtml('generated', liveTestQ, { correct: true }) === '', 'Answered live question must hide Live badge');
   assert(QA.canAutoSaveLiveQuestion(liveTestQ), 'Fresh live question should be eligible for auto-save once');
   const wrongIdx = (liveTestQ.answer + 1) % 4;
