@@ -103,14 +103,14 @@ const missingIds = [...new Set(jsIds)].filter(id => !htmlIds.has(id) && !dynamic
 assert(missingIds.length === 0, `Missing static DOM IDs: ${missingIds.join(', ')}`);
 assert(html.includes('<title>Titrate.</title>'), 'Expected <title>Titrate.</title>');
 assert(html.includes('>Stats</span>'), 'Expected bottom nav tab renamed to Stats');
-assert(html.includes('<th>Date</th>') || html.includes('whitespace-nowrap">Date</th>'), 'Expected Saved API Keys column header renamed to Date');
-assert(!html.includes('Model (Optional)'), 'Expected Model (Optional) column removed from Saved API Keys table');
-assert(html.includes('B/U</button>'), 'Expected B/U button template in Saved API Keys table');
+assert(html.includes('<th>Date</th>') || html.includes('whitespace-nowrap">Date</th>'), 'Expected Failover Chain column header renamed to Date');
+assert(!html.includes('Model (Optional)'), 'Expected Model (Optional) column removed from Failover Chain table');
+assert(html.includes('>Failover Chain</div>') && !html.includes('Saved API Keys<') && html.includes('data-chain-move=') && html.includes('id="btn-modify-ai-chain"') && html.includes('id="ai-chain-modal"'), 'Expected Failover Chain table with arrows and the Modify AI Chain popup');
 const rskStart = js.indexOf('function renderSavedApiKeys');
 const rskEnd = js.indexOf('function renderSettings');
 const rskFn = js.slice(rskStart, rskEnd);
 const thIdx = ['#', 'Date', 'API Key', 'Provider', 'Model', 'Actions'].map(h => rskFn.indexOf(`>${h}</th>`));
-assert(thIdx.every(i => i !== -1) && thIdx.every((v, i) => i === 0 || v > thIdx[i - 1]), `Expected Saved API Keys header order #, Date, API Key, Provider, Model, Actions (got ${thIdx.join(',')})`);
+assert(thIdx.every(i => i !== -1) && thIdx.every((v, i) => i === 0 || v > thIdx[i - 1]), `Expected Failover Chain header order #, Date, API Key, Provider, Model, Actions (got ${thIdx.join(',')})`);
 assert(html.includes('>Export Backup</button>') && !html.includes('Export Full Backup (JSON)'), 'Expected Export Full Backup (JSON) renamed to Export Backup');
 assert(html.includes('id="export-backup-modal"') && html.includes('id="clinical-disclaimer-modal"'), 'Expected export backup modal and clinical disclaimer modal in HTML');
 assert(html.includes('<option value="5">5</option>') && html.includes('<option value="10" selected>10</option>'), 'Expected 5Q option and 10Q selected default in #set-session-len');
@@ -273,7 +273,7 @@ const sandbox = {
 vm.createContext(sandbox);
 vm.runInContext(
   js + `\nthis.__QA__ = {
-    getFailoverChain, generateWithFailover, renderSettings, EXAM_FOCUS, pickExamTopic, CORE_QUESTIONS, GENERATORS, SPECIALTY_SUBTOPICS, DEFAULT_SETTINGS, SETTINGS_STORAGE_KEY, AI_PROVIDERS, AI_BATCH_SIZE, AI_PREFETCH_THRESHOLD,
+    moveToPrimary, normalizeChain, getCloudReviewChain, getFailoverChain, generateWithFailover, renderSettings, EXAM_FOCUS, pickExamTopic, CORE_QUESTIONS, GENERATORS, SPECIALTY_SUBTOPICS, DEFAULT_SETTINGS, SETTINGS_STORAGE_KEY, AI_PROVIDERS, AI_BATCH_SIZE, AI_PREFETCH_THRESHOLD,
     getState: () => state,
     getSettings: () => settings,
     setQuizMode: (m) => { quizMode = m; },
@@ -690,6 +690,7 @@ const runAsyncTests = async () => {
   cfgSettings.aiApiKey = '';
   cfgSettings.backupApiKey = '';
   const k1 = QA.upsertSavedKeyEntry({ providerId: 'openai', modelId: 'gpt-6.2-sol', apiKey: 'sk-secret-qa-test' });
+  QA.moveToPrimary(k1);
   QA.syncSettingsFromKeyRegistry();
   const k2 = QA.upsertSavedKeyEntry({ providerId: 'google-gemini', modelId: 'gemini-3.8-flash', apiKey: 'AIza-secret-backup-2' });
   QA.syncSettingsFromKeyRegistry();
@@ -703,7 +704,7 @@ const runAsyncTests = async () => {
   const keySummary = QA.getSavedApiKeysSummary();
   const keySummaryJson = JSON.stringify(keySummary);
   assert(
-    keySummary.length === 3 &&
+    keySummary.length === 4 && keySummary[3].providerId === 'google-free' && keySummary[3].maskedKey === 'N/A' && !keySummary[3].canRemove &&
     keySummary[0].num === 1 &&
     keySummary[0].maskedKey === '***********' &&
     /^\d{2}\/\d{2}\/\d{2}$/.test(keySummary[0].dateSaved) &&
@@ -715,8 +716,6 @@ const runAsyncTests = async () => {
     !keySummaryJson.includes('sk-ant-secret-3'),
     `Numbered masked API key summary invalid: ${keySummaryJson}`
   );
-  const buEligible = keySummary.filter(e => keySummary.length > 2 && e.role !== 'Primary' && e.role !== 'Backup');
-  assert(buEligible.length === 1 && buEligible[0].num === 3, `Expected B/U eligible only on 3rd non-Primary/non-Backup row, got ${JSON.stringify(buEligible)}`);
   // Verify Model column formatting & legacy fallback ('—')
   assert(
     keySummary[0].modelLabel === 'GPT-6.2 Sol' &&
@@ -751,6 +750,7 @@ const runAsyncTests = async () => {
     `Dropdown changes mutated active/persisted settings before Save Key: prov=${cfgSettings.aiProvider}, model=${cfgSettings.aiModel}`
   );
   keyEl.value = 'AIza-deferred-save-test';
+  makeEl('set-make-primary').checked = true;
   (saveBtn._listeners.click || []).forEach(fn => fn({}));
   assert(
     cfgSettings.aiProvider === 'google-gemini' &&
@@ -777,36 +777,36 @@ const runAsyncTests = async () => {
     makeEl('set-make-primary').checked = primary;
     click('btn-save-api-key');
   };
-  const roles = () => QA.getSavedKeysRegistry().map(e => `${e.providerId}:${e.role}`).join(',');
+  const roles = () => QA.getSavedKeysRegistry().map(e => `${e.providerId}:${e.role}`).join(',').replace('google-free', 'free');
   const choiceOpen = () => makeEl('primary-choice-modal').classList.contains('flex');
-  const resetKeys = () => { QA.clearSavedKeysRegistry(); cfgSettings.aiProvider = 'google-free'; QA.syncSettingsFromKeyRegistry(); };
+  const resetKeys = () => { QA.clearSavedKeysRegistry(); QA.syncSettingsFromKeyRegistry(); };
   assert(QA.DEFAULT_SETTINGS.autoSyncOnLogin === false, 'Auto-sync must default to off');
   resetKeys();
   saveKey('groq', 'gsk_one', false);
-  assert(choiceOpen() && roles() === '', `First unchecked key must open popup before saving (${roles()})`);
+  assert(choiceOpen() && roles() === 'free:Primary', `First unchecked key must open popup before saving (${roles()})`);
   click('primary-choice-cancel');
-  assert(!choiceOpen() && roles() === '', 'Cancelling the popup must not save the key');
+  assert(!choiceOpen() && roles() === 'free:Primary', 'Cancelling the popup must not save the key');
   click('btn-save-api-key');
   click('primary-choice-save');
-  assert(roles() === 'groq:Backup' && cfgSettings.aiProvider === 'google-free', `Free choice must keep free primary (${roles()}, ${cfgSettings.aiProvider})`);
+  assert(roles() === 'free:Primary,groq:Backup' && cfgSettings.aiProvider === 'google-free', `Free choice must keep free primary (${roles()}, ${cfgSettings.aiProvider})`);
   saveKey('openai', 'sk-two', false);
-  assert(!choiceOpen() && roles() === 'groq:Backup,openai:Saved' && cfgSettings.aiProvider === 'google-free', `Later unchecked key must not prompt or change primary (${roles()})`);
+  assert(!choiceOpen() && roles() === 'free:Primary,groq:Backup,openai:Saved' && cfgSettings.aiProvider === 'google-free', `Later unchecked key must not prompt or change primary (${roles()})`);
   saveKey('anthropic', 'sk-ant-three', true);
-  assert(roles() === 'groq:Backup,openai:Saved,anthropic:Primary' && cfgSettings.aiProvider === 'anthropic' && !makeEl('set-make-primary').checked, `Make Primary failed (${roles()})`);
+  assert(roles() === 'anthropic:Primary,groq:Backup,openai:Saved,free:Saved' && cfgSettings.aiProvider === 'anthropic' && !makeEl('set-make-primary').checked, `Make Primary failed (${roles()})`);
   saveKey('google-free', '', false);
   assert(cfgSettings.aiProvider === 'anthropic', 'Free model must not become primary while unchecked');
   saveKey('google-free', '', true);
-  assert(cfgSettings.aiProvider === 'google-free' && roles() === 'groq:Backup,openai:Saved,anthropic:Saved' && !cfgSettings.aiApiKey, `Free model must become primary when checked (${roles()})`);
+  assert(cfgSettings.aiProvider === 'google-free' && roles() === 'free:Primary,anthropic:Backup,groq:Saved,openai:Saved' && !cfgSettings.aiApiKey, `Free model must become primary when checked (${roles()})`);
   resetKeys();
   saveKey('groq', 'gsk_one', false);
   change('primary-choice-new', { checked: true });
   assert(makeEl('primary-choice-free').checked === false, 'Popup checkboxes must be mutually exclusive');
   click('primary-choice-save');
-  assert(roles() === 'groq:Primary' && cfgSettings.aiProvider === 'groq', `New-model choice failed (${roles()})`);
+  assert(roles() === 'groq:Primary,free:Backup' && cfgSettings.aiProvider === 'groq', `New-model choice failed (${roles()})`);
   saveKey('openai', 'sk-two', true);
-  assert(roles() === 'groq:Backup,openai:Primary', `Previous primary must become backup (${roles()})`);
+  assert(roles() === 'openai:Primary,groq:Backup,free:Saved', `Previous primary must become backup (${roles()})`);
   saveKey('groq', '', false);
-  assert(roles() === 'groq:Backup,openai:Primary', `Saving a model for a backup key must keep its role (${roles()})`);
+  assert(roles() === 'openai:Primary,groq:Backup,free:Saved', `Saving a model for a backup key must keep its role (${roles()})`);
   for (const [id, m] of Object.entries(QA.AI_PROVIDERS)) {
     if (id === 'google-free') continue;
     change('set-ai-provider', { value: id });
@@ -940,15 +940,18 @@ const runAsyncTests = async () => {
 
   // Verify Live badge removed once answered + auto-save-only-live-once & no duplicate missed entry
   const liveTestQ = QA.GENERATORS[0].generate('999');
-  assert(QA.originBadgeHtml('generated', liveTestQ, null).includes('Live'), 'Unanswered live question should show Live badge');
-  assert(QA.originBadgeHtml('generated', liveTestQ, { correct: true }) === '', 'Answered live question must hide Live badge');
+  const modelTestQ = { ...liveTestQ, aiProvider: QA.AI_PROVIDERS['google-gemini'].shortLabel };
+  assert([null, { correct: true }].every(a => QA.originBadgeHtml('generated', liveTestQ, a).includes('>Core<')), 'Built-in engine question should show Core badge');
+  assert(QA.originBadgeHtml('generated', modelTestQ, null).includes('Live'), 'Unanswered model question should show Live badge');
+  assert(QA.originBadgeHtml('generated', { ...liveTestQ, aiProvider: QA.AI_PROVIDERS.medgemma.shortLabel }, null).includes('MG2'), 'MedGemma question should show MG2 badge');
+  assert(QA.originBadgeHtml('generated', modelTestQ, { correct: true }) === '', 'Answered live question must hide Live badge');
   assert(QA.canAutoSaveLiveQuestion(liveTestQ), 'Fresh live question should be eligible for auto-save once');
   const wrongIdx = (liveTestQ.answer + 1) % 4;
   cfgSettings.autoKeepLiveToCore = true;
   QA.handleAnswer(liveTestQ, wrongIdx);
   const promotedCount1 = st.customCore.length;
   assert(promotedCount1 === 1 && !QA.canAutoSaveLiveQuestion(liveTestQ), 'Live question must auto-save to Core exactly once');
-  assert(QA.hasQuestionBeenAnswered(liveTestQ, null) && QA.originBadgeHtml('generated', liveTestQ, null) === '', 'Previously answered live question must omit Live badge');
+  assert(QA.hasQuestionBeenAnswered(liveTestQ, null) && QA.originBadgeHtml('generated', modelTestQ, null) === '', 'Previously answered live question must omit Live badge');
   const missedPool = QA.getPendingMissedPool({ domain: liveTestQ.domain });
   const sameStemMissed = missedPool.filter(x => x.q.stem.trim().toLowerCase() === liveTestQ.stem.trim().toLowerCase());
   assert(sameStemMissed.length <= 1, `Duplicate missed question stem in pool (count=${sameStemMissed.length})`);
@@ -1075,6 +1078,25 @@ const runAsyncTests = async () => {
   const mgUnloaded = await QA.generateWithFailover(mgCfg, true);
   assert([mgBad, mgFail, mgUnloaded].every(x => x.q && !x.q.aiProvider && x.failedOver) && mgPrompts.length === 4, `MedGemma failures must fall back to built-in questions (${mgPrompts.length} prompts)`);
   assert(mgToasts.length === 3 && mgToasts[1].includes('native error') && mgToasts[2].includes('not loaded'), `MedGemma failures must show an Android toast (${mgToasts.join(' | ')})`);
+  // Failover chain: the order decides the roles, and MedGemma can sit anywhere in it
+  const chainBefore = QA.getSavedKeysRegistry().slice();
+  QA.clearSavedKeysRegistry();
+  QA.syncSettingsFromKeyRegistry();
+  const chainIds = () => QA.getSavedKeysRegistry().map(e => `${e.providerId}:${e.role}`).join();
+  assert(chainIds() === 'google-free:Primary,medgemma:Backup', `Unexpected default Android chain (${chainIds()})`);
+  QA.upsertSavedKeyEntry({ providerId: 'groq', modelId: 'default', apiKey: 'gsk_chain' });
+  QA.moveToPrimary(QA.getSavedKeysRegistry().find(e => e.providerId === 'medgemma'));
+  QA.syncSettingsFromKeyRegistry();
+  assert(chainIds() === 'medgemma:Primary,google-free:Backup,groq:Saved' && cfgSettings.aiProvider === 'medgemma', `MedGemma must move to primary (${chainIds()})`);
+  QA.moveToPrimary(QA.getSavedKeysRegistry().find(e => e.providerId === 'groq'));
+  QA.syncSettingsFromKeyRegistry();
+  assert(QA.getFailoverChain().map(n => n.provId).join() === 'groq,medgemma,google-free', 'Generation must follow the chain order');
+  const chainRows = QA.getSavedApiKeysSummary();
+  assert(chainRows[1].providerLabel === 'MedGemma2' && chainRows[1].maskedKey === 'N/A' && !chainRows[1].canRemove && chainRows[0].maskedKey === '***********', 'MedGemma row must show N/A and stay in the chain');
+  QA.clearSavedKeysRegistry();
+  chainBefore.forEach(e => QA.getSavedKeysRegistry().push(e));
+  QA.syncSettingsFromKeyRegistry();
+
   // MedGemma2 tab: every exam uses real topics, and a failure never serves a built-in question
   assert(Object.keys(QA.EXAM_FOCUS).join() === 'General,NAPLEX,BCACP,BCCP,BCCCP,BCEMP,BCGP,BCIDP,BCOP,BCPMP,BCPPS,BCPS,BCPP', 'Unexpected exam list');
   for (const [exam, focus] of Object.entries(QA.EXAM_FOCUS)) {
