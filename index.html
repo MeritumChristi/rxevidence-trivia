@@ -890,7 +890,7 @@
             <h2 class="skill-font text-2xl sm:text-3xl leading-none">MedGemma2</h2>
             <span id="exam-model-status" class="px-2 py-0.5 rounded-full border text-[10.5px] sm:text-xs font-semibold whitespace-nowrap">Not Loaded</span>
           </div>
-          <p class="text-[var(--muted-foreground)] leading-snug">Choose an exam and MedGemma 2 writes practice questions for it on this phone. Next continues with the same exam, and up to 5 questions are prepared ahead. The first question, and any question when none are ready, can be a built-in one on the exam's topics.</p>
+          <p class="text-[var(--muted-foreground)] leading-snug">Choose an exam and MedGemma 2 writes practice questions for it on this phone. Next continues with the same exam, and up to 5 questions are prepared ahead. If none are ready yet, you get a built-in question on the exam's topics.</p>
           <label class="block space-y-1">
             <span class="font-semibold">Exam</span>
             <select id="exam-focus" class="w-full rounded-lg border border-[var(--border)] bg-[var(--content)] text-[var(--foreground)] px-2.5 py-2 text-sm"></select>
@@ -6775,6 +6775,18 @@ Output the JSON object only, starting with {"questions":[`;
       });
     }
 
+    const makeAbortError = () => Object.assign(new Error('stopped for another session'), { aborted: true });
+
+    // Drops the background question that is being written, or that waits for an AI Review to finish
+    function abortBackgroundWriting() {
+      for (let i = onDeviceQueue.length - 1; i >= 0; i--) {
+        if (onDeviceQueue[i].spec.background) onDeviceQueue.splice(i, 1)[0].reject(makeAbortError());
+      }
+      if (!onDeviceJob?.spec.background || onDeviceJob.aborted) return;
+      onDeviceJob.aborted = true;
+      MedGemma.cancelGeneration();
+    }
+
     async function runNextOnDevice() {
       if (onDeviceJob || !onDeviceQueue.length) return;
       const job = onDeviceJob = onDeviceQueue.shift();
@@ -6783,7 +6795,8 @@ Output the JSON object only, starting with {"questions":[`;
       try {
         job.resolve(await runOnDeviceModel(job));
       } catch (err) {
-        if (job.paused) onDeviceQueue.push(job);
+        if (job.aborted) job.reject(makeAbortError());
+        else if (job.paused) onDeviceQueue.push(job);
         else job.reject(err);
       }
       onDeviceJob = null;
@@ -6796,7 +6809,7 @@ Output the JSON object only, starting with {"questions":[`;
       const status = await MedGemma.getDeviceStatus();
       if (!status.isAndroid) throw new Error('only available in the Android app');
       if (!status.modelLoaded) throw new Error(MEDGEMMA_NOT_LOADED);
-      if (job.paused) throw new Error('paused');
+      if (job.paused || job.aborted) throw new Error('paused');
       const limitMs = spec.isPing ? timeoutMs : ON_DEVICE_TIMEOUT_MS;
       let timer = null;
       const timeout = new Promise((_, reject) => {
@@ -7140,7 +7153,7 @@ Your question needs exactly 4 options of similar length with one best answer, a 
         const onDevice = AI_PROVIDERS[node.provId].kind === 'device';
         const batchSize = onDevice ? ON_DEVICE_BATCH_SIZE : AI_BATCH_SIZE;
         const maxRetries = onDevice ? ON_DEVICE_GATE_MAX_RETRIES : AI_GATE_MAX_RETRIES;
-        const baseSpec = { ...buildClinicalBatchPrompt(cfg, batchSize), short: Boolean(opts.short) };
+        const baseSpec = { ...buildClinicalBatchPrompt(cfg, batchSize), short: Boolean(opts.short), background: Boolean(opts.deferCheck) };
         let attemptSpec = baseSpec;
         for (let retry = 0; retry <= maxRetries; retry++) {
           const a0 = Date.now();
@@ -7171,6 +7184,7 @@ Your question needs exactly 4 options of similar length with one best answer, a 
             logEngineEvent({ provider: node.label, model: node.model, status: 'OK', ms: Date.now() - a0, detail: note, failedOver: triedFailed });
             return { q: batch[0], batch, queuedCount, provider: node.label, failedOver: triedFailed, retried: retry > 0, primaryError };
           } catch (err) {
+            if (err?.aborted) return { q: null, batch: [], queuedCount: 0, provider: node.label, aborted: true };
             const msg = err?.name === 'AbortError' ? `Timed out (${Math.round(timeoutMs / 1000)}s)` : String(err?.message || err);
             if (err?.isQualityGate && !err.dropped && retry < maxRetries) {
               logEngineEvent({ provider: node.label, model: node.model, status: 'GATE', ms: Date.now() - a0, detail: `${msg} (retrying)`, failedOver: false });
@@ -7680,6 +7694,16 @@ Your question needs exactly 4 options of similar length with one best answer, a 
 
     // Cloud models fill the queue near the end of the built-in questions. MedGemma takes about a
     // minute per question, so it always keeps AI_QUEUE_TARGET questions ready.
+    // A MedGemma session that opens takes over at once. A question for something else that is still being
+    // written is dropped. One that is already with the live AI check is saved when the check is done.
+    let prefetchControl = null;
+    function stopOtherPrefetch(exam) {
+      prefetchNext = null;
+      if (!aiPrefetchInFlight || prefetchExam === exam) return;
+      prefetchControl.stop();
+      abortBackgroundWriting();
+    }
+
     async function maybePrefetchAiQueue(cfg = filters, opts = {}) {
       if (!Array.isArray(state.aiQueue)) state.aiQueue = [];
       const exam = cfg?.exam || '';
@@ -7705,11 +7729,16 @@ Your question needs exactly 4 options of similar length with one best answer, a 
       aiPrefetchInFlight = true;
       prefetchExam = exam;
       let problem = 'failed';
+      const control = prefetchControl = { stopped: false };
+      const stopped = new Promise(resolve => {
+        control.stop = () => { control.stopped = true; resolve(0); };
+      });
       const run = (async () => {
         let added = 0;
         if (onDevice) {
-          const fill = await fillOnDeviceQueue(targetCfg);
+          const fill = await fillOnDeviceQueue(targetCfg, control);
           added = fill.added;
+          if (control.stopped) return added;
           problem = fill.problem;
           if (exam) noteExamProblem(exam, problem);
           if (exam || added || !fill.problem || !nearEnd()) return added;
@@ -7723,13 +7752,13 @@ Your question needs exactly 4 options of similar length with one best answer, a 
       aiPrefetchRun = run.catch(() => 0);
       try {
         refreshExamFocus();
-        return await run;
+        return await Promise.race([run, stopped]);
       } finally {
         aiPrefetchInFlight = false;
         const next = prefetchNext;
         prefetchNext = null;
         if (next) maybePrefetchAiQueue(next.cfg, next.opts);
-        else if (!problem || !exam) topUpPriorityQueue();
+        else if (!problem || exam !== getPriorityExam()) topUpPriorityQueue();
         refreshExamFocus();
       }
     }
@@ -7740,10 +7769,24 @@ Your question needs exactly 4 options of similar length with one best answer, a 
     let toastedProblem = '';
     let examStopped = false; // after 3 failed retries, until the user starts it again
 
+    const getOpenExam = () => (quizMode === 'stream' && filters.exam) || '';
+    // An open MedGemma session for another exam puts the priority category on hold
+    const isPriorityOnHold = () => !['', getPriorityExam()].includes(getOpenExam());
+
+    // Priority work resumes as soon as the session ends, however it ended
+    let lastOpenExam = '';
+    function trackOpenExam() {
+      const ended = lastOpenExam;
+      lastOpenExam = getOpenExam();
+      if (!ended || lastOpenExam) return;
+      if (ended !== getPriorityExam()) examStopped = false;
+      topUpPriorityQueue();
+    }
+
     // Runs while the app is open, and lets everything else go first
     function topUpPriorityQueue() {
       const exam = getPriorityExam();
-      if (!exam || aiPrefetchInFlight || !medGemma.status?.modelLoaded || document.hidden) return;
+      if (!exam || isPriorityOnHold() || aiPrefetchInFlight || !medGemma.status?.modelLoaded || document.hidden) return;
       const cfg = { setting: 'All', domain: 'All', exam };
       if (getQueuedAiCount(cfg) < AI_QUEUE_TARGET) maybePrefetchAiQueue(cfg);
     }
@@ -7751,7 +7794,7 @@ Your question needs exactly 4 options of similar length with one best answer, a 
     // The focused exam first, then the priority one
     function resumeExamQueues() {
       if (document.hidden || !medGemma.status?.modelLoaded) return;
-      if (filters.exam && quizMode === 'stream') maybePrefetchAiQueue(filters);
+      if (getOpenExam()) maybePrefetchAiQueue(filters);
       else topUpPriorityQueue();
     }
 
@@ -7782,6 +7825,7 @@ Your question needs exactly 4 options of similar length with one best answer, a 
         : `${ready} of ${AI_QUEUE_TARGET} ${saved} questions ready${ready >= AI_QUEUE_TARGET ? '.'
           : aiPrefetchInFlight && prefetchExam === saved ? ', writing more…'
           : !medGemma.status?.modelLoaded ? '. MedGemma 2 writes more once it is loaded.'
+          : isPriorityOnHold() ? `. On hold until your ${getOpenExam()} session ends.`
           : priorityProblem ? `. ${describeExamProblem(priorityProblem)}` : '.'} They stay saved on this phone until you use them.`;
     }
 
@@ -7789,18 +7833,18 @@ Your question needs exactly 4 options of similar length with one best answer, a 
 
     // Writes one question at a time until enough are ready, or until two in a row fail.
     // While an online model checks a question, MedGemma already writes the next one.
-    async function fillOnDeviceQueue(cfg) {
+    async function fillOnDeviceQueue(cfg, control) {
       let added = 0, failed = 0, problem = '';
       const checks = new Set();
-      const focused = () => filters.exam === cfg.exam && quizMode === 'stream';
-      const prioritized = () => getPriorityExam() === cfg.exam && !prefetchNext && !document.hidden;
+      const focused = () => getOpenExam() === cfg.exam;
+      const prioritized = () => getPriorityExam() === cfg.exam && !isPriorityOnHold() && !prefetchNext && !document.hidden;
       const wanted = () => getQueuedAiCount(cfg) + checks.size < AI_QUEUE_TARGET &&
         (cfg.exam ? focused() || prioritized() : getGeneralQueueCount() + checks.size < AI_QUEUE_MAX);
       const maxFailures = cfg.exam ? 1 + EXAM_RETRIES : 2;
       const fail = reason => {
         failed += 1;
         problem = reason;
-        if (cfg.exam && failed < maxFailures) noteExamProblem(cfg.exam, problem);
+        if (cfg.exam && failed < maxFailures && !control.stopped) noteExamProblem(cfg.exam, problem);
       };
       const check = async (draft) => {
         const { q } = await checkWithLiveAi(draft);
@@ -7810,7 +7854,7 @@ Your question needs exactly 4 options of similar length with one best answer, a 
         failed = 0;
         problem = '';
       };
-      while (true) {
+      while (!control.stopped) {
         if (failed >= maxFailures || !wanted()) {
           if (!checks.size) break;
           await Promise.race(checks);
@@ -7823,9 +7867,11 @@ Your question needs exactly 4 options of similar length with one best answer, a 
           problem = medGemma.error || MEDGEMMA_NOT_LOADED;
           break;
         }
+        if (control.stopped) break;
         // The first question for an exam is a short one, so that it is ready sooner
         const short = Boolean(cfg.exam) && !examsWritten.has(cfg.exam) && !getQueuedAiCount(cfg);
         const res = await generateWithFailover(cfg.exam ? pickExamTopic(cfg.exam) : cfg, true, { onDeviceOnly: true, deferCheck: true, short });
+        if (res.aborted) break;
         if (!res.q) {
           fail(res.deviceError);
           continue;
@@ -7837,7 +7883,7 @@ Your question needs exactly 4 options of similar length with one best answer, a 
         });
         checks.add(job);
       }
-      if (cfg.exam && failed >= maxFailures) examStopped = true;
+      if (cfg.exam && failed >= maxFailures && !control.stopped && (focused() || prioritized())) examStopped = true;
       return { added, problem };
     }
 
@@ -7861,8 +7907,7 @@ Your question needs exactly 4 options of similar length with one best answer, a 
       const builtIn = state.streamHistory[state.streamPos]?.meta.builtIn;
       const note = document.getElementById('exam-focus-note');
       note.textContent = [
-        builtIn === 'first' ? 'The first question is a built-in one. MedGemma 2 questions follow once they are ready.'
-          : builtIn ? 'No AI question is ready yet, so this is a built-in one.' : '',
+        builtIn ? 'No AI question is ready yet, so this is a built-in one.' : '',
         !ready && examProblem ? describeExamProblem(examProblem) : ''
       ].filter(Boolean).join(' ');
       note.classList.toggle('hidden', !note.textContent);
@@ -8116,15 +8161,12 @@ Your question needs exactly 4 options of similar length with one best answer, a 
       const lastNormStem = lastEntry?.q?.stem ? normalizeCoreStem(lastEntry.q.stem) : '';
       const isSameAsLast = (q) => Boolean(q && ((lastId && q.id === lastId) || (lastNormStem && normalizeCoreStem(q.stem) === lastNormStem)));
       // An exam focus serves its own preloaded questions, then other preloaded ones on its topics, and then
-      // built-in ones in the usual order. Its first question prefers an unseen or missed built-in one.
+      // built-in ones in the usual order
       const exam = cfg.exam;
-      const takePreloaded = () => {
-        const q = dequeueAiQuestion({ domain: 'All', exam }) || dequeueAiQuestion(cfg);
-        return q && { q, reason: 'generated', preloaded: true };
-      };
       if (exam) {
         cfg = getExamTopicCfg(exam);
-        if (!opts.startsFocus) chosen = takePreloaded();
+        const q = dequeueAiQuestion({ domain: 'All', exam }) || dequeueAiQuestion(cfg);
+        if (q) chosen = { q, reason: 'generated', preloaded: true };
       }
       const unansweredAll = CORE_QUESTIONS.filter(q => !isBlockedTopic(q) && !isExcludedFromRotation(q.id) && itemMatchesCfg(q, cfg) && !isCoreAnswered(q.id));
       const unansweredCore = unansweredAll.filter(q => !isSameAsLast(q));
@@ -8150,8 +8192,6 @@ Your question needs exactly 4 options of similar length with one best answer, a 
           chosen = { q: missedPool[0].q, reason: 'recycled-missed' };
         }
       }
-
-      if (!chosen && exam) chosen = takePreloaded();
 
       // Priority 3: Once Core is answered and no missed questions remain, move to Live Engine (with optional >=30d recycle)
       if (!chosen && recycleRate > 0 && state.streamHistory.length >= 3 && Math.random() < recycleRate) {
@@ -8200,7 +8240,7 @@ Your question needs exactly 4 options of similar length with one best answer, a 
       if (exam) chosen.q.exam = exam;
       chosen.q.subCategory = getSubCategory(chosen.q);
       recordSeen(chosen.q);
-      state.streamHistory.push({ q: chosen.q, meta: { reason: chosen.reason, timestamp: Date.now(), answerRecord: null, ...(exam && !chosen.preloaded && !chosen.q.aiProvider ? { builtIn: opts.startsFocus ? 'first' : 'empty' } : {}) } });
+      state.streamHistory.push({ q: chosen.q, meta: { reason: chosen.reason, timestamp: Date.now(), answerRecord: null, ...(exam && !chosen.preloaded && !chosen.q.aiProvider ? { builtIn: true } : {}) } });
       state.streamPos = state.streamHistory.length - 1;
       saveState();
       maybePrefetchAiQueue({ ...filters });
@@ -9193,6 +9233,7 @@ Be brief. Each optionBreakdown line has at most 12 words${userNote ? ', and the 
     }
 
     function renderQuiz() {
+      trackOpenExam();
 
       updateHeaderMetrics();
 
@@ -10583,7 +10624,7 @@ Be brief. Each optionBreakdown line has at most 12 words${userNote ? ', and the 
       medGemma.status = await MedGemma.getDeviceStatus();
       if (activeTab === 'settings') renderSettings({ preserveDraftKey: true });
       else renderMedGemmaTab();
-      topUpPriorityQueue();
+      resumeExamQueues();
     }
 
     // Runs one model action at a time and keeps the card in step with it
@@ -10683,12 +10724,13 @@ Be brief. Each optionBreakdown line has at most 12 words${userNote ? ', and the 
       examProblem = '';
       examStopped = false;
       if (state.streamSession?.showSummary) state.streamSession = createStreamSession();
+      stopOtherPrefetch(exam);
       // Next stays on this exam until the user ends the session
       filters = { setting: 'All', domain: 'All', exam };
       syncFilterControls();
       quizMode = 'stream';
       document.getElementById('filter-mode').value = 'stream';
-      pushNextStreamCard({ startsFocus: true });
+      pushNextStreamCard();
       switchTab('quiz');
     }
 
