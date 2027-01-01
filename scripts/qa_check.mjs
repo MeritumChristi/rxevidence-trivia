@@ -105,7 +105,7 @@ assert(html.includes('<title>Titrate.</title>'), 'Expected <title>Titrate.</titl
 assert(html.includes('>Stats</span>'), 'Expected bottom nav tab renamed to Stats');
 assert(html.includes('<th>Date</th>') || html.includes('whitespace-nowrap">Date</th>'), 'Expected Failover Chain column header renamed to Date');
 assert(!html.includes('Model (Optional)'), 'Expected Model (Optional) column removed from Failover Chain table');
-assert(html.includes('>Failover Chain</div>') && !html.includes('Saved API Keys<') && html.includes('data-chain-move=') && html.includes('id="btn-modify-ai-chain"') && html.includes('id="ai-chain-modal"'), 'Expected Failover Chain table with arrows and the Modify AI Chain popup');
+assert(html.includes('>Failover Chain Engine</div>') && html.includes('id="btn-save-chain"') && !html.includes('Back to Stream') && !html.includes('Saved API Keys<') && html.includes('data-chain-move=') && html.includes('id="btn-modify-ai-chain"') && html.includes('id="ai-chain-modal"'), 'Expected Failover Chain table with arrows and the Modify AI Chain popup');
 const rskStart = js.indexOf('function renderSavedApiKeys');
 const rskEnd = js.indexOf('function renderSettings');
 const rskFn = js.slice(rskStart, rskEnd);
@@ -277,6 +277,8 @@ vm.runInContext(
     getState: () => state,
     getSettings: () => settings,
     setQuizMode: (m) => { quizMode = m; },
+    setFilters: (f) => { filters = f; },
+    prefetchSettled: () => aiPrefetchRun,
     getEngineLog: () => engineLog,
     getEffectiveModel,
     getSavedApiKeysSummary,
@@ -833,7 +835,7 @@ const runAsyncTests = async () => {
   };
   const pingOk = await QA.testEngineConnectivity();
   assert(
-    pingOk.ok && pingOk.reply === 'OK' &&
+    pingOk.ok && pingOk.results[0].reply === 'OK' && pingOk.results[0].role === 'Primary' &&
     !pingCapturedBody?.response_format &&
     pingCapturedBody?.max_completion_tokens === 64 &&
     String(pingCapturedBody?.messages?.[1]?.content || '').includes('Reply with OK') &&
@@ -843,7 +845,7 @@ const runAsyncTests = async () => {
   // Also verify HTTP 401 reports failure instead of silently passing via Free Local Engine
   fetchMockImpl = async () => ({ ok: false, status: 401, json: async () => ({ error: { message: 'Invalid API key' } }) });
   const pingFail = await QA.testEngineConnectivity();
-  assert(!pingFail.ok && /401/.test(pingFail.primaryError), `Expected 401 ping failure, got ${JSON.stringify(pingFail)}`);
+  assert(!pingFail.ok && /401/.test(pingFail.results[0].error), `Expected 401 ping failure, got ${JSON.stringify(pingFail)}`);
 
   // Test Gemini & Anthropic minimal ping payloads
   cfgSettings.aiProvider = 'google-gemini';
@@ -870,7 +872,7 @@ const runAsyncTests = async () => {
   });
   const gemEmpty = await QA.testEngineConnectivity();
   assert(
-    !gemEmpty.ok && /finishReason:\s*MAX_TOKENS/.test(gemEmpty.primaryError),
+    !gemEmpty.ok && /finishReason:\s*MAX_TOKENS/.test(gemEmpty.results[0].error),
     `Expected empty Gemini ping to log finishReason MAX_TOKENS, got ${JSON.stringify(gemEmpty)}`
   );
 
@@ -1108,6 +1110,16 @@ const runAsyncTests = async () => {
     const examPrompt = QA.buildClinicalBatchPrompt(topic, 1).user;
     assert(examPrompt.includes(topic.subtopic) && examPrompt.includes(focus.style), `${exam} prompt is missing its topic or style`);
   }
+  // Exam focus: the stream only serves questions for that exam
+  const queueBefore = st.aiQueue;
+  st.aiQueue = [liveTestQ, { ...liveTestQ, id: 'AI-MED-QA', stem: `${liveTestQ.stem} `.replace(/^/, 'In a focused review: '), exam: 'BCPS' }];
+  assert(!QA.dequeueAiQuestion({ domain: 'All', exam: 'BCOP' }) && st.aiQueue.length === 2, 'A question for another exam must stay in the queue');
+  QA.setFilters({ setting: 'All', domain: 'All', exam: 'BCPS' });
+  const focusCard = QA.pushNextStreamCard();
+  assert(focusCard?.q.exam === 'BCPS' && QA.pushNextStreamCard() === null, 'Exam focus must serve its own question, and nothing else when none is ready');
+  await QA.prefetchSettled();
+  QA.setFilters({ setting: 'All', domain: 'All' });
+  st.aiQueue = queueBefore;
   const mgToastCount = mgToasts.length;
   const mgExam = await QA.generateWithFailover(QA.pickExamTopic('BCCP'), true, { onDeviceOnly: true });
   assert(!mgExam.q && mgExam.deviceError.includes('not loaded') && mgToasts.length === mgToastCount, 'MedGemma2 tab must report its own errors');
@@ -1139,7 +1151,7 @@ const runAsyncTests = async () => {
   assert(fs.existsSync(versionJsonPath), 'Missing version.json in repository root');
   const versionJson = JSON.parse(fs.readFileSync(versionJsonPath, 'utf8'));
   assert(
-    QA.APP_VERSION === '2.0.0' &&
+    QA.APP_VERSION === '2.1.0' &&
     versionJson.version === QA.APP_VERSION &&
     versionJson.lastUpdated === QA.APP_LAST_UPDATED &&
     makeEl('app-version-label').textContent === QA.APP_VERSION &&
@@ -1147,9 +1159,9 @@ const runAsyncTests = async () => {
     `version.json / local constant mismatch: ${JSON.stringify({ local: QA.APP_VERSION, date: QA.APP_LAST_UPDATED, remote: versionJson })}`
   );
   assert(
-    QA.compareAppVersions('2.1.0', '2.0.0') === 1 &&
-    QA.compareAppVersions('2.0.0', '2.0.0') === 0 &&
-    QA.compareAppVersions('1.13.0', '2.0.0') === -1,
+    QA.compareAppVersions('2.2.0', '2.1.0') === 1 &&
+    QA.compareAppVersions('2.1.0', '2.1.0') === 0 &&
+    QA.compareAppVersions('2.0.0', '2.1.0') === -1,
     'compareAppVersions semver comparison failed'
   );
 
@@ -1171,7 +1183,7 @@ const runAsyncTests = async () => {
   fetchMockImpl = async (url, opts) => {
     seenUpdateUrl = String(url);
     seenUpdateOpts = opts;
-    return { ok: true, status: 200, json: async () => ({ version: '2.0.0', lastUpdated: QA.APP_LAST_UPDATED }) };
+    return { ok: true, status: 200, json: async () => ({ version: '2.1.0', lastUpdated: QA.APP_LAST_UPDATED }) };
   };
   resetToast();
   const upToDateManual = await QA.checkForAppUpdates({ silent: false });
@@ -1215,11 +1227,11 @@ const runAsyncTests = async () => {
   // Newer version on Web -> shows reload button
   fetchMockImpl = async () => ({
     ok: true, status: 200,
-    json: async () => ({ version: '2.1.0', lastUpdated: 'Jan 05, 2027', releaseUrl: QA.APP_RELEASE_PAGE_URL })
+    json: async () => ({ version: '2.2.0', lastUpdated: 'Jan 05, 2027', releaseUrl: QA.APP_RELEASE_PAGE_URL })
   });
   const webUpd = await QA.checkForAppUpdates({ silent: true });
   assert(
-    webUpd.ok && webUpd.updateAvailable && webUpd.remoteVersion === '2.1.0' &&
+    webUpd.ok && webUpd.updateAvailable && webUpd.remoteVersion === '2.2.0' &&
     !bannerEl.classList.contains('hidden') && !settingsNoticeEl.classList.contains('hidden') &&
     bannerEl.innerHTML.includes('data-update-reload') && settingsNoticeEl.innerHTML.includes('data-update-reload'),
     `Newer web version check failed: ${JSON.stringify({ webUpd, banner: bannerEl.innerHTML })}`
@@ -1239,8 +1251,8 @@ const runAsyncTests = async () => {
     delete sandbox.window.Capacitor;
   }
 
-  // Verify 60-second cooldown on Test Engine button
-  assert(QA.TEST_ENGINE_COOLDOWN_MS === 60000, 'Expected TEST_ENGINE_COOLDOWN_MS to equal 60000');
+  // Verify 30-second cooldown on Test Engine button
+  assert(QA.TEST_ENGINE_COOLDOWN_MS === 30000, 'Expected TEST_ENGINE_COOLDOWN_MS to equal 30000');
   QA.setLastTestEngineAt(0);
   const testBtnEl = makeEl('btn-set-test');
   const prevTestAi = {
@@ -1263,15 +1275,33 @@ const runAsyncTests = async () => {
       `First Test Engine click failed cooldown state (calls=${testBtnCalls}, disabled=${testBtnEl.disabled}, rem=${QA.getTestEngineCooldownRemainingMs()})`
     );
     await Promise.all((testBtnEl._listeners.click || []).map(fn => fn({})));
-    assert(testBtnCalls === 1, `Second immediate Test Engine click must be blocked by 60s cooldown (calls=${testBtnCalls})`);
-    QA.setLastTestEngineAt(Date.now() - 60001);
+    assert(testBtnCalls === 1, `Second immediate Test Engine click must be blocked by 30s cooldown (calls=${testBtnCalls})`);
+    QA.setLastTestEngineAt(Date.now() - 30001);
     assert(
       testBtnEl.disabled === false && testBtnEl.textContent === 'Test Engine',
-      `Test Engine button did not re-enable after 60s (disabled=${testBtnEl.disabled}, text="${testBtnEl.textContent}")`
+      `Test Engine button did not re-enable after 30s (disabled=${testBtnEl.disabled}, text="${testBtnEl.textContent}")`
     );
     await Promise.all((testBtnEl._listeners.click || []).map(fn => fn({})));
-    assert(testBtnCalls === 2, `Test Engine click after 60s cooldown should run a 2nd check (calls=${testBtnCalls})`);
+    assert(testBtnCalls === 2, `Test Engine click after 30s cooldown should run a 2nd check (calls=${testBtnCalls})`);
+    // A failed test can be repeated right away, and the backup is tested after the primary
+    QA.setLastTestEngineAt(0);
+    Object.assign(cfgSettings, { backupProvider: 'groq', backupModel: 'default', backupApiKey: 'gsk_qa_backup' });
+    const testedUrls = [];
+    fetchMockImpl = async (url) => {
+      testedUrls.push(String(url));
+      return String(url).includes('groq')
+        ? { ok: false, status: 401, json: async () => ({ error: { message: 'bad key' } }) }
+        : { ok: true, status: 200, json: async () => ({ choices: [{ message: { content: 'OK' } }] }) };
+    };
+    await Promise.all((testBtnEl._listeners.click || []).map(fn => fn({})));
+    const testText = makeEl('set-test-status').textContent;
+    assert(
+      testedUrls.length === 2 && testedUrls[0].includes('openai') && testedUrls[1].includes('groq') &&
+      /^Primary: .* is ready .*\nBackup: .* failed: .*401/.test(testText) && QA.getTestEngineCooldownRemainingMs() === 0 && !testBtnEl.disabled,
+      `Engine test must check primary then backup, with no cooldown after a failure (urls=${testedUrls}, text=${testText})`
+    );
   } finally {
+    QA.syncSettingsFromKeyRegistry();
     QA.setLastTestEngineAt(0);
     cfgSettings.aiProvider = prevTestAi.aiProvider;
     cfgSettings.aiModel = prevTestAi.aiModel;
