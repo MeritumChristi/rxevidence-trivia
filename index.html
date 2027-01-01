@@ -703,8 +703,9 @@
 
         <div id="quiz-controls-card" class="bg-[var(--card)] white-gold-box rounded-xl px-2.5 py-2 sm:px-4 sm:py-2.5 space-y-2">
           <div id="exam-focus-bar" class="hidden">
-            <div class="flex items-center justify-between gap-2 text-xs pb-2 border-b border-[var(--card-border)]">
+            <div class="text-xs pb-2 border-b border-[var(--card-border)]">
               <span class="min-w-0"><strong id="exam-focus-label" style="color: var(--medgemma);"></strong> <span id="exam-focus-ready" class="text-[var(--muted-foreground)] tabular-nums"></span></span>
+              <p id="exam-focus-note" class="hidden mt-0.5 text-[11px] text-[var(--muted-foreground)] leading-snug break-words"></p>
             </div>
           </div>
           <div class="flex flex-wrap items-center justify-between gap-2">
@@ -889,7 +890,7 @@
             <h2 class="skill-font text-2xl sm:text-3xl leading-none">MedGemma2</h2>
             <span id="exam-model-status" class="px-2 py-0.5 rounded-full border text-[10.5px] sm:text-xs font-semibold whitespace-nowrap">Not Loaded</span>
           </div>
-          <p class="text-[var(--muted-foreground)] leading-snug">Choose an exam and MedGemma 2 writes practice questions for it on this phone. Next continues with the same exam, and up to 5 questions are prepared ahead.</p>
+          <p class="text-[var(--muted-foreground)] leading-snug">Choose an exam and MedGemma 2 writes practice questions for it on this phone. Next continues with the same exam, and up to 5 questions are prepared ahead. Your first question, and any question when none are ready, is a built-in one on the exam's topics.</p>
           <label class="block space-y-1">
             <span class="font-semibold">Exam</span>
             <select id="exam-focus" class="w-full rounded-lg border border-[var(--border)] bg-[var(--content)] text-[var(--foreground)] px-2.5 py-2 text-sm"></select>
@@ -903,7 +904,6 @@
           </div>
           <button id="btn-exam-generate" type="button" class="cta-primary w-full px-4 py-2.5 rounded-xl text-sm font-semibold cursor-pointer disabled:opacity-45">Generate Question</button>
           <p id="exam-progress" role="status" class="leading-snug break-words"></p>
-          <button id="btn-exam-open" type="button" class="hidden w-full px-4 py-2 rounded-xl font-semibold cursor-pointer">Open Question</button>
           <button id="btn-exam-setup" type="button" class="hidden w-full px-4 py-2 rounded-xl font-semibold cursor-pointer">Set Up in Settings</button>
           <p class="text-[11px] text-[var(--muted-foreground)] leading-snug border-t border-[var(--card-border)] pt-2">Questions are written by AI and can be wrong, including their citations. Check them against a trusted source. These are practice questions, not official exam content.</p>
         </div>
@@ -1071,7 +1071,7 @@
           <div id="set-saved-keys-box" class="rounded-xl border border-[var(--border)] bg-[var(--content)] p-2.5 sm:p-3 text-xs space-y-2">
             <div class="font-semibold text-[var(--foreground)]">Failover Chain Engine</div>
             <div id="set-saved-keys-list" class="overflow-x-auto"></div>
-            <p class="text-[10.5px] text-[var(--muted-foreground)] leading-snug">New questions try these from top to bottom and stop at Free Local, which always works. AI Review uses MedGemma2 while its box is ticked there, otherwise the online models.</p>
+            <p class="text-[10.5px] text-[var(--muted-foreground)] leading-snug">New questions try these from top to bottom and stop at Free Local, which always works. AI Review uses the online models, unless you tick MedGemma2 there.</p>
             <div class="pt-2 border-t border-[var(--card-border)] flex items-center justify-end gap-2">
               <span id="chain-unsaved" class="hidden mr-auto font-medium" style="color: var(--warning);">Not saved yet</span>
               <button id="btn-clear-keys" type="button" class="px-2.5 py-1 rounded-lg text-[11px] font-medium cursor-pointer">Clear Saved Keys</button>
@@ -1124,6 +1124,14 @@
             <button id="btn-medgemma-import" type="button" class="px-3 py-1.5 rounded-xl font-semibold cursor-pointer">Import .litertlm Model</button>
             <button id="btn-medgemma-load" type="button" class="px-3 py-1.5 rounded-xl font-semibold cursor-pointer">Load Model</button>
             <button id="btn-medgemma-remove" type="button" class="px-3 py-1.5 rounded-xl font-semibold cursor-pointer">Remove Model</button>
+          </div>
+          <div class="space-y-1">
+            <label for="set-priority-exam" class="font-semibold">Priority Category</label>
+            <div class="flex items-center gap-2">
+              <select id="set-priority-exam" class="flex-1 min-w-0 rounded-lg border border-[var(--border)] bg-[var(--content)] text-[var(--foreground)] px-2.5 py-1.5 text-xs"></select>
+              <button id="btn-save-priority-exam" type="button" class="px-3 py-1.5 rounded-xl font-semibold cursor-pointer disabled:opacity-45">Save</button>
+            </div>
+            <p id="priority-exam-detail" class="text-[11px] text-[var(--muted-foreground)] leading-snug break-words"></p>
           </div>
           <div class="rounded-xl border border-[var(--border)] bg-[var(--content)] px-3 py-2 text-[11px] leading-snug space-y-1">
             <strong class="text-[var(--foreground)]">Set Up (about 10 GB of free space needed)</strong>
@@ -1184,7 +1192,7 @@
           </div>
           <div class="pt-2.5 border-t border-[var(--card-border)] flex flex-wrap items-center justify-between gap-2 text-xs">
             <div class="flex flex-wrap items-center gap-x-2.5 gap-y-1 text-[var(--muted-foreground)]">
-              <span>Version <strong id="app-version-label" class="text-[var(--foreground)] tabular-nums">2.1.2</strong></span>
+              <span>Version <strong id="app-version-label" class="text-[var(--foreground)] tabular-nums">2.1.3</strong></span>
               <span aria-hidden="true" class="opacity-40">•</span>
               <span>Updated <strong id="app-updated-label" class="text-[var(--foreground)]">Jan 1, 2027</strong></span>
             </div>
@@ -1385,7 +1393,7 @@
         </button>
       </div>
       <div id="ai-chain-list" class="overflow-x-auto rounded-xl border border-[var(--border)] bg-[var(--content)] px-1.5 py-1"></div>
-      <p class="text-[10.5px] text-[var(--muted-foreground)] leading-snug">New questions try these from top to bottom and stop at Free Local, which always works. AI Review uses MedGemma2 while its box is ticked there, otherwise the online models.</p>
+      <p class="text-[10.5px] text-[var(--muted-foreground)] leading-snug">New questions try these from top to bottom and stop at Free Local, which always works. AI Review uses the online models, unless you tick MedGemma2 there.</p>
       <div class="flex justify-end pt-2 border-t border-[var(--card-border)]">
         <button id="ai-chain-save" type="button" class="cta-primary px-4 py-2 rounded-lg text-xs font-semibold cursor-pointer">Save</button>
       </div>
@@ -5995,7 +6003,8 @@
       soundEffects: true,
       confirmBeforeDiscard: true,
       autoSyncOnLogin: false,
-      medgemmaLiveCheck: true
+      medgemmaLiveCheck: true,
+      medgemmaPriorityExam: ''
     };
 
     // API keys never leave the device, so the provider choices that depend on them stay local too
@@ -7000,7 +7009,8 @@ Output the JSON object only, starting with {"questions":[`;
           if (state.aiQueue.length >= AI_QUEUE_MAX) {
             if (!q.exam) break;
             // Make room by dropping a question for something else
-            state.aiQueue.splice(Math.max(0, state.aiQueue.findIndex(x => x.exam !== q.exam)), 1);
+            const spare = state.aiQueue.findIndex(x => ![q.exam, filters.exam, getPriorityExam()].includes(x.exam || 'none'));
+            state.aiQueue.splice(spare !== -1 ? spare : Math.max(0, state.aiQueue.findIndex(x => x.exam !== q.exam)), 1);
           }
           state.aiQueue.push(q);
         }
@@ -7669,11 +7679,12 @@ When correcting, change only what is wrong, return the complete question, keep 4
     }
 
     let aiPrefetchRun = null; // settles when the current background run ends
+    let prefetchExam = ''; // the exam that run writes for, if any
+    let prefetchNext = null; // asked for while that run was going, for something else
 
     // Cloud models fill the queue near the end of the built-in questions. MedGemma takes about a
     // minute per question, so it always keeps AI_QUEUE_TARGET questions ready.
     async function maybePrefetchAiQueue(cfg = filters, opts = {}) {
-      if (aiPrefetchInFlight || (examGen.startedAt && !examGen.checking)) return 0;
       if (!Array.isArray(state.aiQueue)) state.aiQueue = [];
       const exam = cfg?.exam || '';
       const targetCfg = { setting: 'All', domain: cfg?.domain || 'All', ...(exam ? { exam } : {}) };
@@ -7683,21 +7694,33 @@ When correcting, change only what is wrong, return the complete question, keep 4
         state.aiQueue.length < AI_QUEUE_MAX &&
         getQuestionsAwayFromEnd(targetCfg) <= (onDevice ? ON_DEVICE_PREFETCH_THRESHOLD : AI_PREFETCH_THRESHOLD)
       ));
-      if (onDevice ? getQueuedAiCount(targetCfg) >= AI_QUEUE_TARGET : !nearEnd()) return 0;
+      if (onDevice ? getQueuedAiCount(targetCfg) >= AI_QUEUE_TARGET : !nearEnd()) {
+        topUpPriorityQueue();
+        return 0;
+      }
       if (!onDevice && !models.some(n => n.provId === 'medgemma') && typeof navigator !== 'undefined' && navigator.onLine === false) return 0;
 
+      if (aiPrefetchInFlight) {
+        if (exam !== prefetchExam) prefetchNext = { cfg: targetCfg, opts };
+        return 0;
+      }
+
       aiPrefetchInFlight = true;
+      prefetchExam = exam;
+      let problem = 'failed';
       const run = (async () => {
         let added = 0;
         if (onDevice) {
           const fill = await fillOnDeviceQueue(targetCfg);
           added = fill.added;
-          if (exam) examProblem = fill.problem;
+          problem = fill.problem;
+          if (exam) noteExamProblem(exam, problem);
           if (exam || added || !fill.problem || !nearEnd()) return added;
           notifyOnDeviceProblem(fill.problem, true, models[1]);
           if (models.length === 1) return 0;
         }
         const res = await generateWithFailover(targetCfg, Boolean(opts.force), { cloudOnly: true, enqueueAll: true, skipDevice: onDevice });
+        problem = res.q ? '' : 'failed';
         return res.queuedCount || 0;
       })();
       aiPrefetchRun = run.catch(() => 0);
@@ -7706,19 +7729,62 @@ When correcting, change only what is wrong, return the complete question, keep 4
         return await run;
       } finally {
         aiPrefetchInFlight = false;
-        // A run for something else may have kept the focused exam waiting
-        if (examWaiting && filters.exam && filters.exam !== exam) maybePrefetchAiQueue(filters);
+        const next = prefetchNext;
+        prefetchNext = null;
+        if (next) maybePrefetchAiQueue(next.cfg, next.opts);
+        else if (!problem) topUpPriorityQueue();
         refreshExamFocus();
       }
     }
+
+    // ----- Priority category: 5 questions for one exam are kept ready whenever MedGemma is loaded -----
+    const getPriorityExam = () => EXAM_FOCUS[settings.medgemmaPriorityExam] ? settings.medgemmaPriorityExam : '';
+    let priorityProblem = '';
+    let priorityPausedUntil = 0; // after a failure, so that it does not retry at every answer
+
+    // Runs while the app is open, and lets everything else go first
+    function topUpPriorityQueue() {
+      const exam = getPriorityExam();
+      if (!exam || aiPrefetchInFlight || !medGemma.status?.modelLoaded || document.hidden || Date.now() < priorityPausedUntil) return;
+      const cfg = { setting: 'All', domain: 'All', exam };
+      if (getQueuedAiCount(cfg) < AI_QUEUE_TARGET) maybePrefetchAiQueue(cfg);
+    }
+
+    function noteExamProblem(exam, problem) {
+      if (exam === filters.exam) examProblem = problem;
+      if (exam !== getPriorityExam()) return;
+      priorityProblem = problem;
+      priorityPausedUntil = problem ? Date.now() + 5 * 60 * 1000 : 0;
+    }
+
+    function renderPriorityExam() {
+      const saved = getPriorityExam();
+      const sel = document.getElementById('set-priority-exam');
+      // Keeps a choice that is not saved yet
+      if (sel.dataset.saved !== saved) {
+        sel.dataset.saved = sel.value = saved;
+        if (saved) document.getElementById('exam-focus').value = saved;
+      }
+      document.getElementById('btn-save-priority-exam').disabled = sel.value === saved;
+      const ready = getQueuedAiCount({ domain: 'All', exam: saved });
+      document.getElementById('priority-exam-detail').textContent = !saved ? `Optional. Keeps ${AI_QUEUE_TARGET} questions for one exam ready while you use Titrate.`
+        : `${ready} of ${AI_QUEUE_TARGET} ${saved} questions ready${ready >= AI_QUEUE_TARGET ? '.'
+          : aiPrefetchInFlight && prefetchExam === saved ? ', writing more…'
+          : !medGemma.status?.modelLoaded ? '. MedGemma 2 writes more once it is loaded.'
+          : priorityProblem ? `. MedGemma 2: ${priorityProblem}.` : '.'}`;
+    }
+
+    const examsWritten = new Set(); // exams with a question written since the app started
 
     // Writes one question at a time until enough are ready, or until two in a row fail.
     // While an online model checks a question, MedGemma already writes the next one.
     async function fillOnDeviceQueue(cfg) {
       let added = 0, failed = 0, problem = '';
       const checks = new Set();
-      const wanted = () => (!examGen.startedAt || examGen.checking) && getQueuedAiCount(cfg) + checks.size < AI_QUEUE_TARGET &&
-        (cfg.exam ? examGen.checking === cfg.exam || (filters.exam === cfg.exam && quizMode === 'stream') : state.aiQueue.length + checks.size < AI_QUEUE_MAX);
+      const focused = () => filters.exam === cfg.exam && quizMode === 'stream';
+      const prioritized = () => getPriorityExam() === cfg.exam && !prefetchNext && !document.hidden;
+      const wanted = () => getQueuedAiCount(cfg) + checks.size < AI_QUEUE_TARGET &&
+        (cfg.exam ? focused() || prioritized() : state.aiQueue.length + checks.size < AI_QUEUE_MAX);
       const fail = reason => { failed += 1; problem = reason; };
       const check = async (draft) => {
         const { q } = await checkWithLiveAi(draft);
@@ -7735,17 +7801,20 @@ When correcting, change only what is wrong, return the complete question, keep 4
           continue;
         }
         // The exam focus was started on purpose, so it may load the model again after a restart
-        const loaded = cfg.exam && !medGemma.error ? await ensureMedGemmaLoaded() : (await MedGemma.getDeviceStatus()).modelLoaded;
+        const loaded = cfg.exam && focused() && !medGemma.error ? await ensureMedGemmaLoaded() : (await MedGemma.getDeviceStatus()).modelLoaded;
         if (!loaded) {
           await Promise.all(checks);
           problem = medGemma.error || MEDGEMMA_NOT_LOADED;
           break;
         }
-        const res = await generateWithFailover(cfg.exam ? pickExamTopic(cfg.exam) : cfg, true, { onDeviceOnly: true, deferCheck: true });
+        // The first question for an exam is a short one, so that it is ready sooner
+        const short = Boolean(cfg.exam) && !examsWritten.has(cfg.exam) && !getQueuedAiCount(cfg);
+        const res = await generateWithFailover(cfg.exam ? pickExamTopic(cfg.exam) : cfg, true, { onDeviceOnly: true, deferCheck: true, short });
         if (!res.q) {
           fail(res.deviceError);
           continue;
         }
+        examsWritten.add(cfg.exam);
         const job = check(res.q).finally(() => {
           checks.delete(job);
           refreshExamFocus();
@@ -7755,15 +7824,14 @@ When correcting, change only what is wrong, return the complete question, keep 4
       return { added, problem };
     }
 
-    // ----- Exam focus: filters.exam keeps the stream on MedGemma questions for one exam -----
-    let examWaiting = false; // Next was tapped before a question was ready
+    // ----- Exam focus: filters.exam keeps the stream on one exam. When no MedGemma question is ready,
+    // it serves a built-in one on the exam's topics -----
     let examProblem = '';
 
-    // Updates the card when a question arrives, and the count above it
+    // Updates the question counts on screen
     function refreshExamFocus() {
-      if (!filters.exam || activeTab !== 'quiz' || quizMode !== 'stream') return;
-      if (examWaiting) renderQuiz();
-      else renderExamFocusBar();
+      if (activeTab === 'settings') renderPriorityExam();
+      if (filters.exam && activeTab === 'quiz' && quizMode === 'stream') renderExamFocusBar();
     }
 
     function renderExamFocusBar() {
@@ -7773,34 +7841,15 @@ When correcting, change only what is wrong, return the complete question, keep 4
       const ready = getQueuedAiCount(filters);
       document.getElementById('exam-focus-label').textContent = `${filters.exam} focus`;
       document.getElementById('exam-focus-ready').textContent = `${ready} of ${AI_QUEUE_TARGET} ready${!aiPrefetchInFlight ? '' : onDeviceJob?.spec.urgent ? ', paused for AI Review' : onDeviceJob || !liveChecksRunning ? ', writing more…' : ', checking…'}`;
-    }
-
-    function renderExamWait(stage) {
-      const writing = aiPrefetchInFlight;
-      const loading = medGemma.busy === 'loading';
-      const reviewing = Boolean(onDeviceJob?.spec.urgent);
-      stage.innerHTML = `<div role="status" class="bg-[var(--card)] white-gold-box rounded-xl p-6 text-center space-y-3">
-        <div class="text-sm font-semibold">${writing ? (loading ? 'Loading MedGemma 2…' : reviewing ? 'Finishing your AI review first…' : `${liveChecksRunning ? 'Checking' : 'Writing'} your next ${esc(filters.exam)} question…`) : 'No question ready yet'}</div>
-        <p class="text-xs text-[var(--muted-foreground)] break-words">${writing ? `${reviewing ? 'Then MedGemma 2 writes your next question.' : liveChecksRunning ? 'A live AI checks it before you see it.' : 'This can take about a minute.'} It opens here by itself.` : esc(examProblem ? `MedGemma 2: ${examProblem}.` : 'MedGemma 2 is not writing right now.')}</p>
-        <div class="flex justify-center gap-2">
-          <button id="btn-exam-wait-back" type="button" class="px-3 py-1.5 rounded-lg text-xs font-medium cursor-pointer">← Previous</button>
-          ${writing ? '' : '<button id="btn-exam-wait-retry" type="button" class="cta-primary px-4 py-1.5 rounded-lg text-xs font-semibold cursor-pointer">Write Next Question</button>'}
-        </div>
-      </div>`;
-      document.getElementById('btn-exam-wait-back').addEventListener('click', handlePrev);
-      document.getElementById('btn-exam-wait-retry')?.addEventListener('click', async () => {
-        if (!(await confirmMedGemmaNotice())) return;
-        medGemma.error = '';
-        maybePrefetchAiQueue(filters);
-      });
-    }
-
-    // Next stream question. In an exam focus it may have to be written first.
-    function advanceStream() {
-      const entry = pushNextStreamCard();
-      examWaiting = !entry && Boolean(filters.exam);
-      if (examWaiting) maybePrefetchAiQueue(filters);
-      return entry;
+      const builtIn = state.streamHistory[state.streamPos]?.meta.builtInFor;
+      const stopped = !aiPrefetchInFlight && !ready && examProblem;
+      const note = document.getElementById('exam-focus-note');
+      note.textContent = [
+        builtIn === 'start' ? 'Your first question is a built-in one, so you can start while MedGemma 2 writes.'
+          : builtIn ? 'No MedGemma 2 question was ready, so this is a built-in one.' : '',
+        stopped ? `MedGemma 2 stopped: ${examProblem}.` : ''
+      ].filter(Boolean).join(' ');
+      note.classList.toggle('hidden', !note.textContent);
     }
 
     // Earlier stream question that fits the filters
@@ -7922,11 +7971,20 @@ When correcting, change only what is wrong, return the complete question, keep 4
       showToast._timer = setTimeout(() => t.classList.add('hidden'), 2500);
     }
 
-    const isUnfilteredCfg = (cfg = filters) => (!cfg || !cfg.domain || cfg.domain === 'All');
+    const isUnfilteredCfg = (cfg = filters) => (!cfg || ((!cfg.domain || cfg.domain === 'All') && !cfg.topicsOf));
+
+    // True for a built-in question on one of the exam's topics
+    const isExamTopic = (q, exam) => EXAM_FOCUS[exam].topics.some(t => {
+      const [domain, subtopic] = t.split(/: (.*)/);
+      return q.domain === domain && (!subtopic || getSubCategory(q) === subtopic);
+    });
+    // These exams cover everything, so any built-in question fits
+    const BROAD_EXAMS = ['General', 'NAPLEX', 'BCPS'];
 
     function itemMatchesCfg(item, cfg = filters) {
       if (!item) return false;
       if (cfg.exam && item.exam !== cfg.exam) return false;
+      if (cfg.topicsOf && !isExamTopic(item, cfg.topicsOf)) return false;
       if (cfg.domain && cfg.domain !== 'All' && item.domain !== cfg.domain) return false;
       return true;
     }
@@ -8035,19 +8093,20 @@ When correcting, change only what is wrong, return the complete question, keep 4
     }
 
     function pushNextStreamCard(opts = {}) {
-      const cfg = { ...filters };
+      let cfg = { ...filters };
       let chosen = null;
       const lastEntry = state.streamHistory[state.streamPos] || state.streamHistory[state.streamHistory.length - 1] || null;
       const lastId = lastEntry?.q?.id || null;
       const lastNormStem = lastEntry?.q?.stem ? normalizeCoreStem(lastEntry.q.stem) : '';
       const isSameAsLast = (q) => Boolean(q && ((lastId && q.id === lastId) || (lastNormStem && normalizeCoreStem(q.stem) === lastNormStem)));
-      // An exam focus only serves its own questions, never built-in or repeated ones
-      if (cfg.exam) {
+      // An exam focus serves its own questions first, then built-in ones on its topics in the usual order
+      const exam = cfg.exam;
+      if (exam) {
         const q = dequeueAiQuestion(cfg);
-        if (!q) return null;
-        examWaiting = false;
-        chosen = { q, reason: 'generated' };
+        if (q) chosen = { q, reason: 'generated' };
+        else cfg = { setting: 'All', domain: 'All', ...(BROAD_EXAMS.includes(exam) ? {} : { topicsOf: exam }) };
       }
+      const builtInFor = exam && !chosen ? (opts.startsFocus ? 'start' : 'empty') : '';
       const unansweredAll = CORE_QUESTIONS.filter(q => !isBlockedTopic(q) && !isExcludedFromRotation(q.id) && itemMatchesCfg(q, cfg) && !isCoreAnswered(q.id));
       const unansweredCore = unansweredAll.filter(q => !isSameAsLast(q));
       const matchingGens = GENERATORS.filter(g => generatorMatchesCfg(g, cfg));
@@ -8079,13 +8138,19 @@ When correcting, change only what is wrong, return the complete question, keep 4
         if (rec) { state.recycledCount += 1; chosen = rec; }
       }
 
-      if (!chosen) {
+      if (!chosen && !exam) {
         const recentStems = new Set(state.streamHistory.slice(-15).map(e => normalizeCoreStem(e?.q?.stem)));
         const queuedQ = dequeueAiQuestion(cfg, recentStems);
         if (queuedQ) chosen = { q: queuedQ, reason: 'generated' };
       }
 
-      if (!chosen && matchingGens.length) {
+      for (let i = 0; cfg.topicsOf && !chosen && i < 10; i++) {
+        const { domain, subtopic } = pickExamTopic(exam);
+        const gq = generateNewQuestion(false, { setting: 'All', domain, subtopic });
+        if (gq && itemMatchesCfg(gq, cfg)) chosen = { q: gq, reason: 'generated' };
+      }
+
+      if (!chosen && !cfg.topicsOf && matchingGens.length) {
         const gq = generateNewQuestion(false, cfg);
         if (gq) chosen = { q: gq, reason: 'generated' };
       }
@@ -8111,12 +8176,13 @@ When correcting, change only what is wrong, return the complete question, keep 4
 
       if (chosen.reason.startsWith('recycled-')) delete state.answers[chosen.q.id];
       chosen.q = shuffleQuestionOptions(chosen.q);
+      if (builtInFor) chosen.q.exam = exam;
       chosen.q.subCategory = getSubCategory(chosen.q);
       recordSeen(chosen.q);
-      state.streamHistory.push({ q: chosen.q, meta: { reason: chosen.reason, timestamp: Date.now(), answerRecord: null } });
+      state.streamHistory.push({ q: chosen.q, meta: { reason: chosen.reason, timestamp: Date.now(), answerRecord: null, ...(builtInFor ? { builtInFor } : {}) } });
       state.streamPos = state.streamHistory.length - 1;
       saveState();
-      maybePrefetchAiQueue(cfg);
+      maybePrefetchAiQueue({ ...filters });
       return state.streamHistory[state.streamPos];
     }
 
@@ -8608,7 +8674,6 @@ When correcting, change only what is wrong, return the complete question, keep 4
         if (filters.exam) {
           // Ending the session also leaves the exam focus
           filters = { setting: 'All', domain: 'All' };
-          examWaiting = false;
           syncFilterControls();
         }
         if (!state.streamSession) state.streamSession = createStreamSession(filters);
@@ -8812,7 +8877,7 @@ When correcting, change only what is wrong, return the complete question, keep 4
           state.streamSession = createStreamSession(ses.filters || filters);
           quizMode = 'stream';
           document.getElementById('filter-mode').value = 'stream';
-          advanceStream();
+          pushNextStreamCard();
           saveState();
           renderQuiz();
         } else {
@@ -8982,19 +9047,16 @@ When correcting, change only what is wrong, return the complete question, keep 4
     // { [qid]: { open, loading, userNote (not sent yet), sentNote, result, error } }
     const aiReviewState = {};
 
-    // Checkbox in the AI Review panel. While it is on, opening the panel starts the review.
-    const REVIEW_MEDGEMMA_KEY = 'titrate_review_medgemma_v1';
-    let reviewWithMedGemma = true;
-    try { reviewWithMedGemma = localStorage.getItem(REVIEW_MEDGEMMA_KEY) !== '0'; } catch {}
+    let reviewWithMedGemma = false; // checkbox in the AI Review panel, off at every app start
 
-    // Online models in chain order, or only MedGemma when the checkbox is on
+    // Online models in chain order. The checkbox puts MedGemma before them.
     function getReviewChain() {
       const useDevice = reviewWithMedGemma && Boolean(medGemma.status?.modelPath);
       const chain = [];
       const seen = new Set();
       const add = (provId, modelId, apiKey, baseUrl, label) => {
         if (!provId || provId === 'google-free' || provId === 'none' || !AI_PROVIDERS[provId]) return;
-        if ((provId === 'medgemma') !== useDevice) return;
+        if (provId === 'medgemma' && !useDevice) return;
         const meta = AI_PROVIDERS[provId];
         const k = String(apiKey || '').trim();
         if (meta.needsKey && !k) return;
@@ -9018,7 +9080,7 @@ When correcting, change only what is wrong, return the complete question, keep 4
       savedKeysRegistry.forEach(e => {
         add(e.providerId, e.modelId || 'default', e.apiKey, e.providerId === 'custom' ? settings.aiBaseUrl : '');
       });
-      return chain;
+      return chain.sort((a, b) => (b.provId === 'medgemma') - (a.provId === 'medgemma'));
     }
 
     // previous: the review that userNote replies to
@@ -9172,14 +9234,8 @@ Be brief. Each optionBreakdown line has at most 12 words${userNote ? ', and the 
           return;
         }
         const cur = state.streamHistory[state.streamPos];
-        const e = (!examWaiting && cur && cur.q && matchesFilters(cur.q)) ? cur : pushNextStreamCard();
-        examWaiting = !e && Boolean(filters.exam);
+        const e = (cur && cur.q && matchesFilters(cur.q)) ? cur : pushNextStreamCard();
         renderExamFocusBar();
-        if (examWaiting) {
-          shownQuizId = null;
-          renderExamWait(stage);
-          return;
-        }
         if (!e) {
           stage.innerHTML = `<div class="bg-[var(--card)] white-gold-box rounded-xl p-8 text-center space-y-3"><div class="text-sm font-semibold">No active questions match ${esc(describeFilters(filters))}</div><p class="text-xs text-[var(--muted-foreground)]">Try selecting a different specialty.</p><button id="empty-rst" type="button" class="px-4 py-1.5 rounded-lg text-xs font-medium cursor-pointer" style="background: var(--primary); color: var(--primary-foreground);">Reset Filters</button></div>`;
           document.getElementById('empty-rst').addEventListener('click', () => { filters = { setting: 'All', domain: 'All' }; syncFilterControls(); bankIndex = 0; pushNextStreamCard(); renderQuiz(); });
@@ -9306,7 +9362,7 @@ Be brief. Each optionBreakdown line has at most 12 words${userNote ? ', and the 
           ${isNativeAndroidApk() ? `
             <label class="flex items-center gap-2 cursor-pointer">
               <input id="ai-review-medgemma" type="checkbox" class="shrink-0" ${reviewWithMedGemma && medGemma.status?.modelPath ? 'checked' : ''} ${revSt.loading || !medGemma.status?.modelPath ? 'disabled' : ''} />
-              <span>Use MedGemma2 <span class="text-[var(--muted-foreground)]">(${medGemma.status?.modelPath ? 'slower than online AI, about a minute' : 'slower than online AI, import the model in Settings first'})</span></span>
+              <span>Prefer MedGemma2 <span class="text-[var(--muted-foreground)]">(${medGemma.status?.modelPath ? 'very slow' : 'very slow, import the model in Settings first'})</span></span>
             </label>` : ''}
           ${revSt.error ? `<div class="rounded-lg border px-2.5 py-2" style="background: color-mix(in srgb, var(--warning) 10%, transparent); border-color: color-mix(in srgb, var(--warning) 35%, transparent); color: var(--warning);">${esc(revSt.error)}</div>` : ''}
           ${revSt.result ? `
@@ -9430,13 +9486,11 @@ Be brief. Each optionBreakdown line has at most 12 words${userNote ? ', and the 
         const cur = aiReviewState[q.id] || { open: false, loading: false, userNote: '', result: null, error: null };
         aiReviewState[q.id] = { ...cur, open: !cur.open };
         renderQuiz();
-        if (!cur.open && !cur.result && getReviewChain()[0]?.provId === 'medgemma') runAiReview(q, rec);
       });
       document.getElementById('btn-modify-ai-chain')?.addEventListener('click', openAiChainModal);
       document.getElementById('btn-ai-review-open-settings')?.addEventListener('click', () => switchTab('settings'));
       document.getElementById('ai-review-medgemma')?.addEventListener('change', e => {
         reviewWithMedGemma = e.target.checked;
-        try { localStorage.setItem(REVIEW_MEDGEMMA_KEY, reviewWithMedGemma ? '1' : '0'); } catch {}
         renderQuiz();
       });
       const revNoteEl = document.getElementById('ai-review-note');
@@ -9592,7 +9646,6 @@ Be brief. Each optionBreakdown line has at most 12 words${userNote ? ', and the 
         else if (state.session.index > 0) { state.session.index -= 1; saveState(); renderQuiz(); }
       } else if (quizMode === 'stream') {
         if (state.streamSession?.showSummary) { state.streamSession.showSummary = false; saveState(); renderQuiz(); }
-        else if (examWaiting) { examWaiting = false; renderQuiz(); }
         else if (previousStreamPos() >= 0) { state.streamPos = previousStreamPos(); saveState(); renderQuiz(); }
       } else { bankIndex -= 1; renderQuiz(); }
     }
@@ -9607,7 +9660,7 @@ Be brief. Each optionBreakdown line has at most 12 words${userNote ? ', and the 
       } else if (quizMode === 'stream') {
         if (state.streamSession?.showSummary) { state.streamSession.showSummary = false; }
         if (state.streamPos < state.streamHistory.length - 1 && matchesFilters(state.streamHistory[state.streamPos + 1]?.q)) state.streamPos += 1;
-        else advanceStream();
+        else pushNextStreamCard();
         saveState(); renderQuiz();
       } else { bankIndex += 1; renderQuiz(); }
     }
@@ -9802,7 +9855,6 @@ Be brief. Each optionBreakdown line has at most 12 words${userNote ? ', and the 
           recordSeen(chosenQ);
           if (state.streamSession) state.streamSession.showSummary = false;
           if (!matchesFilters(chosenQ)) { filters = { setting: 'All', domain: 'All' }; syncFilterControls(); }
-          examWaiting = false;
           state.streamHistory.push({ q: chosenQ, meta: { reason: 'generated', timestamp: Date.now(), answerRecord: null } });
           state.streamPos = state.streamHistory.length - 1;
           saveState();
@@ -10017,7 +10069,7 @@ Be brief. Each optionBreakdown line has at most 12 words${userNote ? ', and the 
     const applyFilterChange = () => {
       syncFilterControls();
       bankIndex = 0;
-      if (quizMode === 'stream') advanceStream();
+      if (quizMode === 'stream') pushNextStreamCard();
       else if (quizMode === 'session') { startTwentyQuestionSession({ ...filters }); return; }
       renderQuiz();
     };
@@ -10036,7 +10088,7 @@ Be brief. Each optionBreakdown line has at most 12 words${userNote ? ', and the 
     document.getElementById('filter-domain').addEventListener('change', e => { filters = { setting: 'All', domain: e.target.value }; applyFilterChange(); });
     document.getElementById('btn-gen-fresh').addEventListener('click', async () => {
       quizMode = 'stream'; document.getElementById('filter-mode').value = 'stream';
-      if (filters.exam) { advanceStream(); renderQuiz(); return; }
+      if (filters.exam) { pushNextStreamCard(); renderQuiz(); return; }
       if (settings.aiProvider !== 'google-free') {
         const recentStems = new Set(state.streamHistory.slice(-15).map(e => e?.q?.stem));
         const preQueued = dequeueAiQuestion({ ...filters }, recentStems);
@@ -10209,7 +10261,7 @@ Be brief. Each optionBreakdown line has at most 12 words${userNote ? ', and the 
       const q = quizMode === 'session'
         ? state.session?.items?.[state.session.index]?.q
         : (quizMode === 'stream' ? curStream?.q : CORE_QUESTIONS.filter(x => !isExcludedFromRotation(x.id) && matchesFilters(x))[bankIndex]);
-      if (!q || (quizMode === 'stream' && examWaiting)) return;
+      if (!q) return;
       const hasAnswer = quizMode === 'session'
         ? Boolean(state.session?.items?.[state.session.index]?.answerRecord)
         : ((quizMode === 'stream' && getCurrentStreamEntry().meta.answerRecord) || state.answers[q.id]);
@@ -10502,6 +10554,7 @@ Be brief. Each optionBreakdown line has at most 12 words${userNote ? ', and the 
       document.getElementById('btn-medgemma-import').disabled = Boolean(busy);
       document.getElementById('btn-medgemma-load').disabled = Boolean(busy) || !imported || ready;
       document.getElementById('btn-medgemma-remove').disabled = Boolean(busy) || !imported;
+      renderPriorityExam();
     }
 
     async function refreshMedGemmaStatus() {
@@ -10509,6 +10562,7 @@ Be brief. Each optionBreakdown line has at most 12 words${userNote ? ', and the 
       medGemma.status = await MedGemma.getDeviceStatus();
       if (activeTab === 'settings') renderSettings({ preserveDraftKey: true });
       else renderMedGemmaTab();
+      topUpPriorityQueue();
     }
 
     // Runs one model action at a time and keeps the card in step with it
@@ -10519,6 +10573,7 @@ Be brief. Each optionBreakdown line has at most 12 words${userNote ? ', and the 
       const res = await action();
       medGemma.busy = '';
       if (!res.success && !res.cancelled) medGemma.error = res.error || 'Something went wrong.';
+      priorityPausedUntil = 0;
       lastOnDeviceProblem = '';
       await refreshMedGemmaStatus();
       return res;
@@ -10576,109 +10631,43 @@ Be brief. Each optionBreakdown line has at most 12 words${userNote ? ', and the 
       });
     }
 
-    // MedGemma2 tab: one question at a time. question: written while the user was on another tab
-    // checking: the exam whose question an online model is checking, while MedGemma writes the next one
-    const examGen = { startedAt: 0, checking: '', error: '', question: null };
-
+    // ----- MedGemma2 tab -----
     function renderMedGemmaTab() {
       if (!isNativeAndroidApk()) return;
       const { status, busy, error } = medGemma;
-      const writing = Boolean(examGen.startedAt);
       const needsSetup = Boolean(status) && !status.modelPath;
       paintMedGemmaBadge(document.getElementById('exam-model-status'));
       const btn = document.getElementById('btn-exam-generate');
-      btn.disabled = writing || Boolean(busy) || !status?.modelPath;
-      btn.textContent = examGen.checking ? 'Checking…' : writing ? 'Writing…' : 'Generate Question';
+      btn.disabled = Boolean(busy && busy !== 'loading') || !status?.modelPath;
       const checker = getLiveCheckers()[0];
       document.getElementById('set-live-check').checked = Boolean(settings.medgemmaLiveCheck);
       document.getElementById('live-check-detail').textContent = !settings.medgemmaLiveCheck ? 'Off. Questions are shown as MedGemma 2 wrote them, with no internet needed.'
         : checker ? `${checker.label} checks each question before you see it, and corrects or drops mistakes. This uses your API key. Without internet, questions are shown unchecked.`
         : 'Add an online AI to the Failover Chain Engine in Settings to use this. Until then, questions are shown unchecked.';
-      document.getElementById('exam-focus').disabled = writing;
-      const problem = examGen.error || error;
       const line = document.getElementById('exam-progress');
-      line.textContent = examGen.checking ? `Checking your question with a live AI: ${Math.round((Date.now() - examGen.startedAt) / 1000)}s in total.`
-        : writing ? `Writing your question: ${Math.round((Date.now() - examGen.startedAt) / 1000)}s. This can take about a minute.`
-        : busy === 'loading' ? 'Loading the model. This can take a minute the first time.'
-        : examGen.question ? `Your ${examGen.question.exam} question is ready.`
+      line.textContent = busy === 'loading' ? 'Loading the model. This can take a minute the first time. You can start already.'
         : needsSetup ? 'Import the MedGemma 2 model first. The steps are in Settings.'
-        : problem ? `No question this time: ${problem}. Try again.`
+        : error ? `MedGemma 2: ${error}`
         : status?.modelPath && !status.modelLoaded ? 'The model loads when you tap Generate Question.' : '';
-      line.style.color = !writing && !busy && problem && !examGen.question ? 'var(--warning)' : 'var(--muted-foreground)';
-      document.getElementById('btn-exam-open').classList.toggle('hidden', writing || !examGen.question);
+      line.style.color = error && !busy ? 'var(--warning)' : 'var(--muted-foreground)';
       document.getElementById('btn-exam-setup').classList.toggle('hidden', !needsSetup);
     }
 
+    // Opens a question at once. MedGemma loads and writes in the background.
     async function generateExamQuestion() {
       const exam = document.getElementById('exam-focus').value;
-      if (examGen.startedAt || medGemma.busy || !EXAM_FOCUS[exam]) return;
-      const ready = dequeueAiQuestion({ domain: 'All', exam });
-      if (ready) {
-        Object.assign(examGen, { error: '', question: ready });
-        openExamQuestion();
-        return;
-      }
-      if (!(await confirmMedGemmaNotice())) return;
-      if (examGen.startedAt || medGemma.busy) return;
-      Object.assign(examGen, { error: '', question: null });
-      if (!(await ensureMedGemmaLoaded())) return;
-      examGen.startedAt = Date.now();
-      renderMedGemmaTab();
-      const tick = setInterval(renderMedGemmaTab, 1000);
-      try {
-        for (let attempt = 0; ; attempt++) {
-          // A question that is already being written may be for this exam
-          await aiPrefetchRun;
-          examGen.question = dequeueAiQuestion({ domain: 'All', exam });
-          if (examGen.question || attempt === 2) break;
-          // The user is waiting for this one, so it is a short question. The ones written ahead are full length.
-          const res = await generateWithFailover(pickExamTopic(exam), true, { onDeviceOnly: true, deferCheck: true, short: true });
-          if (!res.q) {
-            examGen.error = res.deviceError;
-            break;
-          }
-          const check = checkWithLiveAi(res.q);
-          if (liveChecksRunning) {
-            examGen.checking = exam;
-            renderMedGemmaTab();
-            maybePrefetchAiQueue({ domain: 'All', exam });
-          }
-          examGen.question = (await check).q;
-          examGen.checking = '';
-          if (examGen.question) break;
-          examGen.error = 'the live AI check dropped the draft';
-        }
-        if (examGen.question) examGen.error = '';
-      } catch (err) {
-        examGen.error = String(err?.message || err);
-      } finally {
-        clearInterval(tick);
-        examGen.startedAt = 0;
-        examGen.checking = '';
-        renderMedGemmaTab();
-      }
-      if (examGen.question && activeTab === 'medgemma') openExamQuestion();
-      else notifyAndroid(examGen.question ? `Your ${exam} question is ready in the MedGemma2 tab.` : `MedGemma 2: ${examGen.error}.`);
-    }
-
-    function openExamQuestion() {
-      const q = examGen.question;
-      if (!q) return;
-      examGen.question = null;
-      q.subCategory = getSubCategory(q);
-      recordSeen(q);
+      if (!EXAM_FOCUS[exam]) return;
+      if (!getQueuedAiCount({ domain: 'All', exam }) && !(await confirmMedGemmaNotice())) return;
+      if (!medGemma.busy) medGemma.error = '';
+      examProblem = '';
       if (state.streamSession?.showSummary) state.streamSession = createStreamSession();
-      state.streamHistory.push({ q, meta: { reason: 'generated', timestamp: Date.now(), answerRecord: null } });
-      state.streamPos = state.streamHistory.length - 1;
-      saveState();
-      // Next stays on this exam until the user leaves the focus
-      filters = { setting: 'All', domain: 'All', exam: q.exam };
-      examWaiting = false;
+      // Next stays on this exam until the user ends the session
+      filters = { setting: 'All', domain: 'All', exam };
       syncFilterControls();
       quizMode = 'stream';
       document.getElementById('filter-mode').value = 'stream';
+      pushNextStreamCard({ startsFocus: true });
       switchTab('quiz');
-      maybePrefetchAiQueue(filters);
     }
 
     async function removeMedGemmaModel() {
@@ -10973,7 +10962,18 @@ Be brief. Each optionBreakdown line has at most 12 words${userNote ? ', and the 
       document.getElementById('btn-medgemma-notice-continue').addEventListener('click', () => closeMedGemmaNotice(true));
       document.getElementById('exam-focus').innerHTML = Object.entries(EXAM_FOCUS).map(([id, e]) => `<option value="${id}">${id} (${esc(e.name)})</option>`).join('');
       document.getElementById('btn-exam-generate').addEventListener('click', generateExamQuestion);
-      document.getElementById('btn-exam-open').addEventListener('click', openExamQuestion);
+      const prioritySel = document.getElementById('set-priority-exam');
+      prioritySel.innerHTML = `<option value="">N/A</option>${document.getElementById('exam-focus').innerHTML}`;
+      prioritySel.addEventListener('change', renderPriorityExam);
+      document.getElementById('btn-save-priority-exam').addEventListener('click', () => {
+        settings.medgemmaPriorityExam = prioritySel.value;
+        saveSettings();
+        priorityProblem = '';
+        priorityPausedUntil = 0;
+        topUpPriorityQueue();
+        renderPriorityExam();
+        showToast(prioritySel.value ? `Priority category: ${prioritySel.value}` : 'Priority category turned off');
+      });
       document.getElementById('set-live-check').addEventListener('change', e => {
         settings.medgemmaLiveCheck = e.target.checked;
         saveSettings();
@@ -11146,8 +11146,8 @@ Be brief. Each optionBreakdown line has at most 12 words${userNote ? ', and the 
           confirmLabel: 'Reset Settings',
           onConfirm: () => {
             settings = { ...DEFAULT_SETTINGS }; sessionMemoryKeys = { primary: '', backup: '' }; stagedProvider = null; stagedModel = null; stagedBaseUrl = null;
-            try { localStorage.removeItem(SAVED_KEYS_REGISTRY_KEY); localStorage.removeItem(MEDGEMMA_NOTICE_KEY); localStorage.removeItem(REVIEW_MEDGEMMA_KEY); } catch {}
-            reviewWithMedGemma = true;
+            try { localStorage.removeItem(SAVED_KEYS_REGISTRY_KEY); localStorage.removeItem(MEDGEMMA_NOTICE_KEY); } catch {}
+            reviewWithMedGemma = false;
             commitChain([]); applySettingsToUI(); renderSettings();
             closeResetConfirmModal();
             showToast('Settings reset to Free Local defaults');
@@ -11600,7 +11600,7 @@ Be brief. Each optionBreakdown line has at most 12 words${userNote ? ', and the 
       });
     }
 
-    const APP_VERSION = '2.1.2';
+    const APP_VERSION = '2.1.3';
     const APP_LAST_UPDATED = 'Jan 1, 2027';
     const APP_VERSION_JSON_URL = 'https://meritumchristi.github.io/rxevidence-trivia/version.json';
     const APP_RELEASE_PAGE_URL = 'https://github.com/MeritumChristi/rxevidence-trivia/releases/latest';
@@ -11882,7 +11882,7 @@ Be brief. Each optionBreakdown line has at most 12 words${userNote ? ', and the 
     initCapacitorAndroidHooks();
     initClinicalDisclaimerModal();
     restorePlace();
-    document.addEventListener('visibilitychange', () => { if (document.hidden) savePlace(); });
+    document.addEventListener('visibilitychange', () => { if (document.hidden) savePlace(); else topUpPriorityQueue(); });
     checkForAppUpdates({ silent: true }).catch(() => {});
   </script>
 </body>
