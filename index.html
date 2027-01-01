@@ -705,7 +705,6 @@
           <div id="exam-focus-bar" class="hidden">
             <div class="flex items-center justify-between gap-2 text-xs pb-2 border-b border-[var(--card-border)]">
               <span class="min-w-0"><strong id="exam-focus-label" style="color: var(--medgemma);"></strong> <span id="exam-focus-ready" class="text-[var(--muted-foreground)] tabular-nums"></span></span>
-              <button id="btn-exam-exit" type="button" class="px-2 py-0.5 rounded-lg text-[10.5px] sm:text-xs font-semibold cursor-pointer whitespace-nowrap">Exit Focus</button>
             </div>
           </div>
           <div class="flex flex-wrap items-center justify-between gap-2">
@@ -1103,6 +1102,7 @@
             <h3 class="skill-font text-xl sm:text-2xl leading-none">MedGemma2</h3>
             <span id="medgemma-status" role="status" class="px-2 py-0.5 rounded-full border text-[10.5px] sm:text-xs font-semibold whitespace-nowrap">Not Loaded</span>
           </div>
+          <p class="text-[var(--muted-foreground)] leading-snug">MedGemma 2 is an open AI model from Google, trained on medical content. Titrate runs it on your phone to write practice questions and review answers, with no internet or API key needed. It can make mistakes, so check its answers.</p>
           <div class="flex flex-wrap items-center gap-2">
             <span id="medgemma-ram" class="font-semibold"></span>
             <span id="medgemma-ram-warning" class="hidden px-2 py-0.5 rounded-full border text-[10.5px] font-semibold" style="background: color-mix(in srgb, var(--warning) 13%, transparent); border-color: color-mix(in srgb, var(--warning) 40%, transparent); color: var(--warning);">⚠ Below 12 GB: may not load</span>
@@ -6355,7 +6355,7 @@
     const ON_DEVICE_BATCH_SIZE = 1;
     const ON_DEVICE_PREFETCH_THRESHOLD = 5;
     const ON_DEVICE_GATE_MAX_RETRIES = 1;
-    const ON_DEVICE_TIMEOUT_MS = 180000;
+    const ON_DEVICE_TIMEOUT_MS = 75000;
     const AI_QUEUE_TARGET = 5;
     const AI_QUEUE_LOW_WATER = 2;
     const AI_QUEUE_MAX = 15;
@@ -6542,7 +6542,9 @@ ${spec.user}
 
 Each item in "questions" must match this JSON schema exactly:
 ${JSON.stringify(spec.jsonSchema.properties.questions.items)}
-Be concise: stem under 90 words, each option under 20 words, each option note under 20 words, rationale under 50 words.
+${spec.short
+  ? 'Keep this question short: ask it directly or with a one-sentence case, stem under 35 words, each option under 8 words, each option note under 8 words, rationale under 20 words.'
+  : 'Be concise: stem under 90 words, each option under 20 words, each option note under 20 words, rationale under 50 words.'}
 Output the JSON object only, starting with {"questions":[`;
     }
 
@@ -7028,7 +7030,7 @@ Output the JSON object only, starting with {"questions":[`;
         const onDevice = AI_PROVIDERS[node.provId].kind === 'device';
         const batchSize = onDevice ? ON_DEVICE_BATCH_SIZE : AI_BATCH_SIZE;
         const maxRetries = onDevice ? ON_DEVICE_GATE_MAX_RETRIES : AI_GATE_MAX_RETRIES;
-        const baseSpec = buildClinicalBatchPrompt(cfg, batchSize);
+        const baseSpec = { ...buildClinicalBatchPrompt(cfg, batchSize), short: Boolean(opts.short) };
         let attemptSpec = baseSpec;
         for (let retry = 0; retry <= maxRetries; retry++) {
           const a0 = Date.now();
@@ -7656,13 +7658,6 @@ Output the JSON object only, starting with {"questions":[`;
         medGemma.error = '';
         maybePrefetchAiQueue(filters);
       });
-    }
-
-    function exitExamFocus() {
-      filters = { setting: 'All', domain: 'All' };
-      examWaiting = false;
-      syncFilterControls();
-      renderQuiz();
     }
 
     // Next stream question. In an exam focus it may have to be written first.
@@ -8474,6 +8469,12 @@ Output the JSON object only, starting with {"questions":[`;
         saveState();
         renderQuiz();
       } else if (quizMode === 'stream') {
+        if (filters.exam) {
+          // Ending the session also leaves the exam focus
+          filters = { setting: 'All', domain: 'All' };
+          examWaiting = false;
+          syncFilterControls();
+        }
         if (!state.streamSession) state.streamSession = createStreamSession(filters);
         if (!state.streamSession.showSummary) {
           state.streamSession.showSummary = true;
@@ -9868,7 +9869,6 @@ Be brief. Each optionBreakdown line has at most 12 words${userNote ? ', and the 
     });
     document.getElementById('filter-recycle').addEventListener('change', e => { recycleRate = Number(e.target.value); settings.defaultRecycleRate = recycleRate; saveSettings(); showToast(`Recycle rate: ${Math.round(recycleRate * 100)}%`); });
     document.getElementById('filter-domain').addEventListener('change', e => { filters = { setting: 'All', domain: e.target.value }; applyFilterChange(); });
-    document.getElementById('btn-exam-exit').addEventListener('click', exitExamFocus);
     document.getElementById('btn-gen-fresh').addEventListener('click', async () => {
       quizMode = 'stream'; document.getElementById('filter-mode').value = 'stream';
       if (filters.exam) { advanceStream(); renderQuiz(); return; }
@@ -10458,7 +10458,8 @@ Be brief. Each optionBreakdown line has at most 12 words${userNote ? ', and the 
         await aiPrefetchRun;
         examGen.question = dequeueAiQuestion({ domain: 'All', exam });
         if (!examGen.question) {
-          const res = await generateWithFailover(pickExamTopic(exam), true, { onDeviceOnly: true });
+          // The user is waiting for this one, so it is a short question. The ones written ahead are full length.
+          const res = await generateWithFailover(pickExamTopic(exam), true, { onDeviceOnly: true, short: true });
           if (res.q) examGen.question = res.q;
           else examGen.error = res.deviceError;
         }

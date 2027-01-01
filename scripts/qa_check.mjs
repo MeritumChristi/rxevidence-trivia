@@ -279,6 +279,7 @@ vm.runInContext(
     setQuizMode: (m) => { quizMode = m; },
     setFilters: (f) => { filters = f; },
     callCloudProvider,
+    buildOnDevicePrompt,
     medGemma,
     prefetchSettled: () => aiPrefetchRun,
     getEngineLog: () => engineLog,
@@ -1157,6 +1158,8 @@ const runAsyncTests = async () => {
   QA.setFilters({ setting: 'All', domain: 'All' });
   st.aiQueue = queueBefore;
   const mgToastCount = mgToasts.length;
+  const shortSpec = QA.buildClinicalBatchPrompt(QA.pickExamTopic('BCCP'), 1);
+  assert(QA.buildOnDevicePrompt({ ...shortSpec, short: true }).includes('stem under 35 words') && QA.buildOnDevicePrompt(shortSpec).includes('stem under 90 words'), 'Only the first question must be asked for as a short one');
   const mgExam = await QA.generateWithFailover(QA.pickExamTopic('BCCP'), true, { onDeviceOnly: true });
   assert(!mgExam.q && mgExam.deviceError.includes('not loaded') && mgToasts.length === mgToastCount, 'MedGemma2 tab must report its own errors');
   assert(['tab-medgemma', 'medgemma-notice-modal', 'medgemma-notice-hide'].every(id => html.includes(`id="${id}"`)), 'MedGemma2 tab or notice missing');
