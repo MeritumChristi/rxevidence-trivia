@@ -1170,7 +1170,9 @@ const runAsyncTests = async () => {
   assert(okCheck.q.stem === draft.stem && okCheck.q.liveCheck.startsWith('Checked by'), 'A confirmed question must be kept');
   const fixCheck = (await checkWith({ verdict: 'fixed', question: { ...draft, answer: 2, rationale: 'Corrected rationale.' } })).q;
   assert(fixCheck.id === draft.id && fixCheck.options[fixCheck.answer] === draft.options[2] && fixCheck.rationale === 'Corrected rationale.' && fixCheck.liveCheck.includes('corrected'), 'A correction must replace the draft and keep its ID');
-  assert((await checkWith({ verdict: 'fixed', question: { stem: 'x' } })).q === null && (await checkWith({ verdict: 'reject', reason: 'no' })).reason === 'no', 'A wrong question without a usable correction must be dropped');
+  const redone = await checkWith({ verdict: 'fixed', question: { stem: 'x' } }, { verdict: 'fixed', question: { ...draft, stem: 'A completely new question: which option is the most appropriate next step?' } });
+  assert(redone.q?.stem.startsWith('A completely new') && redone.q.id === draft.id, 'The live AI must get a second try, and may rewrite the question');
+  assert((await checkWith({ verdict: 'fixed', question: { stem: 'x' } }, { verdict: 'reject' })).q === null, 'A wrong question without a usable correction must be dropped');
   assert((await checkWith(null, { verdict: 'ok' })).q.liveCheck.startsWith('Checked by') && (await checkWith()).q.liveCheck.startsWith('Not checked'), 'A failed check must try the next online model, then show the question as unchecked');
   cfgSettings.medgemmaLiveCheck = false;
   assert(!(await checkWith()).q.liveCheck && !QA.getLiveCheckers().length, 'The check must be skipped when it is turned off');
@@ -1198,7 +1200,10 @@ const runAsyncTests = async () => {
   assert(!QA.dequeueAiQuestion({ domain: 'All', exam: 'BCOP' }) && st.aiQueue.length === 2, 'A question for another exam must stay in the queue');
   QA.setFilters({ setting: 'All', domain: 'All', exam: 'BCPS' });
   const focusCard = QA.pushNextStreamCard();
-  assert(focusCard?.q.exam === 'BCPS' && focusCard.q.aiProvider === liveTestQ.aiProvider && !focusCard.meta.builtInFor, 'Exam focus must serve its own question first');
+  assert(focusCard?.q.exam === 'BCPS' && focusCard.q.aiProvider === liveTestQ.aiProvider && !focusCard.meta.builtIn, 'Exam focus must serve its own question first');
+  await QA.prefetchSettled();
+  const borrowed = QA.pushNextStreamCard();
+  assert(borrowed.q.id === liveTestQ.id && borrowed.q.exam === 'BCPS' && !borrowed.meta.builtIn && !st.aiQueue.length, 'Any preloaded question on the topics must come before a built-in one');
   await QA.prefetchSettled();
   // Without a ready question, an exam focus serves built-in ones on its topics: unseen, then missed, then the rest
   const focusAnswers = st.answers, focusStats = st.itemStats;
@@ -1207,13 +1212,13 @@ const runAsyncTests = async () => {
     st.itemStats = {};
     QA.setFilters({ setting: 'All', domain: 'All', exam });
     const own = QA.CORE_QUESTIONS.filter(q => ['General', 'NAPLEX', 'BCPS'].includes(exam) || QA.isExamTopic(q, exam));
-    const first = QA.pushNextStreamCard({ startsFocus: true });
-    assert(first?.q.exam === exam && first.meta.builtInFor === 'start' && (own.length ? own.some(q => q.id === first.q.id) : QA.isExamTopic(first.q, exam)), `${exam} must start with a built-in question on its topics (${first?.q.id})`);
+    const first = QA.pushNextStreamCard();
+    assert(first?.q.exam === exam && first.meta.builtIn && (own.length ? own.some(q => q.id === first.q.id) : QA.isExamTopic(first.q, exam)), `${exam} must start with a built-in question on its topics (${first?.q.id})`);
     if (own.length) {
       own.forEach(q => { st.answers[q.id] = { correct: true }; });
       st.itemStats[own[0].id] = { seenCount: 1, lastSeenAt: 1, lastCorrect: false, wrongCount: 1, correctCount: 0 };
       const missed = QA.pushNextStreamCard();
-      assert(missed.q.id === own[0].id && missed.meta.reason === 'recycled-missed' && missed.meta.builtInFor === 'empty', `${exam} must repeat a missed question once all are seen (${missed.q.id})`);
+      assert(missed.q.id === own[0].id && missed.meta.reason === 'recycled-missed' && missed.meta.builtIn, `${exam} must repeat a missed question once all are seen (${missed.q.id})`);
       st.answers[own[0].id] = { correct: true };
       st.itemStats[own[0].id].lastCorrect = true;
     }
@@ -1260,7 +1265,7 @@ const runAsyncTests = async () => {
   assert(fs.existsSync(versionJsonPath), 'Missing version.json in repository root');
   const versionJson = JSON.parse(fs.readFileSync(versionJsonPath, 'utf8'));
   assert(
-    QA.APP_VERSION === '2.1.3' &&
+    QA.APP_VERSION === '2.1.4' &&
     versionJson.version === QA.APP_VERSION &&
     versionJson.lastUpdated === QA.APP_LAST_UPDATED &&
     makeEl('app-version-label').textContent === QA.APP_VERSION &&
@@ -1268,9 +1273,9 @@ const runAsyncTests = async () => {
     `version.json / local constant mismatch: ${JSON.stringify({ local: QA.APP_VERSION, date: QA.APP_LAST_UPDATED, remote: versionJson })}`
   );
   assert(
-    QA.compareAppVersions('2.2.0', '2.1.3') === 1 &&
-    QA.compareAppVersions('2.1.3', '2.1.3') === 0 &&
-    QA.compareAppVersions('2.1.0', '2.1.3') === -1,
+    QA.compareAppVersions('2.2.0', '2.1.4') === 1 &&
+    QA.compareAppVersions('2.1.4', '2.1.4') === 0 &&
+    QA.compareAppVersions('2.1.0', '2.1.4') === -1,
     'compareAppVersions semver comparison failed'
   );
 
@@ -1292,7 +1297,7 @@ const runAsyncTests = async () => {
   fetchMockImpl = async (url, opts) => {
     seenUpdateUrl = String(url);
     seenUpdateOpts = opts;
-    return { ok: true, status: 200, json: async () => ({ version: '2.1.3', lastUpdated: QA.APP_LAST_UPDATED }) };
+    return { ok: true, status: 200, json: async () => ({ version: '2.1.4', lastUpdated: QA.APP_LAST_UPDATED }) };
   };
   resetToast();
   const upToDateManual = await QA.checkForAppUpdates({ silent: false });
