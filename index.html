@@ -50,13 +50,6 @@
     html, body, button, input, select, textarea, code, pre, kbd, samp, .nav-tab, .home-eyebrow, .font-mono, .font-sans, .font-serif {
       font-family: var(--font-body) !important;
     }
-    .home-hero, .home-hero :not(button) {
-      font-family: var(--font-georgia) !important;
-    }
-    .home-hero button,
-    .home-hero button * {
-      font-family: var(--font-body) !important;
-    }
     .home-hero .home-display, .home-hero .home-display * {
       font-family: 'Avenir Next', 'Segoe UI', -apple-system, BlinkMacSystemFont, sans-serif !important;
     }
@@ -143,16 +136,14 @@
       background: color-mix(in srgb, var(--foreground) 6%, transparent);
     }
     .nav-tab.is-active {
-      background: var(--btn-purple-bg);
-      color: var(--btn-purple-fg);
-      border-color: var(--btn-purple-border);
-      box-shadow:
-        0 8px 20px -10px rgba(24, 8, 48, 0.72),
-        inset 0 1px 0 rgba(255, 255, 255, 0.22);
+      background: var(--btn-main-bg);
+      color: var(--btn-main-fg);
+      border-color: var(--btn-main-border);
+      box-shadow: 0 6px 18px -10px rgba(0, 0, 0, 0.6);
     }
     .nav-tab.is-active .tab-badge {
-      background: color-mix(in srgb, #ffffff 24%, transparent) !important;
-      color: var(--primary-foreground) !important;
+      background: color-mix(in srgb, currentColor 18%, transparent) !important;
+      color: inherit !important;
     }
     .nav-tab:active { transform: scale(0.96); }
     .nav-tab-badge {
@@ -186,10 +177,10 @@
       --chart-4: #7c3aed;
       --chart-5: #db2777;
       --chart-6: #4f46e5;
-      --btn-purple-bg: linear-gradient(135deg, #5c28a3 0%, #7639c7 100%);
-      --btn-purple-hover: linear-gradient(135deg, #6930b8 0%, #8445d6 100%);
-      --btn-purple-border: rgba(255, 255, 255, 0.96);
-      --btn-purple-fg: #ffffff;
+      --btn-main-bg: #0b0f19;
+      --btn-main-hover: #2b3446;
+      --btn-main-border: #0b0f19;
+      --btn-main-fg: #ffffff;
     }
     html[data-theme="dark"] {
       color-scheme: dark;
@@ -213,10 +204,10 @@
       --chart-4: #a78bfa;
       --chart-5: #f472b6;
       --chart-6: #818cf8;
-      --btn-purple-bg: linear-gradient(135deg, #2d1254 0%, #481d80 100%);
-      --btn-purple-hover: linear-gradient(135deg, #3b186d 0%, #5a259e 100%);
-      --btn-purple-border: rgba(255, 255, 255, 0.86);
-      --btn-purple-fg: #ffffff;
+      --btn-main-bg: #ffffff;
+      --btn-main-hover: #e2e8f0;
+      --btn-main-border: #ffffff;
+      --btn-main-fg: #0b0f19;
     }
     html[data-font-scale="compact"] { font-size: 94%; }
     html[data-font-scale="default"] { font-size: 100%; }
@@ -230,20 +221,20 @@
     .toggle-switch input { opacity: 0; width: 0; height: 0; position: absolute; }
     .toggle-track {
       position: absolute; inset: 0; border-radius: 9999px;
-      background: #475569; border: 1px solid rgba(255, 255, 255, 0.24);
+      background: #6b7280; border: 1px solid rgba(255, 255, 255, 0.24);
       transition: background 150ms ease, border-color 150ms ease;
     }
     html[data-theme="light"] .toggle-switch input:not(:checked) ~ .toggle-track {
-      background: #94a3b8;
+      background: #9ca3af;
       border-color: rgba(15, 23, 42, 0.2);
     }
     .toggle-thumb {
       position: absolute; top: 3px; left: 3px; width: 18px; height: 18px; border-radius: 9999px;
       background: #ffffff; box-shadow: 0 1px 3px rgba(0,0,0,0.28); transition: transform 150ms ease;
     }
-    .toggle-switch input:checked ~ .toggle-track { background: linear-gradient(135deg, #6d28d9 0%, #9333ea 100%); border-color: rgba(233, 213, 255, 0.72); }
+    .toggle-switch input:checked ~ .toggle-track { background: #d4a017; border-color: #b8860b; }
     .toggle-switch input:checked ~ .toggle-thumb { transform: translateX(18px); }
-    .toggle-switch input:focus-visible ~ .toggle-track { outline: 2px solid #a855f7; outline-offset: 2px; }
+    .toggle-switch input:focus-visible ~ .toggle-track { outline: 2px solid #d4a017; outline-offset: 2px; }
     .fade-in { animation: fadeIn 220ms cubic-bezier(0.2, 0.85, 0.3, 1); }
     @keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
     .tabular-nums { font-variant-numeric: lining-nums tabular-nums; }
@@ -253,116 +244,39 @@
       outline: 2px solid var(--primary);
       outline-offset: 2px;
     }
+    /* One soft color per option. Green and red are left out: they only ever mean right and wrong. */
     .option-btn {
-      background: var(--btn-purple-bg);
-      color: var(--btn-purple-fg);
-      border: 1.5px solid rgba(255, 255, 255, 0.8);
-      transition: border-color 150ms ease, background 150ms ease, transform 120ms ease, box-shadow 150ms ease;
+      --opt: #eab308;
+      min-height: 48px;
+      background: color-mix(in srgb, var(--opt) 17%, var(--card));
+      color: var(--foreground);
+      border: 1.5px solid color-mix(in srgb, var(--opt) 48%, var(--card));
+      transition: border-color 150ms ease, background 150ms ease, transform 120ms ease;
     }
-    .option-btn:not(:disabled):not(.is-struck)[data-option="0"] {
-      background: linear-gradient(135deg, rgba(185, 28, 28, 0.44), rgba(127, 29, 29, 0.58));
-      border-color: rgba(248, 113, 113, 0.9);
-      color: #fff5f5;
+    .option-btn[data-option="1"] { --opt: #3b82f6; }
+    .option-btn[data-option="2"] { --opt: #ec4899; }
+    .option-btn[data-option="3"] { --opt: #8b5cf6; }
+    .option-btn .option-letter {
+      background: color-mix(in srgb, var(--opt) 24%, var(--card));
+      border-color: color-mix(in srgb, var(--opt) 60%, var(--card));
     }
-    .option-btn:not(:disabled):not(.is-struck)[data-option="0"] .option-letter {
-      background: rgba(239, 68, 68, 0.34);
-      border-color: rgba(254, 202, 202, 0.85);
-      color: #ffffff;
-    }
-    .option-btn:not(:disabled):not(.is-struck)[data-option="0"]:hover {
-      background: linear-gradient(135deg, rgba(220, 38, 38, 0.56), rgba(153, 27, 27, 0.68));
-      border-color: #fecaca;
-      box-shadow: 0 8px 20px -12px rgba(239, 68, 68, 0.65);
-    }
-    .option-btn:not(:disabled):not(.is-struck)[data-option="1"] {
-      background: linear-gradient(135deg, rgba(29, 78, 216, 0.44), rgba(30, 58, 138, 0.58));
-      border-color: rgba(96, 165, 250, 0.9);
-      color: #eff6ff;
-    }
-    .option-btn:not(:disabled):not(.is-struck)[data-option="1"] .option-letter {
-      background: rgba(59, 130, 246, 0.34);
-      border-color: rgba(191, 219, 254, 0.85);
-      color: #ffffff;
-    }
-    .option-btn:not(:disabled):not(.is-struck)[data-option="1"]:hover {
-      background: linear-gradient(135deg, rgba(37, 99, 235, 0.56), rgba(30, 64, 175, 0.68));
-      border-color: #bfdbfe;
-      box-shadow: 0 8px 20px -12px rgba(59, 130, 246, 0.65);
-    }
-    .option-btn:not(:disabled):not(.is-struck)[data-option="2"] {
-      background: linear-gradient(135deg, rgba(4, 120, 87, 0.44), rgba(6, 78, 59, 0.58));
-      border-color: rgba(52, 211, 153, 0.9);
-      color: #ecfdf5;
-    }
-    .option-btn:not(:disabled):not(.is-struck)[data-option="2"] .option-letter {
-      background: rgba(16, 185, 129, 0.34);
-      border-color: rgba(167, 243, 208, 0.85);
-      color: #ffffff;
-    }
-    .option-btn:not(:disabled):not(.is-struck)[data-option="2"]:hover {
-      background: linear-gradient(135deg, rgba(5, 150, 105, 0.56), rgba(6, 95, 70, 0.68));
-      border-color: #a7f3d0;
-      box-shadow: 0 8px 20px -12px rgba(16, 185, 129, 0.65);
-    }
-    .option-btn:not(:disabled):not(.is-struck)[data-option="3"] {
-      background: linear-gradient(135deg, rgba(109, 40, 217, 0.46), rgba(76, 29, 149, 0.6));
-      border-color: rgba(192, 132, 252, 0.9);
-      color: #f5f3ff;
-    }
-    .option-btn:not(:disabled):not(.is-struck)[data-option="3"] .option-letter {
-      background: rgba(139, 92, 246, 0.34);
-      border-color: rgba(233, 213, 255, 0.85);
-      color: #ffffff;
-    }
-    .option-btn:not(:disabled):not(.is-struck)[data-option="3"]:hover {
-      background: linear-gradient(135deg, rgba(124, 58, 237, 0.58), rgba(91, 33, 182, 0.7));
-      border-color: #e9d5ff;
-      box-shadow: 0 8px 20px -12px rgba(168, 85, 247, 0.65);
-    }
-    html[data-theme="light"] .option-btn:not(:disabled):not(.is-struck)[data-option="0"] {
-      background: linear-gradient(135deg, #fee2e2, #fecaca);
-      border-color: #dc2626;
-      color: #7f1d1d;
-    }
-    html[data-theme="light"] .option-btn:not(:disabled):not(.is-struck)[data-option="0"] .option-letter {
-      background: #dc2626; border-color: #b91c1c; color: #ffffff;
-    }
-    html[data-theme="light"] .option-btn:not(:disabled):not(.is-struck)[data-option="1"] {
-      background: linear-gradient(135deg, #dbeafe, #bfdbfe);
-      border-color: #2563eb;
-      color: #1e3a8a;
-    }
-    html[data-theme="light"] .option-btn:not(:disabled):not(.is-struck)[data-option="1"] .option-letter {
-      background: #2563eb; border-color: #1d4ed8; color: #ffffff;
-    }
-    html[data-theme="light"] .option-btn:not(:disabled):not(.is-struck)[data-option="2"] {
-      background: linear-gradient(135deg, #d1fae5, #a7f3d0);
-      border-color: #059669;
-      color: #064e3b;
-    }
-    html[data-theme="light"] .option-btn:not(:disabled):not(.is-struck)[data-option="2"] .option-letter {
-      background: #059669; border-color: #047857; color: #ffffff;
-    }
-    html[data-theme="light"] .option-btn:not(:disabled):not(.is-struck)[data-option="3"] {
-      background: linear-gradient(135deg, #ede9fe, #ddd6fe);
-      border-color: #7c3aed;
-      color: #4c1d95;
-    }
-    html[data-theme="light"] .option-btn:not(:disabled):not(.is-struck)[data-option="3"] .option-letter {
-      background: #7c3aed; border-color: #6d28d9; color: #ffffff;
+    /* On a touch screen the highlight would stay on after a tap */
+    @media (hover: hover) {
+      .option-btn:not(:disabled):not(.is-struck):hover {
+        background: color-mix(in srgb, var(--opt) 25%, var(--card));
+        border-color: var(--opt);
+      }
     }
     .option-btn:not(:disabled):active { transform: scale(0.992); }
     .option-btn.is-struck {
       opacity: 0.52;
       border-style: dashed !important;
-      border-color: rgba(255, 255, 255, 0.42) !important;
       background: var(--content) !important;
       color: var(--muted-foreground) !important;
       box-shadow: none !important;
     }
     .option-btn.is-struck:not(:disabled):hover {
       opacity: 0.72;
-      border-color: rgba(255, 255, 255, 0.65) !important;
     }
     .option-btn.is-struck .option-text {
       text-decoration: line-through;
@@ -374,22 +288,46 @@
       opacity: 0.55;
     }
     .strike-btn {
-      background: var(--btn-purple-bg);
-      color: var(--btn-purple-fg);
-      border: 1px solid rgba(255, 255, 255, 0.78);
+      background: transparent;
+      color: var(--muted-foreground);
+      border: 1px solid color-mix(in srgb, var(--muted-foreground) 30%, transparent);
       transition: background 140ms ease, border-color 140ms ease, color 140ms ease, transform 120ms ease;
     }
-    .strike-btn:hover {
-      border-color: #ffffff;
-      background: var(--btn-purple-hover);
-    }
-    .strike-btn.is-active {
-      border-color: #ffffff;
-      color: #fecaca;
-      background: color-mix(in srgb, var(--error) 28%, #2e1065);
+    .strike-btn:hover, .strike-btn.is-active {
+      border-color: var(--muted-foreground);
+      color: var(--foreground);
     }
     .strike-btn:active { transform: scale(0.92); }
-    html[data-theme="light"] .strike-btn:not(.is-active) { color: #ffffff; }
+    :root { --box-border: color-mix(in srgb, var(--muted-foreground) 32%, transparent); }
+    .plain-btn {
+      background: var(--content);
+      color: var(--foreground);
+      border: 1px solid color-mix(in srgb, var(--muted-foreground) 45%, transparent);
+    }
+    .plain-btn:hover:not(:disabled) { border-color: var(--primary); }
+    .plain-btn:disabled { opacity: 0.4; cursor: not-allowed; }
+    .question-menu {
+      position: absolute;
+      top: calc(100% + 4px);
+      right: 0;
+      z-index: 30;
+      width: min(280px, 100%);
+      padding: 4px;
+      border-radius: 14px;
+      background: var(--card);
+      border: 1px solid color-mix(in srgb, var(--muted-foreground) 45%, transparent);
+      box-shadow: 0 18px 40px -12px rgba(0, 0, 0, 0.55);
+    }
+    .question-menu button { width: 100%; min-height: 48px; padding: 6px 12px; border-radius: 10px; text-align: left; border-color: transparent; background: transparent; }
+    .question-menu button:hover { background: var(--content); }
+    /* Stays in reach above the tab bar */
+    .question-nav {
+      position: sticky;
+      bottom: calc(max(10px, env(safe-area-inset-bottom)) + 70px);
+      z-index: 20;
+      background: var(--card);
+    }
+    .question-nav::after { content: ''; position: absolute; inset: 100% 0 auto; height: 10px; background: inherit; }
     .home-display, .home-display * {
       font-family: 'Avenir Next', 'SF Pro Display', 'Futura', 'Segoe UI Variable Display', 'Trebuchet MS', system-ui, -apple-system, sans-serif !important;
       letter-spacing: -0.035em;
@@ -406,50 +344,16 @@
       color: transparent;
     }
     .home-hero {
-      position: relative;
+      border-radius: 24px;
+      border: 1px solid var(--box-border);
       overflow: hidden;
-      border-radius: 26px;
-      padding: 3px;
-      background: var(--border);
-      box-shadow: 0 20px 44px -28px color-mix(in srgb, var(--foreground) 42%, transparent);
-    }
-    .home-hero::before {
-      content: '';
-      position: absolute;
-      top: 50%;
-      left: 50%;
-      width: 200%;
-      aspect-ratio: 1 / 1;
-      transform: translate3d(-50%, -50%, 0) rotate(0deg);
-      background: conic-gradient(
-        from 0deg,
-        var(--chart-4) 0deg,
-        var(--chart-2) 52deg,
-        color-mix(in srgb, var(--chart-2) 0%, transparent) 96deg,
-        color-mix(in srgb, var(--primary) 0%, transparent) 264deg,
-        var(--primary) 308deg,
-        var(--chart-4) 360deg
-      );
-      opacity: 0.96;
-      will-change: transform;
-      backface-visibility: hidden;
-      -webkit-backface-visibility: hidden;
-      animation: heroRingSpin 5.5s linear infinite;
-      pointer-events: none;
     }
     .home-hero-inner {
-      position: relative;
-      z-index: 1;
-      border-radius: 23px;
       background:
         radial-gradient(ellipse 70% 62% at 96% -8%, color-mix(in srgb, var(--primary) 18%, transparent), transparent 72%),
         radial-gradient(ellipse 56% 52% at 4% 110%, color-mix(in srgb, var(--chart-4) 15%, transparent), transparent 70%),
         var(--card);
       box-shadow: inset 0 1px 0 color-mix(in srgb, #ffffff 10%, transparent);
-    }
-    @keyframes heroRingSpin {
-      0%   { transform: translate3d(-50%, -50%, 0) rotate(0deg); }
-      100% { transform: translate3d(-50%, -50%, 0) rotate(360deg); }
     }
     .sleek-surface {
       border-radius: 24px;
@@ -458,27 +362,7 @@
         0 18px 38px -28px color-mix(in srgb, var(--foreground) 38%, transparent),
         inset 0 1px 0 color-mix(in srgb, #ffffff 8%, transparent);
     }
-    .white-gold-box {
-      border: 2px solid transparent !important;
-      background-image:
-        linear-gradient(color-mix(in srgb, var(--card) 93%, transparent), color-mix(in srgb, var(--card) 93%, transparent)),
-        linear-gradient(135deg, #ffffff 0%, #fae49e 20%, #fffef9 42%, #e6bc4e 66%, #fff8dc 86%, #ffffff 100%) !important;
-      background-origin: border-box !important;
-      background-clip: padding-box, border-box !important;
-      box-shadow:
-        0 0 0 1px rgba(255, 249, 224, 0.42),
-        0 16px 36px -22px rgba(248, 224, 146, 0.68),
-        inset 0 1px 0 rgba(255, 255, 255, 0.24) !important;
-    }
-    html[data-theme="light"] .white-gold-box {
-      background-image:
-        linear-gradient(color-mix(in srgb, var(--card) 95%, transparent), color-mix(in srgb, var(--card) 95%, transparent)),
-        linear-gradient(135deg, #ffffff 0%, #eec24c 22%, #fffef8 46%, #d49f22 72%, #fff6d9 100%) !important;
-      box-shadow:
-        0 0 0 1px rgba(224, 174, 48, 0.42),
-        0 14px 30px -20px rgba(200, 146, 26, 0.42),
-        inset 0 1px 0 rgba(255, 255, 255, 0.8) !important;
-    }
+    .card-box { border: 1px solid var(--box-border); }
     .cum-glass-card {
       position: relative;
       overflow: hidden;
@@ -489,46 +373,13 @@
         color-mix(in srgb, var(--content) 90%, var(--card));
       box-shadow: inset 0 1px 0 color-mix(in srgb, #ffffff 9%, transparent);
     }
-    .cum-glass-card.white-gold-box {
-      background-image:
-        radial-gradient(ellipse 58% 90% at 0% 50%, color-mix(in srgb, var(--primary) 13%, transparent), transparent 65%),
-        radial-gradient(ellipse 46% 90% at 100% 50%, color-mix(in srgb, var(--chart-4) 12%, transparent), transparent 68%),
-        linear-gradient(color-mix(in srgb, var(--content) 90%, var(--card)), color-mix(in srgb, var(--content) 90%, var(--card))),
-        linear-gradient(135deg, #ffffff 0%, #fae49e 20%, #fffef9 42%, #e6bc4e 66%, #fff8dc 86%, #ffffff 100%) !important;
-      background-origin: padding-box, padding-box, padding-box, border-box !important;
-      background-clip: padding-box, padding-box, padding-box, border-box !important;
-    }
-    html[data-theme="light"] .cum-glass-card.white-gold-box {
-      background-image:
-        radial-gradient(ellipse 58% 90% at 0% 50%, color-mix(in srgb, var(--primary) 13%, transparent), transparent 65%),
-        radial-gradient(ellipse 46% 90% at 100% 50%, color-mix(in srgb, var(--chart-4) 12%, transparent), transparent 68%),
-        linear-gradient(color-mix(in srgb, var(--content) 92%, var(--card)), color-mix(in srgb, var(--content) 92%, var(--card))),
-        linear-gradient(135deg, #ffffff 0%, #eec24c 22%, #fffef8 46%, #d49f22 72%, #fff6d9 100%) !important;
-    }
     .spec-tile {
       position: relative;
       overflow: hidden;
       border-radius: 18px;
-      border: 1.5px solid transparent !important;
-      background-image:
-        linear-gradient(color-mix(in srgb, var(--content) 84%, var(--card)), color-mix(in srgb, var(--content) 84%, var(--card))),
-        linear-gradient(135deg, #ffffff 0%, #fae49e 24%, #fffef8 50%, #e4b84a 76%, #ffffff 100%);
-      background-origin: border-box;
-      background-clip: padding-box, border-box;
-      box-shadow:
-        0 0 0 1px rgba(255, 248, 220, 0.28),
-        0 8px 20px -16px rgba(248, 224, 146, 0.52),
-        inset 0 1px 0 rgba(255, 255, 255, 0.16);
+      border: 1px solid var(--box-border);
+      background: color-mix(in srgb, var(--content) 84%, var(--card));
       transition: transform 180ms cubic-bezier(0.2, 0.85, 0.3, 1), box-shadow 180ms ease;
-    }
-    html[data-theme="light"] .spec-tile {
-      background-image:
-        linear-gradient(color-mix(in srgb, var(--content) 88%, var(--card)), color-mix(in srgb, var(--content) 88%, var(--card))),
-        linear-gradient(135deg, #ffffff 0%, #ecc048 24%, #fffef8 50%, #d09b20 76%, #fff5d6 100%);
-      box-shadow:
-        0 0 0 1px rgba(212, 160, 36, 0.34),
-        0 8px 18px -14px rgba(180, 130, 20, 0.34),
-        inset 0 1px 0 rgba(255, 255, 255, 0.7);
     }
     .spec-tile::after {
       content: '';
@@ -540,80 +391,47 @@
       pointer-events: none;
     }
     .spec-tile:hover {
-      transform: translateY(-2.5px);
-      box-shadow:
-        0 0 0 1px rgba(255, 248, 220, 0.55),
-        0 12px 24px -14px rgba(245, 220, 140, 0.72),
-        inset 0 1px 0 rgba(255, 255, 255, 0.24);
+      border-color: var(--muted-foreground);
     }
     .spec-tile:hover::after { opacity: 1; }
     .spec-tile:active { transform: translateY(0) scale(0.985); }
-    button:not(.spec-tile):not(.nav-tab):not(.option-btn):not(.strike-btn),
+    /* The main action of a screen or popup. Everything else is quiet. */
     .cta-primary,
-    .cta-ghost,
-    .btn-purple-ui {
-      background: var(--btn-purple-bg) !important;
-      color: var(--btn-purple-fg) !important;
-      border: 1px solid var(--btn-purple-border) !important;
-      box-shadow:
-        0 6px 18px -10px rgba(20, 6, 42, 0.72),
-        inset 0 1px 0 rgba(255, 255, 255, 0.22);
-      transition: transform 140ms ease, background 150ms ease, border-color 150ms ease, box-shadow 150ms ease, opacity 150ms ease;
+    .btn-main-ui {
+      background: var(--btn-main-bg) !important;
+      color: var(--btn-main-fg) !important;
+      border: 1px solid var(--btn-main-border) !important;
+      transition: background 150ms ease, border-color 150ms ease, opacity 150ms ease;
     }
-    button:not(.spec-tile):not(.nav-tab):not(.option-btn):not(.strike-btn):hover:not(:disabled),
-    .cta-primary:hover,
-    .cta-ghost:hover,
-    .btn-purple-ui:hover {
-      background: var(--btn-purple-hover) !important;
-      border-color: #ffffff !important;
-      transform: translateY(-1px);
-      box-shadow:
-        0 10px 22px -10px rgba(32, 10, 68, 0.85),
-        inset 0 1px 0 rgba(255, 255, 255, 0.3);
+    .cta-primary:hover:not(:disabled),
+    .btn-main-ui:hover {
+      background: var(--btn-main-hover) !important;
+      border-color: var(--btn-main-hover) !important;
     }
-    button:not(.spec-tile):not(.nav-tab):not(.option-btn):not(.strike-btn):active:not(:disabled),
-    .cta-primary:active,
-    .cta-ghost:active,
-    .btn-purple-ui:active {
-      transform: translateY(0) scale(0.985);
+    button:not(.spec-tile):not(.nav-tab):not(.option-btn):not(.strike-btn):not(.plain-btn):not(.cta-primary),
+    .cta-ghost {
+      background: var(--content) !important;
+      color: var(--btn-text, var(--foreground)) !important;
+      border: 1px solid color-mix(in srgb, var(--muted-foreground) 45%, transparent) !important;
+      transition: border-color 150ms ease, opacity 150ms ease;
     }
-    button:not(.spec-tile):not(.nav-tab):not(.option-btn):not(.strike-btn):disabled {
+    button:not(.spec-tile):not(.nav-tab):not(.option-btn):not(.strike-btn):not(.plain-btn):not(.cta-primary):hover:not(:disabled),
+    .cta-ghost:hover { border-color: var(--primary) !important; }
+    button:not(.spec-tile):not(.nav-tab):not(.option-btn):not(.strike-btn):not(.plain-btn):active:not(:disabled) { transform: scale(0.985); }
+    button:not(.spec-tile):not(.nav-tab):not(.option-btn):not(.strike-btn):not(.plain-btn):disabled {
       opacity: 0.45 !important;
       cursor: not-allowed;
     }
-    .home-hero button {
-      border-top: 1.5px solid rgba(255, 255, 255, 0.76) !important;
-      border-left: 1.5px solid rgba(255, 255, 255, 0.56) !important;
-      border-right: 1.5px solid rgba(24, 6, 48, 0.68) !important;
-      border-bottom: 3px solid rgba(16, 4, 34, 0.88) !important;
-      box-shadow:
-        inset 0 2px 1px rgba(255, 255, 255, 0.42),
-        inset 0 -3px 5px rgba(14, 3, 30, 0.55),
-        0 4px 0 rgba(20, 6, 44, 0.94),
-        0 10px 20px -4px rgba(10, 2, 24, 0.75) !important;
-      text-shadow: 0 1px 1px rgba(0, 0, 0, 0.55);
-    }
-    .home-hero button:hover:not(:disabled) {
-      transform: translateY(-1px) !important;
-      box-shadow:
-        inset 0 2px 1px rgba(255, 255, 255, 0.52),
-        inset 0 -3px 5px rgba(14, 3, 30, 0.5),
-        0 5px 0 rgba(20, 6, 44, 0.94),
-        0 12px 24px -4px rgba(16, 4, 36, 0.82) !important;
-    }
-    .home-hero button:active:not(:disabled) {
-      transform: translateY(2px) !important;
-      box-shadow:
-        inset 0 2px 3px rgba(14, 3, 30, 0.55),
-        inset 0 -1px 1px rgba(255, 255, 255, 0.25),
-        0 2px 0 rgba(20, 6, 44, 0.94),
-        0 4px 10px -2px rgba(10, 2, 24, 0.65) !important;
-    }
+    .danger-btn { --btn-text: var(--error); }
+    .danger-btn .danger-label { color: var(--error); }
     .xp-pop { animation: xpPop 320ms cubic-bezier(0.2, 0.9, 0.3, 1.15); }
     @keyframes xpPop {
       0% { opacity: 0; transform: scale(0.95) translateY(6px); }
       100% { opacity: 1; transform: scale(1) translateY(0); }
     }
+    .adv-chev { transition: transform 160ms ease; }
+    details[open] > summary .adv-chev { transform: rotate(180deg); }
+    summary::-webkit-details-marker { display: none; }
     .pearl-chev { transition: transform 160ms ease; }
     .level-up-banner {
       background: linear-gradient(120deg, color-mix(in srgb, var(--success) 16%, var(--card)), color-mix(in srgb, var(--primary) 14%, var(--card)));
@@ -635,37 +453,31 @@
       <!-- ==================== HOME TAB ==================== -->
       <section id="tab-home" class="space-y-4 sm:space-y-5 fade-in">
         <div class="home-hero">
-          <div class="home-hero-inner p-5 sm:p-8">
-            <div class="flex flex-col md:flex-row md:items-end justify-between gap-5">
-              <div class="space-y-3 max-w-2xl">
-                <h2 class="home-display text-3xl sm:text-5xl font-bold leading-[1.08]">
-                  Master Pharmacotherapy.<br />
-                  For Pharmacists.<br />
-                  By Pharmacists.<br />
-                  <span id="home-hero-count" class="home-accent">10 questions at a time.</span>
-                </h2>
-              </div>
-
-              <div class="flex flex-col sm:flex-row md:flex-col items-stretch sm:items-center md:items-end gap-2.5 shrink-0">
-                <button id="btn-start-session" type="button" class="cta-primary px-6 py-3.5 rounded-2xl text-sm font-semibold cursor-pointer whitespace-nowrap">
-                  Start 10-Question Session →
-                </button>
-                <div class="flex flex-wrap items-center justify-end gap-2">
-                  <button id="btn-resume-session" type="button" class="cta-ghost hidden px-3.5 py-2 rounded-xl border border-[var(--border)] text-xs font-medium cursor-pointer">
-                    Resume Session
-                  </button>
-                  <button id="btn-home-google-signin" type="button" class="cta-ghost inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold cursor-pointer whitespace-nowrap">
-                    <svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><path fill="#EA4335" d="M12 10.2v3.9h5.5c-.2 1.3-1.5 3.9-5.5 3.9-3.3 0-6-2.7-6-6s2.7-6 6-6c1.9 0 3.1.8 3.9 1.5l2.6-2.5C16.9 3.5 14.7 2.5 12 2.5 6.8 2.5 2.5 6.8 2.5 12S6.8 21.5 12 21.5c6.9 0 9.1-4.8 9.1-7.3 0-.5-.1-.9-.1-1.3H12z"/></svg>
-                    <span id="home-google-signin-label">Sign in with Google to Save Progress</span>
-                  </button>
-                </div>
-              </div>
+          <div class="home-hero-inner p-5 sm:p-8 space-y-3.5">
+            <h2 class="home-display text-3xl sm:text-5xl font-bold leading-[1.08]">
+              Master Pharmacotherapy.<br />
+              For Pharmacists.<br />
+              By Pharmacists.<br />
+              <span id="home-hero-count" class="home-accent">10 questions at a time.</span>
+            </h2>
+            <button id="btn-resume-session" type="button" class="cta-primary hidden w-full min-h-[52px] px-4 py-2 rounded-2xl text-sm font-semibold cursor-pointer"></button>
+            <div>
+              <label for="home-exam" class="block text-xs font-medium text-[var(--muted-foreground)] mb-1">Studying for</label>
+              <select id="home-exam" class="w-full h-12 rounded-xl border bg-[var(--content)] text-[var(--foreground)] px-3 text-sm cursor-pointer" style="border-color: color-mix(in srgb, var(--muted-foreground) 45%, transparent);"></select>
+              <p id="home-exam-note" class="hidden text-xs text-[var(--muted-foreground)] mt-1.5"></p>
             </div>
+            <button id="btn-start-session" type="button" class="cta-primary w-full min-h-[52px] px-4 py-2 rounded-2xl text-sm font-semibold cursor-pointer">Start 10-Question Session →</button>
+            <button id="btn-practice-missed" type="button" class="plain-btn hidden w-full min-h-[48px] px-4 py-2 rounded-2xl text-sm font-semibold cursor-pointer"></button>
+            <div id="home-weakest" class="hidden space-y-2"></div>
+            <button id="btn-home-google-signin" type="button" class="plain-btn w-full min-h-[44px] inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold cursor-pointer whitespace-nowrap">
+              <svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><path fill="#EA4335" d="M12 10.2v3.9h5.5c-.2 1.3-1.5 3.9-5.5 3.9-3.3 0-6-2.7-6-6s2.7-6 6-6c1.9 0 3.1.8 3.9 1.5l2.6-2.5C16.9 3.5 14.7 2.5 12 2.5 6.8 2.5 2.5 6.8 2.5 12S6.8 21.5 12 21.5c6.9 0 9.1-4.8 9.1-7.3 0-.5-.1-.9-.1-1.3H12z"/></svg>
+              <span id="home-google-signin-label">Sign in with Google to Save Progress</span>
+            </button>
           </div>
         </div>
 
         <!-- Cumulative Level & Specialty Launcher -->
-        <div class="sleek-surface white-gold-box p-4 sm:p-6 space-y-5">
+        <div class="sleek-surface card-box p-4 sm:p-6 space-y-5">
           <div id="home-cum-level-panel"></div>
           <div class="space-y-3">
             <div class="flex flex-wrap items-center justify-between gap-2">
@@ -680,7 +492,7 @@
       <!-- ==================== QUIZ TAB ==================== -->
       <section id="tab-quiz" class="hidden space-y-2.5 sm:space-y-3.5 fade-in">
         <!-- Session Progress Banner -->
-        <div id="session-progress-banner" class="hidden bg-[var(--card)] white-gold-box rounded-xl px-2.5 py-2 sm:px-4 sm:py-2.5 space-y-1.5">
+        <div id="session-progress-banner" class="hidden bg-[var(--card)] card-box rounded-xl px-2.5 py-2 sm:px-4 sm:py-2.5 space-y-1.5">
           <div class="flex items-center justify-between gap-1.5 flex-nowrap text-[11.5px] sm:text-[13px]">
             <div class="flex items-center gap-1.5 min-w-0 whitespace-nowrap overflow-hidden">
               <span id="session-badge-label" class="px-1.5 sm:px-2 py-0.5 rounded-full border font-semibold shrink-0"
@@ -701,7 +513,7 @@
           </div>
         </div>
 
-        <div id="quiz-controls-card" class="bg-[var(--card)] white-gold-box rounded-xl px-2.5 py-2 sm:px-4 sm:py-2.5 space-y-2">
+        <div id="quiz-controls-card" class="bg-[var(--card)] card-box rounded-xl px-2.5 py-2 sm:px-4 sm:py-2.5 space-y-2">
           <div id="exam-focus-bar" class="hidden">
             <div class="text-xs pb-2 border-b border-[var(--card-border)]">
               <span class="min-w-0"><strong id="exam-focus-label" style="color: var(--medgemma);"></strong> <span id="exam-focus-ready" class="text-[var(--muted-foreground)] tabular-nums"></span></span>
@@ -761,29 +573,29 @@
       <!-- ==================== REVIEW & DISCARD TAB ==================== -->
       <section id="tab-review" class="hidden space-y-4 fade-in">
         <div class="grid grid-cols-2 sm:grid-cols-5 gap-3 items-stretch">
-          <div class="bg-[var(--card)] white-gold-box rounded-xl p-3.5">
+          <div class="bg-[var(--card)] card-box rounded-xl p-3.5">
             <div class="text-xs text-[var(--muted-foreground)]">Flagged (Open)</div>
             <div id="rq-open" class="text-xl font-semibold tabular-nums mt-1">0</div>
           </div>
-          <div class="bg-[var(--card)] white-gold-box rounded-xl p-3.5">
+          <div class="bg-[var(--card)] card-box rounded-xl p-3.5">
             <div class="text-xs text-[var(--muted-foreground)]">Under Review (Paused)</div>
             <div id="rq-reviewing" class="text-xl font-semibold tabular-nums mt-1" style="color: var(--primary);">0</div>
           </div>
-          <div class="bg-[var(--card)] white-gold-box rounded-xl p-3.5">
+          <div class="bg-[var(--card)] card-box rounded-xl p-3.5">
             <div class="text-xs text-[var(--muted-foreground)]">Discarded (Excluded)</div>
             <div id="rq-discarded" class="text-xl font-semibold tabular-nums mt-1" style="color: var(--error);">0</div>
           </div>
-          <div class="bg-[var(--card)] white-gold-box rounded-xl p-3.5">
+          <div class="bg-[var(--card)] card-box rounded-xl p-3.5">
             <div class="text-xs text-[var(--muted-foreground)]">Resolved (Active)</div>
             <div id="rq-resolved" class="text-xl font-semibold tabular-nums mt-1" style="color: var(--success);">0</div>
           </div>
-          <div class="col-span-2 sm:col-span-1 bg-[var(--card)] white-gold-box rounded-xl p-3.5">
+          <div class="col-span-2 sm:col-span-1 bg-[var(--card)] card-box rounded-xl p-3.5">
             <div class="text-xs text-[var(--muted-foreground)]">Generated (Saved to Core)</div>
             <div id="rq-generated" class="text-xl font-semibold tabular-nums mt-1" style="color: var(--medgemma);">0</div>
           </div>
         </div>
 
-        <div class="bg-[var(--card)] white-gold-box rounded-xl p-3 sm:p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div class="bg-[var(--card)] card-box rounded-xl p-3 sm:p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div class="flex flex-wrap items-center gap-2">
             <select id="rq-status-filter" class="rounded-lg border border-[var(--border)] bg-[var(--content)] text-[var(--foreground)] px-2.5 py-1.5 text-xs">
               <option value="All">All Statuses</option>
@@ -802,7 +614,7 @@
             <button id="btn-export-json" type="button" class="px-3 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--content)] text-xs font-medium cursor-pointer hover:border-[var(--primary)]">
               Export JSON
             </button>
-            <button id="btn-clear-flags" type="button" class="px-3 py-1.5 rounded-lg border text-xs font-medium cursor-pointer"
+            <button id="btn-clear-flags" type="button" class="danger-btn px-3 py-1.5 rounded-lg border text-xs font-medium cursor-pointer"
                     style="border-color: color-mix(in srgb, var(--error) 35%, transparent); color: var(--error); background: color-mix(in srgb, var(--error) 8%, transparent);">
               Clear Flags
             </button>
@@ -814,12 +626,12 @@
 
       <!-- ==================== EVIDENCE LIBRARY TAB ==================== -->
       <section id="tab-audit" class="hidden space-y-4 fade-in">
-        <div class="bg-[var(--card)] white-gold-box rounded-xl p-4 space-y-3">
+        <div class="bg-[var(--card)] card-box rounded-xl p-4 space-y-3">
           <h3 class="text-sm font-semibold">Core Evidence-Locked Generators (22 Engines · 220 Subtopics)</h3>
           <div id="generator-audit-grid" class="grid grid-cols-1 md:grid-cols-2 gap-2.5 text-xs"></div>
         </div>
 
-        <div class="bg-[var(--card)] white-gold-box rounded-xl p-3 sm:p-4 flex flex-col sm:flex-row gap-2 sm:items-center justify-between">
+        <div class="bg-[var(--card)] card-box rounded-xl p-3 sm:p-4 flex flex-col sm:flex-row gap-2 sm:items-center justify-between">
           <input id="audit-search" type="search" placeholder="Search core questions, drugs, or guidelines..." class="flex-1 rounded-lg border border-[var(--border)] bg-[var(--content)] text-[var(--foreground)] px-3 py-1.5 text-xs" />
         </div>
 
@@ -828,29 +640,42 @@
 
       <!-- ==================== ANALYTICS TAB ==================== -->
       <section id="tab-analytics" class="hidden space-y-4 fade-in">
-        <!-- Advanced KPI Strip -->
+        <!-- Accuracy first -->
         <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 items-stretch">
-          <div class="bg-[var(--card)] white-gold-box rounded-xl p-3.5">
-            <div class="text-xs text-[var(--muted-foreground)]">Total Attempts</div>
-            <div id="an-attempted" class="text-xl font-semibold tabular-nums mt-1">0</div>
-          </div>
-          <div class="bg-[var(--card)] white-gold-box rounded-xl p-3.5">
+          <div class="bg-[var(--card)] card-box rounded-xl p-3.5">
             <div class="text-xs text-[var(--muted-foreground)]">Accuracy (95% CI)</div>
             <div id="an-accuracy" class="text-xl font-semibold tabular-nums mt-1">—</div>
             <div id="an-ci" class="text-xs text-[var(--muted-foreground)] tabular-nums mt-0.5"></div>
           </div>
-          <div class="bg-[var(--card)] white-gold-box rounded-xl p-3.5">
+          <div class="bg-[var(--card)] card-box rounded-xl p-3.5">
+            <div class="text-xs text-[var(--muted-foreground)]">Total Attempts</div>
+            <div id="an-attempted" class="text-xl font-semibold tabular-nums mt-1">0</div>
+          </div>
+          <div class="bg-[var(--card)] card-box rounded-xl p-3.5">
             <div class="text-xs text-[var(--muted-foreground)]">Avg Time / Q</div>
             <div id="an-avg-time" class="text-xl font-semibold tabular-nums mt-1">—</div>
           </div>
-          <div class="bg-[var(--card)] white-gold-box rounded-xl p-3.5">
+          <div class="bg-[var(--card)] card-box rounded-xl p-3.5">
             <div class="text-xs text-[var(--muted-foreground)]">Best Streak</div>
             <div id="an-best-streak" class="text-xl font-semibold tabular-nums mt-1">0</div>
           </div>
         </div>
 
+        <div class="bg-[var(--card)] card-box rounded-xl p-4 space-y-3">
+          <h3 class="text-sm font-semibold">Accuracy Over Time</h3>
+          <div id="an-trend" class="text-xs"></div>
+        </div>
+
+        <div class="bg-[var(--card)] card-box rounded-xl p-4 space-y-3">
+          <div>
+            <h3 class="text-sm font-semibold">Accuracy by Specialty</h3>
+            <p class="text-xs text-[var(--muted-foreground)]">Weakest first</p>
+          </div>
+          <div id="an-domain-bars" class="space-y-3"></div>
+        </div>
+
         <!-- Specialty Levels (1-99) -->
-        <div class="bg-[var(--card)] white-gold-box rounded-xl p-4 space-y-4">
+        <div class="bg-[var(--card)] card-box rounded-xl p-4 space-y-4">
           <div id="an-cum-level-panel"></div>
           <div class="space-y-2">
             <div class="flex flex-wrap items-center justify-between gap-2">
@@ -860,32 +685,24 @@
           </div>
         </div>
 
-        <!-- Domain Bars -->
-        <div class="bg-[var(--card)] white-gold-box rounded-xl p-4 space-y-3">
-          <div class="flex flex-wrap items-center justify-between gap-2">
-            <h3 class="text-sm font-semibold">Performance by Therapeutic Domain</h3>
-            <div class="flex flex-wrap items-center gap-2">
-              <button id="btn-export-stats-csv" type="button" class="px-2.5 py-1 rounded-lg border border-[var(--border)] bg-[var(--content)] text-xs font-medium cursor-pointer hover:border-[var(--primary)]">
-                Export Stats CSV
-              </button>
-              <button id="btn-reset-progress" type="button" class="px-2.5 py-1 rounded-lg border border-[var(--border)] bg-[var(--content)] text-xs font-medium cursor-pointer hover:border-[var(--error)]" style="color: var(--muted-foreground);">
-                Reset Stream &amp; Progress
-              </button>
-            </div>
-          </div>
-          <div id="an-domain-bars" class="grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-3"></div>
-        </div>
-
         <!-- Recent Attempts Log -->
-        <div class="bg-[var(--card)] white-gold-box rounded-xl p-4 space-y-3">
+        <div class="bg-[var(--card)] card-box rounded-xl p-4 space-y-3">
           <h3 class="text-sm font-semibold">Recent Attempt History (Last 10)</h3>
           <div id="an-recent-log" class="text-xs"></div>
+        </div>
+        <div class="flex flex-wrap items-center gap-2">
+          <button id="btn-export-stats-csv" type="button" class="px-2.5 py-1 rounded-lg border border-[var(--border)] bg-[var(--content)] text-xs font-medium cursor-pointer hover:border-[var(--primary)]">
+                Export Stats CSV
+              </button>
+          <button id="btn-reset-progress" type="button" class="danger-btn px-2.5 py-1 rounded-lg border border-[var(--border)] bg-[var(--content)] text-xs font-medium cursor-pointer hover:border-[var(--error)]" style="color: var(--muted-foreground);">
+                Reset Stream &amp; Progress
+              </button>
         </div>
       </section>
 
       <!-- ==================== SETTINGS TAB ==================== -->
       <section id="tab-medgemma" class="hidden space-y-3 fade-in">
-        <div class="sleek-surface white-gold-box p-3 sm:p-4 space-y-3 text-xs sm:text-sm">
+        <div class="sleek-surface card-box p-3 sm:p-4 space-y-3 text-xs sm:text-sm">
           <div class="flex items-center justify-between gap-2 border-b border-[var(--card-border)] pb-2 min-w-0">
             <h2 class="skill-font text-2xl sm:text-3xl leading-none">MedGemma2</h2>
             <span id="exam-model-status" class="px-2 py-0.5 rounded-full border text-[10.5px] sm:text-xs font-semibold whitespace-nowrap">Not Loaded</span>
@@ -912,7 +729,7 @@
       <section id="tab-settings" class="hidden space-y-2.5 sm:space-y-3 fade-in">
         <!-- Box 1 & 2: Preferences — Appearance & Practice -->
         <div class="grid grid-cols-1 md:grid-cols-2 gap-2.5 sm:gap-3 items-start">
-          <div class="sleek-surface white-gold-box p-3 sm:p-4 space-y-2.5 flex flex-col">
+          <div class="sleek-surface card-box p-3 sm:p-4 space-y-2.5 flex flex-col">
             <div class="border-b border-[var(--card-border)] pb-2">
               <h2 class="text-sm sm:text-base font-semibold tracking-tight">Appearance &amp; Display</h2>
             </div>
@@ -956,11 +773,11 @@
             </div>
           </div>
 
-          <div class="sleek-surface white-gold-box p-3 sm:p-4 space-y-2.5 flex flex-col">
+          <div class="sleek-surface card-box p-3 sm:p-4 space-y-2.5 flex flex-col">
             <div class="border-b border-[var(--card-border)] pb-2">
               <h2 class="text-sm sm:text-base font-semibold tracking-tight">Practice &amp; Study Flow</h2>
             </div>
-            <div class="flex items-center justify-between gap-1 sm:gap-2 text-[10px] sm:text-xs flex-nowrap min-w-0">
+            <div class="flex flex-wrap items-center justify-between gap-x-2 gap-y-2 text-[10px] sm:text-xs min-w-0">
               <label class="inline-flex items-center gap-1 min-w-0">
                 <span class="text-[var(--muted-foreground)] font-medium whitespace-nowrap leading-none">Session Size</span>
                 <select id="set-session-len" class="rounded-md border border-[var(--border)] bg-[var(--content)] text-[var(--foreground)] px-1 sm:px-1.5 py-1 text-[10.5px] sm:text-xs shrink-0">
@@ -1011,7 +828,7 @@
         </div>
 
         <!-- Box 3: Custom AI Rules -->
-        <div class="sleek-surface white-gold-box p-3 sm:p-4 space-y-2.5">
+        <div class="sleek-surface card-box p-3 sm:p-4 space-y-2.5">
           <div class="flex items-center justify-between gap-2 flex-nowrap border-b border-[var(--card-border)] pb-2 min-w-0">
             <h3 class="text-sm sm:text-base font-semibold tracking-tight whitespace-nowrap shrink-0">Custom AI Rules</h3>
             <span id="set-active-badge" class="px-2 py-0.5 rounded-full border text-[10.5px] sm:text-xs font-semibold truncate min-w-0"
@@ -1020,18 +837,6 @@
             </span>
           </div>
           <div id="set-medgemma-badge-row" class="hidden"><span id="set-medgemma-badge" class="inline-block px-2 py-0.5 rounded-full border text-[10.5px] sm:text-xs font-semibold"></span></div>
-
-          <div class="flex items-center justify-between gap-3">
-            <div>
-              <div class="text-xs font-semibold">Auto-Failover Chain</div>
-              <div class="text-xs text-[var(--muted-foreground)]">If a model fails, try the next one in the chain below.</div>
-            </div>
-            <label class="toggle-switch" aria-label="Enable auto-failover">
-              <input id="set-failover-enabled" type="checkbox" checked />
-              <span class="toggle-track"></span>
-              <span class="toggle-thumb"></span>
-            </label>
-          </div>
 
           <div id="set-primary-api-fields" class="space-y-2 rounded-xl border border-[var(--border)] bg-[var(--content)] p-2.5 sm:p-3 text-xs">
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
@@ -1058,25 +863,14 @@
             </div>
             <div class="flex items-center justify-between gap-2">
               <label class="inline-flex items-center gap-1.5 font-medium cursor-pointer">
-                <input id="set-make-primary" type="checkbox" class="shrink-0 accent-[#7c3aed] cursor-pointer" />
+                <input id="set-make-primary" type="checkbox" class="shrink-0 accent-[#d4a017] cursor-pointer" />
                 <span>Make Primary</span>
               </label>
-              <button id="btn-save-api-key" type="button" class="px-3 py-1.5 rounded-lg text-xs font-semibold cursor-pointer shrink-0">Save Key</button>
+              <button id="btn-save-api-key" type="button" class="cta-primary px-3 py-1.5 rounded-lg text-xs font-semibold cursor-pointer shrink-0">Save Key</button>
             </div>
             <p id="set-key-privacy" class="text-[10.5px] text-[var(--muted-foreground)] leading-snug">
               Keys stay hidden on this device only and are never revealed or exported.
             </p>
-          </div>
-
-          <div id="set-saved-keys-box" class="rounded-xl border border-[var(--border)] bg-[var(--content)] p-2.5 sm:p-3 text-xs space-y-2">
-            <div class="font-semibold text-[var(--foreground)]">Failover Chain Engine</div>
-            <div id="set-saved-keys-list" class="overflow-x-auto"></div>
-            <p class="text-[10.5px] text-[var(--muted-foreground)] leading-snug">New questions try these from top to bottom and stop at Free Local, which always works. AI Review uses the online models, unless you tick MedGemma2 there.</p>
-            <div class="pt-2 border-t border-[var(--card-border)] flex items-center justify-end gap-2">
-              <span id="chain-unsaved" class="hidden mr-auto font-medium" style="color: var(--warning);">Not saved yet</span>
-              <button id="btn-clear-keys" type="button" class="px-2.5 py-1 rounded-lg text-[11px] font-medium cursor-pointer">Clear Saved Keys</button>
-              <button id="btn-save-chain" type="button" class="cta-primary px-4 py-1.5 rounded-lg text-xs font-semibold cursor-pointer disabled:opacity-45">Save</button>
-            </div>
           </div>
 
           <div id="set-key-guide" class="rounded-xl border border-[var(--border)] bg-[var(--content)] px-3 py-2 text-[11px] leading-snug space-y-1"></div>
@@ -1087,29 +881,60 @@
 
           <div id="set-test-status" class="hidden rounded-xl border px-3 py-2 text-xs whitespace-pre-line break-words"></div>
 
-          <label class="flex items-center gap-2 text-xs sm:max-w-xs">
-            <span class="text-[var(--muted-foreground)] font-medium whitespace-nowrap shrink-0">Request Timeout</span>
-            <select id="set-ai-timeout" class="flex-1 min-w-0 rounded-lg border border-[var(--border)] bg-[var(--content)] text-[var(--foreground)] px-2.5 py-1.5 text-xs font-medium">
-              <option value="10">10 seconds (fast failover)</option>
-              <option value="15">15 seconds</option>
-              <option value="25">25 seconds</option>
-              <option value="35">35 seconds</option>
-              <option value="45" selected>45 seconds (default)</option>
-              <option value="60">60 seconds (deep reasoning)</option>
-            </select>
-          </label>
-
-          <div class="pt-2 border-t border-[var(--card-border)] space-y-2">
-            <div class="flex items-center justify-between gap-2">
-              <span class="text-xs font-semibold">Model Response Log</span>
-              <button id="btn-clear-engine-log" type="button" class="px-2 py-0.5 rounded-md text-[11px] font-medium cursor-pointer">Clear</button>
+          <details id="set-advanced-ai" class="border-t border-[var(--card-border)]">
+            <summary class="min-h-[48px] pt-2.5 pb-1 flex items-center justify-between gap-3 cursor-pointer list-none">
+              <span>
+                <span class="block text-xs sm:text-sm font-semibold">Advanced AI</span>
+                <span class="block text-xs text-[var(--muted-foreground)]">Model order and failover, request timeout, response log</span>
+              </span>
+              <span class="adv-chev" aria-hidden="true">▾</span>
+            </summary>
+            <div class="pt-2 space-y-3">
+              <div class="flex items-center justify-between gap-3">
+                <div>
+                  <div class="text-xs font-semibold">Auto-Failover Chain</div>
+                  <div class="text-xs text-[var(--muted-foreground)]">If a model fails, try the next one in the chain below.</div>
+                </div>
+                <label class="toggle-switch" aria-label="Enable auto-failover">
+                  <input id="set-failover-enabled" type="checkbox" checked />
+                  <span class="toggle-track"></span>
+                  <span class="toggle-thumb"></span>
+                </label>
+              </div>
+              <div id="set-saved-keys-box" class="rounded-xl border border-[var(--border)] bg-[var(--content)] p-2.5 sm:p-3 text-xs space-y-2">
+                <div class="font-semibold text-[var(--foreground)]">Failover Chain Engine</div>
+                <div id="set-saved-keys-list" class="overflow-x-auto"></div>
+                <p class="text-[10.5px] text-[var(--muted-foreground)] leading-snug">New questions try these from top to bottom and stop at Free Local, which always works. AI Review uses the online models, unless you tick MedGemma2 there.</p>
+                <div class="pt-2 border-t border-[var(--card-border)] flex items-center justify-end gap-2">
+                  <span id="chain-unsaved" class="hidden mr-auto font-medium" style="color: var(--warning);">Not saved yet</span>
+                  <button id="btn-clear-keys" type="button" class="danger-btn px-2.5 py-1 rounded-lg text-[11px] font-medium cursor-pointer">Clear Saved Keys</button>
+                  <button id="btn-save-chain" type="button" class="cta-primary px-4 py-1.5 rounded-lg text-xs font-semibold cursor-pointer disabled:opacity-45">Save</button>
+                </div>
+              </div>
+              <label class="flex items-center gap-2 text-xs sm:max-w-xs">
+                <span class="text-[var(--muted-foreground)] font-medium whitespace-nowrap shrink-0">Request Timeout</span>
+                <select id="set-ai-timeout" class="flex-1 min-w-0 rounded-lg border border-[var(--border)] bg-[var(--content)] text-[var(--foreground)] px-2.5 py-1.5 text-xs font-medium">
+                  <option value="10">10 seconds (fast failover)</option>
+                  <option value="15">15 seconds</option>
+                  <option value="25">25 seconds</option>
+                  <option value="35">35 seconds</option>
+                  <option value="45" selected>45 seconds (default)</option>
+                  <option value="60">60 seconds (deep reasoning)</option>
+                </select>
+              </label>
+              <div class="pt-2 border-t border-[var(--card-border)] space-y-2">
+                <div class="flex items-center justify-between gap-2">
+                  <span class="text-xs font-semibold">Model Response Log</span>
+                  <button id="btn-clear-engine-log" type="button" class="px-2 py-0.5 rounded-md text-[11px] font-medium cursor-pointer">Clear</button>
+                </div>
+                <div id="set-engine-log" class="text-xs text-[var(--muted-foreground)] rounded-xl border border-[var(--border)] bg-[var(--content)] p-2.5">No live generation requests logged yet.</div>
+              </div>
             </div>
-            <div id="set-engine-log" class="text-xs text-[var(--muted-foreground)] rounded-xl border border-[var(--border)] bg-[var(--content)] p-2.5">No live generation requests logged yet.</div>
-          </div>
+          </details>
         </div>
 
         <!-- MedGemma2 (Android app only) -->
-        <div id="medgemma-card" class="hidden sleek-surface white-gold-box p-3 sm:p-4 space-y-2.5 text-xs">
+        <div id="medgemma-card" class="hidden sleek-surface card-box p-3 sm:p-4 space-y-2.5 text-xs">
           <div class="flex items-center justify-between gap-2 border-b border-[var(--card-border)] pb-2 min-w-0">
             <h3 class="skill-font text-xl sm:text-2xl leading-none">MedGemma2</h3>
             <span id="medgemma-status" role="status" class="px-2 py-0.5 rounded-full border text-[10.5px] sm:text-xs font-semibold whitespace-nowrap">Not Loaded</span>
@@ -1123,7 +948,7 @@
           <div class="flex flex-wrap items-center gap-2">
             <button id="btn-medgemma-import" type="button" class="px-3 py-1.5 rounded-xl font-semibold cursor-pointer">Import .litertlm Model</button>
             <button id="btn-medgemma-load" type="button" class="px-3 py-1.5 rounded-xl font-semibold cursor-pointer">Load Model</button>
-            <button id="btn-medgemma-remove" type="button" class="px-3 py-1.5 rounded-xl font-semibold cursor-pointer">Remove Model</button>
+            <button id="btn-medgemma-remove" type="button" class="danger-btn px-3 py-1.5 rounded-xl font-semibold cursor-pointer">Remove Model</button>
           </div>
           <div class="space-y-1">
             <label for="set-priority-exam" class="font-semibold">Priority Category</label>
@@ -1142,12 +967,12 @@
               <li>Open the <strong>MedGemma2</strong> tab, choose an exam and tap <strong>Generate Question</strong>.</li>
               <li><strong>Free up 4.7 GB:</strong> after importing, delete the file from your Downloads folder. Titrate keeps its own copy.</li>
             </ol>
-            <p class="text-[var(--muted-foreground)]">To use MedGemma 2 for new questions in regular quizzes too, move it to the top of the <strong>Failover Chain Engine</strong> under Custom AI Rules. Restarting Titrate unloads the model, but keeps it imported. The MedGemma2 tab and AI Review load it again when needed. <a href="https://developers.google.com/edge/litert-lm/models/medgemma-2" target="_blank" rel="noopener noreferrer" class="underline" style="color: var(--link);">Google's MedGemma 2 guide ↗</a></p>
+            <p class="text-[var(--muted-foreground)]">To use MedGemma 2 for new questions in regular quizzes too, move it to the top of the <strong>Failover Chain Engine</strong> in Settings, under Custom AI Rules and Advanced AI. Restarting Titrate unloads the model, but keeps it imported. The MedGemma2 tab and AI Review load it again when needed. <a href="https://developers.google.com/edge/litert-lm/models/medgemma-2" target="_blank" rel="noopener noreferrer" class="underline" style="color: var(--link);">Google's MedGemma 2 guide ↗</a></p>
           </div>
         </div>
 
         <!-- Box 4: Backup/Reset & Account Sync -->
-        <div class="sleek-surface white-gold-box p-3 sm:p-4 space-y-2">
+        <div class="sleek-surface card-box p-3 sm:p-4 space-y-2">
           <div class="border-b border-[var(--card-border)] pb-2">
             <h3 class="text-sm sm:text-base font-semibold tracking-tight">Backup/Reset &amp; Account Sync</h3>
           </div>
@@ -1158,8 +983,8 @@
               <input id="input-backup-import" type="file" accept=".json,application/json" class="hidden" />
             </div>
             <div class="flex flex-wrap items-center gap-2">
-              <button id="btn-reset-settings" type="button" class="px-3 py-1.5 rounded-xl font-medium cursor-pointer">Reset Settings</button>
-              <button id="btn-set-reset-progress" type="button" class="px-3 py-1.5 rounded-xl font-medium cursor-pointer">Reset Progress &amp; XP</button>
+              <button id="btn-reset-settings" type="button" class="danger-btn px-3 py-1.5 rounded-xl font-medium cursor-pointer">Reset Settings</button>
+              <button id="btn-set-reset-progress" type="button" class="danger-btn px-3 py-1.5 rounded-xl font-medium cursor-pointer">Reset Progress &amp; XP</button>
             </div>
           </div>
           <div class="pt-2 border-t border-[var(--card-border)] space-y-2 text-xs">
@@ -1178,21 +1003,21 @@
         </div>
 
         <!-- Box 5: Feedback & Version Info -->
-        <div id="settings-feedback-card" class="sleek-surface white-gold-box p-3 sm:p-4 space-y-2">
+        <div id="settings-feedback-card" class="sleek-surface card-box p-3 sm:p-4 space-y-2">
           <div>
             <h3 class="text-sm sm:text-base font-semibold tracking-tight">Feedback &amp; Version Info</h3>
             <p class="text-xs text-[var(--muted-foreground)] mt-0.5">Report inaccuracies, bugs, or feature ideas on GitHub.</p>
           </div>
           <div class="flex flex-wrap items-center gap-2 text-xs">
             <a id="link-github-issues" href="https://github.com/MeritumChristi/rxevidence-trivia/issues" target="_blank" rel="noopener noreferrer"
-               class="btn-purple-ui inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl font-semibold">
+               class="cta-ghost inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl font-semibold">
               <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2C6.477 2 2 6.484 2 12.017c0 4.425 2.865 8.18 6.839 9.504.5.092.682-.217.682-.483 0-.237-.008-.868-.013-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.53 1.032 1.53 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.029-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0 1 12 6.844a9.59 9.59 0 0 1 2.504.337c1.909-1.296 2.747-1.027 2.747-1.027.546 1.379.202 2.398.1 2.651.64.7 1.028 1.595 1.028 2.688 0 3.848-2.339 4.695-4.566 4.943.359.309.678.92.678 1.855 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.02 10.02 0 0 0 22 12.017C22 6.484 17.522 2 12 2Z"/></svg>
               <span>Feedback &amp; Issues ↗</span>
             </a>
           </div>
           <div class="pt-2.5 border-t border-[var(--card-border)] flex flex-wrap items-center justify-between gap-2 text-xs">
             <div class="flex flex-wrap items-center gap-x-2.5 gap-y-1 text-[var(--muted-foreground)]">
-              <span>Version <strong id="app-version-label" class="text-[var(--foreground)] tabular-nums">2.1.4</strong></span>
+              <span>Version <strong id="app-version-label" class="text-[var(--foreground)] tabular-nums">2.2.0</strong></span>
               <span aria-hidden="true" class="opacity-40">•</span>
               <span>Updated <strong id="app-updated-label" class="text-[var(--foreground)]">Jan 1, 2027</strong></span>
             </div>
@@ -1212,7 +1037,7 @@
 
   <!-- ==================== FLAG / DISCARD MODAL ==================== -->
   <div id="flag-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-3 sm:p-4" role="dialog" aria-modal="true" aria-labelledby="flag-modal-title" style="background: rgba(0,0,0,0.52);">
-    <div class="bg-[var(--card)] white-gold-box rounded-xl w-full max-w-lg max-h-[90vh] overflow-y-auto p-4 sm:p-5 space-y-4 fade-in">
+    <div class="bg-[var(--card)] card-box rounded-xl w-full max-w-lg max-h-[90vh] overflow-y-auto p-4 sm:p-5 space-y-4 fade-in">
       <div class="flex items-start justify-between gap-3">
         <div>
           <h2 id="flag-modal-title" class="text-base font-semibold">Flag or Discard Question</h2>
@@ -1268,7 +1093,7 @@
             <button id="flag-cancel-btn" type="button" class="px-3 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--content)] text-xs font-medium cursor-pointer">
               Cancel
             </button>
-            <button id="flag-save-btn" type="submit" class="px-4 py-1.5 rounded-lg text-xs font-semibold cursor-pointer"
+            <button id="flag-save-btn" type="submit" class="cta-primary px-4 py-1.5 rounded-lg text-xs font-semibold cursor-pointer"
                     style="background: var(--primary); color: var(--primary-foreground);">
               Save Decision
             </button>
@@ -1280,7 +1105,7 @@
 
   <!-- ==================== FEEDBACK & DISCARD POPUP ==================== -->
   <div id="feedback-github-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-3 sm:p-4" role="dialog" aria-modal="true" aria-labelledby="feedback-modal-title" style="background: rgba(0,0,0,0.56);">
-    <div class="bg-[var(--card)] white-gold-box rounded-xl w-full max-w-md p-4 sm:p-5 space-y-3.5 fade-in">
+    <div class="bg-[var(--card)] card-box rounded-xl w-full max-w-md p-4 sm:p-5 space-y-3.5 fade-in">
       <div class="flex items-start justify-between gap-3">
         <div>
           <h2 id="feedback-modal-title" class="text-sm sm:text-base font-semibold">Send Feedback &amp; Discard Question?</h2>
@@ -1308,7 +1133,7 @@
 
   <!-- ==================== CONFIRMATION MODAL ==================== -->
   <div id="reset-confirm-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-3 sm:p-4" role="dialog" aria-modal="true" aria-labelledby="reset-modal-title" style="background: rgba(0,0,0,0.58);">
-    <div class="bg-[var(--card)] white-gold-box rounded-xl w-full max-w-md p-4 sm:p-5 space-y-3.5 fade-in">
+    <div class="bg-[var(--card)] card-box rounded-xl w-full max-w-md p-4 sm:p-5 space-y-3.5 fade-in">
       <div class="flex items-start justify-between gap-3">
         <div>
           <h2 id="reset-modal-title" class="text-sm sm:text-base font-semibold">Reset Progress &amp; XP?</h2>
@@ -1325,7 +1150,7 @@
         <button id="reset-confirm-cancel" type="button" class="px-3 py-1.5 rounded-lg text-xs font-medium cursor-pointer">
           Cancel
         </button>
-        <button id="reset-confirm-yes" type="button" class="px-3.5 py-1.5 rounded-lg text-xs font-semibold cursor-pointer">
+        <button id="reset-confirm-yes" type="button" class="cta-primary px-3.5 py-1.5 rounded-lg text-xs font-semibold cursor-pointer">
           Reset Progress &amp; XP
         </button>
       </div>
@@ -1334,7 +1159,7 @@
 
   <!-- ==================== PRIMARY MODEL CHOICE MODAL ==================== -->
   <div id="primary-choice-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-3 sm:p-4" role="dialog" aria-modal="true" aria-labelledby="primary-choice-title" style="background: rgba(0,0,0,0.58);">
-    <div class="bg-[var(--card)] white-gold-box rounded-xl w-full max-w-md p-4 sm:p-5 space-y-3.5 fade-in">
+    <div class="bg-[var(--card)] card-box rounded-xl w-full max-w-md p-4 sm:p-5 space-y-3.5 fade-in">
       <div class="flex items-start justify-between gap-3">
         <div>
           <h2 id="primary-choice-title" class="text-sm sm:text-base font-semibold">Choose Your Primary Model</h2>
@@ -1346,24 +1171,24 @@
       </div>
       <div class="space-y-2 text-xs">
         <label class="flex items-center gap-2 rounded-lg border border-[var(--border)] bg-[var(--content)] px-3 py-2.5 font-medium cursor-pointer">
-          <input id="primary-choice-free" type="checkbox" class="shrink-0 accent-[#7c3aed] cursor-pointer" checked />
+          <input id="primary-choice-free" type="checkbox" class="shrink-0 accent-[#d4a017] cursor-pointer" checked />
           <span>Make the free model primary</span>
         </label>
         <label class="flex items-center gap-2 rounded-lg border border-[var(--border)] bg-[var(--content)] px-3 py-2.5 font-medium cursor-pointer">
-          <input id="primary-choice-new" type="checkbox" class="shrink-0 accent-[#7c3aed] cursor-pointer" />
+          <input id="primary-choice-new" type="checkbox" class="shrink-0 accent-[#d4a017] cursor-pointer" />
           <span id="primary-choice-new-label">Make the just-added model primary</span>
         </label>
       </div>
       <div class="flex flex-wrap items-center justify-end gap-2 pt-2 border-t border-[var(--card-border)]">
         <button id="primary-choice-cancel" type="button" class="px-3 py-1.5 rounded-lg text-xs font-medium cursor-pointer">Cancel</button>
-        <button id="primary-choice-save" type="button" class="px-3.5 py-1.5 rounded-lg text-xs font-semibold cursor-pointer">Save</button>
+        <button id="primary-choice-save" type="button" class="cta-primary px-3.5 py-1.5 rounded-lg text-xs font-semibold cursor-pointer">Save</button>
       </div>
     </div>
   </div>
 
   <!-- ==================== ONE-TIME CLINICAL DISCLAIMER MODAL ==================== -->
   <div id="clinical-disclaimer-modal" class="fixed inset-0 z-[60] hidden items-center justify-center p-3 sm:p-4" role="dialog" aria-modal="true" aria-labelledby="disclaimer-modal-title" style="background: rgba(0,0,0,0.82);">
-    <div class="bg-[var(--card)] white-gold-box rounded-xl w-full max-w-md p-4 sm:p-5 space-y-3.5 fade-in">
+    <div class="bg-[var(--card)] card-box rounded-xl w-full max-w-md p-4 sm:p-5 space-y-3.5 fade-in">
       <div class="space-y-1">
         <span class="inline-flex items-center px-2 py-0.5 rounded-full border text-[10.5px] font-semibold" style="background: color-mix(in srgb, var(--warning) 14%, transparent); border-color: color-mix(in srgb, var(--warning) 40%, transparent); color: var(--warning);">Important Notice</span>
         <h2 id="disclaimer-modal-title" class="text-base font-semibold tracking-tight">Educational Use Only — Not for Patient Care</h2>
@@ -1372,7 +1197,7 @@
         <strong>Titrate.</strong> (including built-in core questions and templates, and AI-generated content) is intended strictly for educational study and pharmacotherapy review. It is <strong>not</strong> a substitute for professional clinical judgment, primary drug information references, or institutional protocols, and must <strong>not</strong> be used to make actual patient care, prescribing, or dispensing decisions.
       </p>
       <label class="flex items-start gap-2.5 rounded-lg border border-[var(--border)] bg-[var(--content)] p-3 text-xs leading-snug cursor-pointer select-none">
-        <input id="disclaimer-ack-checkbox" type="checkbox" class="mt-0.5 shrink-0 accent-[#7c3aed] cursor-pointer" />
+        <input id="disclaimer-ack-checkbox" type="checkbox" class="mt-0.5 shrink-0 accent-[#d4a017] cursor-pointer" />
         <span class="text-[var(--foreground)]">I understand and acknowledge that Titrate. is for educational use only and must not be used for actual patient care decisions.</span>
       </label>
       <div class="flex justify-end pt-1">
@@ -1385,7 +1210,7 @@
 
   <!-- ==================== AI CHAIN MODAL ==================== -->
   <div id="ai-chain-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-3 sm:p-4" role="dialog" aria-modal="true" aria-labelledby="ai-chain-title" style="background: rgba(0,0,0,0.7);">
-    <div class="bg-[var(--card)] white-gold-box rounded-xl w-full max-w-md p-3 sm:p-5 space-y-3 fade-in text-xs max-h-full overflow-y-auto">
+    <div class="bg-[var(--card)] card-box rounded-xl w-full max-w-md p-3 sm:p-5 space-y-3 fade-in text-xs max-h-full overflow-y-auto">
       <div class="flex items-start justify-between gap-3">
         <h2 id="ai-chain-title" class="text-sm sm:text-base font-semibold">Failover Chain Engine</h2>
         <button id="ai-chain-close" type="button" aria-label="Close without saving" class="p-1.5 rounded-lg border border-[var(--border)] bg-[var(--content)] text-[var(--muted-foreground)] cursor-pointer hover:text-[var(--foreground)]">
@@ -1402,11 +1227,11 @@
 
   <!-- ==================== MEDGEMMA 2 NOTICE MODAL ==================== -->
   <div id="medgemma-notice-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-3 sm:p-4" role="dialog" aria-modal="true" aria-labelledby="medgemma-notice-title" style="background: rgba(0,0,0,0.7);">
-    <div class="bg-[var(--card)] white-gold-box rounded-xl w-full max-w-md p-4 sm:p-5 space-y-3.5 fade-in">
+    <div class="bg-[var(--card)] card-box rounded-xl w-full max-w-md p-4 sm:p-5 space-y-3.5 fade-in">
       <h2 id="medgemma-notice-title" class="text-base font-semibold tracking-tight">Close Other Apps First</h2>
       <p class="text-xs leading-relaxed">MedGemma 2 uses about 4–5 GB of memory. Close your other apps before you continue, or Android may slow down or close Titrate. Your phone may get warm and use more battery.</p>
       <label class="flex items-center gap-2.5 rounded-lg border border-[var(--border)] bg-[var(--content)] p-3 text-xs cursor-pointer select-none">
-        <input id="medgemma-notice-hide" type="checkbox" class="shrink-0 accent-[#7c3aed] cursor-pointer" />
+        <input id="medgemma-notice-hide" type="checkbox" class="shrink-0 accent-[#d4a017] cursor-pointer" />
         <span>Do not show this again</span>
       </label>
       <div class="flex justify-end gap-2 pt-1">
@@ -1418,7 +1243,7 @@
 
   <!-- ==================== EXPORT BACKUP MODAL ==================== -->
   <div id="export-backup-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-3 sm:p-4" role="dialog" aria-modal="true" aria-labelledby="export-modal-title" style="background: rgba(0,0,0,0.58);">
-    <div class="bg-[var(--card)] white-gold-box rounded-xl w-full max-w-md p-4 sm:p-5 space-y-3.5 fade-in">
+    <div class="bg-[var(--card)] card-box rounded-xl w-full max-w-md p-4 sm:p-5 space-y-3.5 fade-in">
       <div class="flex items-start justify-between gap-3">
         <div>
           <h2 id="export-modal-title" class="text-sm sm:text-base font-semibold">Export Backup</h2>
@@ -1435,21 +1260,21 @@
       <div class="space-y-2 text-xs">
         <div class="font-medium text-[var(--muted-foreground)]">Export Destination</div>
         <label class="flex items-start gap-2.5 rounded-lg border border-[var(--border)] bg-[var(--content)] p-2.5 cursor-pointer hover:border-[var(--primary)]">
-          <input type="radio" name="export-backup-dest" value="picker" checked class="mt-0.5 shrink-0 accent-[#7c3aed]" />
+          <input type="radio" name="export-backup-dest" value="picker" checked class="mt-0.5 shrink-0 accent-[#d4a017]" />
           <span>
             <span class="font-semibold block text-[var(--foreground)]">Choose Folder / Save Location…</span>
             <span class="text-[11px] text-[var(--muted-foreground)]">Pick any folder on your device (Save As / Android Files picker).</span>
           </span>
         </label>
         <label class="flex items-start gap-2.5 rounded-lg border border-[var(--border)] bg-[var(--content)] p-2.5 cursor-pointer hover:border-[var(--primary)]">
-          <input type="radio" name="export-backup-dest" value="share" class="mt-0.5 shrink-0 accent-[#7c3aed]" />
+          <input type="radio" name="export-backup-dest" value="share" class="mt-0.5 shrink-0 accent-[#d4a017]" />
           <span>
             <span class="font-semibold block text-[var(--foreground)]">Share to Cloud Drive or App…</span>
             <span class="text-[11px] text-[var(--muted-foreground)]">Send via Google Drive, Files, email, or another app.</span>
           </span>
         </label>
         <label class="flex items-start gap-2.5 rounded-lg border border-[var(--border)] bg-[var(--content)] p-2.5 cursor-pointer hover:border-[var(--primary)]">
-          <input type="radio" name="export-backup-dest" value="downloads" class="mt-0.5 shrink-0 accent-[#7c3aed]" />
+          <input type="radio" name="export-backup-dest" value="downloads" class="mt-0.5 shrink-0 accent-[#d4a017]" />
           <span>
             <span class="font-semibold block text-[var(--foreground)]">Quick Save to Downloads</span>
             <span class="text-[11px] text-[var(--muted-foreground)]">Download immediately to your default Downloads folder.</span>
@@ -1467,7 +1292,7 @@
     </div>
   </div>
 
-  <div id="toast" class="fixed bottom-24 right-4 z-50 hidden px-3.5 py-2 rounded-xl border border-[var(--border)] bg-[var(--card)] text-xs font-medium shadow-lg fade-in" role="status" aria-live="polite"></div>
+  <div id="toast" class="fixed bottom-40 right-4 pointer-events-none z-50 hidden px-3.5 py-2 rounded-xl border border-[var(--border)] bg-[var(--card)] text-xs font-medium shadow-lg fade-in" role="status" aria-live="polite"></div>
 
   <!-- Fixed Floating Bottom Navigation Dock -->
   <nav aria-label="Main navigation" class="bottom-dock p-1.5">
@@ -5766,7 +5591,7 @@
       const dashOffset = circ - (Math.max(0, Math.min(100, c.pct || 0)) / 100) * circ;
       const gradId = `cum-ring-grad-${Math.floor(Math.random() * 1e6)}`;
       return `
-        <div class="cum-glass-card white-gold-box p-4 sm:p-5">
+        <div class="cum-glass-card card-box p-4 sm:p-5">
           <div class="flex flex-wrap items-center justify-between gap-3">
             <div class="flex items-center gap-3.5 min-w-0">
               <div class="relative w-14 h-14 shrink-0 flex items-center justify-center rounded-full" style="border: 1px solid rgba(255, 255, 255, 0.78); box-shadow: 0 0 8px rgba(255, 255, 255, 0.14);" aria-hidden="true">
@@ -5820,7 +5645,7 @@
         guideTitle: 'Use MedGemma 2 Offline (No API Key)',
         guideSteps: [
           'Import the model in the <strong>MedGemma2</strong> box below. It then loads by itself.',
-          'Move <strong>MedGemma2</strong> to the top of the Failover Chain Engine with the ↑ arrow.'
+          'Move <strong>MedGemma2</strong> to the top of the Failover Chain Engine (under Advanced AI) with the ↑ arrow.'
         ],
         defaultModel: 'medgemma-2-e4b-it',
         defaultCandidates: ['medgemma-2-e4b-it'],
@@ -6004,7 +5829,8 @@
       confirmBeforeDiscard: true,
       autoSyncOnLogin: false,
       medgemmaLiveCheck: true,
-      medgemmaPriorityExam: ''
+      medgemmaPriorityExam: '',
+      homeExam: ''
     };
 
     // API keys never leave the device, so the provider choices that depend on them stay local too
@@ -6314,10 +6140,7 @@
       const fr = document.getElementById('filter-recycle');
       if (fr) fr.value = String(recycleRate);
       const n = getEffectiveSessionLength();
-      const sb = document.getElementById('btn-start-session');
-      if (sb) sb.textContent = `Start ${n}-Question Session →`;
-      const hc = document.getElementById('home-hero-count');
-      if (hc) hc.textContent = `${n} questions at a time.`;
+      renderStartButton();
       const fm = document.getElementById('filter-mode');
       if (fm && fm.options && fm.options[0]) fm.options[0].textContent = `${n}-Question Session`;
     }
@@ -7009,7 +6832,7 @@ Output the JSON object only, starting with {"questions":[`;
           if (!norm || !sesStems.has(norm)) {
             const slot = state.session.items.find((it, sIdx) =>
               sIdx > state.session.index && !it.seenRecorded && !it.answerRecord &&
-              it.q?.origin === 'generated' && !it.q?.aiProvider &&
+              it.reason === 'generated' && it.q?.origin === 'generated' && !it.q?.aiProvider &&
               itemMatchesCfg(q, state.session.filters || { domain: 'All' })
             );
             if (slot) {
@@ -8031,7 +7854,7 @@ Your question needs exactly 4 options of similar length with one best answer, a 
       showToast._timer = setTimeout(() => t.classList.add('hidden'), 2500);
     }
 
-    const isUnfilteredCfg = (cfg = filters) => (!cfg || ((!cfg.domain || cfg.domain === 'All') && !cfg.topicsOf));
+    const isUnfilteredCfg = (cfg = filters) => (!cfg || ((!cfg.domain || cfg.domain === 'All') && !cfg.topicsOf && !cfg.missed));
 
     // True for a built-in question on one of the exam's topics
     const isExamTopic = (q, exam) => EXAM_FOCUS[exam].topics.some(t => {
@@ -8077,7 +7900,8 @@ Your question needs exactly 4 options of similar length with one best answer, a 
     }
 
     function describeFilters(cfg = filters) {
-      return cfg.exam || ((cfg.domain && cfg.domain !== 'All') ? cfg.domain : 'All Specialties');
+      if (cfg.missed) return 'Missed Questions';
+      return cfg.exam || cfg.topicsOf || ((cfg.domain && cfg.domain !== 'All') ? cfg.domain : 'All Specialties');
     }
 
     function recordSeen(q) {
@@ -8501,16 +8325,96 @@ Your question needs exactly 4 options of similar length with one best answer, a 
         });
       });
 
+      renderNextSteps(attempts);
+    }
+
+    // ----- Home: what to do next -----
+    const getHomeExam = () => settings.homeExam !== 'General' && EXAM_FOCUS[settings.homeExam] ? settings.homeExam : '';
+
+    // An exam session uses built-in questions on the exam's topics. One-specialty exams also say so in
+    // domain, so that live AI can write for them.
+    function getHomeSessionCfg() {
+      const exam = getHomeExam();
+      const topics = exam ? EXAM_FOCUS[exam].topics : [];
+      return { setting: 'All', domain: topics.length === 1 ? topics[0] : 'All', ...(exam ? { topicsOf: exam } : {}) };
+    }
+
+    const isSessionOpen = () => Boolean(state.session && !state.session.showSummary && state.session.items?.length);
+
+    function renderStartButton() {
+      const btn = document.getElementById('btn-start-session');
+      const exam = getHomeExam();
+      btn.textContent = `Start ${getEffectiveSessionLength()}-Question ${exam ? `${exam} ` : ''}Session →`;
+      document.getElementById('home-hero-count').textContent = `${getEffectiveSessionLength()} questions at a time.`;
+      document.getElementById('home-exam').value = exam;
+      const note = document.getElementById('home-exam-note');
+      note.textContent = exam ? `Practice questions on ${EXAM_FOCUS[exam].name} topics, not official exam questions.` : '';
+      note.classList.toggle('hidden', !exam);
+    }
+
+    // Accuracy of each specialty, the lowest first. Below five answers a percentage means little.
+    const MIN_RATED_ANSWERS = 5;
+    function getSpecialtyAccuracy(attempts = getAttemptsArray()) {
+      const by = Object.fromEntries(getAllSpecialties().map(d => [d, { domain: d, total: 0, correct: 0 }]));
+      attempts.forEach(a => {
+        const d = by[a.domain];
+        if (!d) return;
+        d.total += 1;
+        if (a.correct) d.correct += 1;
+      });
+      const all = Object.values(by);
+      return {
+        rated: all.filter(d => d.total >= MIN_RATED_ANSWERS).sort((a, b) => a.correct / a.total - b.correct / b.total || b.total - a.total),
+        few: all.filter(d => d.total > 0 && d.total < MIN_RATED_ANSWERS).sort((a, b) => b.total - a.total || a.domain.localeCompare(b.domain)),
+        none: all.filter(d => !d.total)
+      };
+    }
+
+    // Up to three specialties under 80% correct
+    function getWeakestAreas(attempts) {
+      const rated = getSpecialtyAccuracy(attempts).rated.filter(d => getDomainAvailability(d.domain).totalAvailable);
+      return { rated: rated.length, areas: rated.filter(d => d.correct / d.total < 0.8).slice(0, 3) };
+    }
+
+    function renderNextSteps(attempts) {
+      renderStartButton();
+      const openExam = state.streamSession?.showSummary ? '' : getOpenExam();
+      const open = openExam || isSessionOpen();
       const resumeBtn = document.getElementById('btn-resume-session');
-      if (state.session && !state.session.showSummary && state.session.items?.length) {
+      resumeBtn.classList.toggle('hidden', !open);
+      if (openExam) resumeBtn.textContent = `Continue ${openExam} Focus →`;
+      else if (open) {
         const answered = state.session.items.filter(it => it.answerRecord).length;
-        resumeBtn.classList.remove('hidden');
-        resumeBtn.textContent = answered >= state.session.length
-          ? `View Session Summary (${answered}/${state.session.length})`
-          : `Resume Session (${answered}/${state.session.length} answered)`;
-      } else {
-        resumeBtn.classList.add('hidden');
+        const total = state.session.items.length;
+        resumeBtn.textContent = answered >= total
+          ? `View Session Summary (${answered}/${total})`
+          : `Continue ${isUnfilteredCfg(state.session.filters) ? '' : `${describeFilters(state.session.filters)} `}Session (${answered}/${total}) →`;
       }
+      const startBtn = document.getElementById('btn-start-session');
+      startBtn.classList.toggle('cta-primary', !open);
+      startBtn.classList.toggle('plain-btn', Boolean(open));
+
+      const missed = getPendingMissedPool().length;
+      const missedBtn = document.getElementById('btn-practice-missed');
+      missedBtn.classList.toggle('hidden', !missed);
+      missedBtn.textContent = `Practice Missed Questions (${missed})`;
+
+      const weak = getWeakestAreas(attempts);
+      const box = document.getElementById('home-weakest');
+      box.classList.toggle('hidden', !attempts.length);
+      box.innerHTML = `
+        <h3 class="text-sm font-semibold">Weakest Areas</h3>
+        ${weak.areas.map(d => `<button type="button" data-weak-area="${esc(d.domain)}" class="plain-btn w-full min-h-[48px] px-3 py-2 rounded-xl flex items-center gap-2.5 text-left cursor-pointer">
+          ${specialtyIconHtml(d.domain, 28, 17)}
+          <span class="min-w-0 flex-1 text-sm font-semibold leading-tight">${esc(d.domain)}</span>
+          <span class="shrink-0 text-xs text-[var(--muted-foreground)] tabular-nums">${Math.round((d.correct / d.total) * 100)}% (${d.correct}/${d.total})</span>
+          <span aria-hidden="true">→</span>
+        </button>`).join('')}
+        ${weak.areas.length ? '' : `<p class="text-xs text-[var(--muted-foreground)]">${weak.rated
+          ? `You are at 80% or higher in every specialty with at least ${MIN_RATED_ANSWERS} answers.`
+          : `Answer at least ${MIN_RATED_ANSWERS} questions in a specialty to see how you are doing there.`}</p>`}`;
+      box.querySelectorAll('[data-weak-area]').forEach(b => b.addEventListener('click', () =>
+        startTwentyQuestionSession({ setting: 'All', domain: b.dataset.weakArea })));
     }
 
     function shuffleArray(arr) {
@@ -8547,6 +8451,15 @@ Your question needs exactly 4 options of similar length with one best answer, a 
       const matchingGens = GENERATORS.filter(g => generatorMatchesCfg(g, cfg));
       const targetLen = getEffectiveSessionLength();
 
+      // Missed questions only. retryIds: the ones from a session that just ended, however many there are
+      if (cfg.missed) {
+        const retryStems = cfg.retryIds && new Set(cfg.retryIds.map(id => normalizeCoreStem(findQuestionById(id)?.stem)));
+        for (const { q } of getPendingMissedPool(retryStems ? null : cfg)) {
+          if (retryStems ? retryStems.has(normalizeCoreStem(q.stem)) : items.length < targetLen) addItem(q, 'recycled-missed');
+        }
+        return items;
+      }
+
       // 1. Priority 1: Unanswered matching Core questions first (randomized order; avoid repeating previous card at Q1)
       const unansweredCore = shuffleArray(
         CORE_QUESTIONS.filter(q => !isBlockedTopic(q) && !isExcludedFromRotation(q.id) && matchCfg(q) && !isCoreAnswered(q.id))
@@ -8580,9 +8493,10 @@ Your question needs exactly 4 options of similar length with one best answer, a 
         let staleCount = 0;
         while (items.length < targetLen && attempts < 140 && staleCount < 30) {
           attempts += 1;
-          const gen = pick(matchingGens);
+          const topic = cfg.topicsOf ? pickExamTopic(cfg.topicsOf) : cfg;
+          const gen = pick(cfg.topicsOf ? matchingGens.filter(g => g.domain === topic.domain) : matchingGens);
           state.genSeq += 1;
-          const q = gen.generate(String(state.genSeq).padStart(3, '0'), cfg);
+          const q = gen.generate(String(state.genSeq).padStart(3, '0'), topic);
           if (!q || isBlockedTopic(q) || (!unfiltered && !matchCfg(q))) { staleCount += 1; continue; }
           if (usedStems.has(normalizeCoreStem(q.stem))) { staleCount += 1; continue; }
           if (addItem(q, 'generated')) { state.generatedCount += 1; staleCount = 0; }
@@ -8634,7 +8548,7 @@ Your question needs exactly 4 options of similar length with one best answer, a 
 
       const items = buildSessionItems(cfg);
       if (items.length === 0) {
-        showToast(`No active questions match ${describeFilters(cfg)}. Try another specialty or Reset.`);
+        showToast(cfg.missed ? 'No missed questions left to practice.' : `No active questions match ${describeFilters(cfg)}. Try another specialty or Reset.`);
         return;
       }
 
@@ -8654,20 +8568,24 @@ Your question needs exactly 4 options of similar length with one best answer, a 
       saveState();
       switchTab('quiz');
       maybePrefetchAiQueue(cfg);
-      showToast(items.length < getEffectiveSessionLength()
+      showToast(cfg.missed ? `Practicing ${items.length} missed ${items.length === 1 ? 'question' : 'questions'}`
+        : items.length < getEffectiveSessionLength()
         ? `Started ${items.length}-question session (${describeFilters(cfg)} — all available matching items)`
         : `Started ${items.length}-question session (${describeFilters(cfg)})`);
     }
 
     function resumeSession() {
+      if (getOpenExam() && !state.streamSession?.showSummary) { switchTab('quiz'); return; }
       if (!state.session || !state.session.items?.length) {
         startTwentyQuestionSession();
         return;
       }
+      const done = state.session.items.every(it => it.answerRecord);
       quizMode = 'session';
       document.getElementById('filter-mode').value = 'session';
       cardShownId = null;
       switchTab('quiz');
+      if (done) endActiveSession();
     }
 
     function createStreamSession(cfg = filters) {
@@ -8858,12 +8776,22 @@ Your question needs exactly 4 options of similar length with one best answer, a 
           }).join('') : `<div class="rounded-lg border p-4 text-center text-xs font-medium" style="background: color-mix(in srgb, var(--success) 10%, transparent); border-color: color-mix(in srgb, var(--success) 35%, transparent); color: var(--success);">Perfect session — zero missed questions!</div>`);
 
       const nLen = getEffectiveSessionLength();
+      // After practicing missed questions, the next session is a normal one again
+      const { missed: practicedMissed, retryIds, ...nextCfg } = ses.filters || { setting: 'All', domain: 'All' };
       const primaryBtnLabel = isStream
         ? 'Start New Continuous Stream →'
-        : (isUnfilteredCfg(ses.filters) ? `Start New ${nLen}-Question Session →` : `New ${esc(describeFilters(ses.filters))} Session →`);
+        : (isUnfilteredCfg(nextCfg) ? `Start New ${nLen}-Question Session →` : `New ${esc(describeFilters(nextCfg))} Session →`);
+      // Questions missed here first. Once those are right, a missed-questions session offers the remaining ones.
+      const retryCfg = { ...nextCfg, missed: true, retryIds: missed.map(m => state.itemStats[m.q.id]?.promotedToId || m.q.id) };
+      const retryCount = missed.length ? buildSessionItems(retryCfg).length : 0;
+      const moreMissed = practicedMissed && !retryCount ? getPendingMissedPool(nextCfg).length : 0;
+      const missedCfg = retryCount ? retryCfg : { ...nextCfg, missed: true };
+      const missedBtnHtml = retryCount || moreMissed ? `<button type="button" data-practice-missed class="cta-primary w-full sm:w-auto min-h-[48px] px-5 py-2 rounded-xl text-sm font-semibold cursor-pointer">${retryCount
+        ? `Retry ${retryCount} Missed ${retryCount === 1 ? 'Question' : 'Questions'} →`
+        : `Practice More Missed Questions (${moreMissed}) →`}</button>` : '';
 
       stage.innerHTML = `
-        <article class="bg-[var(--card)] white-gold-box rounded-xl p-5 sm:p-6 space-y-5 fade-in">
+        <article class="bg-[var(--card)] card-box rounded-xl p-5 sm:p-6 space-y-5 fade-in">
           <div class="space-y-4 pb-4 border-b border-[var(--card-border)]">
             <div class="space-y-1">
               <span class="inline-block px-2.5 py-0.5 rounded-full border text-xs font-semibold" style="background: color-mix(in srgb, ${tone} 13%, transparent); border-color: color-mix(in srgb, ${tone} 35%, transparent); color: ${tone};">
@@ -8900,6 +8828,11 @@ Your question needs exactly 4 options of similar length with one best answer, a 
                 </div>
               </div>
             </div>
+            <div class="flex flex-wrap items-center gap-2.5">
+              ${missedBtnHtml}
+              <button id="btn-sum-primary" type="button" class="${missedBtnHtml ? 'plain-btn' : 'cta-primary'} w-full sm:w-auto min-h-[48px] px-5 py-2 rounded-xl text-sm font-semibold cursor-pointer">${primaryBtnLabel}</button>
+              ${isStream ? `<button id="btn-sum-start20" type="button" class="plain-btn w-full sm:w-auto min-h-[48px] px-5 py-2 rounded-xl text-sm font-semibold cursor-pointer">Start ${nLen}Q Session</button>` : ''}
+            </div>
             ${levelsGainedSectionHtml}
           </div>
 
@@ -8914,13 +8847,10 @@ Your question needs exactly 4 options of similar length with one best answer, a 
           <div class="space-y-2.5">
             <h3 class="text-sm font-semibold">Missed Questions (${missed.length})</h3>
             <div class="space-y-2">${missedHtml}</div>
+            ${missed.length > 1 ? missedBtnHtml : ''}
           </div>
 
           <div class="pt-4 border-t border-[var(--card-border)] flex flex-wrap items-center gap-2.5">
-            <button id="btn-sum-primary" type="button" class="px-4 py-2 rounded-lg text-xs sm:text-sm font-semibold cursor-pointer" style="background: var(--primary); color: var(--primary-foreground);">
-              ${primaryBtnLabel}
-            </button>
-            ${isStream ? `<button id="btn-sum-start20" type="button" class="px-4 py-2 rounded-lg border border-[var(--border)] bg-[var(--content)] text-xs sm:text-sm font-medium cursor-pointer hover:border-[var(--primary)]">Start ${nLen}Q Session</button>` : ''}
             <button id="btn-sum-home" type="button" class="px-4 py-2 rounded-lg border border-[var(--border)] bg-[var(--content)] text-xs sm:text-sm font-medium cursor-pointer hover:border-[var(--primary)]">
               Back to Home
             </button>
@@ -8942,9 +8872,10 @@ Your question needs exactly 4 options of similar length with one best answer, a 
           saveState();
           renderQuiz();
         } else {
-          startTwentyQuestionSession(ses.filters);
+          startTwentyQuestionSession(nextCfg);
         }
       });
+      stage.querySelectorAll('[data-practice-missed]').forEach(b => b.addEventListener('click', () => startTwentyQuestionSession(missedCfg)));
       const b20 = document.getElementById('btn-sum-start20');
       if (b20) b20.addEventListener('click', () => startTwentyQuestionSession(ses.filters || filters));
       document.getElementById('btn-sum-home').addEventListener('click', () => switchTab('home'));
@@ -9094,15 +9025,11 @@ Your question needs exactly 4 options of similar length with one best answer, a 
       return `${rat} ${optNote}`;
     }
 
-    function getIncorrectOptionNote(q, idx, rec, correctExp) {
-      if (!rec || idx === q.answer) return '';
+    // Only notes that say nothing ("Incorrect.") are left out
+    function getIncorrectOptionNote(q, idx) {
       const raw = q?.optionNotes?.[idx] || '';
       const cleaned = expandClinicalShorthand(stripFeedbackPrefix(raw));
-      if (!cleaned) return '';
-      if (GENERIC_WRONG_NOTE_RE.test(cleaned)) return '';
-      if (cleaned.length < 22) return '';
-      if (feedbackOverlap(cleaned, correctExp) >= 0.68) return '';
-      return cleaned;
+      return GENERIC_WRONG_NOTE_RE.test(cleaned) || /^see (?:above|(?:the )?correct answer)\.?$/i.test(cleaned) ? '' : cleaned;
     }
 
     // { [qid]: { open, loading, userNote (not sent yet), sentNote, result, error } }
@@ -9232,6 +9159,27 @@ Be brief. Each optionBreakdown line has at most 12 words${userNote ? ', and the 
       }
     }
 
+    const isQuestionMenuOpen = () => document.getElementById('btn-question-menu')?.getAttribute('aria-expanded') === 'true';
+    function toggleQuestionMenu(open = !isQuestionMenuOpen()) {
+      document.getElementById('question-menu')?.classList.toggle('hidden', !open);
+      document.getElementById('btn-question-menu')?.setAttribute('aria-expanded', String(open));
+    }
+
+    // A new question starts at its top, also after scrolling through a long explanation
+    function showQuestionTop() {
+      if (document.getElementById('question-stage').getBoundingClientRect().top < 0) window.scrollTo(0, 0);
+    }
+
+    // Scrolls only as far as needed to show the result after answering
+    function revealAnswerResult() {
+      const box = document.getElementById('answer-result')?.getBoundingClientRect?.();
+      const nav = document.getElementById('question-nav')?.getBoundingClientRect?.();
+      if (!box || !nav) return;
+      const top = box.top - 28;
+      const by = top < 0 ? top : Math.min(top, Math.max(0, box.bottom + 12 - nav.top));
+      if (by) window.scrollBy(0, by);
+    }
+
     function renderQuiz() {
       trackOpenExam();
 
@@ -9263,7 +9211,7 @@ Be brief. Each optionBreakdown line has at most 12 words${userNote ? ', and the 
         const correctCount = ses.items.filter(it => it.answerRecord?.correct).length;
         const sesEndBtn = document.getElementById('btn-session-end');
         if (sesEndBtn) sesEndBtn.classList.toggle('hidden', Boolean(ses.showSummary));
-        document.getElementById('session-badge-label').textContent = `${total}Q Session`;
+        document.getElementById('session-badge-label').textContent = ses.filters?.missed ? `Missed · ${total}Q` : ses.filters?.topicsOf ? `${ses.filters.topicsOf} · ${total}Q` : `${total}Q Session`;
         document.getElementById('session-step-label').textContent = ses.showSummary ? `Summary (${answeredCount}/${total})` : `Q ${ses.index + 1}/${total}`;
         document.getElementById('session-score-label').textContent = `Score ${correctCount}/${answeredCount}`;
         const fp = document.getElementById('session-filter-pills');
@@ -9299,7 +9247,7 @@ Be brief. Each optionBreakdown line has at most 12 words${userNote ? ', and the 
         const e = (cur && cur.q && matchesFilters(cur.q)) ? cur : pushNextStreamCard();
         renderExamFocusBar();
         if (!e) {
-          stage.innerHTML = `<div class="bg-[var(--card)] white-gold-box rounded-xl p-8 text-center space-y-3"><div class="text-sm font-semibold">No active questions match ${esc(describeFilters(filters))}</div><p class="text-xs text-[var(--muted-foreground)]">Try selecting a different specialty.</p><button id="empty-rst" type="button" class="px-4 py-1.5 rounded-lg text-xs font-medium cursor-pointer" style="background: var(--primary); color: var(--primary-foreground);">Reset Filters</button></div>`;
+          stage.innerHTML = `<div class="bg-[var(--card)] card-box rounded-xl p-8 text-center space-y-3"><div class="text-sm font-semibold">No active questions match ${esc(describeFilters(filters))}</div><p class="text-xs text-[var(--muted-foreground)]">Try selecting a different specialty.</p><button id="empty-rst" type="button" class="cta-primary px-4 py-1.5 rounded-lg text-xs font-medium cursor-pointer" style="background: var(--primary); color: var(--primary-foreground);">Reset Filters</button></div>`;
           document.getElementById('empty-rst').addEventListener('click', () => { filters = { setting: 'All', domain: 'All' }; syncFilterControls(); bankIndex = 0; pushNextStreamCard(); renderQuiz(); });
           return;
         }
@@ -9310,7 +9258,7 @@ Be brief. Each optionBreakdown line has at most 12 words${userNote ? ', and the 
         const bank = getOrderedActiveCoreBank();
         deckLen = bank.length;
         if (deckLen === 0) {
-          stage.innerHTML = `<div class="bg-[var(--card)] white-gold-box rounded-xl p-8 text-center space-y-3"><div class="text-sm font-semibold">No active core questions match ${esc(describeFilters(filters))}</div><button id="empty-rst" type="button" class="px-4 py-1.5 rounded-lg text-xs font-medium cursor-pointer" style="background: var(--primary); color: var(--primary-foreground);">Reset Filters</button></div>`;
+          stage.innerHTML = `<div class="bg-[var(--card)] card-box rounded-xl p-8 text-center space-y-3"><div class="text-sm font-semibold">No active core questions match ${esc(describeFilters(filters))}</div><button id="empty-rst" type="button" class="cta-primary px-4 py-1.5 rounded-lg text-xs font-medium cursor-pointer" style="background: var(--primary); color: var(--primary-foreground);">Reset Filters</button></div>`;
           document.getElementById('empty-rst').addEventListener('click', () => { filters = { setting: 'All', domain: 'All' }; syncFilterControls(); bankIndex = 0; renderQuiz(); });
           return;
         }
@@ -9340,37 +9288,32 @@ Be brief. Each optionBreakdown line has at most 12 words${userNote ? ', and the 
         let styleStr = '';
         let badge = `<span class="option-letter shrink-0 w-5 h-5 sm:w-6 sm:h-6 rounded-md border flex items-center justify-center text-[11px] sm:text-xs font-semibold">${letters[idx]}</span>`;
         let note = '';
-        let inlineXpBadge = '';
         const struck = !rec && isOptionStruck(q.id, opt);
         if (rec) {
           let noteText = '';
           if (idx === q.answer) {
             styleStr = 'background: color-mix(in srgb, var(--success) 11%, var(--card)); border-color: var(--success); color: var(--foreground);';
             badge = `<span class="shrink-0 w-5 h-5 sm:w-6 sm:h-6 rounded-md flex items-center justify-center text-[11px] sm:text-xs font-semibold" style="background: var(--success); color: #fff;">✓</span>`;
-            if (rec.correct && settings.showXpPanel) {
-              inlineXpBadge = `<span class="xp-pop shrink-0 px-1.5 py-0.5 rounded-full border text-[10.5px] sm:text-xs font-semibold tabular-nums whitespace-nowrap" title="${esc(xpTooltip)}" style="background: color-mix(in srgb, var(--success) 16%, var(--card)); border-color: color-mix(in srgb, var(--success) 45%, transparent); color: var(--success);">+${fmtXp(gained)} XP</span>`;
-            }
-            noteText = correctExp;
           } else {
             if (idx === displaySelectedIdx && !rec.correct) {
               styleStr = 'background: color-mix(in srgb, var(--error) 11%, var(--card)); border-color: var(--error); color: var(--foreground);';
               badge = `<span class="shrink-0 w-5 h-5 sm:w-6 sm:h-6 rounded-md flex items-center justify-center text-[11px] sm:text-xs font-semibold" style="background: var(--error); color: #fff;">✕</span>`;
             } else {
-              styleStr = 'background: var(--content); border-color: var(--card-border); color: var(--muted-foreground); opacity: 0.85;';
+              styleStr = 'background: color-mix(in srgb, var(--opt) 7%, var(--card)); border-color: color-mix(in srgb, var(--opt) 28%, var(--card));';
             }
-            noteText = getIncorrectOptionNote(q, idx, rec, correctExp);
+            noteText = getIncorrectOptionNote(q, idx);
           }
           if (noteText) {
-            note = `<div class="text-[13px] sm:text-[14px] mt-1 leading-snug" style="color: ${idx === q.answer ? 'var(--success)' : 'var(--error)'};">${esc(noteText)}</div>`;
+            note = `<div class="text-[13px] sm:text-[14px] mt-1 leading-snug ${idx === displaySelectedIdx ? '' : 'text-[var(--muted-foreground)]'}">${esc(noteText)}</div>`;
           }
-          return `<button type="button" data-option="${idx}" disabled class="option-btn w-full text-left rounded-xl border px-2.5 py-2 sm:p-2.5 flex items-start gap-2 cursor-default" style="${styleStr}">${badge}<div class="min-w-0 flex-1"><div class="flex items-start justify-between gap-2"><div class="option-text text-[13.5px] sm:text-[15px] leading-snug font-medium">${esc(opt)}</div>${inlineXpBadge}</div>${note}</div></button>`;
+          return `<button type="button" data-option="${idx}" disabled class="option-btn w-full text-left rounded-xl border px-2.5 py-2 sm:p-2.5 flex items-start gap-2 cursor-default" style="${styleStr}">${badge}<div class="min-w-0 flex-1"><div class="option-text text-[14px] sm:text-[15px] leading-snug font-medium">${esc(opt)}</div>${note}</div></button>`;
         }
         const strikeIcon = struck
           ? `<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg>`
           : `<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>`;
         return `<div class="flex items-stretch gap-1.5 min-w-0">
-          <button type="button" data-option="${idx}" data-struck="${struck ? 'true' : 'false'}" aria-disabled="${struck ? 'true' : 'false'}" class="option-btn ${struck ? 'is-struck' : ''} flex-1 min-w-0 text-left rounded-xl border px-2.5 py-2 sm:p-2.5 flex items-start gap-2 cursor-pointer" style="${styleStr}">${badge}<div class="min-w-0 flex-1"><div class="option-text text-[13.5px] sm:text-[15px] leading-snug font-medium">${esc(opt)}</div></div></button>
-          <button type="button" data-strike="${idx}" class="strike-btn ${struck ? 'is-active' : ''} shrink-0 w-7 sm:w-8 rounded-xl border border-[var(--border)] bg-[var(--content)] text-[var(--muted-foreground)] flex items-center justify-center cursor-pointer" aria-label="${struck ? 'Restore option' : 'Cross out option'}" title="${struck ? 'Restore eliminated choice' : 'Cross out choice (or long-press / right-click)'}">${strikeIcon}</button>
+          <button type="button" data-option="${idx}" data-struck="${struck ? 'true' : 'false'}" aria-disabled="${struck ? 'true' : 'false'}" class="option-btn ${struck ? 'is-struck' : ''} flex-1 min-w-0 text-left rounded-xl border px-2.5 py-3 flex items-start gap-2 cursor-pointer" style="${styleStr}">${badge}<div class="min-w-0 flex-1"><div class="option-text text-[14px] sm:text-[15px] leading-snug font-medium">${esc(opt)}</div></div></button>
+          <button type="button" data-strike="${idx}" class="strike-btn ${struck ? 'is-active' : ''} shrink-0 w-11 rounded-xl flex items-center justify-center cursor-pointer" aria-label="${struck ? 'Restore option' : 'Cross out option'}" title="${struck ? 'Restore eliminated choice' : 'Cross out choice (or long-press / right-click)'}">${strikeIcon}</button>
         </div>`;
       }).join('');
 
@@ -9385,18 +9328,23 @@ Be brief. Each optionBreakdown line has at most 12 words${userNote ? ', and the 
             : `<button id="btn-keep-core" type="button" class="px-2 py-0.5 rounded-full border text-[10.5px] sm:text-xs font-semibold cursor-pointer whitespace-nowrap" title="Permanently add this live question to your Core Bank" style="background: color-mix(in srgb, var(--primary) 13%, var(--card)); border-color: color-mix(in srgb, var(--primary) 38%, transparent); color: var(--primary);">+ Keep &amp; Add to Core</button>`)
       );
 
-      const debrief = rec ? `
-        <div class="mt-3 pt-3 border-t border-[var(--card-border)] space-y-2.5 fade-in">
-          <div class="rounded-xl border px-3 py-2" style="${rec.correct ? 'background: color-mix(in srgb, var(--success) 10%, transparent); border-color: color-mix(in srgb, var(--success) 35%, transparent);' : 'background: color-mix(in srgb, var(--error) 10%, transparent); border-color: color-mix(in srgb, var(--error) 35%, transparent);'}">
-            <div class="flex flex-wrap items-center justify-between gap-2">
-              <div class="text-xs sm:text-sm font-semibold shrink-0" style="color: ${rec.correct ? 'var(--success)' : 'var(--error)'};">${rec.correct ? 'Correct' : 'Incorrect'}</div>
-              <div class="flex flex-wrap items-center gap-1.5">
-                ${!rec.correct && settings.showXpPanel ? `<span class="text-xs text-[var(--muted-foreground)] tabular-nums" title="Added to your end-of-session XP total">+${fmtXp(gained)} XP (review)</span>` : ''}
-                ${state.streak > 1 && rec.correct ? `<span class="px-2 py-0.5 rounded-full border text-xs font-semibold tabular-nums" style="background: color-mix(in srgb, var(--primary) 12%, transparent); border-color: color-mix(in srgb, var(--primary) 30%, transparent); color: var(--primary);">Streak: ${state.streak}</span>` : ''}
-                ${keepCoreBtnHtml}
-              </div>
+      const resultColor = rec?.correct ? 'var(--success)' : 'var(--error)';
+      const resultHtml = rec ? `
+        <div id="answer-result" role="status" class="rounded-xl border p-3 space-y-1.5 fade-in" style="background: color-mix(in srgb, ${resultColor} 9%, var(--card)); border-color: color-mix(in srgb, ${resultColor} 50%, transparent);">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div class="text-base font-semibold" style="color: ${resultColor};">${rec.correct ? '✓ Correct' : '✕ Incorrect'}</div>
+            <div class="flex flex-wrap items-center gap-1.5 text-xs text-[var(--muted-foreground)] tabular-nums">
+              ${state.streak > 1 && rec.correct ? `<span>Streak: ${state.streak}</span>` : ''}
+              ${settings.showXpPanel ? `<span class="xp-pop" title="${esc(xpTooltip)}">+${fmtXp(gained)} XP</span>` : ''}
+              ${keepCoreBtnHtml}
             </div>
           </div>
+          ${rec.correct ? '' : `<p class="text-[14px] sm:text-[15px] leading-snug"><span class="text-[var(--muted-foreground)]">Answer:</span> <strong class="font-semibold">${letters[q.answer]}. ${esc(q.options[q.answer])}</strong></p>`}
+          ${correctExp ? `<p class="text-[14px] sm:text-[15px] leading-relaxed">${esc(correctExp)}</p>` : ''}
+        </div>` : '';
+
+      const debrief = rec ? `
+        <div class="fade-in">
           <div class="rounded-lg border border-[var(--border)] bg-[var(--content)] p-2.5 space-y-1.5 text-xs">
             <div class="flex flex-wrap items-center justify-between gap-2">
               <span class="font-semibold">Evidence Basis &amp; Source</span>
@@ -9407,9 +9355,10 @@ Be brief. Each optionBreakdown line has at most 12 words${userNote ? ', and the 
         </div>` : '';
 
       const canPrev = isSession ? state.session.index > 0 : (quizMode === 'stream' ? previousStreamPos() >= 0 : deckLen > 1);
-      const nextLabel = isSession
-        ? (state.session.index >= state.session.items.length - 1 ? 'View Summary →' : 'Next Question →')
-        : (quizMode === 'stream' ? (state.streamPos < state.streamHistory.length - 1 ? 'Forward →' : 'Next Question →') : 'Next Question →');
+      const isLastInSession = isSession && state.session.index >= state.session.items.length - 1;
+      const nextLabel = quizMode === 'stream' && state.streamPos < state.streamHistory.length - 1 ? 'Forward →'
+        : isLastInSession ? (rec ? 'View Summary →' : 'Skip to Summary →')
+        : rec ? 'Next Question →' : 'Skip →';
 
       const revSt = aiReviewState[q.id] || { open: false, loading: false, userNote: '', result: null, error: null };
       const revChain = getReviewChain();
@@ -9437,9 +9386,9 @@ Be brief. Each optionBreakdown line has at most 12 words${userNote ? ', and the 
               <p class="leading-relaxed text-[var(--foreground)]">${esc(revSt.result.reconsideration)}</p>
               ${revSt.result.optionBreakdown?.length ? `<ul class="space-y-1 text-[11.5px] text-[var(--muted-foreground)] border-t border-[var(--card-border)] pt-2">${revSt.result.optionBreakdown.map(line => `<li>${esc(line)}</li>`).join('')}</ul>` : ''}
               <div class="flex flex-wrap items-center gap-1.5 pt-1 border-t border-[var(--card-border)]">
-                ${revCanApply ? `<button id="btn-ai-apply-fix" type="button" class="px-2.5 py-1 rounded-lg text-[11.5px] font-semibold cursor-pointer">Apply AI Update</button>` : ''}
+                ${revCanApply ? `<button id="btn-ai-apply-fix" type="button" class="cta-primary px-2.5 py-1 rounded-lg text-[11.5px] font-semibold cursor-pointer">Apply AI Update</button>` : ''}
                 <button id="btn-ai-flag-note" type="button" class="px-2.5 py-1 rounded-lg text-[11.5px] font-medium cursor-pointer">Save to Flagged</button>
-                <button id="btn-ai-discard-q" type="button" class="px-2.5 py-1 rounded-lg text-[11.5px] font-medium cursor-pointer">Discard Question</button>
+                <button id="btn-ai-discard-q" type="button" class="danger-btn px-2.5 py-1 rounded-lg text-[11.5px] font-medium cursor-pointer">Discard Question</button>
               </div>
             </div>
           ` : ''}
@@ -9451,7 +9400,7 @@ Be brief. Each optionBreakdown line has at most 12 words${userNote ? ', and the 
               <button type="button" data-ai-quick="Check for any guideline nuances, caveats, or ambiguity in the stem." class="px-1.5 py-1 rounded-md text-[9.5px] sm:text-[11px] font-medium cursor-pointer whitespace-nowrap truncate text-center">Check guidelines</button>
             </div>
             <div class="flex justify-end">
-              <button id="btn-run-ai-review" type="button" ${revSt.loading ? 'disabled' : ''} class="px-3 py-1.5 rounded-lg text-xs font-semibold cursor-pointer">${revSt.loading ? (revChain[0].provId === 'medgemma' ? 'Reviewing (about a minute)…' : 'Reviewing with AI…') : revSt.result ? 'Review Again' : 'Run AI Review'}</button>
+              <button id="btn-run-ai-review" type="button" ${revSt.loading ? 'disabled' : ''} class="cta-primary px-3 py-1.5 rounded-lg text-xs font-semibold cursor-pointer">${revSt.loading ? (revChain[0].provId === 'medgemma' ? 'Reviewing (about a minute)…' : 'Reviewing with AI…') : revSt.result ? 'Review Again' : 'Run AI Review'}</button>
             </div>
           ` : `
             <div class="flex flex-wrap items-center justify-between gap-2 text-[var(--muted-foreground)]">
@@ -9463,34 +9412,35 @@ Be brief. Each optionBreakdown line has at most 12 words${userNote ? ', and the 
         </div>` : '';
 
       stage.innerHTML = `
-        <article class="bg-[var(--card)] white-gold-box rounded-xl p-3 sm:p-5 space-y-2.5 sm:space-y-3.5 fade-in">
-          <div class="flex items-center gap-1 sm:gap-1.5 flex-nowrap w-full min-w-0">
+        <article class="bg-[var(--card)] card-box rounded-xl p-3 sm:p-5 space-y-2.5 sm:space-y-3.5 fade-in">
+          <div class="relative flex items-center gap-1.5 flex-nowrap w-full min-w-0">
             ${originBadgeHtml((isSession || quizMode === 'stream') ? reason : 'core', q, rec)}
             <span title="${esc(q.domain)}" class="inline-flex items-center gap-0.5 sm:gap-1 px-1.5 py-0.5 rounded-full border text-[10px] sm:text-xs leading-none min-w-0 shrink overflow-hidden h-[20px] sm:h-[23px]" style="background: color-mix(in srgb, ${(SPECIALTY_META[q.domain]?.color || 'var(--chart-4)')} 14%, transparent); border-color: color-mix(in srgb, ${(SPECIALTY_META[q.domain]?.color || 'var(--chart-4)')} 45%, transparent); color: ${(SPECIALTY_META[q.domain]?.color || 'var(--chart-4)')};">
               <span class="shrink-0 flex items-center">${specialtyIconInline(q.domain, 11)}</span><span class="skill-font text-[12px] sm:text-[13.5px] leading-none tracking-[0.03em] truncate">${esc(q.domain)}</span>
             </span>
-            <div class="flex items-center gap-0.5 sm:gap-1 ml-auto shrink-0">
-              <button id="btn-ai-review-current" type="button" class="px-1.5 sm:px-2 py-0.5 sm:py-1 rounded-md text-[10px] sm:text-xs leading-tight font-semibold cursor-pointer whitespace-nowrap shrink-0" title="Ask your configured AI to review and reconsider this question">AI Review</button>
-              <button id="btn-feedback-current" type="button" class="px-1.5 sm:px-2 py-0.5 sm:py-1 rounded-md text-[10px] sm:text-xs leading-tight font-medium cursor-pointer whitespace-nowrap shrink-0" title="Discard and send feedback on GitHub">Feedback</button>
-              <button id="btn-flag-current" type="button" class="px-1.5 sm:px-2 py-0.5 sm:py-1 rounded-md text-[10px] sm:text-xs leading-tight font-medium cursor-pointer whitespace-nowrap shrink-0">${flag ? esc(flag.status === 'Open' ? 'Marked' : flag.status) : 'Review'}</button>
-              <button id="btn-discard-quick" type="button" class="px-1.5 sm:px-2 py-0.5 sm:py-1 rounded-md text-[10px] sm:text-xs leading-tight font-medium cursor-pointer whitespace-nowrap shrink-0" title="Discard and exclude from future recycling">Discard</button>
+            <button id="btn-question-menu" type="button" aria-haspopup="true" aria-expanded="false" aria-controls="question-menu" aria-label="Question options" title="Question options" class="plain-btn ml-auto shrink-0 w-11 h-11 rounded-xl flex items-center justify-center cursor-pointer">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg>
+            </button>
+            <div id="question-menu" class="question-menu hidden">
+              ${[
+                ['btn-ai-review-current', revSt.open ? 'Hide AI Review' : 'AI Review', 'Ask an AI to check this question'],
+                ['btn-flag-current', flag?.status === 'Open' ? 'Remove Flag' : 'Flag for Review', flag?.status === 'Open' ? 'Takes it off the Flagged tab' : 'Adds it to Flagged and keeps it in rotation'],
+                ['btn-feedback-current', 'Send Feedback', 'Discards it and reports it on GitHub'],
+                ['btn-discard-quick', 'Discard Question', 'You will not get it again']
+              ].map(([id, label, hint]) => `<button id="${id}" type="button" class="plain-btn ${id === 'btn-discard-quick' ? 'danger-btn' : ''} cursor-pointer"><span class="danger-label block text-sm font-semibold">${label}</span><span class="block text-xs text-[var(--muted-foreground)]">${hint}</span></button>`).join('')}
             </div>
-          </div>
-
-          <div class="pb-2 border-b border-[var(--card-border)] flex items-center justify-between gap-2">
-            <button id="btn-prev" type="button" ${canPrev ? '' : 'disabled'} class="px-3 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--content)] text-xs font-medium cursor-pointer disabled:opacity-40">← Previous</button>
-            <button id="btn-next" type="button" class="px-3.5 py-1.5 rounded-lg text-xs font-semibold cursor-pointer" style="background: var(--primary); color: var(--primary-foreground);">${nextLabel}</button>
           </div>
 
           ${flag ? `<div class="rounded-lg border px-2.5 py-1.5 text-[11px] sm:text-xs flex flex-wrap items-center justify-between gap-2" style="${statusStyle(flag.status)}"><span><strong>${esc(flag.status === 'Open' ? 'Marked for Review' : flag.status)}:</strong> ${esc(flag.category)} — ${esc(flag.notes)}</span><button id="btn-edit-flag-banner" type="button" class="underline font-medium cursor-pointer">Edit / Restore</button></div>` : ''}
 
-          <h2 class="text-[15px] sm:text-[17px] font-medium leading-snug">${formatRich(q.stem)}</h2>
+          <h2 class="text-[16px] sm:text-[17px] font-medium leading-snug">${formatRich(q.stem)}</h2>
+          ${resultHtml}
           <div class="space-y-1.5 sm:space-y-2">${optsHtml}</div>
           ${debrief}
           ${aiReviewPanelHtml}
-          <div class="pt-2.5 border-t border-[var(--card-border)] flex items-center justify-between gap-2">
-            <button id="btn-prev-bottom" type="button" ${canPrev ? '' : 'disabled'} class="px-3 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--content)] text-xs font-medium cursor-pointer disabled:opacity-40">← Previous</button>
-            <button id="btn-next-bottom" type="button" class="px-3.5 py-1.5 rounded-lg text-xs font-semibold cursor-pointer" style="background: var(--primary); color: var(--primary-foreground);">${nextLabel}</button>
+          <div id="question-nav" class="question-nav -mx-3 px-3 sm:-mx-5 sm:px-5 py-2 border-t border-[var(--card-border)] flex items-center gap-2">
+            <button id="btn-prev-bottom" type="button" ${canPrev ? '' : 'disabled'} aria-label="Previous question" title="Previous question" class="plain-btn w-12 h-12 shrink-0 rounded-xl text-lg cursor-pointer">←</button>
+            <button id="btn-next-bottom" type="button" class="${rec ? 'cta-primary' : 'plain-btn'} flex-1 h-12 rounded-xl text-[15px] font-semibold cursor-pointer">${nextLabel}</button>
           </div>
         </article>`;
 
@@ -9540,10 +9490,9 @@ Be brief. Each optionBreakdown line has at most 12 words${userNote ? ', and the 
         else keepLiveQuestionInCore(q);
         renderQuiz();
       });
-      document.getElementById('btn-prev').addEventListener('click', handlePrev);
-      document.getElementById('btn-next').addEventListener('click', handleNext);
-      document.getElementById('btn-prev-bottom')?.addEventListener('click', handlePrev);
-      document.getElementById('btn-next-bottom')?.addEventListener('click', handleNext);
+      document.getElementById('btn-question-menu').addEventListener('click', () => toggleQuestionMenu());
+      document.getElementById('btn-prev-bottom').addEventListener('click', () => { handlePrev(); showQuestionTop(); });
+      document.getElementById('btn-next-bottom').addEventListener('click', () => { handleNext(); showQuestionTop(); });
       document.getElementById('btn-ai-review-current')?.addEventListener('click', () => {
         const cur = aiReviewState[q.id] || { open: false, loading: false, userNote: '', result: null, error: null };
         aiReviewState[q.id] = { ...cur, open: !cur.open };
@@ -9682,6 +9631,13 @@ Be brief. Each optionBreakdown line has at most 12 words${userNote ? ', and the 
       else { st.wrongCount += 1; state.streak = 0; }
       if (q.origin === 'generated') st.snapshot = q;
       state.itemStats[q.id] = st;
+      if (correct) {
+        // The same question may have been missed earlier under another id
+        const stem = normalizeCoreStem(q.stem);
+        Object.values(state.itemStats).forEach(x => {
+          if (x?.lastCorrect === false && x.snapshot && normalizeCoreStem(x.snapshot.stem) === stem) x.lastCorrect = true;
+        });
+      }
       if (quizMode === 'stream') {
         const entry = state.streamHistory[state.streamPos];
         if (entry?.meta) entry.meta.answerRecord = rec;
@@ -9699,6 +9655,7 @@ Be brief. Each optionBreakdown line has at most 12 words${userNote ? ', and the 
       if (correct && (quizMode !== 'bank' || !rec.levelUps.length)) playChime('correct');
       cardShownId = null;
       saveState(); renderQuiz();
+      revealAnswerResult();
       maybePrefetchAiQueue(quizMode === 'session' ? (state.session?.filters || filters) : filters);
     }
 
@@ -9789,16 +9746,16 @@ Be brief. Each optionBreakdown line has at most 12 words${userNote ? ', and the 
 
       const list = document.getElementById('review-queue-list');
       if (all.length === 0) {
-        list.innerHTML = `<div class="bg-[var(--card)] white-gold-box rounded-xl p-8 text-center space-y-2.5"><div class="text-sm font-semibold">No flagged or discarded questions</div><p class="text-xs text-[var(--muted-foreground)] max-w-md mx-auto">All questions are assumed valid and eligible to recycle until you manually flag, pause, or discard them here. Live and MG2 questions saved to Core are also listed here.</p></div>`;
+        list.innerHTML = `<div class="bg-[var(--card)] card-box rounded-xl p-8 text-center space-y-2.5"><div class="text-sm font-semibold">No flagged or discarded questions</div><p class="text-xs text-[var(--muted-foreground)] max-w-md mx-auto">All questions are assumed valid and eligible to recycle until you manually flag, pause, or discard them here. Live and MG2 questions saved to Core are also listed here.</p></div>`;
         return;
       }
-      if (filtered.length === 0) { list.innerHTML = `<div class="bg-[var(--card)] white-gold-box rounded-xl p-6 text-center text-xs text-[var(--muted-foreground)]">No items match this filter.</div>`; return; }
+      if (filtered.length === 0) { list.innerHTML = `<div class="bg-[var(--card)] card-box rounded-xl p-6 text-center text-xs text-[var(--muted-foreground)]">No items match this filter.</div>`; return; }
 
       list.innerHTML = filtered.map(f => {
         const q = f.snapshot || findQuestionById(f.id);
         const isGen = f.status === 'Generated';
         const tone = !isGen ? 'var(--chart-5)' : f.category === 'MG2' ? 'var(--medgemma)' : 'var(--primary)';
-        return `<div class="bg-[var(--card)] white-gold-box rounded-xl p-4 space-y-2.5 text-xs">
+        return `<div class="bg-[var(--card)] card-box rounded-xl p-4 space-y-2.5 text-xs">
           <div class="flex flex-wrap items-center justify-between gap-2">
             <div class="flex flex-wrap items-center gap-1.5">
               <span class="font-mono font-semibold px-2 py-0.5 rounded border border-[var(--border)] bg-[var(--content)]">${esc(f.id)}</span>
@@ -9869,7 +9826,7 @@ Be brief. Each optionBreakdown line has at most 12 words${userNote ? ', and the 
           `<span class="px-1.5 py-0.5 rounded-md border border-[var(--border)] bg-[var(--card)] text-[10.5px] text-[var(--foreground)]/90 leading-tight">${esc(st)}</span>`
         ).join('');
         return `
-        <div class="p-3 rounded-xl white-gold-box bg-[var(--content)] space-y-2 flex flex-col justify-between">
+        <div class="p-3 rounded-xl card-box bg-[var(--content)] space-y-2 flex flex-col justify-between">
           <div class="space-y-2">
             <div class="flex flex-wrap items-center justify-between gap-1.5">
               <span class="font-semibold">${esc(g.name)}</span>
@@ -9938,7 +9895,7 @@ Be brief. Each optionBreakdown line has at most 12 words${userNote ? ', and the 
         <div class="grid grid-cols-1 md:grid-cols-2 gap-2.5 text-xs">
           ${items.map(q => {
             const f = state.flags[q.id];
-            return `<div class="bg-[var(--card)] white-gold-box rounded-xl p-3.5 space-y-2">
+            return `<div class="bg-[var(--card)] card-box rounded-xl p-3.5 space-y-2">
               <div class="flex flex-wrap items-center justify-between gap-1.5">
                 <div class="flex flex-wrap gap-1 items-center">
                   <span class="font-mono font-semibold px-1.5 py-0.5 rounded border border-[var(--border)] bg-[var(--content)]">${esc(q.id)}</span>
@@ -9955,7 +9912,7 @@ Be brief. Each optionBreakdown line has at most 12 words${userNote ? ', and the 
               </div>
             </div>`;
           }).join('')}
-        </div>` : `<div class="bg-[var(--card)] white-gold-box rounded-xl p-6 text-center text-xs text-[var(--muted-foreground)]">No core questions match.</div>`;
+        </div>` : `<div class="bg-[var(--card)] card-box rounded-xl p-6 text-center text-xs text-[var(--muted-foreground)]">No core questions match.</div>`;
 
       document.querySelectorAll('[data-aud-go]').forEach(b => b.addEventListener('click', () => {
         quizMode = 'bank'; document.getElementById('filter-mode').value = 'bank';
@@ -9973,10 +9930,6 @@ Be brief. Each optionBreakdown line has at most 12 words${userNote ? ', and the 
     }
 
     // Analytics
-    function bar(label, sub, pct, col, labelClass = '') {
-      return `<div class="space-y-1"><div class="flex justify-between text-xs gap-2"><span class="font-medium leading-tight break-words ${labelClass}">${esc(label).replace(/\//g, '/<wbr>')}</span><span class="text-[var(--muted-foreground)] tabular-nums shrink-0">${esc(sub)}</span></div><div class="w-full h-2 rounded-full overflow-hidden" style="background: var(--content);"><div class="h-full rounded-full" style="width:${pct}%; background:${col};"></div></div></div>`;
-    }
-
     function wilsonCI(k, n, z = 1.96) {
       if (!n) return null;
       const p = k / n;
@@ -10049,6 +10002,80 @@ Be brief. Each optionBreakdown line has at most 12 words${userNote ? ', and the 
       return `<span class="px-2 py-0.5 rounded-full border font-medium whitespace-nowrap" style="background: color-mix(in srgb, var(--error) 13%, transparent); color: var(--error); border-color: color-mix(in srgb, var(--error) 35%, transparent);">Focus</span>`;
     }
 
+    const fmtAccuracy = d => `${Math.round((d.correct / d.total) * 100)}% (${d.correct}/${d.total})`;
+
+    function renderSpecialtyAccuracy(attempts) {
+      const { rated, few, none } = getSpecialtyAccuracy(attempts);
+      const row = (d, value, barHtml = '') => `<div class="flex items-center gap-2.5">
+        ${specialtyIconHtml(d.domain, 28, 17)}
+        <div class="min-w-0 flex-1 space-y-1">
+          <div class="flex items-baseline justify-between gap-2"><span class="text-sm font-semibold leading-tight">${esc(d.domain)}</span><span class="text-xs tabular-nums shrink-0">${value}</span></div>
+          ${barHtml}
+        </div>
+      </div>`;
+      const part = (title, html) => `<div class="pt-3 border-t border-[var(--card-border)] space-y-2.5"><h4 class="text-xs font-semibold text-[var(--muted-foreground)]">${title}</h4>${html}</div>`;
+      return (rated.length
+        ? rated.map(d => row(d, fmtAccuracy(d), `<div class="w-full h-2 rounded-full overflow-hidden" style="background: color-mix(in srgb, var(--muted-foreground) 20%, transparent);"><div class="h-full rounded-full" style="width:${(d.correct / d.total) * 100}%; background: var(--primary);"></div></div>`)).join('')
+        : `<p class="text-xs text-[var(--muted-foreground)]">Answer at least ${MIN_RATED_ANSWERS} questions in a specialty to see its accuracy.</p>`)
+        + (few.length ? part(`Too few answers to judge (under ${MIN_RATED_ANSWERS})`, few.map(d => row(d, `<span class="text-[var(--muted-foreground)]">${d.correct} of ${d.total} correct</span>`)).join('')) : '')
+        + (none.length ? part('Not started', `<p class="text-xs leading-relaxed">${none.map(d => esc(d.domain)).join(', ')}</p>`) : '');
+    }
+
+    // One point per day, or per week once the answers span more than two weeks. Covers the last 12 weeks.
+    const DAY_MS = 24 * 60 * 60 * 1000;
+    function getAccuracyTrend(attempts) {
+      const dayOf = t => { const d = new Date(t); d.setHours(0, 0, 0, 0); return d; };
+      let list = attempts.map(a => ({ at: Date.parse(a.timestamp), correct: Boolean(a.correct) })).filter(a => Number.isFinite(a.at)).sort((a, b) => a.at - b.at);
+      if (!list.length) return { weekly: false, points: [] };
+      const last = dayOf(list[list.length - 1].at).getTime();
+      list = list.filter(a => last - a.at < 83 * DAY_MS);
+      const weekly = last - dayOf(list[0].at).getTime() > 14 * DAY_MS;
+      const by = new Map();
+      list.forEach(a => {
+        const d = dayOf(a.at);
+        if (weekly) d.setDate(d.getDate() - ((d.getDay() + 6) % 7));
+        const p = by.get(d.getTime()) || { start: d.getTime(), total: 0, correct: 0 };
+        p.total += 1;
+        if (a.correct) p.correct += 1;
+        by.set(p.start, p);
+      });
+      return { weekly, points: [...by.values()] };
+    }
+
+    function renderTrend(attempts) {
+      const box = document.getElementById('an-trend');
+      const { weekly, points } = getAccuracyTrend(attempts);
+      if (points.length < 2) {
+        box.innerHTML = '<p class="text-[var(--muted-foreground)]">Answer questions on at least two days to see whether your accuracy is going up.</p>';
+        return;
+      }
+      const date = t => new Date(t).toLocaleDateString([], { month: 'short', day: 'numeric' });
+      const describe = p => `${weekly ? 'Week of ' : ''}${date(p.start)}: ${fmtAccuracy(p)}${p.total < MIN_RATED_ANSWERS ? ', few answers' : ''}`;
+      const W = 340, H = 150, L = 38, R = 12, T = 10, B = 24;
+      const first = points[0].start, span = points[points.length - 1].start - first;
+      const x = p => L + ((p.start - first) / span) * (W - L - R);
+      const y = pct => T + (1 - pct / 100) * (H - T - B);
+      const pt = points.map(p => ({ ...p, x: x(p), y: y((p.correct / p.total) * 100) }));
+      const edge = i => i < 0 ? 0 : i >= pt.length - 1 ? W : (pt[i].x + pt[i + 1].x) / 2;
+      box.innerHTML = `
+        <p id="an-trend-value" class="text-sm font-semibold tabular-nums" aria-live="polite"></p>
+        <svg viewBox="0 0 ${W} ${H}" class="w-full max-w-2xl h-auto mt-1" role="group" aria-label="Accuracy by ${weekly ? 'week' : 'day'}">
+          ${[0, 50, 100].map(v => `<line x1="${L}" x2="${W - R}" y1="${y(v)}" y2="${y(v)}" stroke="var(--muted-foreground)" stroke-opacity="0.25"/><text x="${L - 6}" y="${y(v) + 3.5}" text-anchor="end" font-size="10" fill="var(--muted-foreground)">${v}%</text>`).join('')}
+          <text x="${L}" y="${H - 6}" font-size="10" fill="var(--muted-foreground)">${date(first)}</text>
+          <text x="${W - R}" y="${H - 6}" text-anchor="end" font-size="10" fill="var(--muted-foreground)">${date(points[points.length - 1].start)}</text>
+          <polyline points="${pt.map(p => `${p.x.toFixed(1)},${p.y.toFixed(1)}`).join(' ')}" fill="none" stroke="var(--primary)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+          ${pt.map(p => `<circle data-trend-dot cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="4" fill="${p.total < MIN_RATED_ANSWERS ? 'var(--card)' : 'var(--primary)'}" stroke="var(--primary)" stroke-width="2"/>`).join('')}
+          ${pt.map((p, i) => `<rect data-trend-hit="${i}" x="${edge(i - 1)}" y="0" width="${edge(i) - edge(i - 1)}" height="${H}" fill="transparent" tabindex="0" role="img" aria-label="${esc(describe(p))}" style="outline: none; cursor: pointer;"/>`).join('')}
+        </svg>
+        <p class="text-[var(--muted-foreground)] mt-1">One point per ${weekly ? 'week' : 'day'}. Tap one for its numbers.${points.some(p => p.total < MIN_RATED_ANSWERS) ? ` Hollow points have fewer than ${MIN_RATED_ANSWERS} answers.` : ''}</p>`;
+      const select = i => {
+        document.getElementById('an-trend-value').textContent = describe(points[i]);
+        box.querySelectorAll('[data-trend-dot]').forEach((c, k) => c.setAttribute('r', k === i ? '6' : '4'));
+      };
+      box.querySelectorAll('[data-trend-hit]').forEach((el, i) => ['click', 'pointerenter', 'focus'].forEach(ev => el.addEventListener(ev, () => select(i))));
+      select(points.length - 1);
+    }
+
     function renderAnalytics() {
       const attempts = getAttemptsArray();
       const total = attempts.length;
@@ -10089,11 +10116,8 @@ Be brief. Each optionBreakdown line has at most 12 words${userNote ? ', and the 
           </div>
         </div>`).join('');
 
-      const domains = getAllSpecialties();
-      document.getElementById('an-domain-bars').innerHTML = domains.map((d, i) => {
-        const a = attempts.filter(v => v.domain === d), c = a.filter(v => v.correct).length, p = a.length ? Math.round((c / a.length) * 100) : 0;
-        return bar(d, a.length ? `${c}/${a.length} (${p}%)` : '0', p, `var(--chart-${(i % 6) + 1})`, 'skill-font text-[16.5px] sm:text-[18px]');
-      }).join('');
+      renderTrend(attempts);
+      document.getElementById('an-domain-bars').innerHTML = renderSpecialtyAccuracy(attempts);
 
       // Recent Attempt History (Last 10)
       const recent = attempts.slice(-10).reverse();
@@ -10124,8 +10148,18 @@ Be brief. Each optionBreakdown line has at most 12 words${userNote ? ', and the 
       const returnToQuiz = b.dataset.tab === 'home' && homeShowsQuiz && activeTab !== 'quiz';
       switchTab(returnToQuiz ? 'quiz' : b.dataset.tab);
     }));
-    document.getElementById('btn-start-session').addEventListener('click', () => startTwentyQuestionSession());
+    document.getElementById('btn-start-session').addEventListener('click', () => startTwentyQuestionSession(getHomeSessionCfg()));
     document.getElementById('btn-resume-session').addEventListener('click', resumeSession);
+    document.getElementById('btn-practice-missed').addEventListener('click', () => startTwentyQuestionSession({ setting: 'All', domain: 'All', missed: true }));
+    document.getElementById('home-exam').innerHTML = Object.entries(EXAM_FOCUS).map(([id, e]) => id === 'General'
+      ? `<option value="">${esc(e.name)}</option>`
+      : `<option value="${id}">${id} (${esc(e.name)})</option>`).join('');
+    document.getElementById('home-exam').addEventListener('change', e => {
+      settings.homeExam = e.target.value;
+      saveSettings();
+      renderStartButton();
+    });
+    renderStartButton();
     document.getElementById('btn-session-end').addEventListener('click', endActiveSession);
     document.getElementById('btn-stream-end').addEventListener('click', endActiveSession);
     const applyFilterChange = () => {
@@ -10300,6 +10334,10 @@ Be brief. Each optionBreakdown line has at most 12 words${userNote ? ', and the 
       showToast(`${id} saved as "${status}"`);
     });
 
+    document.addEventListener('click', e => {
+      if (isQuestionMenuOpen() && !e.target.closest('#btn-question-menu')) toggleQuestionMenu(false);
+    });
+
     document.addEventListener('keydown', e => {
       const discModal = document.getElementById('clinical-disclaimer-modal');
       if (discModal && !discModal.classList.contains('hidden')) return;
@@ -10308,6 +10346,7 @@ Be brief. Each optionBreakdown line has at most 12 words${userNote ? ', and the 
       if (e.key === 'Escape' && expModal && !expModal.classList.contains('hidden')) { closeExportBackupModal(); return; }
       const choiceModal = document.getElementById('primary-choice-modal');
       const chainModal = document.getElementById('ai-chain-modal');
+      if (e.key === 'Escape' && isQuestionMenuOpen()) { toggleQuestionMenu(false); document.getElementById('btn-question-menu').focus(); return; }
       if (e.key === 'Escape' && !chainModal.classList.contains('hidden')) { closeAiChainModal(); return; }
       if (e.key === 'Escape' && !document.getElementById('medgemma-notice-modal').classList.contains('hidden')) { closeMedGemmaNotice(false); return; }
       if (e.key === 'Escape' && !choiceModal.classList.contains('hidden')) { closePrimaryChoiceModal(); return; }
@@ -10705,7 +10744,7 @@ Be brief. Each optionBreakdown line has at most 12 words${userNote ? ', and the 
       document.getElementById('set-live-check').checked = Boolean(settings.medgemmaLiveCheck);
       document.getElementById('live-check-detail').textContent = !settings.medgemmaLiveCheck ? 'Off. Questions are shown as MedGemma 2 wrote them, with no internet needed.'
         : checker ? `${checker.label} checks each question before you see it, and can correct or rewrite any part of it. This uses your API key. Without internet, questions are shown unchecked.`
-        : 'Add an online AI to the Failover Chain Engine in Settings to use this. Until then, questions are shown unchecked.';
+        : 'Add an online AI under Custom AI Rules in Settings to use this. Until then, questions are shown unchecked.';
       const line = document.getElementById('exam-progress');
       line.textContent = busy === 'loading' ? 'Loading the model. This can take a minute the first time. You can start already.'
         : needsSetup ? 'Import the MedGemma 2 model first. The steps are in Settings.'
@@ -11664,7 +11703,7 @@ Be brief. Each optionBreakdown line has at most 12 words${userNote ? ', and the 
       });
     }
 
-    const APP_VERSION = '2.1.4';
+    const APP_VERSION = '2.2.0';
     const APP_LAST_UPDATED = 'Jan 1, 2027';
     const APP_VERSION_JSON_URL = 'https://meritumchristi.github.io/rxevidence-trivia/version.json';
     const APP_RELEASE_PAGE_URL = 'https://github.com/MeritumChristi/rxevidence-trivia/releases/latest';
@@ -11768,7 +11807,7 @@ Be brief. Each optionBreakdown line has at most 12 words${userNote ? ', and the 
       const rawUrl = typeof remoteInfo?.releaseUrl === 'string' ? remoteInfo.releaseUrl.trim() : '';
       const safeReleaseUrl = rawUrl.startsWith('https://') ? rawUrl : APP_RELEASE_PAGE_URL;
       const actionHtml = isNativeAndroidApk()
-        ? `<a href="${esc(safeReleaseUrl)}" target="_blank" rel="noopener noreferrer" data-update-release-link="1" class="btn-purple-ui inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs font-semibold whitespace-nowrap">Open Latest Release ↗</a>`
+        ? `<a href="${esc(safeReleaseUrl)}" target="_blank" rel="noopener noreferrer" data-update-release-link="1" class="btn-main-ui inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs font-semibold whitespace-nowrap">Open Latest Release ↗</a>`
         : `<button type="button" data-update-reload="1" class="px-2.5 py-1 rounded-lg text-xs font-semibold cursor-pointer whitespace-nowrap">Reload to Update</button>`;
       const dismissHtml = dismissible
         ? `<button type="button" data-update-dismiss="1" aria-label="Dismiss update notice" class="px-2 py-1 rounded-lg text-xs font-medium cursor-pointer whitespace-nowrap">Dismiss</button>`
@@ -11896,6 +11935,10 @@ Be brief. Each optionBreakdown line has at most 12 words${userNote ? ', and the 
             const expModal = document.getElementById('export-backup-modal');
             if (expModal && !expModal.classList.contains('hidden')) {
               closeExportBackupModal();
+              return;
+            }
+            if (isQuestionMenuOpen()) {
+              toggleQuestionMenu(false);
               return;
             }
             if (!document.getElementById('ai-chain-modal').classList.contains('hidden')) {

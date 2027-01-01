@@ -61,7 +61,7 @@ assert(html.includes('https://aistudio.google.com/apikey'), 'Expected Google AI 
 assert(html.indexOf('id="set-test-status"') > html.indexOf('id="btn-set-test"'), 'Expected #set-test-status placed beneath #btn-set-test');
 assert(html.includes('<option value="Other">Other</option>'), 'Expected Other option in #flag-category');
 assert(!html.includes('✦ AI Review'), 'Expected star removed from AI Review button');
-assert(html.includes('>AI Review</button>'), 'Expected compact AI Review button label');
+assert(html.includes("'Hide AI Review' : 'AI Review'"), 'Expected AI Review in the question menu');
 assert(!html.includes("'Mark for Review'"), 'Expected Mark for Review renamed to Review');
 assert(html.includes('>Verify answer</button>') && html.includes('>Explain answers</button>') && html.includes('>Check guidelines</button>'), 'Expected updated AI review quick-chip labels');
 assert(html.includes('data-ai-quick="Verify whether the keyed answer is clinically accurate per current US guidelines."') &&
@@ -81,8 +81,10 @@ const dynamicAllowedIds = new Set([
   'btn-discard-quick',
   'btn-edit-flag-banner',
   'btn-keep-core',
-  'btn-prev',
-  'btn-next',
+  'btn-question-menu',
+  'question-menu',
+  'answer-result',
+  'question-nav',
   'btn-prev-bottom',
   'btn-next-bottom',
   'btn-ai-review-current',
@@ -93,6 +95,7 @@ const dynamicAllowedIds = new Set([
   'btn-ai-apply-fix',
   'btn-ai-flag-note',
   'btn-ai-discard-q',
+  'an-trend-value',
   'btn-sum-primary',
   'btn-sum-start20',
   'btn-sum-home',
@@ -117,9 +120,11 @@ assert(html.includes('<option value="5">5</option>') && html.includes('<option v
 assert(html.includes('>Backup/Reset &amp; Account Sync</h3>'), 'Expected Backup/Reset & Account Sync heading');
 assert(html.includes('id="btn-settings-google-signin"') && html.includes('id="set-auto-sync" type="checkbox" />'), 'Expected Settings Google sign-in and Auto-Sync toggle (unchecked)');
 assert(html.includes('id="set-make-primary" type="checkbox" class'), 'Expected unchecked Make Primary checkbox');
-const aiBoxOrder = ['>Custom AI Rules</h3>', 'id="set-failover-enabled"', 'id="set-ai-provider"', 'id="set-ai-key"', 'id="set-key-hint"', 'id="set-make-primary"', 'id="btn-save-api-key"', 'id="btn-set-test"', 'id="set-ai-timeout"', '>Model Response Log<', 'id="set-engine-log"'].map(t => html.indexOf(t));
+const aiBoxOrder = ['>Custom AI Rules</h3>', 'id="set-ai-provider"', 'id="set-ai-key"', 'id="set-key-hint"', 'id="set-make-primary"', 'id="btn-save-api-key"', 'id="btn-set-test"', 'id="set-advanced-ai"', 'id="set-failover-enabled"', '>Failover Chain Engine</div>', 'id="set-ai-timeout"', '>Model Response Log<', 'id="set-engine-log"'].map(t => html.indexOf(t));
 assert(aiBoxOrder.every((v, i) => v !== -1 && (i === 0 || v > aiBoxOrder[i - 1])), `Unexpected Custom AI Rules layout order: ${aiBoxOrder.join(',')}`);
 assert(html.includes('>Feedback &amp; Version Info</h3>') && html.includes('id="btn-check-updates"'), 'Expected Feedback & Version Info heading and #btn-check-updates button');
+const statsOrder = ['id="an-accuracy"', 'id="an-trend"', 'id="an-domain-bars"', 'id="an-specialty-levels"'].map(t => html.indexOf(t));
+assert(statsOrder.every((v, i) => v !== -1 && (i === 0 || v > statsOrder[i - 1])), 'Expected accuracy before XP on Stats');
 console.log(`  [PASS 2/8] DOM ID integrity verified (${htmlIds.size} static IDs, 0 broken refs)`);
 
 // ---------------------------------------------------------------------------
@@ -271,7 +276,7 @@ const sandbox = {
 vm.createContext(sandbox);
 vm.runInContext(
   js + `\nthis.__QA__ = {
-    moveToPrimary, normalizeChain, getReviewChain, setReviewWithMedGemma: (on) => { reviewWithMedGemma = on; }, getFailoverChain, generateWithFailover, renderSettings, EXAM_FOCUS, pickExamTopic, CORE_QUESTIONS, GENERATORS, SPECIALTY_SUBTOPICS, DEFAULT_SETTINGS, SETTINGS_STORAGE_KEY, AI_PROVIDERS, AI_BATCH_SIZE, AI_PREFETCH_THRESHOLD,
+    moveToPrimary, getIncorrectOptionNote, normalizeChain, getReviewChain, setReviewWithMedGemma: (on) => { reviewWithMedGemma = on; }, getFailoverChain, generateWithFailover, renderSettings, EXAM_FOCUS, isExamTopic, pickExamTopic, CORE_QUESTIONS, GENERATORS, SPECIALTY_SUBTOPICS, DEFAULT_SETTINGS, SETTINGS_STORAGE_KEY, AI_PROVIDERS, AI_BATCH_SIZE, AI_PREFETCH_THRESHOLD,
     getState: () => state,
     getSettings: () => settings,
     setQuizMode: (m) => { quizMode = m; },
@@ -661,6 +666,12 @@ const runAsyncTests = async () => {
   assert(QA.buildSessionItems({ domain: 'All' }).length === 5, 'Expected 5-question session build');
   cfgSettings.sessionLength = 10;
   assert(QA.buildSessionItems({ domain: 'All' }).length === 10, 'Expected 10-question session build');
+  for (const exam of Object.keys(QA.EXAM_FOCUS)) {
+    const items = QA.buildSessionItems({ setting: 'All', domain: 'All', topicsOf: exam });
+    assert(items.length === 10 && items.every(x => QA.isExamTopic(x.q, exam)), `Expected 10 questions on ${exam} topics`);
+  }
+  assert(QA.buildSessionItems({ domain: 'All', missed: true }).length === QA.getPendingMissedPool().slice(0, 10).length, 'A missed-questions session must hold missed questions only');
+  assert(['home-exam', 'btn-resume-session', 'btn-start-session', 'btn-practice-missed', 'home-weakest'].every(id => htmlIds.has(id)) && js.includes('data-practice-missed'), 'Expected next steps on Home and in the session summary');
 
   // Test one-time clinical disclaimer lifecycle
   assert(!QA.isDisclaimerAcknowledged(), 'Disclaimer should start unacknowledged');
@@ -937,19 +948,11 @@ const runAsyncTests = async () => {
   const rqEnd = js.indexOf('function handleAnswer');
   assert(rqStart !== -1 && rqEnd > rqStart, 'Could not locate renderQuiz() source');
   const rqFn = js.slice(rqStart, rqEnd);
-  const idxPrev = rqFn.indexOf('btn-prev');
-  const idxNext = rqFn.indexOf('btn-next');
-  const idxPrevBot = rqFn.indexOf('btn-prev-bottom');
-  const idxNextBot = rqFn.indexOf('btn-next-bottom');
-  const idxOpts = rqFn.indexOf('${optsHtml}');
-  const idxDebrief = rqFn.indexOf('${debrief}');
-  assert(
-    idxPrev !== -1 && idxNext !== -1 && idxPrevBot !== -1 && idxNextBot !== -1 && idxOpts !== -1 &&
-    idxPrev < idxOpts && idxNext < idxOpts &&
-    idxPrevBot > idxDebrief && idxNextBot > idxDebrief &&
-    rqFn.includes('btn-ai-review-current'),
-    `Expected top & bottom prev/next buttons and AI Review button in renderQuiz()`
-  );
+  const order = ['btn-question-menu', 'btn-ai-review-current', '${resultHtml}', '${optsHtml}', '${debrief}', 'id="btn-prev-bottom"', 'id="btn-next-bottom"'].map(x => rqFn.indexOf(x));
+  assert(order.every((at, i) => at !== -1 && (!i || at > order[i - 1])), `Expected menu, result, options, evidence, then Previous and Next in renderQuiz() (${order})`);
+  const optColors = [...html.matchAll(/--opt: (#\w+);/g)].map(m => m[1]).join();
+  assert(optColors === '#eab308,#3b82f6,#ec4899,#8b5cf6', 'Option colors must not be red or green, which mean wrong and right');
+  assert(QA.getIncorrectOptionNote({ optionNotes: ['Incorrect: Higher mortality in MERINO.'] }, 0) === 'Higher mortality in MERINO.' && QA.getIncorrectOptionNote({ optionNotes: ['Incorrect.'] }, 0) === '', 'Only empty notes may be hidden');
 
   // Verify Live badge removed once answered + auto-save-only-live-once & no duplicate missed entry
   const liveTestQ = QA.GENERATORS[0].generate('999');
@@ -1263,7 +1266,7 @@ const runAsyncTests = async () => {
   assert(fs.existsSync(versionJsonPath), 'Missing version.json in repository root');
   const versionJson = JSON.parse(fs.readFileSync(versionJsonPath, 'utf8'));
   assert(
-    QA.APP_VERSION === '2.1.4' &&
+    QA.APP_VERSION === '2.2.0' &&
     versionJson.version === QA.APP_VERSION &&
     versionJson.lastUpdated === QA.APP_LAST_UPDATED &&
     makeEl('app-version-label').textContent === QA.APP_VERSION &&
@@ -1271,9 +1274,9 @@ const runAsyncTests = async () => {
     `version.json / local constant mismatch: ${JSON.stringify({ local: QA.APP_VERSION, date: QA.APP_LAST_UPDATED, remote: versionJson })}`
   );
   assert(
-    QA.compareAppVersions('2.2.0', '2.1.4') === 1 &&
-    QA.compareAppVersions('2.1.4', '2.1.4') === 0 &&
-    QA.compareAppVersions('2.1.0', '2.1.4') === -1,
+    QA.compareAppVersions('2.3.0', '2.2.0') === 1 &&
+    QA.compareAppVersions('2.2.0', '2.2.0') === 0 &&
+    QA.compareAppVersions('2.1.0', '2.2.0') === -1,
     'compareAppVersions semver comparison failed'
   );
 
@@ -1295,7 +1298,7 @@ const runAsyncTests = async () => {
   fetchMockImpl = async (url, opts) => {
     seenUpdateUrl = String(url);
     seenUpdateOpts = opts;
-    return { ok: true, status: 200, json: async () => ({ version: '2.1.4', lastUpdated: QA.APP_LAST_UPDATED }) };
+    return { ok: true, status: 200, json: async () => ({ version: '2.2.0', lastUpdated: QA.APP_LAST_UPDATED }) };
   };
   resetToast();
   const upToDateManual = await QA.checkForAppUpdates({ silent: false });
@@ -1339,11 +1342,11 @@ const runAsyncTests = async () => {
   // Newer version on Web -> shows reload button
   fetchMockImpl = async () => ({
     ok: true, status: 200,
-    json: async () => ({ version: '2.2.0', lastUpdated: 'Jan 05, 2027', releaseUrl: QA.APP_RELEASE_PAGE_URL })
+    json: async () => ({ version: '2.3.0', lastUpdated: 'Jan 05, 2027', releaseUrl: QA.APP_RELEASE_PAGE_URL })
   });
   const webUpd = await QA.checkForAppUpdates({ silent: true });
   assert(
-    webUpd.ok && webUpd.updateAvailable && webUpd.remoteVersion === '2.2.0' &&
+    webUpd.ok && webUpd.updateAvailable && webUpd.remoteVersion === '2.3.0' &&
     !bannerEl.classList.contains('hidden') && !settingsNoticeEl.classList.contains('hidden') &&
     bannerEl.innerHTML.includes('data-update-reload') && settingsNoticeEl.innerHTML.includes('data-update-reload'),
     `Newer web version check failed: ${JSON.stringify({ webUpd, banner: bannerEl.innerHTML })}`
