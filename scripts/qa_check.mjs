@@ -279,6 +279,7 @@ vm.runInContext(
     setQuizMode: (m) => { quizMode = m; },
     setFilters: (f) => { filters = f; },
     callCloudProvider,
+    medGemma,
     prefetchSettled: () => aiPrefetchRun,
     getEngineLog: () => engineLog,
     getEffectiveModel,
@@ -916,6 +917,9 @@ const runAsyncTests = async () => {
   const revResult = await QA.requestAiQuestionReview(QA.CORE_QUESTIONS[0], 'Check guideline nuance please', null);
   const matchedReviewBody = reviewBodiesSent.find(b => b.includes('Check guideline nuance please'));
   assert(revResult.verdict === 'Nuance / Caveat' && Boolean(matchedReviewBody), 'Manual AI question review failed');
+  await QA.requestAiQuestionReview(QA.CORE_QUESTIONS[0], 'And in dialysis?', null, revResult);
+  const followUp = reviewBodiesSent.at(-1);
+  assert(followUp.includes('YOUR PREVIOUS REVIEW: Nuance / Caveat. The keyed option') && followUp.includes('And in dialysis?'), 'A clarification must include the earlier review');
   // Verify temperature is omitted for OpenAI GPT-6 reasoning models
   assert(!JSON.parse(matchedReviewBody).temperature, 'OpenAI GPT-6 request must omit custom temperature');
 
@@ -1116,11 +1120,15 @@ const runAsyncTests = async () => {
   QA.moveToPrimary(QA.getSavedKeysRegistry().find(e => e.providerId === 'groq'));
   QA.syncSettingsFromKeyRegistry();
   assert(QA.getFailoverChain().map(n => n.provId).join() === 'groq,medgemma,google-free', 'Generation must follow the chain order');
-  assert(QA.getReviewChain().map(n => n.provId).join() === 'groq', 'AI Review must only use online models by default');
-  QA.setReviewWithMedGemma(true);
-  const reviewIds = QA.getReviewChain().map(n => n.provId).join();
+  assert(QA.getReviewChain().map(n => n.provId).join() === 'groq', 'AI Review must use online models while MedGemma is not imported');
+  const reviewStatus = QA.medGemma.status;
+  QA.medGemma.status = { modelPath: '/m' };
+  const reviewOnDevice = QA.getReviewChain().map(n => n.provId).join();
   QA.setReviewWithMedGemma(false);
-  assert(['medgemma', 'groq'].includes(reviewIds), `The MedGemma checkbox must review with one kind of model (${reviewIds})`);
+  const reviewOnline = QA.getReviewChain().map(n => n.provId).join();
+  QA.setReviewWithMedGemma(true);
+  QA.medGemma.status = reviewStatus;
+  assert(reviewOnDevice === 'medgemma' && reviewOnline === 'groq', `The MedGemma checkbox must decide which model reviews (${reviewOnDevice} / ${reviewOnline})`);
   const chainRows = QA.getSavedApiKeysSummary();
   assert(chainRows[1].providerLabel === 'MedGemma2' && chainRows[1].maskedKey === 'N/A' && !chainRows[1].canRemove && chainRows[0].maskedKey === '***********', 'MedGemma row must show N/A and stay in the chain');
   QA.clearSavedKeysRegistry();
