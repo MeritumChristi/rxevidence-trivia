@@ -325,6 +325,8 @@ vm.runInContext(
     mergeCloudSettings,
     saveState,
     removeFlag,
+    getLiveCheckers,
+    checkWithLiveAi,
     getGeneratedEntries,
     keepLiveQuestionInCore,
     removeCustomCoreQuestion,
@@ -1146,6 +1148,34 @@ const runAsyncTests = async () => {
   assert(reviewOnDevice === 'medgemma' && reviewOnline === 'groq', `The MedGemma checkbox must decide which model reviews (${reviewOnDevice} / ${reviewOnline})`);
   const chainRows = QA.getSavedApiKeysSummary();
   assert(chainRows[1].providerLabel === 'MedGemma2' && chainRows[1].maskedKey === 'N/A' && !chainRows[1].canRemove && chainRows[0].maskedKey === '***********', 'MedGemma row must show N/A and stay in the chain');
+  // Live AI Check: confirms, corrects or drops a MedGemma question, and shows it unchecked when no online model answers
+  QA.upsertSavedKeyEntry({ providerId: 'openrouter', modelId: 'default', apiKey: 'sk-or-chain' });
+  QA.moveToPrimary(QA.getSavedKeysRegistry().find(e => e.providerId === 'medgemma'));
+  QA.moveToPrimary(QA.getSavedKeysRegistry().find(e => e.providerId === 'groq'));
+  QA.syncSettingsFromKeyRegistry();
+  assert(QA.getLiveCheckers().map(n => n.provId).join() === 'openrouter,groq', `The check must start with the online model after MedGemma (${QA.getLiveCheckers().map(n => n.provId)})`);
+  const draft = { ...JSON.parse(mgQuestion).questions[0], id: 'AI-MED-77', origin: 'generated' };
+  const fetchBefore = fetchMockImpl;
+  const onLineBefore = sandbox.navigator.onLine;
+  sandbox.navigator.onLine = true;
+  const checkWith = async (...replies) => {
+    fetchMockImpl = async () => {
+      const r = replies.shift();
+      return { ok: Boolean(r), status: r ? 200 : 401, json: async () => ({ choices: [{ message: { content: JSON.stringify(r) } }] }) };
+    };
+    return QA.checkWithLiveAi(draft);
+  };
+  const okCheck = await checkWith({ verdict: 'ok' });
+  assert(okCheck.q.stem === draft.stem && okCheck.q.liveCheck.startsWith('Checked by'), 'A confirmed question must be kept');
+  const fixCheck = (await checkWith({ verdict: 'fixed', question: { ...draft, answer: 2, rationale: 'Corrected rationale.' } })).q;
+  assert(fixCheck.id === draft.id && fixCheck.options[fixCheck.answer] === draft.options[2] && fixCheck.rationale === 'Corrected rationale.' && fixCheck.liveCheck.includes('corrected'), 'A correction must replace the draft and keep its ID');
+  assert((await checkWith({ verdict: 'fixed', question: { stem: 'x' } })).q === null && (await checkWith({ verdict: 'reject', reason: 'no' })).reason === 'no', 'A wrong question without a usable correction must be dropped');
+  assert((await checkWith(null, { verdict: 'ok' })).q.liveCheck.startsWith('Checked by') && (await checkWith()).q.liveCheck.startsWith('Not checked'), 'A failed check must try the next online model, then show the question as unchecked');
+  cfgSettings.medgemmaLiveCheck = false;
+  assert(!(await checkWith()).q.liveCheck && !QA.getLiveCheckers().length, 'The check must be skipped when it is turned off');
+  cfgSettings.medgemmaLiveCheck = true;
+  fetchMockImpl = fetchBefore;
+  sandbox.navigator.onLine = onLineBefore;
   QA.clearSavedKeysRegistry();
   chainBefore.forEach(e => QA.getSavedKeysRegistry().push(e));
   QA.syncSettingsFromKeyRegistry();

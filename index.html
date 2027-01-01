@@ -889,11 +889,18 @@
             <h2 class="skill-font text-2xl sm:text-3xl leading-none">MedGemma2</h2>
             <span id="exam-model-status" class="px-2 py-0.5 rounded-full border text-[10.5px] sm:text-xs font-semibold whitespace-nowrap">Not Loaded</span>
           </div>
-          <p class="text-[var(--muted-foreground)] leading-snug">Choose an exam and MedGemma 2 writes practice questions for it on this phone. Next continues with the same exam, and up to 5 questions are prepared ahead. No internet needed.</p>
+          <p class="text-[var(--muted-foreground)] leading-snug">Choose an exam and MedGemma 2 writes practice questions for it on this phone. Next continues with the same exam, and up to 5 questions are prepared ahead.</p>
           <label class="block space-y-1">
             <span class="font-semibold">Exam</span>
             <select id="exam-focus" class="w-full rounded-lg border border-[var(--border)] bg-[var(--content)] text-[var(--foreground)] px-2.5 py-2 text-sm"></select>
           </label>
+          <div class="flex items-center justify-between gap-3">
+            <div>
+              <div class="font-semibold">Live AI Check</div>
+              <p id="live-check-detail" class="text-[11px] text-[var(--muted-foreground)] leading-snug"></p>
+            </div>
+            <label class="toggle-switch shrink-0" aria-label="Live AI check"><input id="set-live-check" type="checkbox" /><span class="toggle-track"></span><span class="toggle-thumb"></span></label>
+          </div>
           <button id="btn-exam-generate" type="button" class="cta-primary w-full px-4 py-2.5 rounded-xl text-sm font-semibold cursor-pointer disabled:opacity-45">Generate Question</button>
           <p id="exam-progress" role="status" class="leading-snug break-words"></p>
           <button id="btn-exam-open" type="button" class="hidden w-full px-4 py-2 rounded-xl font-semibold cursor-pointer">Open Question</button>
@@ -5987,7 +5994,8 @@
       autoKeepLiveToCore: true,
       soundEffects: true,
       confirmBeforeDiscard: true,
-      autoSyncOnLogin: false
+      autoSyncOnLogin: false,
+      medgemmaLiveCheck: true
     };
 
     // API keys never leave the device, so the provider choices that depend on them stay local too
@@ -7004,6 +7012,98 @@ Output the JSON object only, starting with {"questions":[`;
       return added;
     }
 
+    function noteProviderFailure(provId) {
+      const h = providerHealth[provId] || { failures: 0, pausedUntil: 0 };
+      h.failures = (h.failures || 0) + 1;
+      if (h.failures >= 2) h.pausedUntil = Date.now() + 5 * 60 * 1000;
+      providerHealth[provId] = h;
+    }
+
+    // ----- Live AI Check: an online model checks each MedGemma question before it is shown -----
+    let liveChecksRunning = 0;
+
+    // Online models in chain order, starting with the one after MedGemma
+    function getLiveCheckers() {
+      if (!settings.medgemmaLiveCheck) return [];
+      const chain = getFailoverChain(true);
+      const at = chain.findIndex(n => n.provId === 'medgemma');
+      return [...chain.slice(at + 1), ...chain.slice(0, Math.max(at, 0))].filter(n => {
+        const meta = AI_PROVIDERS[n.provId];
+        return meta.kind !== 'local' && meta.kind !== 'device' && (!meta.needsKey || n.apiKey);
+      });
+    }
+
+    function buildLiveCheckSpec(q) {
+      const draft = Object.fromEntries(['stem', 'options', 'answer', 'optionNotes', 'rationale', 'citation', 'sourceUrl'].map(k => [k, q[k]]));
+      return {
+        system: 'You are a board-certified US clinical pharmacotherapy editor. You check practice questions drafted by a small AI model before pharmacists see them. Output ONLY valid JSON.',
+        user: `Work out the best answer yourself first, then check this draft against current US guidelines and FDA labeling: the keyed answer, whether exactly one option is best, the option notes, the rationale and the citation.
+Specialty: ${q.domain}
+Subtopic: ${q.subCategory}${q.exam ? `\nExam: ${q.exam}` : ''}
+Draft ("answer" is the 0-based index of the keyed option):
+${JSON.stringify(draft)}
+
+Return ONLY one of these JSON objects:
+- Everything is correct: {"verdict":"ok"}
+- It can be corrected: {"verdict":"fixed","question":{"stem":"...","options":["...","...","...","..."],"answer":0,"optionNotes":["...","...","...","..."],"rationale":"...","citation":"...","sourceUrl":"https://..."}}
+- It cannot be corrected: {"verdict":"reject","reason":"one short sentence"}
+When correcting, change only what is wrong, return the complete question, keep 4 options of similar length, do not give the answer away in the stem, and word treatment changes as recommendations to the provider.`
+      };
+    }
+
+    // Resolves { q } with the question to show, or { q: null, reason } when it should be dropped.
+    // A question that no online model could check is still shown, and says so.
+    async function checkWithLiveAi(q) {
+      if (!settings.medgemmaLiveCheck) return { q };
+      const unchecked = { q: { ...q, liveCheck: 'Not checked by a live AI' } };
+      const checkers = getLiveCheckers();
+      if (!checkers.length || (typeof navigator !== 'undefined' && navigator.onLine === false)) return unchecked;
+      const timeoutMs = Math.max(10, Number(settings.aiTimeoutSec) || 45) * 1000;
+      liveChecksRunning += 1;
+      refreshExamFocus();
+      try {
+        for (const node of checkers) {
+          if ((providerHealth[node.provId]?.pausedUntil || 0) > Date.now()) continue;
+          const t0 = Date.now();
+          const log = (status, detail) => logEngineEvent({ provider: node.label, model: node.model, status, ms: Date.now() - t0, detail: `Live AI check: ${detail}`, failedOver: false });
+          let reply;
+          try {
+            const raw = String(await callCloudProvider(node, buildLiveCheckSpec(q), timeoutMs) || '');
+            reply = JSON.parse(raw.slice(raw.indexOf('{'), raw.lastIndexOf('}') + 1));
+            if (!['ok', 'fixed', 'reject'].includes(reply.verdict)) throw new Error('Unexpected reply');
+          } catch (err) {
+            noteProviderFailure(node.provId);
+            log('FAIL', err?.name === 'AbortError' ? `timed out (${timeoutMs / 1000}s)` : String(err?.message || err));
+            continue;
+          }
+          providerHealth[node.provId] = { failures: 0, pausedUntil: 0 };
+          if (reply.verdict === 'ok') {
+            log('OK', 'confirmed');
+            return { q: { ...q, liveCheck: `Checked by ${node.label}` } };
+          }
+          if (reply.verdict === 'reject') {
+            const reason = String(reply.reason || 'not accurate').slice(0, 200);
+            log('GATE', `dropped (${reason})`);
+            return { q: null, reason };
+          }
+          try {
+            const [fixed] = parseAndValidateAiBatch(JSON.stringify({ questions: [reply.question] }), { domain: q.domain, subtopic: q.subCategory }, { provId: 'medgemma' }, { domain: q.domain });
+            log('OK', 'corrected');
+            const { stem, options, answer, optionNotes, rationale, citation, sourceUrl } = fixed;
+            return { q: { ...q, stem, options, answer, optionNotes, rationale, citation, sourceUrl, liveCheck: `Checked and corrected by ${node.label}` } };
+          } catch (err) {
+            // The draft was wrong and the correction can't be used
+            log('GATE', `dropped (${err?.message || err})`);
+            return { q: null, reason: 'the draft was wrong and its correction did not pass the quality checks' };
+          }
+        }
+        return unchecked;
+      } finally {
+        liveChecksRunning -= 1;
+        refreshExamFocus();
+      }
+    }
+
     async function generateWithFailover(cfg = filters, bypassCooldown = false, opts = {}) {
       // onDeviceOnly: the MedGemma2 tab shows its own errors instead of serving a built-in question
       const chain = opts.onDeviceOnly
@@ -7041,8 +7141,19 @@ Output the JSON object only, starting with {"questions":[`;
           const a0 = Date.now();
           try {
             const raw = await callCloudProvider(node, attemptSpec, timeoutMs);
-            const batch = parseAndValidateAiBatch(raw, attemptSpec, node, cfg);
+            let batch = parseAndValidateAiBatch(raw, attemptSpec, node, cfg);
             state.genSeq += batch.length;
+            if (onDevice) {
+              batch = batch.slice(0, 1);
+              // deferCheck: the caller checks the question, so that MedGemma can go on writing meanwhile
+              if (!opts.deferCheck) {
+                const check = checkWithLiveAi(batch[0]);
+                if (settings.aiProvider === 'medgemma' && getLiveCheckers().length) maybePrefetchAiQueue(cfg);
+                const { q, reason } = await check;
+                if (!q) throw Object.assign(new Error(`Live AI check: ${reason}`), { isQualityGate: true, dropped: true });
+                batch = [q];
+              }
+            }
             state.generatedCount += batch.length;
             providerHealth[node.provId] = { failures: 0, pausedUntil: 0 };
             if (onDevice) lastOnDeviceProblem = '';
@@ -7056,7 +7167,7 @@ Output the JSON object only, starting with {"questions":[`;
             return { q: batch[0], batch, queuedCount, provider: node.label, failedOver: triedFailed, retried: retry > 0, primaryError };
           } catch (err) {
             const msg = err?.name === 'AbortError' ? `Timed out (${Math.round(timeoutMs / 1000)}s)` : String(err?.message || err);
-            if (err?.isQualityGate && retry < maxRetries) {
+            if (err?.isQualityGate && !err.dropped && retry < maxRetries) {
               logEngineEvent({ provider: node.label, model: node.model, status: 'GATE', ms: Date.now() - a0, detail: `${msg} (retrying)`, failedOver: false });
               const fixLines = (err.gateReasons || [msg]).slice(0, 8).map(r => `- ${r}`).join('\n');
               attemptSpec = {
@@ -7070,9 +7181,7 @@ Output the JSON object only, starting with {"questions":[`;
               deviceError = err?.isQualityGate ? 'the draft did not pass the quality checks' : msg;
               if (!opts.onDeviceOnly) notifyOnDeviceProblem(deviceError, Boolean(opts.enqueueAll), chain[i + 1]);
             } else if (!err?.isQualityGate) {
-              h.failures = (h.failures || 0) + 1;
-              if (h.failures >= 2) h.pausedUntil = Date.now() + 5 * 60 * 1000;
-              providerHealth[node.provId] = h;
+              noteProviderFailure(node.provId);
             }
             if (!primaryError) primaryError = `${node.label} (${node.model}): ${msg}`;
             triedFailed = true;
@@ -7448,7 +7557,8 @@ Output the JSON object only, starting with {"questions":[`;
         rationale: q.rationale || '',
         citation: q.citation || 'US Clinical Practice Guideline',
         sourceUrl: q.sourceUrl || 'https://pubmed.ncbi.nlm.nih.gov/',
-        verifiedDate: new Date().toISOString().slice(0, 10)
+        verifiedDate: new Date().toISOString().slice(0, 10),
+        ...(q.liveCheck ? { liveCheck: q.liveCheck } : {})
       };
       state.customCore.push(promoted);
       const prevSt = state.itemStats[q.id] || { seenCount: 1, correctCount: 0, wrongCount: 0, domain: q.domain, subCategory: getSubCategory(q) };
@@ -7563,7 +7673,7 @@ Output the JSON object only, starting with {"questions":[`;
     // Cloud models fill the queue near the end of the built-in questions. MedGemma takes about a
     // minute per question, so it always keeps AI_QUEUE_TARGET questions ready.
     async function maybePrefetchAiQueue(cfg = filters, opts = {}) {
-      if (aiPrefetchInFlight || examGen.startedAt) return 0;
+      if (aiPrefetchInFlight || (examGen.startedAt && !examGen.checking)) return 0;
       if (!Array.isArray(state.aiQueue)) state.aiQueue = [];
       const exam = cfg?.exam || '';
       const targetCfg = { setting: 'All', domain: cfg?.domain || 'All', ...(exam ? { exam } : {}) };
@@ -7602,25 +7712,45 @@ Output the JSON object only, starting with {"questions":[`;
       }
     }
 
-    // Writes one question at a time until enough are ready, or until two in a row fail
+    // Writes one question at a time until enough are ready, or until two in a row fail.
+    // While an online model checks a question, MedGemma already writes the next one.
     async function fillOnDeviceQueue(cfg) {
       let added = 0, failed = 0, problem = '';
-      const wanted = () => !examGen.startedAt && getQueuedAiCount(cfg) < AI_QUEUE_TARGET &&
-        (cfg.exam ? filters.exam === cfg.exam && quizMode === 'stream' : state.aiQueue.length < AI_QUEUE_MAX);
-      while (failed < 2 && wanted()) {
+      const checks = new Set();
+      const wanted = () => (!examGen.startedAt || examGen.checking) && getQueuedAiCount(cfg) + checks.size < AI_QUEUE_TARGET &&
+        (cfg.exam ? examGen.checking === cfg.exam || (filters.exam === cfg.exam && quizMode === 'stream') : state.aiQueue.length + checks.size < AI_QUEUE_MAX);
+      const fail = reason => { failed += 1; problem = reason; };
+      const check = async (draft) => {
+        const { q } = await checkWithLiveAi(draft);
+        if (!q) return fail('the live AI check dropped the draft');
+        if (!enqueueValidatedAiQuestions([q])) return fail('the draft repeated an earlier question');
+        added += 1;
+        failed = 0;
+        problem = '';
+      };
+      while (true) {
+        if (failed >= 2 || !wanted()) {
+          if (!checks.size) break;
+          await Promise.race(checks);
+          continue;
+        }
         // The exam focus was started on purpose, so it may load the model again after a restart
         const loaded = cfg.exam && !medGemma.error ? await ensureMedGemmaLoaded() : (await MedGemma.getDeviceStatus()).modelLoaded;
-        if (!loaded) { problem = medGemma.error || MEDGEMMA_NOT_LOADED; break; }
-        const res = await generateWithFailover(cfg.exam ? pickExamTopic(cfg.exam) : cfg, true, { onDeviceOnly: true, enqueueAll: true });
-        if (res.queuedCount) {
-          added += res.queuedCount;
-          failed = 0;
-          problem = '';
-          refreshExamFocus();
-        } else {
-          failed += 1;
-          problem = res.deviceError || 'the draft repeated an earlier question';
+        if (!loaded) {
+          await Promise.all(checks);
+          problem = medGemma.error || MEDGEMMA_NOT_LOADED;
+          break;
         }
+        const res = await generateWithFailover(cfg.exam ? pickExamTopic(cfg.exam) : cfg, true, { onDeviceOnly: true, deferCheck: true });
+        if (!res.q) {
+          fail(res.deviceError);
+          continue;
+        }
+        const job = check(res.q).finally(() => {
+          checks.delete(job);
+          refreshExamFocus();
+        });
+        checks.add(job);
       }
       return { added, problem };
     }
@@ -7642,7 +7772,7 @@ Output the JSON object only, starting with {"questions":[`;
       if (!show) return;
       const ready = getQueuedAiCount(filters);
       document.getElementById('exam-focus-label').textContent = `${filters.exam} focus`;
-      document.getElementById('exam-focus-ready').textContent = `${ready} of ${AI_QUEUE_TARGET} ready${!aiPrefetchInFlight ? '' : onDeviceJob?.spec.urgent ? ', paused for AI Review' : ', writing more…'}`;
+      document.getElementById('exam-focus-ready').textContent = `${ready} of ${AI_QUEUE_TARGET} ready${!aiPrefetchInFlight ? '' : onDeviceJob?.spec.urgent ? ', paused for AI Review' : onDeviceJob || !liveChecksRunning ? ', writing more…' : ', checking…'}`;
     }
 
     function renderExamWait(stage) {
@@ -7650,8 +7780,8 @@ Output the JSON object only, starting with {"questions":[`;
       const loading = medGemma.busy === 'loading';
       const reviewing = Boolean(onDeviceJob?.spec.urgent);
       stage.innerHTML = `<div role="status" class="bg-[var(--card)] white-gold-box rounded-xl p-6 text-center space-y-3">
-        <div class="text-sm font-semibold">${writing ? (loading ? 'Loading MedGemma 2…' : reviewing ? 'Finishing your AI review first…' : `Writing your next ${esc(filters.exam)} question…`) : 'No question ready yet'}</div>
-        <p class="text-xs text-[var(--muted-foreground)] break-words">${writing ? `${reviewing ? 'Then MedGemma 2 writes your next question.' : 'This can take about a minute.'} It opens here by itself.` : esc(examProblem ? `MedGemma 2: ${examProblem}.` : 'MedGemma 2 is not writing right now.')}</p>
+        <div class="text-sm font-semibold">${writing ? (loading ? 'Loading MedGemma 2…' : reviewing ? 'Finishing your AI review first…' : `${liveChecksRunning ? 'Checking' : 'Writing'} your next ${esc(filters.exam)} question…`) : 'No question ready yet'}</div>
+        <p class="text-xs text-[var(--muted-foreground)] break-words">${writing ? `${reviewing ? 'Then MedGemma 2 writes your next question.' : liveChecksRunning ? 'A live AI checks it before you see it.' : 'This can take about a minute.'} It opens here by itself.` : esc(examProblem ? `MedGemma 2: ${examProblem}.` : 'MedGemma 2 is not writing right now.')}</p>
         <div class="flex justify-center gap-2">
           <button id="btn-exam-wait-back" type="button" class="px-3 py-1.5 rounded-lg text-xs font-medium cursor-pointer">← Previous</button>
           ${writing ? '' : '<button id="btn-exam-wait-retry" type="button" class="cta-primary px-4 py-1.5 rounded-lg text-xs font-semibold cursor-pointer">Write Next Question</button>'}
@@ -9152,7 +9282,7 @@ Be brief. Each optionBreakdown line has at most 12 words${userNote ? ', and the 
           <div class="rounded-lg border border-[var(--border)] bg-[var(--content)] p-2.5 space-y-1.5 text-xs">
             <div class="flex flex-wrap items-center justify-between gap-2">
               <span class="font-semibold">Evidence Basis &amp; Source</span>
-              <span class="text-[var(--muted-foreground)]">Baseline verified ${esc(q.verifiedDate)}</span>
+              <span class="text-[var(--muted-foreground)]">${q.liveCheck ? esc(q.liveCheck) : `Baseline verified ${esc(q.verifiedDate)}`}</span>
             </div>
             <div><span class="font-medium">Primary Source:</span> <a href="${esc(q.sourceUrl)}" target="_blank" rel="noopener noreferrer" class="underline" style="color: var(--link);">${esc(q.citation)} ↗</a></div>
           </div>
@@ -10447,7 +10577,8 @@ Be brief. Each optionBreakdown line has at most 12 words${userNote ? ', and the 
     }
 
     // MedGemma2 tab: one question at a time. question: written while the user was on another tab
-    const examGen = { startedAt: 0, error: '', question: null };
+    // checking: the exam whose question an online model is checking, while MedGemma writes the next one
+    const examGen = { startedAt: 0, checking: '', error: '', question: null };
 
     function renderMedGemmaTab() {
       if (!isNativeAndroidApk()) return;
@@ -10457,11 +10588,17 @@ Be brief. Each optionBreakdown line has at most 12 words${userNote ? ', and the 
       paintMedGemmaBadge(document.getElementById('exam-model-status'));
       const btn = document.getElementById('btn-exam-generate');
       btn.disabled = writing || Boolean(busy) || !status?.modelPath;
-      btn.textContent = writing ? 'Writing…' : 'Generate Question';
+      btn.textContent = examGen.checking ? 'Checking…' : writing ? 'Writing…' : 'Generate Question';
+      const checker = getLiveCheckers()[0];
+      document.getElementById('set-live-check').checked = Boolean(settings.medgemmaLiveCheck);
+      document.getElementById('live-check-detail').textContent = !settings.medgemmaLiveCheck ? 'Off. Questions are shown as MedGemma 2 wrote them, with no internet needed.'
+        : checker ? `${checker.label} checks each question before you see it, and corrects or drops mistakes. This uses your API key. Without internet, questions are shown unchecked.`
+        : 'Add an online AI to the Failover Chain Engine in Settings to use this. Until then, questions are shown unchecked.';
       document.getElementById('exam-focus').disabled = writing;
       const problem = examGen.error || error;
       const line = document.getElementById('exam-progress');
-      line.textContent = writing ? `Writing your question: ${Math.round((Date.now() - examGen.startedAt) / 1000)}s. This can take about a minute.`
+      line.textContent = examGen.checking ? `Checking your question with a live AI: ${Math.round((Date.now() - examGen.startedAt) / 1000)}s in total.`
+        : writing ? `Writing your question: ${Math.round((Date.now() - examGen.startedAt) / 1000)}s. This can take about a minute.`
         : busy === 'loading' ? 'Loading the model. This can take a minute the first time.'
         : examGen.question ? `Your ${examGen.question.exam} question is ready.`
         : needsSetup ? 'Import the MedGemma 2 model first. The steps are in Settings.'
@@ -10489,20 +10626,35 @@ Be brief. Each optionBreakdown line has at most 12 words${userNote ? ', and the 
       renderMedGemmaTab();
       const tick = setInterval(renderMedGemmaTab, 1000);
       try {
-        // A question that is already being written may be for this exam
-        await aiPrefetchRun;
-        examGen.question = dequeueAiQuestion({ domain: 'All', exam });
-        if (!examGen.question) {
+        for (let attempt = 0; ; attempt++) {
+          // A question that is already being written may be for this exam
+          await aiPrefetchRun;
+          examGen.question = dequeueAiQuestion({ domain: 'All', exam });
+          if (examGen.question || attempt === 2) break;
           // The user is waiting for this one, so it is a short question. The ones written ahead are full length.
-          const res = await generateWithFailover(pickExamTopic(exam), true, { onDeviceOnly: true, short: true });
-          if (res.q) examGen.question = res.q;
-          else examGen.error = res.deviceError;
+          const res = await generateWithFailover(pickExamTopic(exam), true, { onDeviceOnly: true, deferCheck: true, short: true });
+          if (!res.q) {
+            examGen.error = res.deviceError;
+            break;
+          }
+          const check = checkWithLiveAi(res.q);
+          if (liveChecksRunning) {
+            examGen.checking = exam;
+            renderMedGemmaTab();
+            maybePrefetchAiQueue({ domain: 'All', exam });
+          }
+          examGen.question = (await check).q;
+          examGen.checking = '';
+          if (examGen.question) break;
+          examGen.error = 'the live AI check dropped the draft';
         }
+        if (examGen.question) examGen.error = '';
       } catch (err) {
         examGen.error = String(err?.message || err);
       } finally {
         clearInterval(tick);
         examGen.startedAt = 0;
+        examGen.checking = '';
         renderMedGemmaTab();
       }
       if (examGen.question && activeTab === 'medgemma') openExamQuestion();
@@ -10822,6 +10974,11 @@ Be brief. Each optionBreakdown line has at most 12 words${userNote ? ', and the 
       document.getElementById('exam-focus').innerHTML = Object.entries(EXAM_FOCUS).map(([id, e]) => `<option value="${id}">${id} (${esc(e.name)})</option>`).join('');
       document.getElementById('btn-exam-generate').addEventListener('click', generateExamQuestion);
       document.getElementById('btn-exam-open').addEventListener('click', openExamQuestion);
+      document.getElementById('set-live-check').addEventListener('change', e => {
+        settings.medgemmaLiveCheck = e.target.checked;
+        saveSettings();
+        renderMedGemmaTab();
+      });
       document.getElementById('btn-exam-setup').addEventListener('click', () => {
         switchTab('settings');
         document.getElementById('medgemma-card').scrollIntoView();
