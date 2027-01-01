@@ -316,6 +316,10 @@ vm.runInContext(
     mergeCloudAndLocalState,
     recordSeen,
     buildCloudSyncPayload,
+    mergeCloudSettings,
+    saveState,
+    removeFlag,
+    getSyncMeta,
     isDisclaimerAcknowledged,
     acknowledgeClinicalDisclaimer,
     executeBackupExport,
@@ -960,6 +964,65 @@ const runAsyncTests = async () => {
   );
   assert(merged.answers.A && merged.answers.B && merged.bestStreak === 9, 'Firebase cloud/local state merge failed');
 
+  // Sync merge: newer answers win (ISO timestamps), deletions and resets stick, XP adds up across devices
+  const iso = ms => new Date(ms).toISOString();
+  const T = Date.parse('2027-01-01T00:00:00Z');
+  const side = (o = {}) => ({ answers: {}, itemStats: {}, attemptLog: [], flags: {}, customCore: [], streak: 0, bestStreak: 0, generatedCount: 0, recycledCount: 0, genSeq: 0, ...o });
+  const asCloud = ({ syncMeta = {}, xpTotals, ...o }) => ({ ...o, settings: { syncMeta: { ...syncMeta, xpTotals } } });
+  const xpOf = s => Object.values(s.xpTotals).flatMap(d => Object.values(d)).reduce((t, v) => t + v.xp, 0);
+  for (const [localMs, cloudMs, want] of [[T + 1000, T, 'local'], [T, T + 1000, 'cloud']]) {
+    const m = QA.mergeCloudAndLocalState(side({ answers: { A: { from: 'local', timestamp: iso(localMs) } } }), asCloud(side({ answers: { A: { from: 'cloud', timestamp: iso(cloudMs) } } })));
+    assert(m.answers.A.from === want, `Newer answer must win (expected ${want}, got ${m.answers.A.from})`);
+  }
+  const attempt = (id, ms, device) => ({ id, domain: 'Cardiology', correct: true, xpGained: 35, timestamp: iso(ms), ...(device ? { device } : {}) });
+  const devState = (device, ids, ms) => side({ attemptLog: ids.map((id, i) => attempt(id, ms + i, device)), xpTotals: { [device]: { Cardiology: { xp: 35 * ids.length, n: ids.length } } }, streak: ids.length, bestStreak: ids.length });
+  let two = QA.mergeCloudAndLocalState(devState('d1', ['a', 'b'], T), asCloud(devState('d2', ['c'], T + 5000)));
+  assert(xpOf(two) === 105 && two.streak === 1 && two.attemptLog.map(a => a.id).join('') === 'abc', `Two-device merge wrong (xp=${xpOf(two)}, streak=${two.streak})`);
+  two = QA.mergeCloudAndLocalState(two, asCloud(structuredClone(two)));
+  assert(xpOf(two) === 105, `Repeated sync must not double XP (${xpOf(two)})`);
+  const shared = side({ attemptLog: [attempt('a', T), attempt('b', T + 1)] });
+  assert(xpOf(QA.mergeCloudAndLocalState(shared, asCloud(structuredClone(shared)))) === 70, 'XP earned before running totals must not be counted twice');
+  const resetLocal = side({ syncMeta: { resetAt: T + 9000, deletedFlags: {}, deletedCore: {} } });
+  const old = { ...devState('d2', ['c'], T), answers: { c: { timestamp: iso(T) } }, itemStats: { c: { seenCount: 1, lastSeenAt: T } } };
+  for (const m of [QA.mergeCloudAndLocalState(structuredClone(resetLocal), asCloud(structuredClone(old))), QA.mergeCloudAndLocalState(structuredClone(old), asCloud(structuredClone(resetLocal)))]) {
+    assert(!Object.keys(m.answers).length && !Object.keys(m.itemStats).length && !m.attemptLog.length && xpOf(m) === 0 && m.bestStreak === 0, 'Reset progress must survive sync in both directions');
+  }
+  const coreQ = { ...QA.CORE_QUESTIONS[0], id: 'CORE-X', stem: 'Synthetic saved question stem?', promotedAt: iso(T) };
+  const delMeta = { resetAt: 0, deletedFlags: { F: T + 10, G: T + 10 }, deletedCore: { 'synthetic saved question stem?': T + 10 } };
+  const del = QA.mergeCloudAndLocalState(side({ syncMeta: delMeta }), asCloud(side({ flags: { F: { id: 'F', updatedAt: iso(T) }, G: { id: 'G', updatedAt: iso(T + 20) } }, customCore: [coreQ] })));
+  assert(!del.flags.F && del.flags.G && !del.customCore.length, 'Removed flags and saved questions must stay removed unless re-added later');
+
+  // Settings merge per setting: the newer change wins
+  const themeWas = cfgSettings.theme, sizeWas = cfgSettings.sessionLength;
+  makeEl('set-theme').value = 'light';
+  (makeEl('set-theme')._listeners.change || []).forEach(fn => fn({ target: makeEl('set-theme') }));
+  QA.mergeCloudSettings({ theme: 'dark', sessionLength: 25, changedAt: { theme: 1, sessionLength: Date.now() + 1000 } });
+  assert(cfgSettings.theme === 'light' && cfgSettings.sessionLength === 25, `Settings merge wrong (${cfgSettings.theme}, ${cfgSettings.sessionLength})`);
+  cfgSettings.theme = themeWas; cfgSettings.sessionLength = sizeWas;
+  const cloudSettings = QA.buildCloudSyncPayload().settings;
+  assert(!('aiApiKey' in cloudSettings) && !('aiProvider' in cloudSettings) && Object.keys(cloudSettings).length <= 40, 'Cloud settings must omit device-only keys and fit the Firestore rule limit');
+
+  // XP must never fall when old attempts leave the 500-entry log
+  const keepLog = st.attemptLog, keepTotals = st.xpTotals;
+  st.attemptLog = Array.from({ length: 500 }, (_, i) => attempt(`x${i}`, T + i)); st.xpTotals = null;
+  const xpFull = QA.getSpecialtyProgression().totalXp;
+  st.attemptLog.push(...Array.from({ length: 200 }, (_, i) => ({ ...attempt(`y${i}`, T + 1000 + i, 'd1'), xpGained: 5 })));
+  st.xpTotals.d1 = { Cardiology: { xp: 1000, n: 200 } };
+  QA.saveState();
+  const xpAfter = QA.getSpecialtyProgression();
+  assert(st.attemptLog.length === 500 && xpAfter.totalXp === xpFull + 1000, `XP fell after log trim (${xpFull} -> ${xpAfter.totalXp})`);
+  st.attemptLog = keepLog; st.xpTotals = keepTotals;
+
+  // Built-in questions must work offline
+  const keepAnswers = st.answers;
+  st.answers = Object.fromEntries(QA.CORE_QUESTIONS.map(q => [q.id, { correct: true }]));
+  sandbox.navigator.onLine = false;
+  const offItems = QA.buildSessionItems({ setting: 'All', domain: 'Cardiology' });
+  sandbox.navigator.onLine = true;
+  st.answers = keepAnswers;
+  assert(offItems.length > 0, 'Offline session must include built-in questions once Core is done');
+  assert(!html.includes('antigravity/web') && html.includes('src="./vendor/tailwindcss.min.js"'), 'Styling must load from the app itself');
+
   // Verify Firestore payload contains zero undefined fields after recordSeen & keepLiveQuestionInCore
   QA.recordSeen(QA.CORE_QUESTIONS[0]);
   const liveForCloud = QA.GENERATORS[1].generate('777');
@@ -983,7 +1046,7 @@ const runAsyncTests = async () => {
   assert(fs.existsSync(versionJsonPath), 'Missing version.json in repository root');
   const versionJson = JSON.parse(fs.readFileSync(versionJsonPath, 'utf8'));
   assert(
-    QA.APP_VERSION === '1.13.0' &&
+    QA.APP_VERSION === '1.14.0' &&
     versionJson.version === QA.APP_VERSION &&
     versionJson.lastUpdated === QA.APP_LAST_UPDATED &&
     makeEl('app-version-label').textContent === QA.APP_VERSION &&
@@ -991,9 +1054,9 @@ const runAsyncTests = async () => {
     `version.json / local constant mismatch: ${JSON.stringify({ local: QA.APP_VERSION, date: QA.APP_LAST_UPDATED, remote: versionJson })}`
   );
   assert(
-    QA.compareAppVersions('1.14.0', '1.13.0') === 1 &&
-    QA.compareAppVersions('1.13.0', '1.13.0') === 0 &&
-    QA.compareAppVersions('1.12.0', '1.13.0') === -1,
+    QA.compareAppVersions('1.15.0', '1.14.0') === 1 &&
+    QA.compareAppVersions('1.14.0', '1.14.0') === 0 &&
+    QA.compareAppVersions('1.13.0', '1.14.0') === -1,
     'compareAppVersions semver comparison failed'
   );
 
@@ -1015,7 +1078,7 @@ const runAsyncTests = async () => {
   fetchMockImpl = async (url, opts) => {
     seenUpdateUrl = String(url);
     seenUpdateOpts = opts;
-    return { ok: true, status: 200, json: async () => ({ version: '1.13.0', lastUpdated: QA.APP_LAST_UPDATED }) };
+    return { ok: true, status: 200, json: async () => ({ version: '1.14.0', lastUpdated: QA.APP_LAST_UPDATED }) };
   };
   resetToast();
   const upToDateManual = await QA.checkForAppUpdates({ silent: false });
@@ -1059,11 +1122,11 @@ const runAsyncTests = async () => {
   // Newer version on Web -> shows reload button
   fetchMockImpl = async () => ({
     ok: true, status: 200,
-    json: async () => ({ version: '1.14.0', lastUpdated: 'Jan 05, 2027', releaseUrl: QA.APP_RELEASE_PAGE_URL })
+    json: async () => ({ version: '1.15.0', lastUpdated: 'Jan 05, 2027', releaseUrl: QA.APP_RELEASE_PAGE_URL })
   });
   const webUpd = await QA.checkForAppUpdates({ silent: true });
   assert(
-    webUpd.ok && webUpd.updateAvailable && webUpd.remoteVersion === '1.14.0' &&
+    webUpd.ok && webUpd.updateAvailable && webUpd.remoteVersion === '1.15.0' &&
     !bannerEl.classList.contains('hidden') && !settingsNoticeEl.classList.contains('hidden') &&
     bannerEl.innerHTML.includes('data-update-reload') && settingsNoticeEl.innerHTML.includes('data-update-reload'),
     `Newer web version check failed: ${JSON.stringify({ webUpd, banner: bannerEl.innerHTML })}`
