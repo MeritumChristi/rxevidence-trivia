@@ -611,9 +611,6 @@
       0% { opacity: 0; transform: scale(0.95) translateY(6px); }
       100% { opacity: 1; transform: scale(1) translateY(0); }
     }
-    details.pearl-acc > summary { list-style: none; }
-    details.pearl-acc > summary::-webkit-details-marker { display: none; }
-    details.pearl-acc[open] .pearl-chev { transform: rotate(90deg); }
     .pearl-chev { transition: transform 160ms ease; }
     .level-up-banner {
       background: linear-gradient(120deg, color-mix(in srgb, var(--success) 16%, var(--card)), color-mix(in srgb, var(--primary) 14%, var(--card)));
@@ -902,23 +899,20 @@
               <div class="flex items-center justify-between gap-3 py-1.5">
                 <div>
                   <div class="font-medium">Reduced Motion</div>
-                  <div class="text-[var(--muted-foreground)]">Disable pop-in and transition animations</div>
                 </div>
                 <label class="toggle-switch" aria-label="Reduced motion"><input id="set-reduced-motion" type="checkbox" /><span class="toggle-track"></span><span class="toggle-thumb"></span></label>
               </div>
               <div class="flex items-center justify-between gap-3 py-1.5">
                 <div>
                   <div class="font-medium">Show XP &amp; Level Card</div>
-                  <div class="text-[var(--muted-foreground)]">Display XP summary after each answer</div>
                 </div>
                 <label class="toggle-switch" aria-label="Show XP card"><input id="set-show-xp" type="checkbox" checked /><span class="toggle-track"></span><span class="toggle-thumb"></span></label>
               </div>
               <div class="flex items-center justify-between gap-3 pt-1.5">
                 <div>
-                  <div class="font-medium">Sound Chimes &amp; Level-Up Alerts</div>
-                  <div class="text-[var(--muted-foreground)]">App sounds and specialty level-up toasts</div>
+                  <div class="font-medium">Sounds</div>
                 </div>
-                <label class="toggle-switch" aria-label="Sound chimes and level-up alerts"><input id="set-sound" type="checkbox" checked /><span class="toggle-track"></span><span class="toggle-thumb"></span></label>
+                <label class="toggle-switch" aria-label="Sounds"><input id="set-sound" type="checkbox" checked /><span class="toggle-track"></span><span class="toggle-thumb"></span></label>
               </div>
             </div>
           </div>
@@ -964,14 +958,12 @@
               <div class="flex items-center justify-between gap-3 py-1.5">
                 <div>
                   <div class="font-medium">Auto-Add Live Questions to Core</div>
-                  <div class="text-[var(--muted-foreground)]">Save answered live items to Core bank</div>
                 </div>
                 <label class="toggle-switch" aria-label="Auto add live questions to core"><input id="set-auto-keep-core" type="checkbox" /><span class="toggle-track"></span><span class="toggle-thumb"></span></label>
               </div>
               <div class="flex items-center justify-between gap-3 pt-1.5">
                 <div>
                   <div class="font-medium">Confirm Before Discard</div>
-                  <div class="text-[var(--muted-foreground)]">Prompt confirmation on one-click Discard</div>
                 </div>
                 <label class="toggle-switch" aria-label="Confirm before discard"><input id="set-confirm-discard" type="checkbox" /><span class="toggle-track"></span><span class="toggle-thumb"></span></label>
               </div>
@@ -979,66 +971,71 @@
           </div>
         </div>
 
-        <!-- Box 3: Live Engines -->
+        <!-- Box 3: Custom AI Rules -->
         <div class="sleek-surface white-gold-box p-3 sm:p-4 space-y-2.5">
           <div class="flex items-center justify-between gap-2 flex-nowrap border-b border-[var(--card-border)] pb-2 min-w-0">
-            <h3 class="text-sm sm:text-base font-semibold tracking-tight whitespace-nowrap shrink-0">Live Engines</h3>
+            <h3 class="text-sm sm:text-base font-semibold tracking-tight whitespace-nowrap shrink-0">Custom AI Rules</h3>
             <span id="set-active-badge" class="px-2 py-0.5 rounded-full border text-[10.5px] sm:text-xs font-semibold truncate min-w-0"
                   style="background: color-mix(in srgb, var(--success) 13%, transparent); border-color: color-mix(in srgb, var(--success) 35%, transparent); color: var(--success);">
               Active: Free Local Engine (No Key)
             </span>
           </div>
 
+          <div class="flex items-center justify-between gap-3">
+            <div>
+              <div class="text-xs font-semibold">Auto-Failover Chain</div>
+              <div class="text-xs text-[var(--muted-foreground)]">If primary fails, automatically try backup, then free model.</div>
+            </div>
+            <label class="toggle-switch" aria-label="Enable auto-failover">
+              <input id="set-failover-enabled" type="checkbox" checked />
+              <span class="toggle-track"></span>
+              <span class="toggle-thumb"></span>
+            </label>
+          </div>
+
           <div id="set-primary-api-fields" class="space-y-2 rounded-xl border border-[var(--border)] bg-[var(--content)] p-2.5 sm:p-3 text-xs">
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
-              <label class="block">
-                <span class="text-[var(--muted-foreground)] font-medium block mb-1">Primary Provider</span>
-                <select id="set-ai-provider" class="w-full rounded-lg border border-[var(--border)] bg-[var(--card)] text-[var(--foreground)] px-2.5 py-1.5 text-xs font-medium"></select>
+              <label class="flex items-center gap-2 min-w-0">
+                <span class="text-[var(--muted-foreground)] font-medium whitespace-nowrap shrink-0 w-14">Provider</span>
+                <select id="set-ai-provider" class="flex-1 min-w-0 rounded-lg border border-[var(--border)] bg-[var(--card)] text-[var(--foreground)] px-2.5 py-1.5 text-xs font-medium"></select>
               </label>
-              <label class="block">
-                <span class="text-[var(--muted-foreground)] font-medium block mb-1">Primary Model</span>
-                <select id="set-ai-model" class="w-full rounded-lg border border-[var(--border)] bg-[var(--card)] text-[var(--foreground)] px-2.5 py-1.5 text-xs font-medium"></select>
+              <label class="flex items-center gap-2 min-w-0">
+                <span class="text-[var(--muted-foreground)] font-medium whitespace-nowrap shrink-0 w-14">Model</span>
+                <select id="set-ai-model" class="flex-1 min-w-0 rounded-lg border border-[var(--border)] bg-[var(--card)] text-[var(--foreground)] px-2.5 py-1.5 text-xs font-medium"></select>
               </label>
             </div>
-            <label class="block">
-              <span class="text-[var(--muted-foreground)] font-medium block mb-1">
-                <span>API Key <span id="set-key-hint" class="font-normal"></span></span>
-              </span>
-              <div class="flex gap-1.5">
-                <input id="set-ai-key" type="password" autocomplete="new-password" placeholder="Paste API key (stored locally only)" class="flex-1 min-w-0 rounded-lg border border-[var(--border)] bg-[var(--card)] text-[var(--foreground)] px-2.5 py-1.5 text-xs" />
-                <button id="btn-save-api-key" type="button" class="px-3 py-1.5 rounded-lg text-xs font-semibold cursor-pointer shrink-0">Save Key</button>
-              </div>
-            </label>
             <label id="set-custom-url-wrap" class="hidden block">
               <span class="text-[var(--muted-foreground)] font-medium block mb-1">Endpoint Base URL (OpenAI-compatible)</span>
               <input id="set-ai-base-url" type="url" placeholder="http://localhost:11434/v1/chat/completions" class="w-full rounded-lg border border-[var(--border)] bg-[var(--card)] text-[var(--foreground)] px-2.5 py-1.5 text-xs" />
             </label>
+            <div>
+              <label class="flex items-center gap-2 min-w-0">
+                <span class="text-[var(--muted-foreground)] font-medium whitespace-nowrap shrink-0 w-14">API Key:</span>
+                <input id="set-ai-key" type="password" autocomplete="new-password" placeholder="Paste API key (stored locally only)" class="flex-1 min-w-0 rounded-lg border border-[var(--border)] bg-[var(--card)] text-[var(--foreground)] px-2.5 py-1.5 text-xs" />
+              </label>
+              <div id="set-key-hint" class="mt-1 pl-16 text-[10.5px] text-[var(--muted-foreground)]"></div>
+            </div>
+            <div class="flex items-center justify-between gap-2">
+              <label class="inline-flex items-center gap-1.5 font-medium cursor-pointer">
+                <input id="set-make-primary" type="checkbox" class="shrink-0 accent-[#7c3aed] cursor-pointer" />
+                <span>Make Primary</span>
+              </label>
+              <button id="btn-save-api-key" type="button" class="px-3 py-1.5 rounded-lg text-xs font-semibold cursor-pointer shrink-0">Save Key</button>
+            </div>
             <p class="text-[10.5px] text-[var(--muted-foreground)] leading-snug">
-              Keys stay hidden on this device only and are never revealed or exported. The 2nd saved key is automatically assigned as Backup.
+              Keys stay hidden on this device only and are never revealed or exported.
             </p>
           </div>
 
           <div id="set-saved-keys-box" class="rounded-xl border border-[var(--border)] bg-[var(--content)] p-2.5 sm:p-3 text-xs space-y-2">
-            <div class="flex items-center justify-between gap-2">
-              <div class="font-semibold text-[var(--foreground)]">Saved API Keys</div>
-              <span class="text-[10.5px] text-[var(--muted-foreground)]">Hidden &amp; local only</span>
-            </div>
+            <div class="font-semibold text-[var(--foreground)]">Saved API Keys</div>
             <div id="set-saved-keys-list" class="overflow-x-auto text-[var(--muted-foreground)]">No API keys saved yet.</div>
             <div class="pt-1 border-t border-[var(--card-border)] flex justify-end">
               <button id="btn-clear-keys" type="button" class="px-2.5 py-1 rounded-lg text-[11px] font-medium cursor-pointer">Clear Saved Keys</button>
             </div>
           </div>
 
-          <div id="google-ai-studio-guide" class="rounded-xl border border-[var(--border)] bg-[var(--content)] px-3 py-2 text-[11px] leading-snug space-y-1">
-            <div>
-              <strong class="text-[var(--foreground)]">Get a Free Google Gemini API Key:</strong>
-              <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener noreferrer" class="underline font-semibold ml-1" style="color: var(--link);">Google AI Studio (aistudio.google.com/apikey) ↗</a>
-            </div>
-            <ol class="list-decimal list-inside text-[var(--muted-foreground)] space-y-0.5">
-              <li>Sign in at Google AI Studio and tap <strong>Create API key</strong>.</li>
-              <li>Copy the <code>AIza...</code> key, paste it into <strong>API Key</strong> above, and tap <strong>Save Key</strong>.</li>
-            </ol>
-          </div>
+          <div id="set-key-guide" class="rounded-xl border border-[var(--border)] bg-[var(--content)] px-3 py-2 text-[11px] leading-snug space-y-1"></div>
 
           <div class="flex flex-wrap items-center gap-2">
             <button id="btn-set-test" type="button" class="px-3 py-1.5 rounded-xl text-xs font-semibold cursor-pointer">Test Engine</button>
@@ -1046,67 +1043,54 @@
 
           <div id="set-test-status" class="hidden rounded-xl border px-3 py-2 text-xs"></div>
 
-          <details class="pearl-acc rounded-xl border border-[var(--border)] bg-[var(--content)]/60 p-2.5 sm:p-3 space-y-2">
-            <summary class="flex flex-wrap items-center justify-between gap-2 cursor-pointer select-none text-xs font-semibold">
-              <span class="inline-flex items-center gap-1.5">
-                <svg class="pearl-chev w-3.5 h-3.5 text-[var(--muted-foreground)]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg>
-                <span>Backup Failover, Quality Gate &amp; Engine Log</span>
-              </span>
-            </summary>
+          <label class="flex items-center gap-2 text-xs sm:max-w-xs">
+            <span class="text-[var(--muted-foreground)] font-medium whitespace-nowrap shrink-0">Request Timeout</span>
+            <select id="set-ai-timeout" class="flex-1 min-w-0 rounded-lg border border-[var(--border)] bg-[var(--content)] text-[var(--foreground)] px-2.5 py-1.5 text-xs font-medium">
+              <option value="10">10 seconds (fast failover)</option>
+              <option value="15">15 seconds</option>
+              <option value="25">25 seconds</option>
+              <option value="35">35 seconds</option>
+              <option value="45" selected>45 seconds (default)</option>
+              <option value="60">60 seconds (deep reasoning)</option>
+            </select>
+          </label>
 
-            <div class="pt-2 border-t border-[var(--card-border)] space-y-2">
-              <div class="flex items-center justify-between gap-3">
-                <div>
-                  <div class="text-xs font-semibold">Auto-Failover Chain</div>
-                  <div class="text-xs text-[var(--muted-foreground)]">Fallback to backup key, built-in free engines, then oldest-first recycling on error or offline mode.</div>
-                </div>
-                <label class="toggle-switch" aria-label="Enable auto-failover">
-                  <input id="set-failover-enabled" type="checkbox" checked />
-                  <span class="toggle-track"></span>
-                  <span class="toggle-thumb"></span>
-                </label>
-              </div>
-
-              <div class="text-xs sm:max-w-xs">
-                <label class="block">
-                  <span class="text-[var(--muted-foreground)] font-medium block mb-1">Request Timeout</span>
-                  <select id="set-ai-timeout" class="w-full rounded-lg border border-[var(--border)] bg-[var(--content)] text-[var(--foreground)] px-2.5 py-1.5 text-xs font-medium">
-                    <option value="10">10 seconds (fast failover)</option>
-                    <option value="15">15 seconds</option>
-                    <option value="25">25 seconds</option>
-                    <option value="35">35 seconds</option>
-                    <option value="45" selected>45 seconds (default)</option>
-                    <option value="60">60 seconds (deep reasoning)</option>
-                  </select>
-                </label>
-              </div>
-
-              <div class="pt-2 border-t border-[var(--card-border)] space-y-2">
-                <div class="flex items-center justify-between gap-2">
-                  <span class="text-xs font-semibold">Recent Engine &amp; Gate Log</span>
-                  <button id="btn-clear-engine-log" type="button" class="px-2 py-0.5 rounded-md text-[11px] font-medium cursor-pointer">Clear</button>
-                </div>
-                <div id="set-engine-log" class="text-xs text-[var(--muted-foreground)] rounded-xl border border-[var(--border)] bg-[var(--content)] p-2.5">No live generation requests logged yet.</div>
-              </div>
+          <div class="pt-2 border-t border-[var(--card-border)] space-y-2">
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-xs font-semibold">Model Response Log</span>
+              <button id="btn-clear-engine-log" type="button" class="px-2 py-0.5 rounded-md text-[11px] font-medium cursor-pointer">Clear</button>
             </div>
-          </details>
+            <div id="set-engine-log" class="text-xs text-[var(--muted-foreground)] rounded-xl border border-[var(--border)] bg-[var(--content)] p-2.5">No live generation requests logged yet.</div>
+          </div>
         </div>
 
-        <!-- Box 4: Backup or Reset -->
+        <!-- Box 4: Backup/Reset & Account Sync -->
         <div class="sleek-surface white-gold-box p-3 sm:p-4 space-y-2">
           <div class="border-b border-[var(--card-border)] pb-2">
-            <h3 class="text-sm sm:text-base font-semibold tracking-tight">Backup or Reset</h3>
-            <p class="text-xs text-[var(--muted-foreground)] mt-0.5">Export or restore progress, flags, and settings (API keys are never exported).</p>
+            <h3 class="text-sm sm:text-base font-semibold tracking-tight">Backup/Reset &amp; Account Sync</h3>
           </div>
           <div class="flex flex-wrap items-center justify-between gap-2 text-xs">
             <div class="flex flex-wrap items-center gap-2">
               <button id="btn-backup-export" type="button" class="px-3 py-1.5 rounded-xl font-medium cursor-pointer">Export Backup</button>
-              <button id="btn-backup-import" type="button" class="px-3 py-1.5 rounded-xl font-medium cursor-pointer">Import Backup (JSON)</button>
+              <button id="btn-backup-import" type="button" class="px-3 py-1.5 rounded-xl font-medium cursor-pointer">Import Backup</button>
               <input id="input-backup-import" type="file" accept=".json,application/json" class="hidden" />
             </div>
             <div class="flex flex-wrap items-center gap-2">
               <button id="btn-reset-settings" type="button" class="px-3 py-1.5 rounded-xl font-medium cursor-pointer">Reset Settings</button>
               <button id="btn-set-reset-progress" type="button" class="px-3 py-1.5 rounded-xl font-medium cursor-pointer">Reset Progress &amp; XP</button>
+            </div>
+          </div>
+          <div class="pt-2 border-t border-[var(--card-border)] space-y-2 text-xs">
+            <button id="btn-settings-google-signin" type="button" class="cta-ghost inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold cursor-pointer whitespace-nowrap max-w-full">
+              <svg class="shrink-0" width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><path fill="#EA4335" d="M12 10.2v3.9h5.5c-.2 1.3-1.5 3.9-5.5 3.9-3.3 0-6-2.7-6-6s2.7-6 6-6c1.9 0 3.1.8 3.9 1.5l2.6-2.5C16.9 3.5 14.7 2.5 12 2.5 6.8 2.5 2.5 6.8 2.5 12S6.8 21.5 12 21.5c6.9 0 9.1-4.8 9.1-7.3 0-.5-.1-.9-.1-1.3H12z"/></svg>
+              <span id="settings-google-signin-label" class="truncate">Sign in with Google to Save Progress</span>
+            </button>
+            <div class="flex items-center justify-between gap-3">
+              <div>
+                <div class="font-medium">Auto-Sync Progress</div>
+                <div class="text-[10.5px] text-[var(--muted-foreground)]">Turn this setting on if you use the app on multiple devices.</div>
+              </div>
+              <label class="toggle-switch" aria-label="Auto-sync progress"><input id="set-auto-sync" type="checkbox" /><span class="toggle-track"></span><span class="toggle-thumb"></span></label>
             </div>
           </div>
         </div>
@@ -1126,9 +1110,9 @@
           </div>
           <div class="pt-2.5 border-t border-[var(--card-border)] flex flex-wrap items-center justify-between gap-2 text-xs">
             <div class="flex flex-wrap items-center gap-x-2.5 gap-y-1 text-[var(--muted-foreground)]">
-              <span>Version <strong id="app-version-label" class="text-[var(--foreground)] tabular-nums">1.12.0</strong></span>
+              <span>Version <strong id="app-version-label" class="text-[var(--foreground)] tabular-nums">1.13.0</strong></span>
               <span aria-hidden="true" class="opacity-40">•</span>
-              <span>Updated <strong id="app-updated-label" class="text-[var(--foreground)]">Dec 30, 2026</strong></span>
+              <span>Updated <strong id="app-updated-label" class="text-[var(--foreground)]">Jan 1, 2027</strong></span>
             </div>
             <button id="btn-check-updates" type="button" class="px-3 py-1.5 rounded-xl text-xs font-semibold cursor-pointer whitespace-nowrap">Check for Updates</button>
           </div>
@@ -1262,6 +1246,35 @@
         <button id="reset-confirm-yes" type="button" class="px-3.5 py-1.5 rounded-lg text-xs font-semibold cursor-pointer">
           Reset Progress &amp; XP
         </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== PRIMARY MODEL CHOICE MODAL ==================== -->
+  <div id="primary-choice-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-3 sm:p-4" role="dialog" aria-modal="true" aria-labelledby="primary-choice-title" style="background: rgba(0,0,0,0.58);">
+    <div class="bg-[var(--card)] white-gold-box rounded-xl w-full max-w-md p-4 sm:p-5 space-y-3.5 fade-in">
+      <div class="flex items-start justify-between gap-3">
+        <div>
+          <h2 id="primary-choice-title" class="text-sm sm:text-base font-semibold">Choose Your Primary Model</h2>
+          <p class="text-xs text-[var(--muted-foreground)] mt-0.5">Which model should be used first?</p>
+        </div>
+        <button id="primary-choice-close" type="button" aria-label="Close" class="p-1.5 rounded-lg border border-[var(--border)] bg-[var(--content)] text-[var(--muted-foreground)] cursor-pointer hover:text-[var(--foreground)]">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+      </div>
+      <div class="space-y-2 text-xs">
+        <label class="flex items-center gap-2 rounded-lg border border-[var(--border)] bg-[var(--content)] px-3 py-2.5 font-medium cursor-pointer">
+          <input id="primary-choice-free" type="checkbox" class="shrink-0 accent-[#7c3aed] cursor-pointer" checked />
+          <span>Make the free model primary</span>
+        </label>
+        <label class="flex items-center gap-2 rounded-lg border border-[var(--border)] bg-[var(--content)] px-3 py-2.5 font-medium cursor-pointer">
+          <input id="primary-choice-new" type="checkbox" class="shrink-0 accent-[#7c3aed] cursor-pointer" />
+          <span id="primary-choice-new-label">Make the just-added model primary</span>
+        </label>
+      </div>
+      <div class="flex flex-wrap items-center justify-end gap-2 pt-2 border-t border-[var(--card-border)]">
+        <button id="primary-choice-cancel" type="button" class="px-3 py-1.5 rounded-lg text-xs font-medium cursor-pointer">Cancel</button>
+        <button id="primary-choice-save" type="button" class="px-3.5 py-1.5 rounded-lg text-xs font-semibold cursor-pointer">Save</button>
       </div>
     </div>
   </div>
@@ -5608,7 +5621,6 @@
         shortLabel: 'Free Local Engine',
         needsKey: false,
         kind: 'local',
-        keyHint: '',
         defaultModel: 'builtin-22',
         defaultCandidates: ['builtin-22'],
         models: [
@@ -5620,7 +5632,13 @@
         shortLabel: 'Google Gemini',
         needsKey: true,
         kind: 'gemini',
-        keyHint: '(key at aistudio.google.com)',
+        keySite: 'aistudio.google.com',
+        keyUrl: 'https://aistudio.google.com/apikey',
+        guideTitle: 'Get a Free Google Gemini API Key',
+        guideSteps: [
+          'Sign in at Google AI Studio and tap <strong>Create API key</strong>.',
+          'Copy the key, paste it into <strong>API Key</strong> above, and tap <strong>Save Key</strong>.'
+        ],
         defaultModel: 'gemini-flash-latest',
         defaultCandidates: ['gemini-flash-latest', 'gemini-3.8-flash', 'gemini-4-hydrogen', 'gemini-3.5-flash-lite'],
         models: [
@@ -5640,7 +5658,13 @@
         needsKey: true,
         kind: 'openai',
         endpoint: 'https://api.openai.com/v1/chat/completions',
-        keyHint: '(platform.openai.com)',
+        keySite: 'platform.openai.com',
+        keyUrl: 'https://platform.openai.com/api-keys',
+        guideTitle: 'Get an OpenAI API Key (Paid Usage)',
+        guideSteps: [
+          'Sign in at OpenAI Platform and tap <strong>Create new secret key</strong>. API usage is billed separately from ChatGPT.',
+          'Copy the <code>sk-...</code> key, paste it into <strong>API Key</strong> above, and tap <strong>Save Key</strong>.'
+        ],
         defaultModel: 'gpt-6.2-sol',
         defaultCandidates: ['gpt-6.2-sol', 'gpt-5.4', 'gpt-5-mini', 'gpt-4.1', 'gpt-4o-mini'],
         models: [
@@ -5660,7 +5684,13 @@
         needsKey: true,
         kind: 'anthropic',
         endpoint: 'https://api.anthropic.com/v1/messages',
-        keyHint: '(console.anthropic.com)',
+        keySite: 'console.anthropic.com',
+        keyUrl: 'https://console.anthropic.com/settings/keys',
+        guideTitle: 'Get an Anthropic API Key (Paid Usage)',
+        guideSteps: [
+          'Sign in at Anthropic Console and tap <strong>Create Key</strong>. API usage is billed separately from Claude plans.',
+          'Copy the <code>sk-ant-...</code> key, paste it into <strong>API Key</strong> above, and tap <strong>Save Key</strong>.'
+        ],
         defaultModel: 'claude-sonnet-5-6',
         defaultCandidates: ['claude-sonnet-5-6', 'claude-sonnet-4-6', 'claude-haiku-4-5'],
         models: [
@@ -5678,7 +5708,13 @@
         needsKey: true,
         kind: 'openai',
         endpoint: 'https://openrouter.ai/api/v1/chat/completions',
-        keyHint: '(openrouter.ai)',
+        keySite: 'openrouter.ai',
+        keyUrl: 'https://openrouter.ai/settings/keys',
+        guideTitle: 'Get a Free OpenRouter API Key',
+        guideSteps: [
+          'Sign in at OpenRouter, create an API key, and choose a <strong>Model</strong> above marked (Free).',
+          'Copy the <code>sk-or-...</code> key, paste it into <strong>API Key</strong> above, and tap <strong>Save Key</strong>.'
+        ],
         defaultModel: 'openrouter/auto',
         defaultCandidates: ['openrouter/auto', 'google/gemini-4-hydrogen', 'meta-llama/llama-3.3-70b-instruct:free'],
         models: [
@@ -5697,7 +5733,13 @@
         needsKey: true,
         kind: 'openai',
         endpoint: 'https://api.groq.com/openai/v1/chat/completions',
-        keyHint: '(console.groq.com)',
+        keySite: 'console.groq.com',
+        keyUrl: 'https://console.groq.com/keys',
+        guideTitle: 'Get a Free Groq API Key',
+        guideSteps: [
+          'Sign in at Groq Console and tap <strong>Create API Key</strong>.',
+          'Copy the <code>gsk_...</code> key, paste it into <strong>API Key</strong> above, and tap <strong>Save Key</strong>.'
+        ],
         defaultModel: 'llama-3.3-70b-versatile',
         defaultCandidates: ['llama-3.3-70b-versatile', 'meta-llama/llama-4-maverick-17b-128e-instruct', 'llama-3.1-8b-instant'],
         models: [
@@ -5713,7 +5755,12 @@
         needsKey: false,
         kind: 'openai',
         endpoint: 'http://localhost:11434/v1/chat/completions',
-        keyHint: '(optional for local endpoints)',
+        keyNote: 'Optional for local endpoints',
+        guideTitle: 'Use a Free Local Model (No API Key)',
+        guideSteps: [
+          'Start Ollama or LM Studio on this device and enter its address in <strong>Endpoint Base URL</strong> above.',
+          'Add a key only if your endpoint requires one, then tap <strong>Save Key</strong>.'
+        ],
         defaultModel: 'custom-model',
         defaultCandidates: ['custom-model'],
         models: [
@@ -5754,8 +5801,12 @@
       autoKeepLiveToCore: true,
       soundEffects: true,
       confirmBeforeDiscard: true,
-      firebaseAutoSync: true
+      autoSyncOnLogin: false
     };
+
+    // API keys never leave the device, so the provider choices that depend on them stay local too
+    const PROVIDER_SETTING_KEYS = ['aiProvider', 'aiModel', 'aiBaseUrl', 'aiApiKey', 'aiKeyProvider', 'aiKeyModel', 'backupProvider', 'backupModel', 'backupApiKey', 'backupKeyProvider', 'backupKeyModel'];
+    const pickSettings = (src, keys) => Object.fromEntries(keys.map(k => [k, src[k]]));
 
     let sessionMemoryKeys = { primary: '', backup: '' };
     let stagedProvider = null;
@@ -5940,6 +5991,31 @@
         sessionMemoryKeys.backup = '';
       }
     }
+
+    // True when the active primary is not backed by a saved key (free model, or a keyless custom endpoint)
+    function isKeylessPrimary() {
+      return settings.aiProvider === 'google-free' ||
+        (settings.aiProvider === 'custom' && !savedKeysRegistry.some(e => e.providerId === 'custom'));
+    }
+
+    function promoteKeyToPrimary(entry) {
+      const prev = savedKeysRegistry.find(e => e.role === 'Primary' && e !== entry);
+      savedKeysRegistry.forEach(e => { if (e.role === 'Primary') e.role = 'Saved'; });
+      entry.role = 'Primary';
+      if (prev && !savedKeysRegistry.some(e => e.role === 'Backup')) prev.role = 'Backup';
+    }
+
+    // Keep saved-key roles consistent when the free model or a keyless endpoint is primary
+    function demoteKeyBehindKeylessPrimary() {
+      if (!isKeylessPrimary()) return;
+      const prim = savedKeysRegistry.find(e => e.role === 'Primary');
+      if (!prim) return;
+      prim.role = savedKeysRegistry.some(e => e.role === 'Backup') ? 'Saved' : 'Backup';
+      saveSavedKeysRegistry();
+      syncSettingsFromKeyRegistry();
+      saveSettings();
+    }
+    demoteKeyBehindKeylessPrimary();
 
     function upsertSavedKeyEntry({ providerId, modelId = '', apiKey, role }) {
       const k = String(apiKey || '').trim();
@@ -6133,10 +6209,10 @@
           label: meta.shortLabel
         });
       };
-      addNode(settings.aiProvider, settings.aiModel, getPrimaryKey(), settings.aiCustomModel, settings.aiBaseUrl, 'Primary');
+      addNode(settings.aiProvider, settings.aiModel, getPrimaryKey(), settings.aiCustomModel, settings.aiProvider === 'custom' ? settings.aiBaseUrl : '', 'Primary');
       if (settings.autoFailover) {
         if (settings.backupProvider && settings.backupProvider !== 'none') {
-          addNode(settings.backupProvider, settings.backupModel, getBackupKey(), '', '', 'Backup');
+          addNode(settings.backupProvider, settings.backupModel, getBackupKey(), '', settings.backupProvider === 'custom' ? settings.aiBaseUrl : '', 'Backup');
         }
         // Guaranteed final free no-key fallback
         if (!chain.some(c => c.provId === 'google-free')) {
@@ -7170,6 +7246,8 @@ Return ONLY the JSON object matching the schema: {"questions":[...${count} items
     syncCustomCoreIntoBank();
 
     function hasConfiguredCloudProvider() {
+      // With the free model as primary, saved keys are not used for automatic generation
+      if (settings.aiProvider === 'google-free') return false;
       const chain = getFailoverChain();
       return chain.some(n => {
         if (n.provId === 'google-free') return false;
@@ -8403,13 +8481,13 @@ Return ONLY the JSON object matching the schema: {"questions":[...${count} items
           label: label || meta.shortLabel
         });
       };
-      add(settings.aiProvider, settings.aiCustomModel || settings.aiModel, getPrimaryKey(), settings.aiBaseUrl, AI_PROVIDERS[settings.aiProvider]?.shortLabel);
+      add(settings.aiProvider, settings.aiCustomModel || settings.aiModel, getPrimaryKey(), settings.aiProvider === 'custom' ? settings.aiBaseUrl : '', AI_PROVIDERS[settings.aiProvider]?.shortLabel);
       if (settings.backupProvider && settings.backupProvider !== 'none') {
-        add(settings.backupProvider, settings.backupModel, getBackupKey(), '', AI_PROVIDERS[settings.backupProvider]?.shortLabel);
+        add(settings.backupProvider, settings.backupModel, getBackupKey(), settings.backupProvider === 'custom' ? settings.aiBaseUrl : '', AI_PROVIDERS[settings.backupProvider]?.shortLabel);
       }
       (savedKeysRegistry || []).forEach(e => {
         if (e && e.apiKey && e.providerId && AI_PROVIDERS[e.providerId]) {
-          add(e.providerId, e.modelId || AI_PROVIDERS[e.providerId].models[0].id, e.apiKey, AI_PROVIDERS[e.providerId].endpoint || '', AI_PROVIDERS[e.providerId].shortLabel);
+          add(e.providerId, e.modelId || AI_PROVIDERS[e.providerId].models[0].id, e.apiKey, e.providerId === 'custom' ? settings.aiBaseUrl : '', AI_PROVIDERS[e.providerId].shortLabel);
         }
       });
       return chain;
@@ -9499,10 +9577,12 @@ Return ONLY the JSON object matching the schema: {"questions":[...${count} items
       const expModal = document.getElementById('export-backup-modal');
       if (!settings.keyboardShortcuts && e.key !== 'Escape') return;
       if (e.key === 'Escape' && expModal && !expModal.classList.contains('hidden')) { closeExportBackupModal(); return; }
+      const choiceModal = document.getElementById('primary-choice-modal');
+      if (e.key === 'Escape' && !choiceModal.classList.contains('hidden')) { closePrimaryChoiceModal(); return; }
       if (e.key === 'Escape' && !document.getElementById('reset-confirm-modal').classList.contains('hidden')) { closeResetConfirmModal(); return; }
       if (e.key === 'Escape' && !document.getElementById('feedback-github-modal').classList.contains('hidden')) { closeFeedbackModal(); return; }
       if (e.key === 'Escape' && !document.getElementById('flag-modal').classList.contains('hidden')) { closeFlagModal(); return; }
-      if (activeTab !== 'quiz' || ['INPUT', 'TEXTAREA', 'SELECT'].includes(document.activeElement?.tagName) || !document.getElementById('flag-modal').classList.contains('hidden') || !document.getElementById('feedback-github-modal').classList.contains('hidden') || !document.getElementById('reset-confirm-modal').classList.contains('hidden') || (expModal && !expModal.classList.contains('hidden'))) return;
+      if (activeTab !== 'quiz' || ['INPUT', 'TEXTAREA', 'SELECT'].includes(document.activeElement?.tagName) || !document.getElementById('flag-modal').classList.contains('hidden') || !document.getElementById('feedback-github-modal').classList.contains('hidden') || !document.getElementById('reset-confirm-modal').classList.contains('hidden') || !choiceModal.classList.contains('hidden') || (expModal && !expModal.classList.contains('hidden'))) return;
       if ((quizMode === 'session' && state.session?.showSummary) || (quizMode === 'stream' && state.streamSession?.showSummary)) {
         if (e.key === 'ArrowLeft') handlePrev();
         return;
@@ -9571,7 +9651,7 @@ Return ONLY the JSON object matching the schema: {"questions":[...${count} items
         box.innerHTML = '<div class="text-[var(--muted-foreground)]">No API keys saved yet.</div>';
         return;
       }
-      const showBu = entries.length > 2;
+      const showBu = entries.length > 2 || !entries.some(e => e.role === 'Primary');
       box.innerHTML = `
         <table class="w-full text-left border-collapse text-[10px] sm:text-xs">
           <thead>
@@ -9608,13 +9688,7 @@ Return ONLY the JSON object matching the schema: {"questions":[...${count} items
       box.querySelectorAll('[data-key-use]').forEach(btn => btn.addEventListener('click', () => {
         const entry = savedKeysRegistry.find(x => x.id === btn.dataset.keyUse);
         if (!entry || !AI_PROVIDERS[entry.providerId]) return;
-        const wasBackup = entry.role === 'Backup';
-        const prevPrimary = savedKeysRegistry.find(x => x.role === 'Primary' && x !== entry);
-        savedKeysRegistry.forEach(x => { if (x.role === 'Primary') x.role = 'Saved'; });
-        if (wasBackup && prevPrimary && !savedKeysRegistry.some(x => x !== entry && x.role === 'Backup')) {
-          prevPrimary.role = 'Backup';
-        }
-        entry.role = 'Primary';
+        promoteKeyToPrimary(entry);
         stagedProvider = null;
         stagedModel = null;
         stagedBaseUrl = null;
@@ -9636,8 +9710,11 @@ Return ONLY the JSON object matching the schema: {"questions":[...${count} items
       box.querySelectorAll('[data-key-del]').forEach(btn => btn.addEventListener('click', () => {
         const idx = savedKeysRegistry.findIndex(x => x.id === btn.dataset.keyDel);
         if (idx === -1) return;
+        const keylessPrimary = isKeylessPrimary();
         const removed = savedKeysRegistry.splice(idx, 1)[0];
-        if (savedKeysRegistry.length === 0) {
+        if (keylessPrimary) {
+          if (savedKeysRegistry.length && !savedKeysRegistry.some(x => x.role === 'Backup')) savedKeysRegistry[0].role = 'Backup';
+        } else if (savedKeysRegistry.length === 0) {
           settings.aiProvider = 'google-free';
           settings.aiModel = 'default';
           stagedProvider = null;
@@ -9657,6 +9734,38 @@ Return ONLY the JSON object matching the schema: {"questions":[...${count} items
         saveSavedKeysRegistry(); saveSettings(); applySettingsToUI(); renderSettings();
         showToast('Removed saved API key');
       }));
+    }
+
+    function renderKeyGuide(provId) {
+      const box = document.getElementById('set-key-guide');
+      if (!box) return;
+      // The free model needs no key, so suggest the free Gemini key there
+      const meta = AI_PROVIDERS[provId]?.guideSteps ? AI_PROVIDERS[provId] : AI_PROVIDERS['google-gemini'];
+      box.innerHTML = `
+        <div>
+          <strong class="text-[var(--foreground)]">${esc(meta.guideTitle)}${meta.keyUrl ? ':' : ''}</strong>
+          ${meta.keyUrl ? `<a href="${esc(meta.keyUrl)}" target="_blank" rel="noopener noreferrer" class="underline font-semibold ml-1" style="color: var(--link);">${esc(meta.keyUrl.replace('https://', ''))} ↗</a>` : ''}
+        </div>
+        <ol class="list-decimal list-inside text-[var(--muted-foreground)] space-y-0.5">
+          ${meta.guideSteps.map(step => `<li>${step}</li>`).join('')}
+        </ol>`;
+    }
+
+    let pendingPrimaryChoice = null;
+    function openPrimaryChoiceModal(providerLabel, onChoose) {
+      const m = document.getElementById('primary-choice-modal');
+      if (!m) return;
+      document.getElementById('primary-choice-new-label').textContent = `Make the just-added model primary (${providerLabel})`;
+      document.getElementById('primary-choice-free').checked = true;
+      document.getElementById('primary-choice-new').checked = false;
+      pendingPrimaryChoice = onChoose;
+      m.classList.remove('hidden');
+      m.classList.add('flex');
+    }
+    function closePrimaryChoiceModal() {
+      pendingPrimaryChoice = null;
+      const m = document.getElementById('primary-choice-modal');
+      if (m) { m.classList.add('hidden'); m.classList.remove('flex'); }
     }
 
     function renderSettings(opts = {}) {
@@ -9682,14 +9791,18 @@ Return ONLY the JSON object matching the schema: {"questions":[...${count} items
       }
       document.getElementById('set-ai-base-url').value = stagedBaseUrl !== null
         ? stagedBaseUrl
-        : (shownProvider === settings.aiProvider ? (settings.aiBaseUrl || shownMeta.endpoint || '') : (shownMeta.endpoint || ''));
-      document.getElementById('set-key-hint').textContent = shownMeta.keyHint || '';
+        : (shownProvider === 'custom' && settings.aiBaseUrl) || shownMeta.endpoint || '';
+      document.getElementById('set-key-hint').innerHTML = shownMeta.keyUrl
+        ? `Key at <a href="${esc(shownMeta.keyUrl)}" target="_blank" rel="noopener noreferrer" class="underline" style="color: var(--link);">${esc(shownMeta.keySite)}</a>`
+        : esc(shownMeta.keyNote || '');
+      renderKeyGuide(shownProvider);
       document.getElementById('set-primary-api-fields').classList.remove('hidden');
       document.getElementById('set-custom-url-wrap').classList.toggle('hidden', shownProvider !== 'custom');
 
       document.getElementById('set-failover-enabled').checked = Boolean(settings.autoFailover);
       document.getElementById('set-ai-timeout').value = ['10', '15', '25', '35', '45', '60'].includes(String(settings.aiTimeoutSec)) ? String(settings.aiTimeoutSec) : '45';
 
+      document.getElementById('set-auto-sync').checked = Boolean(settings.autoSyncOnLogin);
       document.getElementById('set-theme').value = settings.theme === 'light' ? 'light' : 'dark';
       document.getElementById('set-font-scale').value = settings.fontScale || 'default';
       document.getElementById('set-reduced-motion').checked = Boolean(settings.reducedMotion);
@@ -9868,7 +9981,7 @@ Return ONLY the JSON object matching the schema: {"questions":[...${count} items
           ? (settings.aiModel || 'default')
           : (existingForProv?.modelId || 'default');
         stagedModel = (candModel && meta.models.some(m => m.id === candModel)) ? candModel : 'default';
-        stagedBaseUrl = nextProv === settings.aiProvider ? (settings.aiBaseUrl || meta.endpoint || '') : (meta.endpoint || '');
+        stagedBaseUrl = (nextProv === 'custom' && settings.aiBaseUrl) || meta.endpoint || '';
         renderSettings({ preserveDraftKey: true });
       });
       document.getElementById('set-ai-model').addEventListener('change', e => {
@@ -9876,130 +9989,123 @@ Return ONLY the JSON object matching the schema: {"questions":[...${count} items
         stagedModel = e.target.value;
         renderSettings({ preserveDraftKey: true });
       });
-      const savePrimaryApiKey = (quiet = false) => {
-        const inp = document.getElementById('set-ai-key');
-        const val = String(inp?.value || '').trim();
+      // primaryChoice: null = use the Make Primary checkbox; 'new' / 'free' = answer from the popup
+      const saveApiKeySettings = (primaryChoice = null) => {
+        const val = String(document.getElementById('set-ai-key')?.value || '').trim();
         const uiProv = stagedProvider || document.getElementById('set-ai-provider')?.value || settings.aiProvider;
         const uiModel = stagedModel || document.getElementById('set-ai-model')?.value || settings.aiModel || 'default';
-        const clearDraft = () => {
+        const primaryBox = document.getElementById('set-make-primary');
+        const makePrimary = primaryChoice ? primaryChoice === 'new' : Boolean(primaryBox?.checked);
+        const needsPrimaryChoice = !makePrimary && !primaryChoice &&
+          settings.aiProvider === 'google-free' && savedKeysRegistry.length === 0;
+        const askPrimaryChoice = (prov) => {
+          openPrimaryChoiceModal(AI_PROVIDERS[prov].shortLabel, choice => saveApiKeySettings(choice));
+          return false;
+        };
+        const saveCustomUrl = (prov) => {
+          if (prov !== 'custom') return;
+          settings.aiBaseUrl = stagedBaseUrl !== null
+            ? stagedBaseUrl
+            : (document.getElementById('set-ai-base-url')?.value?.trim() || AI_PROVIDERS.custom.endpoint);
+        };
+        const finish = (prov, toast) => {
           stagedProvider = null;
           stagedModel = null;
           stagedBaseUrl = null;
+          if (primaryBox) primaryBox.checked = false;
+          delete providerHealth[prov];
+          saveSettings();
+          applySettingsToUI();
+          renderSettings();
+          document.getElementById('set-test-status')?.classList.add('hidden');
+          showToast(toast);
+          return true;
         };
-        const hideTestStatus = () => {
-          const stBox = document.getElementById('set-test-status');
-          if (stBox) stBox.classList.add('hidden');
-        };
+        const roleToast = (entry) => `Settings saved — ${AI_PROVIDERS[entry.providerId].shortLabel} ${entry.role === 'Saved' ? 'key' : `(${entry.role})`}`;
+
+        demoteKeyBehindKeylessPrimary();
+
         if (val) {
           let prov = uiProv;
           if (uiProv === 'google-free') {
             prov = detectProviderFromApiKey(val);
           } else if (uiProv !== 'custom' && hasExplicitKeyPrefix(val) && uiProv === settings.aiProvider && savedKeysRegistry.some(x => x.role === 'Primary' && x.providerId === uiProv)) {
-            const detected = detectProviderFromApiKey(val);
-            if (detected !== uiProv) prov = detected;
+            prov = detectProviderFromApiKey(val);
           }
-          const meta = AI_PROVIDERS[prov] || AI_PROVIDERS['google-gemini'];
-          const chosenModel = (prov === uiProv && meta.models.some(m => m.id === uiModel))
-            ? uiModel
-            : 'default';
-          if (prov === 'custom') {
-            settings.aiBaseUrl = stagedBaseUrl !== null
-              ? stagedBaseUrl
-              : (document.getElementById('set-ai-base-url')?.value?.trim() || meta.endpoint || '');
-          }
-          const savedEntry = upsertSavedKeyEntry({ providerId: prov, modelId: chosenModel, apiKey: val });
-          clearDraft();
+          if (needsPrimaryChoice) return askPrimaryChoice(prov);
+          const modelId = (prov === uiProv && AI_PROVIDERS[prov].models.some(m => m.id === uiModel)) ? uiModel : 'default';
+          saveCustomUrl(prov);
+          const existing = savedKeysRegistry.find(x => x.apiKey === val && x.providerId === prov);
+          const hasPrimary = isKeylessPrimary() || savedKeysRegistry.some(x => x.role === 'Primary');
+          const role = existing?.role || (savedKeysRegistry.some(x => x.role === 'Backup') ? 'Saved' : 'Backup');
+          const entry = upsertSavedKeyEntry({ providerId: prov, modelId, apiKey: val, role });
+          if (makePrimary || !hasPrimary) promoteKeyToPrimary(entry);
+          saveSavedKeysRegistry();
           syncSettingsFromKeyRegistry();
-          delete providerHealth[prov];
-          saveSettings();
-          applySettingsToUI();
-          renderSettings();
-          hideTestStatus();
-          if (!quiet && savedEntry) {
-            const pName = meta.shortLabel || prov;
-            showToast(savedEntry.role === 'Primary'
-              ? `Settings saved — ${pName} (Primary)`
-              : savedEntry.role === 'Backup'
-                ? `Settings saved — ${pName} (Backup)`
-                : `Settings saved — ${pName} key`);
-          }
-          return true;
+          return finish(prov, roleToast(entry));
         }
+
         // Empty API key input: commit staged provider/model/endpoint changes if valid
+        if (!AI_PROVIDERS[uiProv]) return false;
         if (uiProv === 'google-free') {
-          settings.aiProvider = 'google-free';
-          settings.aiModel = 'default';
-          settings.aiCustomModel = '';
-          clearDraft();
-          delete providerHealth['google-free'];
-          saveSettings();
-          applySettingsToUI();
-          renderSettings();
-          hideTestStatus();
-          if (!quiet) showToast('Settings saved');
-          return true;
-        }
-        const meta = AI_PROVIDERS[uiProv];
-        if (!meta) return false;
-        const chosenModel = meta.models.some(m => m.id === uiModel) ? uiModel : 'default';
-        if (uiProv === 'custom') {
-          settings.aiProvider = 'custom';
-          settings.aiModel = chosenModel;
-          settings.aiCustomModel = '';
-          settings.aiBaseUrl = stagedBaseUrl !== null
-            ? stagedBaseUrl
-            : (document.getElementById('set-ai-base-url')?.value?.trim() || meta.endpoint || '');
-          const customEntry = savedKeysRegistry.find(x => x.providerId === 'custom');
-          if (customEntry) {
-            const wasBackup = customEntry.role === 'Backup';
-            const prevPrimary = savedKeysRegistry.find(x => x.role === 'Primary' && x !== customEntry);
-            savedKeysRegistry.forEach(x => { if (x.role === 'Primary') x.role = 'Saved'; });
-            if (wasBackup && prevPrimary && !savedKeysRegistry.some(x => x !== customEntry && x.role === 'Backup')) {
-              prevPrimary.role = 'Backup';
+          if (settings.aiProvider !== 'google-free') {
+            if (!makePrimary) {
+              showToast('Check "Make Primary" to switch to the free model');
+              return false;
             }
-            customEntry.role = 'Primary';
-            customEntry.modelId = chosenModel;
-            saveSavedKeysRegistry();
+            settings.aiProvider = 'google-free';
+            settings.aiModel = 'default';
+            demoteKeyBehindKeylessPrimary();
           }
-          clearDraft();
-          delete providerHealth['custom'];
-          saveSettings();
-          applySettingsToUI();
-          renderSettings();
-          hideTestStatus();
-          if (!quiet) showToast('Settings saved');
-          return true;
+          return finish('google-free', 'Settings saved');
         }
+        const modelId = AI_PROVIDERS[uiProv].models.some(m => m.id === uiModel) ? uiModel : 'default';
         const existingEntry = savedKeysRegistry.find(x => x.providerId === uiProv && x.role === 'Primary')
           || savedKeysRegistry.find(x => x.providerId === uiProv);
         if (existingEntry) {
-          existingEntry.modelId = chosenModel;
-          if (existingEntry.role !== 'Primary') {
-            const wasBackup = existingEntry.role === 'Backup';
-            const prevPrimary = savedKeysRegistry.find(x => x.role === 'Primary' && x !== existingEntry);
-            savedKeysRegistry.forEach(x => { if (x.role === 'Primary') x.role = 'Saved'; });
-            if (wasBackup && prevPrimary && !savedKeysRegistry.some(x => x !== existingEntry && x.role === 'Backup')) {
-              prevPrimary.role = 'Backup';
-            }
-            existingEntry.role = 'Primary';
-          }
-          clearDraft();
+          saveCustomUrl(uiProv);
+          existingEntry.modelId = modelId;
+          if (makePrimary) promoteKeyToPrimary(existingEntry);
           saveSavedKeysRegistry();
           syncSettingsFromKeyRegistry();
-          delete providerHealth[uiProv];
-          saveSettings();
-          applySettingsToUI();
-          renderSettings();
-          hideTestStatus();
-          if (!quiet) showToast('Settings saved');
-          return true;
+          return finish(uiProv, roleToast(existingEntry));
         }
-        if (!quiet) showToast('Enter an API key first');
+        if (uiProv === 'custom') {
+          // Keyless endpoint: nothing goes in the saved-key table, so it can only be used as primary
+          if (needsPrimaryChoice) return askPrimaryChoice('custom');
+          if (!makePrimary && !primaryChoice && settings.aiProvider !== 'custom') {
+            showToast('Check "Make Primary" to use an endpoint without a key');
+            return false;
+          }
+          saveCustomUrl('custom');
+          if (primaryChoice !== 'free') {
+            settings.aiProvider = 'custom';
+            settings.aiModel = modelId;
+            demoteKeyBehindKeylessPrimary();
+          }
+          return finish('custom', 'Settings saved');
+        }
+        showToast('Enter an API key first');
         return false;
       };
-      document.getElementById('btn-save-api-key').addEventListener('click', () => savePrimaryApiKey(false));
+      const freeChoice = document.getElementById('primary-choice-free');
+      const newChoice = document.getElementById('primary-choice-new');
+      freeChoice.addEventListener('change', () => { newChoice.checked = !freeChoice.checked; });
+      newChoice.addEventListener('change', () => { freeChoice.checked = !newChoice.checked; });
+      document.getElementById('primary-choice-close').addEventListener('click', closePrimaryChoiceModal);
+      document.getElementById('primary-choice-cancel').addEventListener('click', closePrimaryChoiceModal);
+      document.getElementById('primary-choice-modal').addEventListener('click', e => {
+        if (e.target.id === 'primary-choice-modal') closePrimaryChoiceModal();
+      });
+      document.getElementById('primary-choice-save').addEventListener('click', () => {
+        const choose = pendingPrimaryChoice;
+        const choice = newChoice.checked ? 'new' : 'free';
+        closePrimaryChoiceModal();
+        if (choose) choose(choice);
+      });
+      document.getElementById('btn-save-api-key').addEventListener('click', () => saveApiKeySettings());
       document.getElementById('set-ai-key').addEventListener('keydown', e => {
-        if (e.key === 'Enter') { e.preventDefault(); savePrimaryApiKey(false); }
+        if (e.key === 'Enter') { e.preventDefault(); saveApiKeySettings(); }
       });
       document.getElementById('set-ai-base-url').addEventListener('input', e => {
         if (!stagedProvider) stagedProvider = settings.aiProvider;
@@ -10035,7 +10141,7 @@ Return ONLY the JSON object matching the schema: {"questions":[...${count} items
       });
       document.getElementById('btn-clear-engine-log').addEventListener('click', () => {
         openConfirmModal({
-          title: 'Clear Engine & Gate Log?',
+          title: 'Clear Model Response Log?',
           subtitle: 'This action cannot be undone.',
           body: 'Are you sure you want to clear all recent AI engine and quality gate log entries?',
           confirmLabel: 'Clear Log',
@@ -10043,7 +10149,7 @@ Return ONLY the JSON object matching the schema: {"questions":[...${count} items
             engineLog = [];
             renderEngineLog();
             closeResetConfirmModal();
-            showToast('Cleared engine log');
+            showToast('Cleared model response log');
           }
         });
       });
@@ -10135,9 +10241,9 @@ Return ONLY the JSON object matching the schema: {"questions":[...${count} items
       });
       document.getElementById('btn-backup-import').addEventListener('click', () => {
         openConfirmModal({
-          title: 'Import Backup (JSON)?',
+          title: 'Import Backup?',
           subtitle: 'Current local progress and settings will be overwritten.',
-          body: 'Importing a backup file replaces your current quiz progress, history, flags, saved Core questions, and preferences (your saved API keys will remain untouched). Continue to choose a backup file?',
+          body: 'The import must be a JSON (.json) file exported from this app. Importing it replaces your current quiz progress, history, flags, saved Core questions, and preferences (your saved API keys will remain untouched). Continue to choose a backup file?',
           confirmLabel: 'Choose Backup File',
           onConfirm: () => {
             closeResetConfirmModal();
@@ -10157,10 +10263,8 @@ Return ONLY the JSON object matching the schema: {"questions":[...${count} items
             saveState();
           }
           if (parsed.settings) {
-            const keptPrim = settings.aiApiKey, keptBack = settings.backupApiKey;
-            const keptPrimP = settings.aiKeyProvider, keptPrimM = settings.aiKeyModel;
-            const keptBackP = settings.backupKeyProvider, keptBackM = settings.backupKeyModel;
-            settings = { ...DEFAULT_SETTINGS, ...parsed.settings, rememberKeys: true, aiCustomModel: '', aiApiKey: keptPrim, backupApiKey: keptBack, aiKeyProvider: keptPrimP, aiKeyModel: keptPrimM, backupKeyProvider: keptBackP, backupKeyModel: keptBackM };
+            const deviceOnly = pickSettings(settings, PROVIDER_SETTING_KEYS);
+            settings = { ...DEFAULT_SETTINGS, ...parsed.settings, rememberKeys: true, aiCustomModel: '', ...deviceOnly };
             if (!AI_PROVIDERS[settings.aiProvider]) settings.aiProvider = 'google-free';
             if (settings.theme !== 'light' && settings.theme !== 'dark') settings.theme = 'dark';
             if (Number(settings.aiTimeoutSec) === 12 || Number(settings.aiTimeoutSec) === 25) settings.aiTimeoutSec = 45;
@@ -10211,7 +10315,8 @@ Return ONLY the JSON object matching the schema: {"questions":[...${count} items
       syncing: false,
       lastSyncedAt: null,
       syncTimer: null,
-      unsubAuth: null
+      unsubAuth: null,
+      signInRequested: false // user tapped the Google button, so sync once even with auto-sync off
     };
 
     function parseFirebaseConfigInput(raw) {
@@ -10260,16 +10365,21 @@ Return ONLY the JSON object matching the schema: {"questions":[...${count} items
       if (!ok && msg) showToast(msg);
     }
 
+    function setGoogleButtonLabels(text) {
+      for (const id of ['home-google-signin-label', 'settings-google-signin-label']) {
+        const el = document.getElementById(id);
+        if (el) el.textContent = text;
+      }
+    }
+
     function renderFirebaseSettings() {
-      const homeLbl = document.getElementById('home-google-signin-label');
-      if (!homeLbl) return;
+      let label = 'Sign in with Google to Save Progress';
       if (fbRuntime.user) {
         const u = fbRuntime.user;
-        const name = u.isAnonymous ? 'Guest Synced' : (u.email || u.displayName || 'Google Synced');
-        homeLbl.textContent = fbRuntime.syncing ? 'Syncing Progress…' : `Saved · ${name}`;
-      } else {
-        homeLbl.textContent = 'Sign in with Google to Save Progress';
+        const name = u.isAnonymous ? 'Guest' : (u.email || u.displayName || 'Google');
+        label = fbRuntime.syncing ? 'Syncing Progress…' : `${settings.autoSyncOnLogin ? 'Saved' : 'Sync Now'} · ${name}`;
       }
+      setGoogleButtonLabels(label);
     }
 
     async function loadFirebaseSdks() {
@@ -10385,24 +10495,14 @@ Return ONLY the JSON object matching the schema: {"questions":[...${count} items
             state = mergeCloudAndLocalState(state, cloudData);
             syncCustomCoreIntoBank();
             if (cloudData.settings && typeof cloudData.settings === 'object') {
-              const keptPrim = settings.aiApiKey;
-              const keptBack = settings.backupApiKey;
-              const keptPrimP = settings.aiKeyProvider;
-              const keptPrimM = settings.aiKeyModel;
-              const keptBackP = settings.backupKeyProvider;
-              const keptBackM = settings.backupKeyModel;
+              const deviceOnly = pickSettings(settings, [...PROVIDER_SETTING_KEYS, 'autoSyncOnLogin']);
               settings = {
                 ...DEFAULT_SETTINGS,
                 ...settings,
                 ...cloudData.settings,
                 rememberKeys: true,
                 aiCustomModel: '',
-                aiApiKey: keptPrim,
-                backupApiKey: keptBack,
-                aiKeyProvider: keptPrimP,
-                aiKeyModel: keptPrimM,
-                backupKeyProvider: keptBackP,
-                backupKeyModel: keptBackM
+                ...deviceOnly
               };
               if (settings.theme !== 'light' && settings.theme !== 'dark') settings.theme = 'dark';
               if (Number(settings.aiTimeoutSec) === 12 || Number(settings.aiTimeoutSec) === 25) settings.aiTimeoutSec = 45;
@@ -10416,6 +10516,7 @@ Return ONLY the JSON object matching the schema: {"questions":[...${count} items
             updateHeaderMetrics();
             if (activeTab === 'home') renderHome();
             else if (activeTab === 'analytics') renderAnalytics();
+            else if (activeTab === 'settings') renderSettings({ preserveDraftKey: true });
           }
         }
         if (direction === 'both' || direction === 'push') {
@@ -10434,11 +10535,11 @@ Return ONLY the JSON object matching the schema: {"questions":[...${count} items
     }
 
     function scheduleFirebaseCloudSync() {
-      if (!settings.firebaseAutoSync || !fbRuntime.user || !fbRuntime.db) return;
+      if (!settings.autoSyncOnLogin || !fbRuntime.user || !fbRuntime.db) return;
       if (fbRuntime.syncTimer) clearTimeout(fbRuntime.syncTimer);
       fbRuntime.syncTimer = setTimeout(() => {
         fbRuntime.syncTimer = null;
-        syncFirebaseState('push');
+        if (settings.autoSyncOnLogin) syncFirebaseState('push');
       }, 2500);
     }
 
@@ -10502,13 +10603,17 @@ Return ONLY the JSON object matching the schema: {"questions":[...${count} items
         fbRuntime.auth = auth;
         fbRuntime.db = db;
         fbRuntime.config = cfg;
+        let redirectPending = false;
+        try { redirectPending = typeof sessionStorage !== 'undefined' && sessionStorage.getItem(FIREBASE_REDIRECT_PENDING_KEY) === '1'; } catch {}
+        if (redirectPending) fbRuntime.signInRequested = true;
         fbRuntime.unsubAuth = authMod.onAuthStateChanged(auth, async (user) => {
           fbRuntime.user = user || null;
           renderFirebaseSettings();
-          if (user) await syncFirebaseState('both');
+          if (!user) return;
+          const shouldSync = settings.autoSyncOnLogin || fbRuntime.signInRequested;
+          fbRuntime.signInRequested = false;
+          if (shouldSync) await syncFirebaseState('both');
         });
-        let redirectPending = false;
-        try { redirectPending = typeof sessionStorage !== 'undefined' && sessionStorage.getItem(FIREBASE_REDIRECT_PENDING_KEY) === '1'; } catch {}
         if (!isNativeAndroidApk() && redirectPending && typeof authMod.getRedirectResult === 'function') {
           authMod.getRedirectResult(auth).then((res) => {
             if (res && res.user) showToast('Signed in with Google — progress synced');
@@ -10536,10 +10641,10 @@ Return ONLY the JSON object matching the schema: {"questions":[...${count} items
         return ok;
       };
       const triggerGoogleSignIn = async () => {
-        const homeLbl = document.getElementById('home-google-signin-label');
-        if (homeLbl) homeLbl.textContent = 'Signing in…';
+        setGoogleButtonLabels('Signing in…');
+        fbRuntime.signInRequested = true;
         try {
-          if (!(await ensureReady())) return;
+          if (!(await ensureReady())) { fbRuntime.signInRequested = false; return; }
           const isNative = isNativeAndroidApk();
           if (isNative) {
             const cap = typeof window !== 'undefined' ? window.Capacitor : null;
@@ -10574,23 +10679,32 @@ Return ONLY the JSON object matching the schema: {"questions":[...${count} items
             }
           }
         } catch (err) {
+          fbRuntime.signInRequested = false;
           showFbFeedback(false, formatGoogleSignInError(err));
         } finally {
           renderFirebaseSettings();
         }
       };
-      document.getElementById('btn-home-google-signin')?.addEventListener('click', async () => {
+      const onGoogleButtonClick = async () => {
         if (fbRuntime.user) {
           const ok = await syncFirebaseState('both');
           showToast(ok ? 'Progress synced to Google Cloud' : 'Sync check failed — try again');
         } else {
           await triggerGoogleSignIn();
         }
+      };
+      document.getElementById('btn-home-google-signin')?.addEventListener('click', onGoogleButtonClick);
+      document.getElementById('btn-settings-google-signin')?.addEventListener('click', onGoogleButtonClick);
+      document.getElementById('set-auto-sync')?.addEventListener('change', async e => {
+        settings.autoSyncOnLogin = e.target.checked;
+        saveSettings();
+        renderFirebaseSettings();
+        if (settings.autoSyncOnLogin && fbRuntime.user) await syncFirebaseState('both');
       });
     }
 
-    const APP_VERSION = '1.12.0';
-    const APP_LAST_UPDATED = 'Dec 30, 2026';
+    const APP_VERSION = '1.13.0';
+    const APP_LAST_UPDATED = 'Jan 1, 2027';
     const APP_VERSION_JSON_URL = 'https://meritumchristi.github.io/rxevidence-trivia/version.json';
     const APP_RELEASE_PAGE_URL = 'https://github.com/MeritumChristi/rxevidence-trivia/releases/latest';
 
@@ -10766,6 +10880,11 @@ Return ONLY the JSON object matching the schema: {"questions":[...${count} items
             const expModal = document.getElementById('export-backup-modal');
             if (expModal && !expModal.classList.contains('hidden')) {
               closeExportBackupModal();
+              return;
+            }
+            const choiceModal = document.getElementById('primary-choice-modal');
+            if (choiceModal && !choiceModal.classList.contains('hidden')) {
+              closePrimaryChoiceModal();
               return;
             }
             const flagModal = document.getElementById('flag-modal');
