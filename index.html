@@ -136,16 +136,14 @@
       background: color-mix(in srgb, var(--foreground) 6%, transparent);
     }
     .nav-tab.is-active {
-      background: var(--btn-purple-bg);
-      color: var(--btn-purple-fg);
-      border-color: var(--btn-purple-border);
-      box-shadow:
-        0 8px 20px -10px rgba(24, 8, 48, 0.72),
-        inset 0 1px 0 rgba(255, 255, 255, 0.22);
+      background: var(--btn-main-bg);
+      color: var(--btn-main-fg);
+      border-color: var(--btn-main-border);
+      box-shadow: 0 6px 18px -10px rgba(0, 0, 0, 0.6);
     }
     .nav-tab.is-active .tab-badge {
-      background: color-mix(in srgb, #ffffff 24%, transparent) !important;
-      color: var(--primary-foreground) !important;
+      background: color-mix(in srgb, currentColor 18%, transparent) !important;
+      color: inherit !important;
     }
     .nav-tab:active { transform: scale(0.96); }
     .nav-tab-badge {
@@ -179,10 +177,10 @@
       --chart-4: #7c3aed;
       --chart-5: #db2777;
       --chart-6: #4f46e5;
-      --btn-purple-bg: linear-gradient(135deg, #5c28a3 0%, #7639c7 100%);
-      --btn-purple-hover: linear-gradient(135deg, #6930b8 0%, #8445d6 100%);
-      --btn-purple-border: rgba(255, 255, 255, 0.96);
-      --btn-purple-fg: #ffffff;
+      --btn-main-bg: #0b0f19;
+      --btn-main-hover: #2b3446;
+      --btn-main-border: #0b0f19;
+      --btn-main-fg: #ffffff;
     }
     html[data-theme="dark"] {
       color-scheme: dark;
@@ -206,10 +204,10 @@
       --chart-4: #a78bfa;
       --chart-5: #f472b6;
       --chart-6: #818cf8;
-      --btn-purple-bg: linear-gradient(135deg, #2d1254 0%, #481d80 100%);
-      --btn-purple-hover: linear-gradient(135deg, #3b186d 0%, #5a259e 100%);
-      --btn-purple-border: rgba(255, 255, 255, 0.86);
-      --btn-purple-fg: #ffffff;
+      --btn-main-bg: #ffffff;
+      --btn-main-hover: #e2e8f0;
+      --btn-main-border: #ffffff;
+      --btn-main-fg: #0b0f19;
     }
     html[data-font-scale="compact"] { font-size: 94%; }
     html[data-font-scale="default"] { font-size: 100%; }
@@ -246,20 +244,27 @@
       outline: 2px solid var(--primary);
       outline-offset: 2px;
     }
-    /* Neutral until the question is answered: red and green only ever mean wrong and right */
+    /* One soft color per option. Green and red are left out: they only ever mean right and wrong. */
     .option-btn {
+      --opt: #eab308;
       min-height: 48px;
-      background: var(--content);
+      background: color-mix(in srgb, var(--opt) 17%, var(--card));
       color: var(--foreground);
-      border: 1.5px solid color-mix(in srgb, var(--muted-foreground) 45%, transparent);
+      border: 1.5px solid color-mix(in srgb, var(--opt) 48%, var(--card));
       transition: border-color 150ms ease, background 150ms ease, transform 120ms ease;
     }
-    .option-btn .option-letter { border-color: color-mix(in srgb, var(--muted-foreground) 60%, transparent); }
+    .option-btn[data-option="1"] { --opt: #3b82f6; }
+    .option-btn[data-option="2"] { --opt: #ec4899; }
+    .option-btn[data-option="3"] { --opt: #8b5cf6; }
+    .option-btn .option-letter {
+      background: color-mix(in srgb, var(--opt) 24%, var(--card));
+      border-color: color-mix(in srgb, var(--opt) 60%, var(--card));
+    }
     /* On a touch screen the highlight would stay on after a tap */
     @media (hover: hover) {
       .option-btn:not(:disabled):not(.is-struck):hover {
-        border-color: var(--primary);
-        background: color-mix(in srgb, var(--primary) 10%, var(--content));
+        background: color-mix(in srgb, var(--opt) 25%, var(--card));
+        border-color: var(--opt);
       }
     }
     .option-btn:not(:disabled):active { transform: scale(0.992); }
@@ -485,63 +490,31 @@
     button:not(.spec-tile):not(.nav-tab):not(.option-btn):not(.strike-btn):not(.plain-btn),
     .cta-primary,
     .cta-ghost,
-    .btn-purple-ui {
-      background: var(--btn-purple-bg) !important;
-      color: var(--btn-purple-fg) !important;
-      border: 1px solid var(--btn-purple-border) !important;
-      box-shadow:
-        0 6px 18px -10px rgba(20, 6, 42, 0.72),
-        inset 0 1px 0 rgba(255, 255, 255, 0.22);
+    .btn-main-ui {
+      background: var(--btn-main-bg) !important;
+      color: var(--btn-main-fg) !important;
+      border: 1px solid var(--btn-main-border) !important;
+      box-shadow: 0 6px 18px -10px rgba(0, 0, 0, 0.6);
       transition: transform 140ms ease, background 150ms ease, border-color 150ms ease, box-shadow 150ms ease, opacity 150ms ease;
     }
     button:not(.spec-tile):not(.nav-tab):not(.option-btn):not(.strike-btn):not(.plain-btn):hover:not(:disabled),
     .cta-primary:hover,
     .cta-ghost:hover,
-    .btn-purple-ui:hover {
-      background: var(--btn-purple-hover) !important;
-      border-color: #ffffff !important;
+    .btn-main-ui:hover {
+      background: var(--btn-main-hover) !important;
+      border-color: var(--btn-main-hover) !important;
       transform: translateY(-1px);
-      box-shadow:
-        0 10px 22px -10px rgba(32, 10, 68, 0.85),
-        inset 0 1px 0 rgba(255, 255, 255, 0.3);
+      box-shadow: 0 6px 18px -10px rgba(0, 0, 0, 0.6);
     }
     button:not(.spec-tile):not(.nav-tab):not(.option-btn):not(.strike-btn):not(.plain-btn):active:not(:disabled),
     .cta-primary:active,
     .cta-ghost:active,
-    .btn-purple-ui:active {
+    .btn-main-ui:active {
       transform: translateY(0) scale(0.985);
     }
     button:not(.spec-tile):not(.nav-tab):not(.option-btn):not(.strike-btn):not(.plain-btn):disabled {
       opacity: 0.45 !important;
       cursor: not-allowed;
-    }
-    .home-hero button:not(.plain-btn) {
-      border-top: 1.5px solid rgba(255, 255, 255, 0.76) !important;
-      border-left: 1.5px solid rgba(255, 255, 255, 0.56) !important;
-      border-right: 1.5px solid rgba(24, 6, 48, 0.68) !important;
-      border-bottom: 3px solid rgba(16, 4, 34, 0.88) !important;
-      box-shadow:
-        inset 0 2px 1px rgba(255, 255, 255, 0.42),
-        inset 0 -3px 5px rgba(14, 3, 30, 0.55),
-        0 4px 0 rgba(20, 6, 44, 0.94),
-        0 10px 20px -4px rgba(10, 2, 24, 0.75) !important;
-      text-shadow: 0 1px 1px rgba(0, 0, 0, 0.55);
-    }
-    .home-hero button:not(.plain-btn):hover:not(:disabled) {
-      transform: translateY(-1px) !important;
-      box-shadow:
-        inset 0 2px 1px rgba(255, 255, 255, 0.52),
-        inset 0 -3px 5px rgba(14, 3, 30, 0.5),
-        0 5px 0 rgba(20, 6, 44, 0.94),
-        0 12px 24px -4px rgba(16, 4, 36, 0.82) !important;
-    }
-    .home-hero button:not(.plain-btn):active:not(:disabled) {
-      transform: translateY(2px) !important;
-      box-shadow:
-        inset 0 2px 3px rgba(14, 3, 30, 0.55),
-        inset 0 -1px 1px rgba(255, 255, 255, 0.25),
-        0 2px 0 rgba(20, 6, 44, 0.94),
-        0 4px 10px -2px rgba(10, 2, 24, 0.65) !important;
     }
     .xp-pop { animation: xpPop 320ms cubic-bezier(0.2, 0.9, 0.3, 1.15); }
     @keyframes xpPop {
@@ -569,8 +542,13 @@
       <!-- ==================== HOME TAB ==================== -->
       <section id="tab-home" class="space-y-4 sm:space-y-5 fade-in">
         <div class="home-hero">
-          <div class="home-hero-inner p-4 sm:p-6 space-y-3.5">
-            <h2 class="home-display text-lg sm:text-2xl font-bold leading-snug">Master Pharmacotherapy. <span class="home-accent">For Pharmacists. By Pharmacists.</span></h2>
+          <div class="home-hero-inner p-5 sm:p-8 space-y-3.5">
+            <h2 class="home-display text-3xl sm:text-5xl font-bold leading-[1.08]">
+              Master Pharmacotherapy.<br />
+              For Pharmacists.<br />
+              By Pharmacists.<br />
+              <span id="home-hero-count" class="home-accent">10 questions at a time.</span>
+            </h2>
             <button id="btn-resume-session" type="button" class="hidden w-full min-h-[52px] px-4 py-2 rounded-2xl text-sm font-semibold cursor-pointer"></button>
             <div>
               <label for="home-exam" class="block text-xs font-medium text-[var(--muted-foreground)] mb-1">Studying for</label>
@@ -1108,7 +1086,7 @@
           </div>
           <div class="flex flex-wrap items-center gap-2 text-xs">
             <a id="link-github-issues" href="https://github.com/MeritumChristi/rxevidence-trivia/issues" target="_blank" rel="noopener noreferrer"
-               class="btn-purple-ui inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl font-semibold">
+               class="btn-main-ui inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl font-semibold">
               <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2C6.477 2 2 6.484 2 12.017c0 4.425 2.865 8.18 6.839 9.504.5.092.682-.217.682-.483 0-.237-.008-.868-.013-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.53 1.032 1.53 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.029-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0 1 12 6.844a9.59 9.59 0 0 1 2.504.337c1.909-1.296 2.747-1.027 2.747-1.027.546 1.379.202 2.398.1 2.651.64.7 1.028 1.595 1.028 2.688 0 3.848-2.339 4.695-4.566 4.943.359.309.678.92.678 1.855 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.02 10.02 0 0 0 22 12.017C22 6.484 17.522 2 12 2Z"/></svg>
               <span>Feedback &amp; Issues ↗</span>
             </a>
@@ -8443,6 +8421,7 @@ Your question needs exactly 4 options of similar length with one best answer, a 
       const btn = document.getElementById('btn-start-session');
       const exam = getHomeExam();
       btn.textContent = `Start ${getEffectiveSessionLength()}-Question ${exam ? `${exam} ` : ''}Session →`;
+      document.getElementById('home-hero-count').textContent = `${getEffectiveSessionLength()} questions at a time.`;
       document.getElementById('home-exam').value = exam;
       const note = document.getElementById('home-exam-note');
       note.textContent = exam ? `Practice questions on ${EXAM_FOCUS[exam].name} topics, not official exam questions.` : '';
@@ -9388,7 +9367,7 @@ Be brief. Each optionBreakdown line has at most 12 words${userNote ? ', and the 
               styleStr = 'background: color-mix(in srgb, var(--error) 11%, var(--card)); border-color: var(--error); color: var(--foreground);';
               badge = `<span class="shrink-0 w-5 h-5 sm:w-6 sm:h-6 rounded-md flex items-center justify-center text-[11px] sm:text-xs font-semibold" style="background: var(--error); color: #fff;">✕</span>`;
             } else {
-              styleStr = 'background: var(--content); border-color: var(--card-border); color: var(--foreground);';
+              styleStr = 'background: color-mix(in srgb, var(--opt) 7%, var(--card)); border-color: color-mix(in srgb, var(--opt) 28%, var(--card));';
             }
             noteText = getIncorrectOptionNote(q, idx);
           }
@@ -11829,7 +11808,7 @@ Be brief. Each optionBreakdown line has at most 12 words${userNote ? ', and the 
       const rawUrl = typeof remoteInfo?.releaseUrl === 'string' ? remoteInfo.releaseUrl.trim() : '';
       const safeReleaseUrl = rawUrl.startsWith('https://') ? rawUrl : APP_RELEASE_PAGE_URL;
       const actionHtml = isNativeAndroidApk()
-        ? `<a href="${esc(safeReleaseUrl)}" target="_blank" rel="noopener noreferrer" data-update-release-link="1" class="btn-purple-ui inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs font-semibold whitespace-nowrap">Open Latest Release ↗</a>`
+        ? `<a href="${esc(safeReleaseUrl)}" target="_blank" rel="noopener noreferrer" data-update-release-link="1" class="btn-main-ui inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs font-semibold whitespace-nowrap">Open Latest Release ↗</a>`
         : `<button type="button" data-update-reload="1" class="px-2.5 py-1 rounded-lg text-xs font-semibold cursor-pointer whitespace-nowrap">Reload to Update</button>`;
       const dismissHtml = dismissible
         ? `<button type="button" data-update-dismiss="1" aria-label="Dismiss update notice" class="px-2 py-1 rounded-lg text-xs font-medium cursor-pointer whitespace-nowrap">Dismiss</button>`

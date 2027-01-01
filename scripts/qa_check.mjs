@@ -947,7 +947,8 @@ const runAsyncTests = async () => {
   const rqFn = js.slice(rqStart, rqEnd);
   const order = ['btn-question-menu', 'btn-ai-review-current', '${resultHtml}', '${optsHtml}', '${debrief}', 'id="btn-prev-bottom"', 'id="btn-next-bottom"'].map(x => rqFn.indexOf(x));
   assert(order.every((at, i) => at !== -1 && (!i || at > order[i - 1])), `Expected menu, result, options, evidence, then Previous and Next in renderQuiz() (${order})`);
-  assert(!html.includes('.option-btn:not(:disabled):not(.is-struck)[data-option='), 'Options must look the same until the question is answered');
+  const optColors = [...html.matchAll(/--opt: (#\w+);/g)].map(m => m[1]).join();
+  assert(optColors === '#eab308,#3b82f6,#ec4899,#8b5cf6', 'Option colors must not be red or green, which mean wrong and right');
   assert(QA.getIncorrectOptionNote({ optionNotes: ['Incorrect: Higher mortality in MERINO.'] }, 0) === 'Higher mortality in MERINO.' && QA.getIncorrectOptionNote({ optionNotes: ['Incorrect.'] }, 0) === '', 'Only empty notes may be hidden');
 
   // Verify Live badge removed once answered + auto-save-only-live-once & no duplicate missed entry
