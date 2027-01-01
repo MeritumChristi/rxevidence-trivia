@@ -273,7 +273,7 @@ const sandbox = {
 vm.createContext(sandbox);
 vm.runInContext(
   js + `\nthis.__QA__ = {
-    moveToPrimary, normalizeChain, getCloudReviewChain, getFailoverChain, generateWithFailover, renderSettings, EXAM_FOCUS, pickExamTopic, CORE_QUESTIONS, GENERATORS, SPECIALTY_SUBTOPICS, DEFAULT_SETTINGS, SETTINGS_STORAGE_KEY, AI_PROVIDERS, AI_BATCH_SIZE, AI_PREFETCH_THRESHOLD,
+    moveToPrimary, normalizeChain, getReviewChain, setReviewWithMedGemma: (on) => { reviewWithMedGemma = on; }, getFailoverChain, generateWithFailover, renderSettings, EXAM_FOCUS, pickExamTopic, CORE_QUESTIONS, GENERATORS, SPECIALTY_SUBTOPICS, DEFAULT_SETTINGS, SETTINGS_STORAGE_KEY, AI_PROVIDERS, AI_BATCH_SIZE, AI_PREFETCH_THRESHOLD,
     getState: () => state,
     getSettings: () => settings,
     setQuizMode: (m) => { quizMode = m; },
@@ -1093,6 +1093,11 @@ const runAsyncTests = async () => {
   QA.moveToPrimary(QA.getSavedKeysRegistry().find(e => e.providerId === 'groq'));
   QA.syncSettingsFromKeyRegistry();
   assert(QA.getFailoverChain().map(n => n.provId).join() === 'groq,medgemma,google-free', 'Generation must follow the chain order');
+  assert(QA.getReviewChain().map(n => n.provId).join() === 'groq', 'AI Review must only use online models by default');
+  QA.setReviewWithMedGemma(true);
+  const reviewIds = QA.getReviewChain().map(n => n.provId).join();
+  QA.setReviewWithMedGemma(false);
+  assert(['medgemma', 'groq'].includes(reviewIds), `The MedGemma checkbox must review with one kind of model (${reviewIds})`);
   const chainRows = QA.getSavedApiKeysSummary();
   assert(chainRows[1].providerLabel === 'MedGemma2' && chainRows[1].maskedKey === 'N/A' && !chainRows[1].canRemove && chainRows[0].maskedKey === '***********', 'MedGemma row must show N/A and stay in the chain');
   QA.clearSavedKeysRegistry();

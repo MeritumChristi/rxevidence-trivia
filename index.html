@@ -1060,7 +1060,7 @@
           <div id="set-saved-keys-box" class="rounded-xl border border-[var(--border)] bg-[var(--content)] p-2.5 sm:p-3 text-xs space-y-2">
             <div class="font-semibold text-[var(--foreground)]">Failover Chain Engine</div>
             <div id="set-saved-keys-list" class="overflow-x-auto"></div>
-            <p class="text-[10.5px] text-[var(--muted-foreground)] leading-snug">New questions try these from top to bottom and stop at Free Local, which always works. AI Review tries Live AI models first, then MedGemma2.</p>
+            <p class="text-[10.5px] text-[var(--muted-foreground)] leading-snug">New questions try these from top to bottom and stop at Free Local, which always works. AI Review only uses the online models, unless you choose MedGemma2 there.</p>
             <div class="pt-2 border-t border-[var(--card-border)] flex items-center justify-end gap-2">
               <span id="chain-unsaved" class="hidden mr-auto font-medium" style="color: var(--warning);">Not saved yet</span>
               <button id="btn-clear-keys" type="button" class="px-2.5 py-1 rounded-lg text-[11px] font-medium cursor-pointer">Clear Saved Keys</button>
@@ -1373,7 +1373,7 @@
         </button>
       </div>
       <div id="ai-chain-list" class="overflow-x-auto rounded-xl border border-[var(--border)] bg-[var(--content)] px-1.5 py-1"></div>
-      <p class="text-[10.5px] text-[var(--muted-foreground)] leading-snug">New questions try these from top to bottom and stop at Free Local, which always works. AI Review tries Live AI models first, then MedGemma2.</p>
+      <p class="text-[10.5px] text-[var(--muted-foreground)] leading-snug">New questions try these from top to bottom and stop at Free Local, which always works. AI Review only uses the online models, unless you choose MedGemma2 there.</p>
       <div class="flex justify-end pt-2 border-t border-[var(--card-border)]">
         <button id="ai-chain-save" type="button" class="cta-primary px-4 py-2 rounded-lg text-xs font-semibold cursor-pointer">Save</button>
       </div>
@@ -8809,12 +8809,16 @@ Output the JSON object only, starting with {"questions":[`;
 
     const aiReviewState = {}; // { [qid]: { open, loading, userNote, result, error, providerLabel } }
 
-    function getCloudReviewChain() {
+    let reviewWithMedGemma = false; // checkbox in the AI Review panel, off at every app start
+
+    // Online models in chain order, or only MedGemma when the checkbox is on
+    function getReviewChain() {
+      const useDevice = reviewWithMedGemma && Boolean(medGemma.status?.modelPath);
       const chain = [];
       const seen = new Set();
       const add = (provId, modelId, apiKey, baseUrl, label) => {
         if (!provId || provId === 'google-free' || provId === 'none' || !AI_PROVIDERS[provId]) return;
-        if (provId === 'medgemma' && !medGemma.status?.modelPath) return;
+        if ((provId === 'medgemma') !== useDevice) return;
         const meta = AI_PROVIDERS[provId];
         const k = String(apiKey || '').trim();
         if (meta.needsKey && !k) return;
@@ -8838,14 +8842,13 @@ Output the JSON object only, starting with {"questions":[`;
       savedKeysRegistry.forEach(e => {
         add(e.providerId, e.modelId || 'default', e.apiKey, e.providerId === 'custom' ? settings.aiBaseUrl : '');
       });
-      // Live AI models first, in chain order. MedGemma reviews when there is none or they fail.
-      return [...chain.filter(n => n.provId !== 'medgemma'), ...chain.filter(n => n.provId === 'medgemma')];
+      return chain;
     }
 
     async function requestAiQuestionReview(q, userNote = '', rec = null) {
-      const chain = getCloudReviewChain();
+      const chain = getReviewChain();
       if (!chain.length) {
-        throw new Error('Add an AI API key or import MedGemma 2 in Settings to run AI question reviews.');
+        throw new Error('Add an online AI API key in Settings to run AI question reviews.');
       }
       const letters = ['A', 'B', 'C', 'D'];
       const optBlock = (q.options || []).map((o, i) => `${letters[i]}. ${o}`).join('\n');
@@ -9081,7 +9084,7 @@ Output the JSON object only, starting with {"questions":[`;
         : (quizMode === 'stream' ? (state.streamPos < state.streamHistory.length - 1 ? 'Forward →' : 'Next Question →') : 'Next Question →');
 
       const revSt = aiReviewState[q.id] || { open: false, loading: false, userNote: '', result: null, error: null };
-      const revChain = getCloudReviewChain();
+      const revChain = getReviewChain();
       const revVerdictColor = revSt.result?.verdict === 'Key Confirmed' ? 'var(--success)' : (revSt.result?.verdict === 'Key Reconsidered' ? 'var(--error)' : 'var(--warning)');
       const revCanApply = Boolean(revSt.result && ((Number.isInteger(revSt.result.recommendedAnswer) && revSt.result.recommendedAnswer >= 0 && revSt.result.recommendedAnswer < 4 && revSt.result.recommendedAnswer !== q.answer) || revSt.result.updatedRationale));
       const aiReviewPanelHtml = revSt.open ? `
@@ -9090,6 +9093,11 @@ Output the JSON object only, starting with {"questions":[`;
             <div class="font-semibold text-[var(--foreground)]">✦ AI Question Review &amp; Reconsideration</div>
             <span class="px-2 py-0.5 rounded-full border text-[10.5px] font-medium" style="border-color: color-mix(in srgb, var(--chart-4) 45%, transparent); color: var(--chart-4); background: color-mix(in srgb, var(--chart-4) 12%, transparent);">${revChain.length ? esc(revChain[0].provId === 'medgemma' ? revChain[0].label : `${revChain[0].label} · ${revChain[0].model}`) : 'No AI Model'}</span>
           </div>
+          ${isNativeAndroidApk() ? `
+            <label class="flex items-center gap-2 cursor-pointer">
+              <input id="ai-review-medgemma" type="checkbox" class="shrink-0" ${reviewWithMedGemma && medGemma.status?.modelPath ? 'checked' : ''} ${revSt.loading || !medGemma.status?.modelPath ? 'disabled' : ''} />
+              <span>Use MedGemma2 <span class="text-[var(--muted-foreground)]">(${medGemma.status?.modelPath ? 'slower than online AI, about a minute' : 'slower than online AI, import the model in Settings first'})</span></span>
+            </label>` : ''}
           ${revChain.length ? `
             <textarea id="ai-review-note" rows="2" placeholder="Explain why this question or answer might be wrong, ambiguous, or missing context (added to AI prompt)..." class="w-full rounded-lg border border-[var(--border)] bg-[var(--card)] text-[var(--foreground)] px-2.5 py-2 text-xs">${esc(revSt.userNote || '')}</textarea>
             <div class="grid grid-cols-3 gap-1">
@@ -9102,7 +9110,7 @@ Output the JSON object only, starting with {"questions":[`;
             </div>
           ` : `
             <div class="flex flex-wrap items-center justify-between gap-2 text-[var(--muted-foreground)]">
-              <span>${isNativeAndroidApk() ? 'Add an AI API key or import MedGemma 2 in Settings' : 'Add a cloud AI API key in Settings'} to use AI review.</span>
+              <span>Add an online AI API key in Settings to use AI review.</span>
               <button id="btn-ai-review-open-settings" type="button" class="px-2.5 py-1 rounded-lg text-xs font-semibold cursor-pointer shrink-0">Open AI Settings</button>
             </div>
           `}
@@ -9214,6 +9222,10 @@ Output the JSON object only, starting with {"questions":[`;
       });
       document.getElementById('btn-modify-ai-chain')?.addEventListener('click', openAiChainModal);
       document.getElementById('btn-ai-review-open-settings')?.addEventListener('click', () => switchTab('settings'));
+      document.getElementById('ai-review-medgemma')?.addEventListener('change', e => {
+        reviewWithMedGemma = e.target.checked;
+        renderQuiz();
+      });
       const revNoteEl = document.getElementById('ai-review-note');
       if (revNoteEl) revNoteEl.addEventListener('input', () => {
         aiReviewState[q.id] = { ...(aiReviewState[q.id] || { open: true }), userNote: revNoteEl.value };
@@ -9227,7 +9239,7 @@ Output the JSON object only, starting with {"questions":[`;
       }));
       document.getElementById('btn-run-ai-review')?.addEventListener('click', async () => {
         const note = document.getElementById('ai-review-note')?.value?.trim() || aiReviewState[q.id]?.userNote || '';
-        if (getCloudReviewChain()[0]?.provId === 'medgemma' && !(await confirmMedGemmaNotice())) return;
+        if (getReviewChain()[0]?.provId === 'medgemma' && !(await confirmMedGemmaNotice())) return;
         aiReviewState[q.id] = { ...(aiReviewState[q.id] || {}), open: true, loading: true, userNote: note, error: null };
         renderQuiz();
         try {
