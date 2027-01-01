@@ -19,3 +19,6 @@
 # If you keep the line number information, uncomment this to
 # hide the original source file name.
 #-renamesourcefileattribute SourceFile
+
+# LiteRT-LM calls these classes from native code, so R8 must not rename or remove them
+-keep class com.google.ai.edge.litertlm.* { *; }

@@ -273,7 +273,7 @@ const sandbox = {
 vm.createContext(sandbox);
 vm.runInContext(
   js + `\nthis.__QA__ = {
-    CORE_QUESTIONS, GENERATORS, SPECIALTY_SUBTOPICS, DEFAULT_SETTINGS, SETTINGS_STORAGE_KEY, AI_PROVIDERS, AI_BATCH_SIZE, AI_PREFETCH_THRESHOLD,
+    getFailoverChain, generateWithFailover, renderSettings, EXAM_FOCUS, pickExamTopic, CORE_QUESTIONS, GENERATORS, SPECIALTY_SUBTOPICS, DEFAULT_SETTINGS, SETTINGS_STORAGE_KEY, AI_PROVIDERS, AI_BATCH_SIZE, AI_PREFETCH_THRESHOLD,
     getState: () => state,
     getSettings: () => settings,
     setQuizMode: (m) => { quizMode = m; },
@@ -316,6 +316,7 @@ vm.runInContext(
     mergeCloudAndLocalState,
     recordSeen,
     buildCloudSyncPayload,
+    MedGemma,
     mergeCloudSettings,
     saveState,
     removeFlag,
@@ -1023,6 +1024,76 @@ const runAsyncTests = async () => {
   assert(offItems.length > 0, 'Offline session must include built-in questions once Core is done');
   assert(!html.includes('antigravity/web') && html.includes('src="./vendor/tailwindcss.min.js"'), 'Styling must load from the app itself');
 
+  // On-device MedGemma bridge: safe on the web, passes arguments through in the Android app, never rejects
+  const webStatus = await QA.MedGemma.getDeviceStatus();
+  const webLoad = await QA.MedGemma.loadModel('/m.litertlm');
+  assert(webStatus.isAndroid === false && webStatus.modelLoaded === false && webLoad.success === false && webLoad.error, 'MedGemma must report unavailable on the web');
+  const prevCap = sandbox.window.Capacitor;
+  const mgCalls = [];
+  let mgProgress = null;
+  sandbox.window.Capacitor = { isNativePlatform: () => true, Plugins: { MedGemma: {
+    getDeviceStatus: async () => ({ isAndroid: true, totalRamGb: 12, modelLoaded: false, modelPath: null }),
+    loadModel: async a => { mgCalls.push(a.modelPath); return { success: true, backendUsed: 'GPU' }; },
+    generateQuestion: async a => { mgCalls.push(a.prompt); throw new Error('boom'); },
+    addListener: async (name, fn) => { mgCalls.push(name); mgProgress = fn; return { remove: () => mgCalls.push('removed') }; },
+    pickModelFile: async () => { mgProgress({ percent: 50 }); return { success: true, modelPath: '/data/m.litertlm' }; }
+  } } };
+  const appStatus = await QA.MedGemma.getDeviceStatus();
+  const appLoad = await QA.MedGemma.loadModel('/m.litertlm');
+  const appGen = await QA.MedGemma.generateQuestion('Q?');
+  const appPick = await QA.MedGemma.pickModelFile(e => mgCalls.push(e.percent));
+  sandbox.window.Capacitor = prevCap;
+  const webPick = await QA.MedGemma.pickModelFile(() => {});
+  assert(appPick.modelPath === '/data/m.litertlm' && webPick.success === false && mgCalls.splice(2).join() === 'modelImportProgress,50,removed', 'Model import must report progress, clean up its listener and be unavailable on the web');
+  assert(appStatus.isAndroid && appStatus.totalRamGb === 12 && appLoad.backendUsed === 'GPU' && mgCalls.join() === '/m.litertlm,Q?' && appGen.success === false && appGen.error === 'boom', 'MedGemma bridge must pass arguments and convert rejections to errors');
+
+  // MedGemma as primary: offline, one question per request, schema in the prompt, built-in fallback only
+  QA.renderSettings();
+  assert(makeEl('set-ai-provider').innerHTML.includes('value="medgemma" disabled') && html.includes('Android APK only (12 GB+ RAM)'), 'MedGemma must be disabled with a note on the web');
+  assert(html.includes('>MedGemma2</h3>') && html.includes('huggingface.co/litert-community/medgemma-2-e4b-it-litert-lm'), 'MedGemma2 settings box or download link missing');
+  const mgPrevProvider = cfgSettings.aiProvider;
+  const mgPrompts = [], mgToasts = [];
+  let mgLoaded = true, mgReply = null;
+  const mgQuestion = JSON.stringify({ questions: [{ domain: 'Cardiology', subCategory: 'Heart Failure', stem: 'Synthetic on-device question: which option is the most appropriate next step?', options: ['Ask the provider about option alpha', 'Ask the provider about option bravo', 'Ask the provider about option gamma', 'Ask the provider about option delta'], answer: 1, optionNotes: ['a', 'b', 'c', 'd'], rationale: 'r', citation: 'c', sourceUrl: 'https://x.org' }] });
+  sandbox.window.Capacitor = { isNativePlatform: () => true, Plugins: { MedGemma: {
+    getDeviceStatus: async () => ({ isAndroid: true, totalRamGb: 12, modelLoaded: mgLoaded, modelPath: '/m.litertlm', backendUsed: 'GPU' }),
+    generateQuestion: async a => { mgPrompts.push(a.prompt); return mgReply; },
+    showToast: async a => { mgToasts.push(a.message); return { success: true }; }
+  } } };
+  cfgSettings.aiProvider = 'medgemma';
+  sandbox.navigator.onLine = false;
+  const mgCfg = { setting: 'All', domain: 'Cardiology' };
+  assert(QA.getFailoverChain().map(n => n.provId).join() === 'medgemma,google-free', 'MedGemma must fall back only to the built-in questions');
+  mgReply = { success: true, responseText: 'Here it is:\n```json\n' + mgQuestion + '\n```\nDone.' };
+  const mgOk = await QA.generateWithFailover(mgCfg, true);
+  assert(mgOk.q?.stem.startsWith('Synthetic on-device') && !mgOk.failedOver && mgPrompts.length === 1 && mgPrompts[0].includes('EXACTLY 1 distinct') && mgPrompts[0].includes('"optionNotes"'), 'MedGemma must accept fenced JSON from a one-question schema prompt while offline');
+  mgReply = { success: true, responseText: '{"questions":[{"stem": oops' };
+  const mgBad = await QA.generateWithFailover(mgCfg, true);
+  mgReply = { success: false, error: 'native error' };
+  const mgFail = await QA.generateWithFailover(mgCfg, true);
+  mgLoaded = false;
+  const mgUnloaded = await QA.generateWithFailover(mgCfg, true);
+  assert([mgBad, mgFail, mgUnloaded].every(x => x.q && !x.q.aiProvider && x.failedOver) && mgPrompts.length === 4, `MedGemma failures must fall back to built-in questions (${mgPrompts.length} prompts)`);
+  assert(mgToasts.length === 3 && mgToasts[1].includes('native error') && mgToasts[2].includes('not loaded'), `MedGemma failures must show an Android toast (${mgToasts.join(' | ')})`);
+  // MedGemma2 tab: every exam uses real topics, and a failure never serves a built-in question
+  assert(Object.keys(QA.EXAM_FOCUS).join() === 'General,NAPLEX,BCACP,BCCP,BCCCP,BCEMP,BCGP,BCIDP,BCOP,BCPMP,BCPPS,BCPS,BCPP', 'Unexpected exam list');
+  for (const [exam, focus] of Object.entries(QA.EXAM_FOCUS)) {
+    for (const t of focus.topics) {
+      const [d, sub] = t.split(/: (.*)/);
+      assert(QA.SPECIALTY_SUBTOPICS[d] && (!sub || QA.SPECIALTY_SUBTOPICS[d].includes(sub)), `${exam} uses an unknown topic: ${t}`);
+    }
+    const topic = QA.pickExamTopic(exam);
+    const examPrompt = QA.buildClinicalBatchPrompt(topic, 1).user;
+    assert(examPrompt.includes(topic.subtopic) && examPrompt.includes(focus.style), `${exam} prompt is missing its topic or style`);
+  }
+  const mgToastCount = mgToasts.length;
+  const mgExam = await QA.generateWithFailover(QA.pickExamTopic('BCCP'), true, { onDeviceOnly: true });
+  assert(!mgExam.q && mgExam.deviceError.includes('not loaded') && mgToasts.length === mgToastCount, 'MedGemma2 tab must report its own errors');
+  assert(['tab-medgemma', 'medgemma-notice-modal', 'medgemma-notice-hide'].every(id => html.includes(`id="${id}"`)), 'MedGemma2 tab or notice missing');
+  sandbox.navigator.onLine = true;
+  sandbox.window.Capacitor = prevCap;
+  cfgSettings.aiProvider = mgPrevProvider;
+
   // Verify Firestore payload contains zero undefined fields after recordSeen & keepLiveQuestionInCore
   QA.recordSeen(QA.CORE_QUESTIONS[0]);
   const liveForCloud = QA.GENERATORS[1].generate('777');
@@ -1046,7 +1117,7 @@ const runAsyncTests = async () => {
   assert(fs.existsSync(versionJsonPath), 'Missing version.json in repository root');
   const versionJson = JSON.parse(fs.readFileSync(versionJsonPath, 'utf8'));
   assert(
-    QA.APP_VERSION === '1.14.0' &&
+    QA.APP_VERSION === '2.0.0' &&
     versionJson.version === QA.APP_VERSION &&
     versionJson.lastUpdated === QA.APP_LAST_UPDATED &&
     makeEl('app-version-label').textContent === QA.APP_VERSION &&
@@ -1054,9 +1125,9 @@ const runAsyncTests = async () => {
     `version.json / local constant mismatch: ${JSON.stringify({ local: QA.APP_VERSION, date: QA.APP_LAST_UPDATED, remote: versionJson })}`
   );
   assert(
-    QA.compareAppVersions('1.15.0', '1.14.0') === 1 &&
-    QA.compareAppVersions('1.14.0', '1.14.0') === 0 &&
-    QA.compareAppVersions('1.13.0', '1.14.0') === -1,
+    QA.compareAppVersions('2.1.0', '2.0.0') === 1 &&
+    QA.compareAppVersions('2.0.0', '2.0.0') === 0 &&
+    QA.compareAppVersions('1.13.0', '2.0.0') === -1,
     'compareAppVersions semver comparison failed'
   );
 
@@ -1078,7 +1149,7 @@ const runAsyncTests = async () => {
   fetchMockImpl = async (url, opts) => {
     seenUpdateUrl = String(url);
     seenUpdateOpts = opts;
-    return { ok: true, status: 200, json: async () => ({ version: '1.14.0', lastUpdated: QA.APP_LAST_UPDATED }) };
+    return { ok: true, status: 200, json: async () => ({ version: '2.0.0', lastUpdated: QA.APP_LAST_UPDATED }) };
   };
   resetToast();
   const upToDateManual = await QA.checkForAppUpdates({ silent: false });
@@ -1122,11 +1193,11 @@ const runAsyncTests = async () => {
   // Newer version on Web -> shows reload button
   fetchMockImpl = async () => ({
     ok: true, status: 200,
-    json: async () => ({ version: '1.15.0', lastUpdated: 'Jan 05, 2027', releaseUrl: QA.APP_RELEASE_PAGE_URL })
+    json: async () => ({ version: '2.1.0', lastUpdated: 'Jan 05, 2027', releaseUrl: QA.APP_RELEASE_PAGE_URL })
   });
   const webUpd = await QA.checkForAppUpdates({ silent: true });
   assert(
-    webUpd.ok && webUpd.updateAvailable && webUpd.remoteVersion === '1.15.0' &&
+    webUpd.ok && webUpd.updateAvailable && webUpd.remoteVersion === '2.1.0' &&
     !bannerEl.classList.contains('hidden') && !settingsNoticeEl.classList.contains('hidden') &&
     bannerEl.innerHTML.includes('data-update-reload') && settingsNoticeEl.innerHTML.includes('data-update-reload'),
     `Newer web version check failed: ${JSON.stringify({ webUpd, banner: bannerEl.innerHTML })}`

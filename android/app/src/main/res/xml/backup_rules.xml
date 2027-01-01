@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Android 11 and older. The model is far over the 25 MB backup limit, which would block the whole backup. -->
+<full-backup-content>
+    <exclude domain="file" path="models/" />
+    <exclude domain="sharedpref" path="medgemma.xml" />
+</full-backup-content>
