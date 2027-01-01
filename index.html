@@ -50,13 +50,6 @@
     html, body, button, input, select, textarea, code, pre, kbd, samp, .nav-tab, .home-eyebrow, .font-mono, .font-sans, .font-serif {
       font-family: var(--font-body) !important;
     }
-    .home-hero, .home-hero :not(button) {
-      font-family: var(--font-georgia) !important;
-    }
-    .home-hero button,
-    .home-hero button * {
-      font-family: var(--font-body) !important;
-    }
     .home-hero .home-display, .home-hero .home-display * {
       font-family: 'Avenir Next', 'Segoe UI', -apple-system, BlinkMacSystemFont, sans-serif !important;
     }
@@ -348,6 +341,7 @@
     .home-hero {
       position: relative;
       overflow: hidden;
+      overflow: clip; /* the spinning ring is wider than the card, and hidden would let taps scroll to it */
       border-radius: 26px;
       padding: 3px;
       background: var(--border);
@@ -521,7 +515,7 @@
       opacity: 0.45 !important;
       cursor: not-allowed;
     }
-    .home-hero button {
+    .home-hero button:not(.plain-btn) {
       border-top: 1.5px solid rgba(255, 255, 255, 0.76) !important;
       border-left: 1.5px solid rgba(255, 255, 255, 0.56) !important;
       border-right: 1.5px solid rgba(24, 6, 48, 0.68) !important;
@@ -533,7 +527,7 @@
         0 10px 20px -4px rgba(10, 2, 24, 0.75) !important;
       text-shadow: 0 1px 1px rgba(0, 0, 0, 0.55);
     }
-    .home-hero button:hover:not(:disabled) {
+    .home-hero button:not(.plain-btn):hover:not(:disabled) {
       transform: translateY(-1px) !important;
       box-shadow:
         inset 0 2px 1px rgba(255, 255, 255, 0.52),
@@ -541,7 +535,7 @@
         0 5px 0 rgba(20, 6, 44, 0.94),
         0 12px 24px -4px rgba(16, 4, 36, 0.82) !important;
     }
-    .home-hero button:active:not(:disabled) {
+    .home-hero button:not(.plain-btn):active:not(:disabled) {
       transform: translateY(2px) !important;
       box-shadow:
         inset 0 2px 3px rgba(14, 3, 30, 0.55),
@@ -575,32 +569,21 @@
       <!-- ==================== HOME TAB ==================== -->
       <section id="tab-home" class="space-y-4 sm:space-y-5 fade-in">
         <div class="home-hero">
-          <div class="home-hero-inner p-5 sm:p-8">
-            <div class="flex flex-col md:flex-row md:items-end justify-between gap-5">
-              <div class="space-y-3 max-w-2xl">
-                <h2 class="home-display text-3xl sm:text-5xl font-bold leading-[1.08]">
-                  Master Pharmacotherapy.<br />
-                  For Pharmacists.<br />
-                  By Pharmacists.<br />
-                  <span id="home-hero-count" class="home-accent">10 questions at a time.</span>
-                </h2>
-              </div>
-
-              <div class="flex flex-col sm:flex-row md:flex-col items-stretch sm:items-center md:items-end gap-2.5 shrink-0">
-                <button id="btn-start-session" type="button" class="cta-primary px-6 py-3.5 rounded-2xl text-sm font-semibold cursor-pointer whitespace-nowrap">
-                  Start 10-Question Session →
-                </button>
-                <div class="flex flex-wrap items-center justify-end gap-2">
-                  <button id="btn-resume-session" type="button" class="cta-ghost hidden px-3.5 py-2 rounded-xl border border-[var(--border)] text-xs font-medium cursor-pointer">
-                    Resume Session
-                  </button>
-                  <button id="btn-home-google-signin" type="button" class="cta-ghost inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold cursor-pointer whitespace-nowrap">
-                    <svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><path fill="#EA4335" d="M12 10.2v3.9h5.5c-.2 1.3-1.5 3.9-5.5 3.9-3.3 0-6-2.7-6-6s2.7-6 6-6c1.9 0 3.1.8 3.9 1.5l2.6-2.5C16.9 3.5 14.7 2.5 12 2.5 6.8 2.5 2.5 6.8 2.5 12S6.8 21.5 12 21.5c6.9 0 9.1-4.8 9.1-7.3 0-.5-.1-.9-.1-1.3H12z"/></svg>
-                    <span id="home-google-signin-label">Sign in with Google to Save Progress</span>
-                  </button>
-                </div>
-              </div>
+          <div class="home-hero-inner p-4 sm:p-6 space-y-3.5">
+            <h2 class="home-display text-lg sm:text-2xl font-bold leading-snug">Master Pharmacotherapy. <span class="home-accent">For Pharmacists. By Pharmacists.</span></h2>
+            <button id="btn-resume-session" type="button" class="hidden w-full min-h-[52px] px-4 py-2 rounded-2xl text-sm font-semibold cursor-pointer"></button>
+            <div>
+              <label for="home-exam" class="block text-xs font-medium text-[var(--muted-foreground)] mb-1">Studying for</label>
+              <select id="home-exam" class="w-full h-12 rounded-xl border bg-[var(--content)] text-[var(--foreground)] px-3 text-sm cursor-pointer" style="border-color: color-mix(in srgb, var(--muted-foreground) 45%, transparent);"></select>
+              <p id="home-exam-note" class="hidden text-xs text-[var(--muted-foreground)] mt-1.5"></p>
             </div>
+            <button id="btn-start-session" type="button" class="w-full min-h-[52px] px-4 py-2 rounded-2xl text-sm font-semibold cursor-pointer">Start 10-Question Session →</button>
+            <button id="btn-practice-missed" type="button" class="plain-btn hidden w-full min-h-[48px] px-4 py-2 rounded-2xl text-sm font-semibold cursor-pointer"></button>
+            <div id="home-weakest" class="hidden space-y-2"></div>
+            <button id="btn-home-google-signin" type="button" class="plain-btn w-full min-h-[44px] inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold cursor-pointer whitespace-nowrap">
+              <svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><path fill="#EA4335" d="M12 10.2v3.9h5.5c-.2 1.3-1.5 3.9-5.5 3.9-3.3 0-6-2.7-6-6s2.7-6 6-6c1.9 0 3.1.8 3.9 1.5l2.6-2.5C16.9 3.5 14.7 2.5 12 2.5 6.8 2.5 2.5 6.8 2.5 12S6.8 21.5 12 21.5c6.9 0 9.1-4.8 9.1-7.3 0-.5-.1-.9-.1-1.3H12z"/></svg>
+              <span id="home-google-signin-label">Sign in with Google to Save Progress</span>
+            </button>
           </div>
         </div>
 
@@ -5944,7 +5927,8 @@
       confirmBeforeDiscard: true,
       autoSyncOnLogin: false,
       medgemmaLiveCheck: true,
-      medgemmaPriorityExam: ''
+      medgemmaPriorityExam: '',
+      homeExam: ''
     };
 
     // API keys never leave the device, so the provider choices that depend on them stay local too
@@ -6254,10 +6238,7 @@
       const fr = document.getElementById('filter-recycle');
       if (fr) fr.value = String(recycleRate);
       const n = getEffectiveSessionLength();
-      const sb = document.getElementById('btn-start-session');
-      if (sb) sb.textContent = `Start ${n}-Question Session →`;
-      const hc = document.getElementById('home-hero-count');
-      if (hc) hc.textContent = `${n} questions at a time.`;
+      renderStartButton();
       const fm = document.getElementById('filter-mode');
       if (fm && fm.options && fm.options[0]) fm.options[0].textContent = `${n}-Question Session`;
     }
@@ -6949,7 +6930,7 @@ Output the JSON object only, starting with {"questions":[`;
           if (!norm || !sesStems.has(norm)) {
             const slot = state.session.items.find((it, sIdx) =>
               sIdx > state.session.index && !it.seenRecorded && !it.answerRecord &&
-              it.q?.origin === 'generated' && !it.q?.aiProvider &&
+              it.reason === 'generated' && it.q?.origin === 'generated' && !it.q?.aiProvider &&
               itemMatchesCfg(q, state.session.filters || { domain: 'All' })
             );
             if (slot) {
@@ -7971,7 +7952,7 @@ Your question needs exactly 4 options of similar length with one best answer, a 
       showToast._timer = setTimeout(() => t.classList.add('hidden'), 2500);
     }
 
-    const isUnfilteredCfg = (cfg = filters) => (!cfg || ((!cfg.domain || cfg.domain === 'All') && !cfg.topicsOf));
+    const isUnfilteredCfg = (cfg = filters) => (!cfg || ((!cfg.domain || cfg.domain === 'All') && !cfg.topicsOf && !cfg.missed));
 
     // True for a built-in question on one of the exam's topics
     const isExamTopic = (q, exam) => EXAM_FOCUS[exam].topics.some(t => {
@@ -8017,7 +7998,8 @@ Your question needs exactly 4 options of similar length with one best answer, a 
     }
 
     function describeFilters(cfg = filters) {
-      return cfg.exam || ((cfg.domain && cfg.domain !== 'All') ? cfg.domain : 'All Specialties');
+      if (cfg.missed) return 'Missed Questions';
+      return cfg.exam || cfg.topicsOf || ((cfg.domain && cfg.domain !== 'All') ? cfg.domain : 'All Specialties');
     }
 
     function recordSeen(q) {
@@ -8441,16 +8423,87 @@ Your question needs exactly 4 options of similar length with one best answer, a 
         });
       });
 
+      renderNextSteps(attempts);
+    }
+
+    // ----- Home: what to do next -----
+    const getHomeExam = () => settings.homeExam !== 'General' && EXAM_FOCUS[settings.homeExam] ? settings.homeExam : '';
+
+    // An exam session uses built-in questions on the exam's topics. One-specialty exams also say so in
+    // domain, so that live AI can write for them.
+    function getHomeSessionCfg() {
+      const exam = getHomeExam();
+      const topics = exam ? EXAM_FOCUS[exam].topics : [];
+      return { setting: 'All', domain: topics.length === 1 ? topics[0] : 'All', ...(exam ? { topicsOf: exam } : {}) };
+    }
+
+    const isSessionOpen = () => Boolean(state.session && !state.session.showSummary && state.session.items?.length);
+
+    function renderStartButton() {
+      const btn = document.getElementById('btn-start-session');
+      const exam = getHomeExam();
+      btn.textContent = `Start ${getEffectiveSessionLength()}-Question ${exam ? `${exam} ` : ''}Session →`;
+      document.getElementById('home-exam').value = exam;
+      const note = document.getElementById('home-exam-note');
+      note.textContent = exam ? `Practice questions on ${EXAM_FOCUS[exam].name} topics, not official exam questions.` : '';
+      note.classList.toggle('hidden', !exam);
+    }
+
+    // Specialties under 80% correct, the lowest first. Below five answers the percentage means little.
+    const WEAK_MIN_ANSWERS = 5;
+    function getWeakestAreas(attempts = getAttemptsArray()) {
+      const by = {};
+      attempts.forEach(a => {
+        const d = by[a.domain] || (by[a.domain] = { domain: a.domain, total: 0, correct: 0 });
+        d.total += 1;
+        if (a.correct) d.correct += 1;
+      });
+      const rated = Object.values(by).filter(d => d.total >= WEAK_MIN_ANSWERS && getAllSpecialties().includes(d.domain) && getDomainAvailability(d.domain).totalAvailable);
+      return {
+        rated: rated.length,
+        areas: rated.filter(d => d.correct / d.total < 0.8)
+          .sort((a, b) => a.correct / a.total - b.correct / b.total || b.total - a.total)
+          .slice(0, 3)
+      };
+    }
+
+    function renderNextSteps(attempts) {
+      renderStartButton();
+      const openExam = state.streamSession?.showSummary ? '' : getOpenExam();
+      const open = openExam || isSessionOpen();
       const resumeBtn = document.getElementById('btn-resume-session');
-      if (state.session && !state.session.showSummary && state.session.items?.length) {
+      resumeBtn.classList.toggle('hidden', !open);
+      if (openExam) resumeBtn.textContent = `Continue ${openExam} Focus →`;
+      else if (open) {
         const answered = state.session.items.filter(it => it.answerRecord).length;
-        resumeBtn.classList.remove('hidden');
-        resumeBtn.textContent = answered >= state.session.length
-          ? `View Session Summary (${answered}/${state.session.length})`
-          : `Resume Session (${answered}/${state.session.length} answered)`;
-      } else {
-        resumeBtn.classList.add('hidden');
+        const total = state.session.items.length;
+        resumeBtn.textContent = answered >= total
+          ? `View Session Summary (${answered}/${total})`
+          : `Continue ${isUnfilteredCfg(state.session.filters) ? '' : `${describeFilters(state.session.filters)} `}Session (${answered}/${total}) →`;
       }
+      document.getElementById('btn-start-session').classList.toggle('plain-btn', Boolean(open));
+
+      const missed = getPendingMissedPool().length;
+      const missedBtn = document.getElementById('btn-practice-missed');
+      missedBtn.classList.toggle('hidden', !missed);
+      missedBtn.textContent = `Practice Missed Questions (${missed})`;
+
+      const weak = getWeakestAreas(attempts);
+      const box = document.getElementById('home-weakest');
+      box.classList.toggle('hidden', !attempts.length);
+      box.innerHTML = `
+        <h3 class="text-sm font-semibold">Weakest Areas</h3>
+        ${weak.areas.map(d => `<button type="button" data-weak-area="${esc(d.domain)}" class="plain-btn w-full min-h-[48px] px-3 py-2 rounded-xl flex items-center gap-2.5 text-left cursor-pointer">
+          ${specialtyIconHtml(d.domain, 28, 17)}
+          <span class="min-w-0 flex-1 text-sm font-semibold leading-tight">${esc(d.domain)}</span>
+          <span class="shrink-0 text-xs text-[var(--muted-foreground)] tabular-nums">${Math.round((d.correct / d.total) * 100)}% (${d.correct}/${d.total})</span>
+          <span aria-hidden="true">→</span>
+        </button>`).join('')}
+        ${weak.areas.length ? '' : `<p class="text-xs text-[var(--muted-foreground)]">${weak.rated
+          ? `You are at 80% or higher in every specialty with at least ${WEAK_MIN_ANSWERS} answers.`
+          : `Answer at least ${WEAK_MIN_ANSWERS} questions in a specialty to see how you are doing there.`}</p>`}`;
+      box.querySelectorAll('[data-weak-area]').forEach(b => b.addEventListener('click', () =>
+        startTwentyQuestionSession({ setting: 'All', domain: b.dataset.weakArea })));
     }
 
     function shuffleArray(arr) {
@@ -8487,6 +8540,15 @@ Your question needs exactly 4 options of similar length with one best answer, a 
       const matchingGens = GENERATORS.filter(g => generatorMatchesCfg(g, cfg));
       const targetLen = getEffectiveSessionLength();
 
+      // Missed questions only. retryIds: the ones from a session that just ended, however many there are
+      if (cfg.missed) {
+        const retryStems = cfg.retryIds && new Set(cfg.retryIds.map(id => normalizeCoreStem(findQuestionById(id)?.stem)));
+        for (const { q } of getPendingMissedPool(retryStems ? null : cfg)) {
+          if (retryStems ? retryStems.has(normalizeCoreStem(q.stem)) : items.length < targetLen) addItem(q, 'recycled-missed');
+        }
+        return items;
+      }
+
       // 1. Priority 1: Unanswered matching Core questions first (randomized order; avoid repeating previous card at Q1)
       const unansweredCore = shuffleArray(
         CORE_QUESTIONS.filter(q => !isBlockedTopic(q) && !isExcludedFromRotation(q.id) && matchCfg(q) && !isCoreAnswered(q.id))
@@ -8520,9 +8582,10 @@ Your question needs exactly 4 options of similar length with one best answer, a 
         let staleCount = 0;
         while (items.length < targetLen && attempts < 140 && staleCount < 30) {
           attempts += 1;
-          const gen = pick(matchingGens);
+          const topic = cfg.topicsOf ? pickExamTopic(cfg.topicsOf) : cfg;
+          const gen = pick(cfg.topicsOf ? matchingGens.filter(g => g.domain === topic.domain) : matchingGens);
           state.genSeq += 1;
-          const q = gen.generate(String(state.genSeq).padStart(3, '0'), cfg);
+          const q = gen.generate(String(state.genSeq).padStart(3, '0'), topic);
           if (!q || isBlockedTopic(q) || (!unfiltered && !matchCfg(q))) { staleCount += 1; continue; }
           if (usedStems.has(normalizeCoreStem(q.stem))) { staleCount += 1; continue; }
           if (addItem(q, 'generated')) { state.generatedCount += 1; staleCount = 0; }
@@ -8574,7 +8637,7 @@ Your question needs exactly 4 options of similar length with one best answer, a 
 
       const items = buildSessionItems(cfg);
       if (items.length === 0) {
-        showToast(`No active questions match ${describeFilters(cfg)}. Try another specialty or Reset.`);
+        showToast(cfg.missed ? 'No missed questions left to practice.' : `No active questions match ${describeFilters(cfg)}. Try another specialty or Reset.`);
         return;
       }
 
@@ -8594,20 +8657,24 @@ Your question needs exactly 4 options of similar length with one best answer, a 
       saveState();
       switchTab('quiz');
       maybePrefetchAiQueue(cfg);
-      showToast(items.length < getEffectiveSessionLength()
+      showToast(cfg.missed ? `Practicing ${items.length} missed ${items.length === 1 ? 'question' : 'questions'}`
+        : items.length < getEffectiveSessionLength()
         ? `Started ${items.length}-question session (${describeFilters(cfg)} — all available matching items)`
         : `Started ${items.length}-question session (${describeFilters(cfg)})`);
     }
 
     function resumeSession() {
+      if (getOpenExam() && !state.streamSession?.showSummary) { switchTab('quiz'); return; }
       if (!state.session || !state.session.items?.length) {
         startTwentyQuestionSession();
         return;
       }
+      const done = state.session.items.every(it => it.answerRecord);
       quizMode = 'session';
       document.getElementById('filter-mode').value = 'session';
       cardShownId = null;
       switchTab('quiz');
+      if (done) endActiveSession();
     }
 
     function createStreamSession(cfg = filters) {
@@ -8798,9 +8865,19 @@ Your question needs exactly 4 options of similar length with one best answer, a 
           }).join('') : `<div class="rounded-lg border p-4 text-center text-xs font-medium" style="background: color-mix(in srgb, var(--success) 10%, transparent); border-color: color-mix(in srgb, var(--success) 35%, transparent); color: var(--success);">Perfect session — zero missed questions!</div>`);
 
       const nLen = getEffectiveSessionLength();
+      // After practicing missed questions, the next session is a normal one again
+      const { missed: practicedMissed, retryIds, ...nextCfg } = ses.filters || { setting: 'All', domain: 'All' };
       const primaryBtnLabel = isStream
         ? 'Start New Continuous Stream →'
-        : (isUnfilteredCfg(ses.filters) ? `Start New ${nLen}-Question Session →` : `New ${esc(describeFilters(ses.filters))} Session →`);
+        : (isUnfilteredCfg(nextCfg) ? `Start New ${nLen}-Question Session →` : `New ${esc(describeFilters(nextCfg))} Session →`);
+      // Questions missed here first. Once those are right, a missed-questions session offers the remaining ones.
+      const retryCfg = { ...nextCfg, missed: true, retryIds: missed.map(m => state.itemStats[m.q.id]?.promotedToId || m.q.id) };
+      const retryCount = missed.length ? buildSessionItems(retryCfg).length : 0;
+      const moreMissed = practicedMissed && !retryCount ? getPendingMissedPool(nextCfg).length : 0;
+      const missedCfg = retryCount ? retryCfg : { ...nextCfg, missed: true };
+      const missedBtnHtml = retryCount || moreMissed ? `<button type="button" data-practice-missed class="w-full sm:w-auto min-h-[48px] px-5 py-2 rounded-xl text-sm font-semibold cursor-pointer">${retryCount
+        ? `Retry ${retryCount} Missed ${retryCount === 1 ? 'Question' : 'Questions'} →`
+        : `Practice More Missed Questions (${moreMissed}) →`}</button>` : '';
 
       stage.innerHTML = `
         <article class="bg-[var(--card)] white-gold-box rounded-xl p-5 sm:p-6 space-y-5 fade-in">
@@ -8840,6 +8917,11 @@ Your question needs exactly 4 options of similar length with one best answer, a 
                 </div>
               </div>
             </div>
+            <div class="flex flex-wrap items-center gap-2.5">
+              ${missedBtnHtml}
+              <button id="btn-sum-primary" type="button" class="${missedBtnHtml ? 'plain-btn ' : ''}w-full sm:w-auto min-h-[48px] px-5 py-2 rounded-xl text-sm font-semibold cursor-pointer">${primaryBtnLabel}</button>
+              ${isStream ? `<button id="btn-sum-start20" type="button" class="plain-btn w-full sm:w-auto min-h-[48px] px-5 py-2 rounded-xl text-sm font-semibold cursor-pointer">Start ${nLen}Q Session</button>` : ''}
+            </div>
             ${levelsGainedSectionHtml}
           </div>
 
@@ -8854,13 +8936,10 @@ Your question needs exactly 4 options of similar length with one best answer, a 
           <div class="space-y-2.5">
             <h3 class="text-sm font-semibold">Missed Questions (${missed.length})</h3>
             <div class="space-y-2">${missedHtml}</div>
+            ${missed.length > 1 ? missedBtnHtml : ''}
           </div>
 
           <div class="pt-4 border-t border-[var(--card-border)] flex flex-wrap items-center gap-2.5">
-            <button id="btn-sum-primary" type="button" class="px-4 py-2 rounded-lg text-xs sm:text-sm font-semibold cursor-pointer" style="background: var(--primary); color: var(--primary-foreground);">
-              ${primaryBtnLabel}
-            </button>
-            ${isStream ? `<button id="btn-sum-start20" type="button" class="px-4 py-2 rounded-lg border border-[var(--border)] bg-[var(--content)] text-xs sm:text-sm font-medium cursor-pointer hover:border-[var(--primary)]">Start ${nLen}Q Session</button>` : ''}
             <button id="btn-sum-home" type="button" class="px-4 py-2 rounded-lg border border-[var(--border)] bg-[var(--content)] text-xs sm:text-sm font-medium cursor-pointer hover:border-[var(--primary)]">
               Back to Home
             </button>
@@ -8882,9 +8961,10 @@ Your question needs exactly 4 options of similar length with one best answer, a 
           saveState();
           renderQuiz();
         } else {
-          startTwentyQuestionSession(ses.filters);
+          startTwentyQuestionSession(nextCfg);
         }
       });
+      stage.querySelectorAll('[data-practice-missed]').forEach(b => b.addEventListener('click', () => startTwentyQuestionSession(missedCfg)));
       const b20 = document.getElementById('btn-sum-start20');
       if (b20) b20.addEventListener('click', () => startTwentyQuestionSession(ses.filters || filters));
       document.getElementById('btn-sum-home').addEventListener('click', () => switchTab('home'));
@@ -9220,7 +9300,7 @@ Be brief. Each optionBreakdown line has at most 12 words${userNote ? ', and the 
         const correctCount = ses.items.filter(it => it.answerRecord?.correct).length;
         const sesEndBtn = document.getElementById('btn-session-end');
         if (sesEndBtn) sesEndBtn.classList.toggle('hidden', Boolean(ses.showSummary));
-        document.getElementById('session-badge-label').textContent = `${total}Q Session`;
+        document.getElementById('session-badge-label').textContent = ses.filters?.missed ? `Missed · ${total}Q` : ses.filters?.topicsOf ? `${ses.filters.topicsOf} · ${total}Q` : `${total}Q Session`;
         document.getElementById('session-step-label').textContent = ses.showSummary ? `Summary (${answeredCount}/${total})` : `Q ${ses.index + 1}/${total}`;
         document.getElementById('session-score-label').textContent = `Score ${correctCount}/${answeredCount}`;
         const fp = document.getElementById('session-filter-pills');
@@ -9640,6 +9720,13 @@ Be brief. Each optionBreakdown line has at most 12 words${userNote ? ', and the 
       else { st.wrongCount += 1; state.streak = 0; }
       if (q.origin === 'generated') st.snapshot = q;
       state.itemStats[q.id] = st;
+      if (correct) {
+        // The same question may have been missed earlier under another id
+        const stem = normalizeCoreStem(q.stem);
+        Object.values(state.itemStats).forEach(x => {
+          if (x?.lastCorrect === false && x.snapshot && normalizeCoreStem(x.snapshot.stem) === stem) x.lastCorrect = true;
+        });
+      }
       if (quizMode === 'stream') {
         const entry = state.streamHistory[state.streamPos];
         if (entry?.meta) entry.meta.answerRecord = rec;
@@ -10083,8 +10170,18 @@ Be brief. Each optionBreakdown line has at most 12 words${userNote ? ', and the 
       const returnToQuiz = b.dataset.tab === 'home' && homeShowsQuiz && activeTab !== 'quiz';
       switchTab(returnToQuiz ? 'quiz' : b.dataset.tab);
     }));
-    document.getElementById('btn-start-session').addEventListener('click', () => startTwentyQuestionSession());
+    document.getElementById('btn-start-session').addEventListener('click', () => startTwentyQuestionSession(getHomeSessionCfg()));
     document.getElementById('btn-resume-session').addEventListener('click', resumeSession);
+    document.getElementById('btn-practice-missed').addEventListener('click', () => startTwentyQuestionSession({ setting: 'All', domain: 'All', missed: true }));
+    document.getElementById('home-exam').innerHTML = Object.entries(EXAM_FOCUS).map(([id, e]) => id === 'General'
+      ? `<option value="">${esc(e.name)}</option>`
+      : `<option value="${id}">${id} (${esc(e.name)})</option>`).join('');
+    document.getElementById('home-exam').addEventListener('change', e => {
+      settings.homeExam = e.target.value;
+      saveSettings();
+      renderStartButton();
+    });
+    renderStartButton();
     document.getElementById('btn-session-end').addEventListener('click', endActiveSession);
     document.getElementById('btn-stream-end').addEventListener('click', endActiveSession);
     const applyFilterChange = () => {

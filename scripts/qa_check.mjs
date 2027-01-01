@@ -273,7 +273,7 @@ const sandbox = {
 vm.createContext(sandbox);
 vm.runInContext(
   js + `\nthis.__QA__ = {
-    moveToPrimary, getIncorrectOptionNote, normalizeChain, getReviewChain, setReviewWithMedGemma: (on) => { reviewWithMedGemma = on; }, getFailoverChain, generateWithFailover, renderSettings, EXAM_FOCUS, pickExamTopic, CORE_QUESTIONS, GENERATORS, SPECIALTY_SUBTOPICS, DEFAULT_SETTINGS, SETTINGS_STORAGE_KEY, AI_PROVIDERS, AI_BATCH_SIZE, AI_PREFETCH_THRESHOLD,
+    moveToPrimary, getIncorrectOptionNote, normalizeChain, getReviewChain, setReviewWithMedGemma: (on) => { reviewWithMedGemma = on; }, getFailoverChain, generateWithFailover, renderSettings, EXAM_FOCUS, isExamTopic, pickExamTopic, CORE_QUESTIONS, GENERATORS, SPECIALTY_SUBTOPICS, DEFAULT_SETTINGS, SETTINGS_STORAGE_KEY, AI_PROVIDERS, AI_BATCH_SIZE, AI_PREFETCH_THRESHOLD,
     getState: () => state,
     getSettings: () => settings,
     setQuizMode: (m) => { quizMode = m; },
@@ -663,6 +663,12 @@ const runAsyncTests = async () => {
   assert(QA.buildSessionItems({ domain: 'All' }).length === 5, 'Expected 5-question session build');
   cfgSettings.sessionLength = 10;
   assert(QA.buildSessionItems({ domain: 'All' }).length === 10, 'Expected 10-question session build');
+  for (const exam of Object.keys(QA.EXAM_FOCUS)) {
+    const items = QA.buildSessionItems({ setting: 'All', domain: 'All', topicsOf: exam });
+    assert(items.length === 10 && items.every(x => QA.isExamTopic(x.q, exam)), `Expected 10 questions on ${exam} topics`);
+  }
+  assert(QA.buildSessionItems({ domain: 'All', missed: true }).length === QA.getPendingMissedPool().slice(0, 10).length, 'A missed-questions session must hold missed questions only');
+  assert(['home-exam', 'btn-resume-session', 'btn-start-session', 'btn-practice-missed', 'home-weakest'].every(id => htmlIds.has(id)) && js.includes('data-practice-missed'), 'Expected next steps on Home and in the session summary');
 
   // Test one-time clinical disclaimer lifecycle
   assert(!QA.isDisclaimerAcknowledged(), 'Disclaimer should start unacknowledged');
