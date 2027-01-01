@@ -890,7 +890,7 @@
             <h2 class="skill-font text-2xl sm:text-3xl leading-none">MedGemma2</h2>
             <span id="exam-model-status" class="px-2 py-0.5 rounded-full border text-[10.5px] sm:text-xs font-semibold whitespace-nowrap">Not Loaded</span>
           </div>
-          <p class="text-[var(--muted-foreground)] leading-snug">Choose an exam and MedGemma 2 writes practice questions for it on this phone. Next continues with the same exam, and up to 5 questions are prepared ahead. Your first question, and any question when none are ready, is a built-in one on the exam's topics.</p>
+          <p class="text-[var(--muted-foreground)] leading-snug">Choose an exam and MedGemma 2 writes practice questions for it on this phone. Next continues with the same exam, and up to 5 questions are prepared ahead. If none are ready yet, you get a built-in question on the exam's topics.</p>
           <label class="block space-y-1">
             <span class="font-semibold">Exam</span>
             <select id="exam-focus" class="w-full rounded-lg border border-[var(--border)] bg-[var(--content)] text-[var(--foreground)] px-2.5 py-2 text-sm"></select>
@@ -1192,7 +1192,7 @@
           </div>
           <div class="pt-2.5 border-t border-[var(--card-border)] flex flex-wrap items-center justify-between gap-2 text-xs">
             <div class="flex flex-wrap items-center gap-x-2.5 gap-y-1 text-[var(--muted-foreground)]">
-              <span>Version <strong id="app-version-label" class="text-[var(--foreground)] tabular-nums">2.1.3</strong></span>
+              <span>Version <strong id="app-version-label" class="text-[var(--foreground)] tabular-nums">2.1.4</strong></span>
               <span aria-hidden="true" class="opacity-40">•</span>
               <span>Updated <strong id="app-updated-label" class="text-[var(--foreground)]">Jan 1, 2027</strong></span>
             </div>
@@ -6378,9 +6378,10 @@
     const ON_DEVICE_PREFETCH_THRESHOLD = 5;
     const ON_DEVICE_GATE_MAX_RETRIES = 1;
     const ON_DEVICE_TIMEOUT_MS = 75000;
+    const EXAM_RETRY_MS = 15000;
     const AI_QUEUE_TARGET = 5;
     const AI_QUEUE_LOW_WATER = 2;
-    const AI_QUEUE_MAX = 15;
+    const AI_QUEUE_MAX = 15; // questions for an exam come on top, 5 for each
     const PREFETCH_FRESH_THRESHOLD = 2;
     let aiPrefetchInFlight = false;
 
@@ -6980,6 +6981,8 @@ Output the JSON object only, starting with {"questions":[`;
       }
     }
 
+    const getGeneralQueueCount = () => state.aiQueue.filter(q => !q.exam).length;
+
     function enqueueValidatedAiQuestions(questions = []) {
       if (!Array.isArray(questions) || !questions.length) return 0;
       if (!Array.isArray(state.aiQueue)) state.aiQueue = [];
@@ -7006,12 +7009,7 @@ Output the JSON object only, starting with {"questions":[`;
           }
         }
         if (!upgraded) {
-          if (state.aiQueue.length >= AI_QUEUE_MAX) {
-            if (!q.exam) break;
-            // Make room by dropping a question for something else
-            const spare = state.aiQueue.findIndex(x => ![q.exam, filters.exam, getPriorityExam()].includes(x.exam || 'none'));
-            state.aiQueue.splice(spare !== -1 ? spare : Math.max(0, state.aiQueue.findIndex(x => x.exam !== q.exam)), 1);
-          }
+          if (!q.exam && getGeneralQueueCount() >= AI_QUEUE_MAX) break;
           state.aiQueue.push(q);
         }
         added += 1;
@@ -7043,11 +7041,13 @@ Output the JSON object only, starting with {"questions":[`;
       });
     }
 
-    function buildLiveCheckSpec(q) {
+    // redo: why the last correction could not be used
+    function buildLiveCheckSpec(q, redo = '') {
       const draft = Object.fromEntries(['stem', 'options', 'answer', 'optionNotes', 'rationale', 'citation', 'sourceUrl'].map(k => [k, q[k]]));
       return {
         system: 'You are a board-certified US clinical pharmacotherapy editor. You check practice questions drafted by a small AI model before pharmacists see them. Output ONLY valid JSON.',
-        user: `Work out the best answer yourself first, then check this draft against current US guidelines and FDA labeling: the keyed answer, whether exactly one option is best, the option notes, the rationale and the citation.
+        user: `Make sure this draft is correct before pharmacists see it. Your version is final: nobody reviews it after you.
+First work out the best answer yourself from current US guidelines and FDA labeling. Then check the keyed answer, whether exactly one option is best, the option notes, the rationale and the citation.
 Specialty: ${q.domain}
 Subtopic: ${q.subCategory}${q.exam ? `\nExam: ${q.exam}` : ''}
 Draft ("answer" is the 0-based index of the keyed option):
@@ -7055,9 +7055,9 @@ ${JSON.stringify(draft)}
 
 Return ONLY one of these JSON objects:
 - Everything is correct: {"verdict":"ok"}
-- It can be corrected: {"verdict":"fixed","question":{"stem":"...","options":["...","...","...","..."],"answer":0,"optionNotes":["...","...","...","..."],"rationale":"...","citation":"...","sourceUrl":"https://..."}}
-- It cannot be corrected: {"verdict":"reject","reason":"one short sentence"}
-When correcting, change only what is wrong, return the complete question, keep 4 options of similar length, do not give the answer away in the stem, and word treatment changes as recommendations to the provider.`
+- Anything is wrong, unclear or outdated: {"verdict":"fixed","question":{"stem":"...","options":["...","...","...","..."],"answer":0,"optionNotes":["...","...","...","..."],"rationale":"...","citation":"...","sourceUrl":"https://..."}}
+You may change any part: the key, the options, the stem, the notes, the rationale and the citation. If the draft can't be saved, write a new question on the same specialty and subtopic. Always return the complete question.
+Your question needs exactly 4 options of similar length with one best answer, a stem that does not give the answer away, and treatment changes worded as "Ask the provider to...". No true/false, calculation, brand-name recall, vaccine or PrEP questions.${q.domain === 'Hematology/Oncology' ? ' Give the mechanism in parentheses after every -mab and -nib drug.' : ''}${redo ? `\n\nYour last version was not usable. Fix this: ${redo}` : ''}`
       };
     }
 
@@ -7076,36 +7076,34 @@ When correcting, change only what is wrong, return the complete question, keep 4
           if ((providerHealth[node.provId]?.pausedUntil || 0) > Date.now()) continue;
           const t0 = Date.now();
           const log = (status, detail) => logEngineEvent({ provider: node.label, model: node.model, status, ms: Date.now() - t0, detail: `Live AI check: ${detail}`, failedOver: false });
-          let reply;
-          try {
-            const raw = String(await callCloudProvider(node, buildLiveCheckSpec(q), timeoutMs) || '');
-            reply = JSON.parse(raw.slice(raw.indexOf('{'), raw.lastIndexOf('}') + 1));
-            if (!['ok', 'fixed', 'reject'].includes(reply.verdict)) throw new Error('Unexpected reply');
-          } catch (err) {
-            noteProviderFailure(node.provId);
-            log('FAIL', err?.name === 'AbortError' ? `timed out (${timeoutMs / 1000}s)` : String(err?.message || err));
-            continue;
+          let redo = '';
+          for (let attempt = 0; attempt < 2; attempt++) {
+            let reply;
+            try {
+              const raw = String(await callCloudProvider(node, buildLiveCheckSpec(q, redo), timeoutMs) || '');
+              reply = JSON.parse(raw.slice(raw.indexOf('{'), raw.lastIndexOf('}') + 1));
+            } catch (err) {
+              noteProviderFailure(node.provId);
+              log('FAIL', err?.name === 'AbortError' ? `timed out (${timeoutMs / 1000}s)` : String(err?.message || err));
+              break;
+            }
+            providerHealth[node.provId] = { failures: 0, pausedUntil: 0 };
+            if (reply.verdict === 'ok') {
+              log('OK', 'confirmed');
+              return { q: { ...q, liveCheck: `Checked by ${node.label}` } };
+            }
+            try {
+              const [fixed] = parseAndValidateAiBatch(JSON.stringify({ questions: [reply.question] }), { domain: q.domain, subtopic: q.subCategory }, { provId: 'medgemma' }, { domain: q.domain });
+              log('OK', 'corrected');
+              const { stem, options, answer, optionNotes, rationale, citation, sourceUrl } = fixed;
+              return { q: { ...q, stem, options, answer, optionNotes, rationale, citation, sourceUrl, liveCheck: `Checked and corrected by ${node.label}` } };
+            } catch (err) {
+              redo = String(err?.message || err);
+              log('GATE', `correction not usable (${redo})`);
+            }
           }
-          providerHealth[node.provId] = { failures: 0, pausedUntil: 0 };
-          if (reply.verdict === 'ok') {
-            log('OK', 'confirmed');
-            return { q: { ...q, liveCheck: `Checked by ${node.label}` } };
-          }
-          if (reply.verdict === 'reject') {
-            const reason = String(reply.reason || 'not accurate').slice(0, 200);
-            log('GATE', `dropped (${reason})`);
-            return { q: null, reason };
-          }
-          try {
-            const [fixed] = parseAndValidateAiBatch(JSON.stringify({ questions: [reply.question] }), { domain: q.domain, subtopic: q.subCategory }, { provId: 'medgemma' }, { domain: q.domain });
-            log('OK', 'corrected');
-            const { stem, options, answer, optionNotes, rationale, citation, sourceUrl } = fixed;
-            return { q: { ...q, stem, options, answer, optionNotes, rationale, citation, sourceUrl, liveCheck: `Checked and corrected by ${node.label}` } };
-          } catch (err) {
-            // The draft was wrong and the correction can't be used
-            log('GATE', `dropped (${err?.message || err})`);
-            return { q: null, reason: 'the draft was wrong and its correction did not pass the quality checks' };
-          }
+          // The draft is wrong and there is no usable correction
+          if (redo) return { q: null, reason: 'the draft was wrong and its correction did not pass the quality checks' };
         }
         return unchecked;
       } finally {
@@ -7375,7 +7373,9 @@ When correcting, change only what is wrong, return the complete question, keep 4
           if (qStems.has(k)) return false;
           qStems.add(k);
           return true;
-        }).slice(0, AI_QUEUE_MAX);
+        });
+        let general = 0;
+        s.aiQueue = s.aiQueue.filter(q => q.exam || ++general <= AI_QUEUE_MAX);
       } else {
         s.aiQueue = [];
       }
@@ -7691,7 +7691,7 @@ When correcting, change only what is wrong, return the complete question, keep 4
       const models = !exam && hasConfiguredCloudProvider() ? getFailoverChain().filter(n => n.provId !== 'google-free') : [];
       const onDevice = Boolean(exam) || models[0]?.provId === 'medgemma';
       const nearEnd = () => models.length > 0 && (Boolean(opts.force) || (
-        state.aiQueue.length < AI_QUEUE_MAX &&
+        getGeneralQueueCount() < AI_QUEUE_MAX &&
         getQuestionsAwayFromEnd(targetCfg) <= (onDevice ? ON_DEVICE_PREFETCH_THRESHOLD : AI_PREFETCH_THRESHOLD)
       ));
       if (onDevice ? getQueuedAiCount(targetCfg) >= AI_QUEUE_TARGET : !nearEnd()) {
@@ -7733,6 +7733,7 @@ When correcting, change only what is wrong, return the complete question, keep 4
         prefetchNext = null;
         if (next) maybePrefetchAiQueue(next.cfg, next.opts);
         else if (!problem) topUpPriorityQueue();
+        else retryExamQueuesSoon();
         refreshExamFocus();
       }
     }
@@ -7740,21 +7741,37 @@ When correcting, change only what is wrong, return the complete question, keep 4
     // ----- Priority category: 5 questions for one exam are kept ready whenever MedGemma is loaded -----
     const getPriorityExam = () => EXAM_FOCUS[settings.medgemmaPriorityExam] ? settings.medgemmaPriorityExam : '';
     let priorityProblem = '';
-    let priorityPausedUntil = 0; // after a failure, so that it does not retry at every answer
+    let toastedProblem = '';
+    let examRetryTimer = null;
 
     // Runs while the app is open, and lets everything else go first
     function topUpPriorityQueue() {
       const exam = getPriorityExam();
-      if (!exam || aiPrefetchInFlight || !medGemma.status?.modelLoaded || document.hidden || Date.now() < priorityPausedUntil) return;
+      if (!exam || aiPrefetchInFlight || !medGemma.status?.modelLoaded || document.hidden) return;
       const cfg = { setting: 'All', domain: 'All', exam };
       if (getQueuedAiCount(cfg) < AI_QUEUE_TARGET) maybePrefetchAiQueue(cfg);
     }
 
+    // The focused exam first, then the priority one
+    function resumeExamQueues() {
+      if (document.hidden || !medGemma.status?.modelLoaded) return;
+      if (filters.exam && quizMode === 'stream') maybePrefetchAiQueue(filters);
+      else topUpPriorityQueue();
+    }
+
+    function retryExamQueuesSoon() {
+      clearTimeout(examRetryTimer);
+      examRetryTimer = setTimeout(resumeExamQueues, EXAM_RETRY_MS);
+    }
+
+    const retryNote = () => medGemma.status?.modelLoaded ? ' Trying again.' : '';
+
     function noteExamProblem(exam, problem) {
       if (exam === filters.exam) examProblem = problem;
-      if (exam !== getPriorityExam()) return;
-      priorityProblem = problem;
-      priorityPausedUntil = problem ? Date.now() + 5 * 60 * 1000 : 0;
+      if (exam === getPriorityExam()) priorityProblem = problem;
+      // One toast for each new problem. A failed load already showed its own.
+      if (problem && problem !== toastedProblem && !medGemma.error) notifyAndroid(`MedGemma 2: ${problem}.${retryNote()}`);
+      toastedProblem = problem;
     }
 
     function renderPriorityExam() {
@@ -7771,7 +7788,7 @@ When correcting, change only what is wrong, return the complete question, keep 4
         : `${ready} of ${AI_QUEUE_TARGET} ${saved} questions ready${ready >= AI_QUEUE_TARGET ? '.'
           : aiPrefetchInFlight && prefetchExam === saved ? ', writing more…'
           : !medGemma.status?.modelLoaded ? '. MedGemma 2 writes more once it is loaded.'
-          : priorityProblem ? `. MedGemma 2: ${priorityProblem}.` : '.'}`;
+          : priorityProblem ? `. MedGemma 2: ${priorityProblem}.${retryNote()}` : '.'} They stay saved on this phone until you use them.`;
     }
 
     const examsWritten = new Set(); // exams with a question written since the app started
@@ -7784,7 +7801,7 @@ When correcting, change only what is wrong, return the complete question, keep 4
       const focused = () => filters.exam === cfg.exam && quizMode === 'stream';
       const prioritized = () => getPriorityExam() === cfg.exam && !prefetchNext && !document.hidden;
       const wanted = () => getQueuedAiCount(cfg) + checks.size < AI_QUEUE_TARGET &&
-        (cfg.exam ? focused() || prioritized() : state.aiQueue.length + checks.size < AI_QUEUE_MAX);
+        (cfg.exam ? focused() || prioritized() : getGeneralQueueCount() + checks.size < AI_QUEUE_MAX);
       const fail = reason => { failed += 1; problem = reason; };
       const check = async (draft) => {
         const { q } = await checkWithLiveAi(draft);
@@ -7841,13 +7858,10 @@ When correcting, change only what is wrong, return the complete question, keep 4
       const ready = getQueuedAiCount(filters);
       document.getElementById('exam-focus-label').textContent = `${filters.exam} focus`;
       document.getElementById('exam-focus-ready').textContent = `${ready} of ${AI_QUEUE_TARGET} ready${!aiPrefetchInFlight ? '' : onDeviceJob?.spec.urgent ? ', paused for AI Review' : onDeviceJob || !liveChecksRunning ? ', writing more…' : ', checking…'}`;
-      const builtIn = state.streamHistory[state.streamPos]?.meta.builtInFor;
-      const stopped = !aiPrefetchInFlight && !ready && examProblem;
       const note = document.getElementById('exam-focus-note');
       note.textContent = [
-        builtIn === 'start' ? 'Your first question is a built-in one, so you can start while MedGemma 2 writes.'
-          : builtIn ? 'No MedGemma 2 question was ready, so this is a built-in one.' : '',
-        stopped ? `MedGemma 2 stopped: ${examProblem}.` : ''
+        state.streamHistory[state.streamPos]?.meta.builtIn ? 'No AI question is ready yet, so this is a built-in one.' : '',
+        !ready && examProblem ? `MedGemma 2: ${examProblem}.${retryNote()}` : ''
       ].filter(Boolean).join(' ');
       note.classList.toggle('hidden', !note.textContent);
     }
@@ -7980,6 +7994,7 @@ When correcting, change only what is wrong, return the complete question, keep 4
     });
     // These exams cover everything, so any built-in question fits
     const BROAD_EXAMS = ['General', 'NAPLEX', 'BCPS'];
+    const getExamTopicCfg = exam => ({ setting: 'All', domain: 'All', ...(BROAD_EXAMS.includes(exam) ? {} : { topicsOf: exam }) });
 
     function itemMatchesCfg(item, cfg = filters) {
       if (!item) return false;
@@ -8099,14 +8114,16 @@ When correcting, change only what is wrong, return the complete question, keep 4
       const lastId = lastEntry?.q?.id || null;
       const lastNormStem = lastEntry?.q?.stem ? normalizeCoreStem(lastEntry.q.stem) : '';
       const isSameAsLast = (q) => Boolean(q && ((lastId && q.id === lastId) || (lastNormStem && normalizeCoreStem(q.stem) === lastNormStem)));
-      // An exam focus serves its own questions first, then built-in ones on its topics in the usual order
+      // An exam focus serves its own questions first, then other preloaded ones on its topics, and then
+      // built-in ones in the usual order
       const exam = cfg.exam;
       if (exam) {
-        const q = dequeueAiQuestion(cfg);
+        const onTopic = getExamTopicCfg(exam);
+        const q = dequeueAiQuestion(cfg) || dequeueAiQuestion(onTopic);
         if (q) chosen = { q, reason: 'generated' };
-        else cfg = { setting: 'All', domain: 'All', ...(BROAD_EXAMS.includes(exam) ? {} : { topicsOf: exam }) };
+        else cfg = onTopic;
       }
-      const builtInFor = exam && !chosen ? (opts.startsFocus ? 'start' : 'empty') : '';
+      const builtIn = Boolean(exam) && !chosen;
       const unansweredAll = CORE_QUESTIONS.filter(q => !isBlockedTopic(q) && !isExcludedFromRotation(q.id) && itemMatchesCfg(q, cfg) && !isCoreAnswered(q.id));
       const unansweredCore = unansweredAll.filter(q => !isSameAsLast(q));
       const matchingGens = GENERATORS.filter(g => generatorMatchesCfg(g, cfg));
@@ -8176,10 +8193,10 @@ When correcting, change only what is wrong, return the complete question, keep 4
 
       if (chosen.reason.startsWith('recycled-')) delete state.answers[chosen.q.id];
       chosen.q = shuffleQuestionOptions(chosen.q);
-      if (builtInFor) chosen.q.exam = exam;
+      if (exam) chosen.q.exam = exam;
       chosen.q.subCategory = getSubCategory(chosen.q);
       recordSeen(chosen.q);
-      state.streamHistory.push({ q: chosen.q, meta: { reason: chosen.reason, timestamp: Date.now(), answerRecord: null, ...(builtInFor ? { builtInFor } : {}) } });
+      state.streamHistory.push({ q: chosen.q, meta: { reason: chosen.reason, timestamp: Date.now(), answerRecord: null, ...(builtIn ? { builtIn } : {}) } });
       state.streamPos = state.streamHistory.length - 1;
       saveState();
       maybePrefetchAiQueue({ ...filters });
@@ -10573,7 +10590,6 @@ Be brief. Each optionBreakdown line has at most 12 words${userNote ? ', and the 
       const res = await action();
       medGemma.busy = '';
       if (!res.success && !res.cancelled) medGemma.error = res.error || 'Something went wrong.';
-      priorityPausedUntil = 0;
       lastOnDeviceProblem = '';
       await refreshMedGemmaStatus();
       return res;
@@ -10642,7 +10658,7 @@ Be brief. Each optionBreakdown line has at most 12 words${userNote ? ', and the 
       const checker = getLiveCheckers()[0];
       document.getElementById('set-live-check').checked = Boolean(settings.medgemmaLiveCheck);
       document.getElementById('live-check-detail').textContent = !settings.medgemmaLiveCheck ? 'Off. Questions are shown as MedGemma 2 wrote them, with no internet needed.'
-        : checker ? `${checker.label} checks each question before you see it, and corrects or drops mistakes. This uses your API key. Without internet, questions are shown unchecked.`
+        : checker ? `${checker.label} checks each question before you see it, and can correct or rewrite any part of it. This uses your API key. Without internet, questions are shown unchecked.`
         : 'Add an online AI to the Failover Chain Engine in Settings to use this. Until then, questions are shown unchecked.';
       const line = document.getElementById('exam-progress');
       line.textContent = busy === 'loading' ? 'Loading the model. This can take a minute the first time. You can start already.'
@@ -10657,7 +10673,7 @@ Be brief. Each optionBreakdown line has at most 12 words${userNote ? ', and the 
     async function generateExamQuestion() {
       const exam = document.getElementById('exam-focus').value;
       if (!EXAM_FOCUS[exam]) return;
-      if (!getQueuedAiCount({ domain: 'All', exam }) && !(await confirmMedGemmaNotice())) return;
+      if (!getQueuedAiCount({ domain: 'All', exam }) && !getQueuedAiCount(getExamTopicCfg(exam)) && !(await confirmMedGemmaNotice())) return;
       if (!medGemma.busy) medGemma.error = '';
       examProblem = '';
       if (state.streamSession?.showSummary) state.streamSession = createStreamSession();
@@ -10666,7 +10682,7 @@ Be brief. Each optionBreakdown line has at most 12 words${userNote ? ', and the 
       syncFilterControls();
       quizMode = 'stream';
       document.getElementById('filter-mode').value = 'stream';
-      pushNextStreamCard({ startsFocus: true });
+      pushNextStreamCard();
       switchTab('quiz');
     }
 
@@ -10969,7 +10985,6 @@ Be brief. Each optionBreakdown line has at most 12 words${userNote ? ', and the 
         settings.medgemmaPriorityExam = prioritySel.value;
         saveSettings();
         priorityProblem = '';
-        priorityPausedUntil = 0;
         topUpPriorityQueue();
         renderPriorityExam();
         showToast(prioritySel.value ? `Priority category: ${prioritySel.value}` : 'Priority category turned off');
@@ -11600,7 +11615,7 @@ Be brief. Each optionBreakdown line has at most 12 words${userNote ? ', and the 
       });
     }
 
-    const APP_VERSION = '2.1.3';
+    const APP_VERSION = '2.1.4';
     const APP_LAST_UPDATED = 'Jan 1, 2027';
     const APP_VERSION_JSON_URL = 'https://meritumchristi.github.io/rxevidence-trivia/version.json';
     const APP_RELEASE_PAGE_URL = 'https://github.com/MeritumChristi/rxevidence-trivia/releases/latest';
@@ -11882,7 +11897,7 @@ Be brief. Each optionBreakdown line has at most 12 words${userNote ? ', and the 
     initCapacitorAndroidHooks();
     initClinicalDisclaimerModal();
     restorePlace();
-    document.addEventListener('visibilitychange', () => { if (document.hidden) savePlace(); else topUpPriorityQueue(); });
+    document.addEventListener('visibilitychange', () => { if (document.hidden) savePlace(); else resumeExamQueues(); });
     checkForAppUpdates({ silent: true }).catch(() => {});
   </script>
 </body>
