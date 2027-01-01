@@ -326,6 +326,7 @@ vm.runInContext(
     saveState,
     removeFlag,
     getLiveCheckers,
+    isExamTopic,
     checkWithLiveAi,
     getGeneratedEntries,
     keepLiveQuestionInCore,
@@ -1140,12 +1141,12 @@ const runAsyncTests = async () => {
   assert(QA.getReviewChain().map(n => n.provId).join() === 'groq', 'AI Review must use online models while MedGemma is not imported');
   const reviewStatus = QA.medGemma.status;
   QA.medGemma.status = { modelPath: '/m' };
-  const reviewOnDevice = QA.getReviewChain().map(n => n.provId).join();
-  QA.setReviewWithMedGemma(false);
   const reviewOnline = QA.getReviewChain().map(n => n.provId).join();
   QA.setReviewWithMedGemma(true);
+  const reviewOnDevice = QA.getReviewChain().map(n => n.provId).join();
+  QA.setReviewWithMedGemma(false);
   QA.medGemma.status = reviewStatus;
-  assert(reviewOnDevice === 'medgemma' && reviewOnline === 'groq', `The MedGemma checkbox must decide which model reviews (${reviewOnDevice} / ${reviewOnline})`);
+  assert(reviewOnDevice === 'medgemma,groq' && reviewOnline === 'groq', `AI Review must use online models first unless the MedGemma checkbox is on (${reviewOnDevice} / ${reviewOnline})`);
   const chainRows = QA.getSavedApiKeysSummary();
   assert(chainRows[1].providerLabel === 'MedGemma2' && chainRows[1].maskedKey === 'N/A' && !chainRows[1].canRemove && chainRows[0].maskedKey === '***********', 'MedGemma row must show N/A and stay in the chain');
   // Live AI Check: confirms, corrects or drops a MedGemma question, and shows it unchecked when no online model answers
@@ -1197,7 +1198,32 @@ const runAsyncTests = async () => {
   assert(!QA.dequeueAiQuestion({ domain: 'All', exam: 'BCOP' }) && st.aiQueue.length === 2, 'A question for another exam must stay in the queue');
   QA.setFilters({ setting: 'All', domain: 'All', exam: 'BCPS' });
   const focusCard = QA.pushNextStreamCard();
-  assert(focusCard?.q.exam === 'BCPS' && QA.pushNextStreamCard() === null, 'Exam focus must serve its own question, and nothing else when none is ready');
+  assert(focusCard?.q.exam === 'BCPS' && focusCard.q.aiProvider === liveTestQ.aiProvider && !focusCard.meta.builtInFor, 'Exam focus must serve its own question first');
+  await QA.prefetchSettled();
+  // Without a ready question, an exam focus serves built-in ones on its topics: unseen, then missed, then the rest
+  const focusAnswers = st.answers, focusStats = st.itemStats;
+  for (const exam of Object.keys(QA.EXAM_FOCUS)) {
+    st.answers = {};
+    st.itemStats = {};
+    QA.setFilters({ setting: 'All', domain: 'All', exam });
+    const own = QA.CORE_QUESTIONS.filter(q => ['General', 'NAPLEX', 'BCPS'].includes(exam) || QA.isExamTopic(q, exam));
+    const first = QA.pushNextStreamCard({ startsFocus: true });
+    assert(first?.q.exam === exam && first.meta.builtInFor === 'start' && (own.length ? own.some(q => q.id === first.q.id) : QA.isExamTopic(first.q, exam)), `${exam} must start with a built-in question on its topics (${first?.q.id})`);
+    if (own.length) {
+      own.forEach(q => { st.answers[q.id] = { correct: true }; });
+      st.itemStats[own[0].id] = { seenCount: 1, lastSeenAt: 1, lastCorrect: false, wrongCount: 1, correctCount: 0 };
+      const missed = QA.pushNextStreamCard();
+      assert(missed.q.id === own[0].id && missed.meta.reason === 'recycled-missed' && missed.meta.builtInFor === 'empty', `${exam} must repeat a missed question once all are seen (${missed.q.id})`);
+      st.answers[own[0].id] = { correct: true };
+      st.itemStats[own[0].id].lastCorrect = true;
+    }
+    for (let i = 0; i < 12; i++) {
+      const rest = QA.pushNextStreamCard();
+      assert(rest?.q.exam === exam && (['General', 'NAPLEX', 'BCPS'].includes(exam) || QA.isExamTopic(rest.q, exam)), `${exam} served a question off its topics (${rest?.q.domain}: ${rest?.q.subCategory})`);
+    }
+  }
+  st.answers = focusAnswers;
+  st.itemStats = focusStats;
   await QA.prefetchSettled();
   QA.setFilters({ setting: 'All', domain: 'All' });
   st.aiQueue = queueBefore;
@@ -1234,7 +1260,7 @@ const runAsyncTests = async () => {
   assert(fs.existsSync(versionJsonPath), 'Missing version.json in repository root');
   const versionJson = JSON.parse(fs.readFileSync(versionJsonPath, 'utf8'));
   assert(
-    QA.APP_VERSION === '2.1.2' &&
+    QA.APP_VERSION === '2.1.3' &&
     versionJson.version === QA.APP_VERSION &&
     versionJson.lastUpdated === QA.APP_LAST_UPDATED &&
     makeEl('app-version-label').textContent === QA.APP_VERSION &&
@@ -1242,9 +1268,9 @@ const runAsyncTests = async () => {
     `version.json / local constant mismatch: ${JSON.stringify({ local: QA.APP_VERSION, date: QA.APP_LAST_UPDATED, remote: versionJson })}`
   );
   assert(
-    QA.compareAppVersions('2.2.0', '2.1.2') === 1 &&
-    QA.compareAppVersions('2.1.2', '2.1.2') === 0 &&
-    QA.compareAppVersions('2.1.0', '2.1.2') === -1,
+    QA.compareAppVersions('2.2.0', '2.1.3') === 1 &&
+    QA.compareAppVersions('2.1.3', '2.1.3') === 0 &&
+    QA.compareAppVersions('2.1.0', '2.1.3') === -1,
     'compareAppVersions semver comparison failed'
   );
 
@@ -1266,7 +1292,7 @@ const runAsyncTests = async () => {
   fetchMockImpl = async (url, opts) => {
     seenUpdateUrl = String(url);
     seenUpdateOpts = opts;
-    return { ok: true, status: 200, json: async () => ({ version: '2.1.2', lastUpdated: QA.APP_LAST_UPDATED }) };
+    return { ok: true, status: 200, json: async () => ({ version: '2.1.3', lastUpdated: QA.APP_LAST_UPDATED }) };
   };
   resetToast();
   const upToDateManual = await QA.checkForAppUpdates({ silent: false });
