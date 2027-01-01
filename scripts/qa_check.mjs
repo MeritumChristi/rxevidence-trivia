@@ -1210,13 +1210,13 @@ const runAsyncTests = async () => {
     st.itemStats = {};
     QA.setFilters({ setting: 'All', domain: 'All', exam });
     const own = QA.CORE_QUESTIONS.filter(q => ['General', 'NAPLEX', 'BCPS'].includes(exam) || QA.isExamTopic(q, exam));
-    const first = QA.pushNextStreamCard({ startsFocus: true });
-    assert(first?.q.exam === exam && first.meta.builtIn === 'first' && (own.length ? own.some(q => q.id === first.q.id) : QA.isExamTopic(first.q, exam)), `${exam} must start with a built-in question on its topics (${first?.q.id})`);
+    const first = QA.pushNextStreamCard();
+    assert(first?.q.exam === exam && first.meta.builtIn && (own.length ? own.some(q => q.id === first.q.id) : QA.isExamTopic(first.q, exam)), `${exam} must start with a built-in question on its topics (${first?.q.id})`);
     if (own.length) {
       own.forEach(q => { st.answers[q.id] = { correct: true }; });
       st.itemStats[own[0].id] = { seenCount: 1, lastSeenAt: 1, lastCorrect: false, wrongCount: 1, correctCount: 0 };
       const missed = QA.pushNextStreamCard();
-      assert(missed.q.id === own[0].id && missed.meta.reason === 'recycled-missed' && missed.meta.builtIn === 'empty', `${exam} must repeat a missed question once all are seen (${missed.q.id})`);
+      assert(missed.q.id === own[0].id && missed.meta.reason === 'recycled-missed' && missed.meta.builtIn, `${exam} must repeat a missed question once all are seen (${missed.q.id})`);
       st.answers[own[0].id] = { correct: true };
       st.itemStats[own[0].id].lastCorrect = true;
     }
