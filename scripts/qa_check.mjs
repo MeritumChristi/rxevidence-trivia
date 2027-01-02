@@ -53,11 +53,11 @@ console.log(`  [PASS 1/8] CSS braces (${openBraces}/${closeBraces}), JS syntax, 
 // 2. DOM ID integrity & removed-section assertions
 // ---------------------------------------------------------------------------
 assert(!html.includes('home-domain'), 'Removed #home-domain reference still present');
-for (const removed of ['set-advanced-ai', 'tab-audit', 'audit-search', 'rq-search', 'btn-home-google-signin', 'home-specialty-grid', 'home-cum-level-panel', 'quiz-controls-card', 'session-progress-banner', 'filter-mode', 'btn-export-stats-csv', 'btn-reset-progress', 'set-haptics', 'set-auto-advance', 'set-show-hints', 'set-failover-chain', 'fb-signed-out-panel', 'btn-toggle-key', 'bg-dots', 'set-ai-custom-model', 'set-backup-provider', 'set-backup-model', 'set-backup-key', 'btn-save-backup-key', 'set-remember-keys', 'flag-severity', 'flag-role', 'set-level-toasts', 'meta-eligible-count', 'meta-recycled-count', 'meta-excluded-count', 'Unica One', 'set-ai-key-status', 'btn-prefetch-now', 'Refill AI Queue', 'btn-set-try-gen', 'Test Generate', 'set-ai-queue-badge', 'Quality Gate: Active', 'Recent Engine &amp; Gate Log', 'Hidden &amp; local only', 'automatically assigned as Backup', 'Import Backup (JSON)', 'firebaseAutoSync']) {
+for (const removed of ['set-recycle-rate', 'set-cooldown-days', 'home-exam-note', 'set-advanced-ai', 'tab-audit', 'audit-search', 'rq-search', 'btn-home-google-signin', 'home-specialty-grid', 'home-cum-level-panel', 'quiz-controls-card', 'session-progress-banner', 'filter-mode', 'btn-export-stats-csv', 'btn-reset-progress', 'set-haptics', 'set-auto-advance', 'set-show-hints', 'set-failover-chain', 'fb-signed-out-panel', 'btn-toggle-key', 'bg-dots', 'set-ai-custom-model', 'set-backup-provider', 'set-backup-model', 'set-backup-key', 'btn-save-backup-key', 'set-remember-keys', 'flag-severity', 'flag-role', 'set-level-toasts', 'meta-eligible-count', 'meta-recycled-count', 'meta-excluded-count', 'Unica One', 'set-ai-key-status', 'btn-prefetch-now', 'Refill AI Queue', 'btn-set-try-gen', 'Test Generate', 'set-ai-queue-badge', 'Quality Gate: Active', 'Recent Engine &amp; Gate Log', 'Hidden &amp; local only', 'automatically assigned as Backup', 'Import Backup (JSON)', 'firebaseAutoSync']) {
   assert(!html.includes(removed), `Removed UI token "${removed}" still present in HTML`);
 }
 assert(html.includes("font-family: 'Bebas Neue'") && html.includes("--font-skill: 'Bebas Neue', sans-serif;"), 'Expected Bebas Neue embedded inline as --font-skill');
-assert(html.includes('<details id="ai-rules-box" class') && html.includes('>AI rules and Medgemma</h3>'), 'Expected the collapsed AI rules and Medgemma box in Settings');
+assert(html.includes('<details id="ai-rules-box" class') && html.includes('>AI Rules &amp; Medgemma2</h3>'), 'Expected the collapsed AI Rules & Medgemma2 box in Settings');
 assert(html.includes('https://aistudio.google.com/apikey'), 'Expected Google AI Studio API key link in Settings');
 assert(html.indexOf('id="set-test-status"') > html.indexOf('id="btn-set-test"'), 'Expected #set-test-status placed beneath #btn-set-test');
 assert(html.includes('<option value="Other">Other</option>'), 'Expected Other option in #flag-category');
@@ -123,8 +123,8 @@ assert(html.includes('<option value="5">5</option>') && html.includes('<option v
 assert(html.includes('>Backup/Reset &amp; Account Sync</h3>'), 'Expected Backup/Reset & Account Sync heading');
 assert(html.includes('id="btn-settings-google-signin"') && html.includes('id="set-auto-sync" type="checkbox" />'), 'Expected Settings Google sign-in and Auto-Sync toggle (unchecked)');
 assert(html.includes('id="set-make-primary" type="checkbox" class'), 'Expected unchecked Make Primary checkbox');
-const aiBoxOrder = ['>AI rules and Medgemma</h3>', 'id="set-ai-provider"', 'id="set-ai-key"', 'id="set-key-hint"', 'id="set-make-primary"', 'id="btn-save-api-key"', 'id="btn-set-test"', 'id="set-failover-enabled"', '>Failover Chain Engine</div>', 'id="set-ai-timeout"', '>Model Response Log<', 'id="set-engine-log"', 'id="medgemma-card"'].map(t => html.indexOf(t));
-assert(aiBoxOrder.every((v, i) => v !== -1 && (i === 0 || v > aiBoxOrder[i - 1])), `Unexpected AI rules and Medgemma layout order: ${aiBoxOrder.join(',')}`);
+const aiBoxOrder = ['>AI Rules &amp; Medgemma2</h3>', 'id="set-ai-provider"', 'id="set-ai-key"', 'id="set-key-hint"', 'id="set-make-primary"', 'id="btn-save-api-key"', 'id="btn-set-test"', 'id="set-failover-enabled"', '>Failover Chain Engine</div>', 'id="set-ai-timeout"', '>Model Response Log<', 'id="set-engine-log"', 'id="medgemma-card"'].map(t => html.indexOf(t));
+assert(aiBoxOrder.every((v, i) => v !== -1 && (i === 0 || v > aiBoxOrder[i - 1])), `Unexpected AI Rules & Medgemma2 layout order: ${aiBoxOrder.join(',')}`);
 assert(html.includes('>Feedback &amp; Version Info</h3>') && html.includes('id="btn-check-updates"'), 'Expected Feedback & Version Info heading and #btn-check-updates button');
 const statsOrder = ['id="an-accuracy"', 'id="an-trend"', 'id="an-domain-bars"', 'id="an-specialty-levels"'].map(t => html.indexOf(t));
 assert(statsOrder.every((v, i) => v !== -1 && (i === 0 || v > statsOrder[i - 1])), 'Expected accuracy before XP on Stats');
@@ -682,7 +682,6 @@ const runAsyncTests = async () => {
 
   assert(
     QA.DEFAULT_SETTINGS.soundEffects === true &&
-    QA.DEFAULT_SETTINGS.defaultRecycleRate === 0 &&
     QA.DEFAULT_SETTINGS.theme === 'dark' &&
     QA.DEFAULT_SETTINGS.aiTimeoutSec === 45 &&
     QA.DEFAULT_SETTINGS.rememberKeys === true &&
@@ -692,7 +691,6 @@ const runAsyncTests = async () => {
     QA.AI_PREFETCH_THRESHOLD === 2,
     `Unexpected defaults: ${JSON.stringify({
       sound: QA.DEFAULT_SETTINGS.soundEffects,
-      recycle: QA.DEFAULT_SETTINGS.defaultRecycleRate,
       theme: QA.DEFAULT_SETTINGS.theme,
       timeout: QA.DEFAULT_SETTINGS.aiTimeoutSec,
       remember: QA.DEFAULT_SETTINGS.rememberKeys,
@@ -1323,7 +1321,7 @@ const runAsyncTests = async () => {
   assert(fs.existsSync(versionJsonPath), 'Missing version.json in repository root');
   const versionJson = JSON.parse(fs.readFileSync(versionJsonPath, 'utf8'));
   assert(
-    QA.APP_VERSION === '2.4.0' &&
+    QA.APP_VERSION === '2.4.1' &&
     versionJson.version === QA.APP_VERSION &&
     versionJson.lastUpdated === QA.APP_LAST_UPDATED &&
     makeEl('app-version-label').textContent === QA.APP_VERSION &&
@@ -1331,9 +1329,9 @@ const runAsyncTests = async () => {
     `version.json / local constant mismatch: ${JSON.stringify({ local: QA.APP_VERSION, date: QA.APP_LAST_UPDATED, remote: versionJson })}`
   );
   assert(
-    QA.compareAppVersions('2.5.0', '2.4.0') === 1 &&
-    QA.compareAppVersions('2.4.0', '2.4.0') === 0 &&
-    QA.compareAppVersions('2.1.0', '2.4.0') === -1,
+    QA.compareAppVersions('2.5.0', '2.4.1') === 1 &&
+    QA.compareAppVersions('2.4.1', '2.4.1') === 0 &&
+    QA.compareAppVersions('2.1.0', '2.4.1') === -1,
     'compareAppVersions semver comparison failed'
   );
 
@@ -1355,7 +1353,7 @@ const runAsyncTests = async () => {
   fetchMockImpl = async (url, opts) => {
     seenUpdateUrl = String(url);
     seenUpdateOpts = opts;
-    return { ok: true, status: 200, json: async () => ({ version: '2.4.0', lastUpdated: QA.APP_LAST_UPDATED }) };
+    return { ok: true, status: 200, json: async () => ({ version: '2.4.1', lastUpdated: QA.APP_LAST_UPDATED }) };
   };
   resetToast();
   const upToDateManual = await QA.checkForAppUpdates({ silent: false });
