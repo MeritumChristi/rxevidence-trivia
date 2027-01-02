@@ -53,11 +53,11 @@ console.log(`  [PASS 1/8] CSS braces (${openBraces}/${closeBraces}), JS syntax, 
 // 2. DOM ID integrity & removed-section assertions
 // ---------------------------------------------------------------------------
 assert(!html.includes('home-domain'), 'Removed #home-domain reference still present');
-for (const removed of ['set-haptics', 'set-auto-advance', 'set-show-hints', 'set-failover-chain', 'fb-signed-out-panel', 'btn-toggle-key', 'bg-dots', 'set-ai-custom-model', 'set-backup-provider', 'set-backup-model', 'set-backup-key', 'btn-save-backup-key', 'set-remember-keys', 'flag-severity', 'flag-role', 'set-level-toasts', 'meta-eligible-count', 'meta-recycled-count', 'meta-excluded-count', 'Unica One', 'set-ai-key-status', 'btn-prefetch-now', 'Refill AI Queue', 'btn-set-try-gen', 'Test Generate', 'set-ai-queue-badge', 'Quality Gate: Active', 'Recent Engine &amp; Gate Log', 'Hidden &amp; local only', 'automatically assigned as Backup', 'Import Backup (JSON)', 'firebaseAutoSync']) {
+for (const removed of ['set-advanced-ai', 'tab-audit', 'audit-search', 'rq-search', 'btn-home-google-signin', 'home-specialty-grid', 'home-cum-level-panel', 'quiz-controls-card', 'session-progress-banner', 'filter-mode', 'btn-export-stats-csv', 'btn-reset-progress', 'set-haptics', 'set-auto-advance', 'set-show-hints', 'set-failover-chain', 'fb-signed-out-panel', 'btn-toggle-key', 'bg-dots', 'set-ai-custom-model', 'set-backup-provider', 'set-backup-model', 'set-backup-key', 'btn-save-backup-key', 'set-remember-keys', 'flag-severity', 'flag-role', 'set-level-toasts', 'meta-eligible-count', 'meta-recycled-count', 'meta-excluded-count', 'Unica One', 'set-ai-key-status', 'btn-prefetch-now', 'Refill AI Queue', 'btn-set-try-gen', 'Test Generate', 'set-ai-queue-badge', 'Quality Gate: Active', 'Recent Engine &amp; Gate Log', 'Hidden &amp; local only', 'automatically assigned as Backup', 'Import Backup (JSON)', 'firebaseAutoSync']) {
   assert(!html.includes(removed), `Removed UI token "${removed}" still present in HTML`);
 }
 assert(html.includes("font-family: 'Bebas Neue'") && html.includes("--font-skill: 'Bebas Neue', sans-serif;"), 'Expected Bebas Neue embedded inline as --font-skill');
-assert(html.includes('>Custom AI Rules</h3>'), 'Expected Custom AI Rules heading in Settings');
+assert(html.includes('<details id="ai-rules-box" class') && html.includes('>AI rules and Medgemma</h3>'), 'Expected the collapsed AI rules and Medgemma box in Settings');
 assert(html.includes('https://aistudio.google.com/apikey'), 'Expected Google AI Studio API key link in Settings');
 assert(html.indexOf('id="set-test-status"') > html.indexOf('id="btn-set-test"'), 'Expected #set-test-status placed beneath #btn-set-test');
 assert(html.includes('<option value="Other">Other</option>'), 'Expected Other option in #flag-category');
@@ -83,6 +83,8 @@ const dynamicAllowedIds = new Set([
   'btn-edit-flag-banner',
   'btn-keep-core',
   'btn-question-menu',
+  'btn-exit-session',
+  'exam-focus-note',
   'question-menu',
   'answer-result',
   'question-nav',
@@ -121,8 +123,8 @@ assert(html.includes('<option value="5">5</option>') && html.includes('<option v
 assert(html.includes('>Backup/Reset &amp; Account Sync</h3>'), 'Expected Backup/Reset & Account Sync heading');
 assert(html.includes('id="btn-settings-google-signin"') && html.includes('id="set-auto-sync" type="checkbox" />'), 'Expected Settings Google sign-in and Auto-Sync toggle (unchecked)');
 assert(html.includes('id="set-make-primary" type="checkbox" class'), 'Expected unchecked Make Primary checkbox');
-const aiBoxOrder = ['>Custom AI Rules</h3>', 'id="set-ai-provider"', 'id="set-ai-key"', 'id="set-key-hint"', 'id="set-make-primary"', 'id="btn-save-api-key"', 'id="btn-set-test"', 'id="set-advanced-ai"', 'id="set-failover-enabled"', '>Failover Chain Engine</div>', 'id="set-ai-timeout"', '>Model Response Log<', 'id="set-engine-log"'].map(t => html.indexOf(t));
-assert(aiBoxOrder.every((v, i) => v !== -1 && (i === 0 || v > aiBoxOrder[i - 1])), `Unexpected Custom AI Rules layout order: ${aiBoxOrder.join(',')}`);
+const aiBoxOrder = ['>AI rules and Medgemma</h3>', 'id="set-ai-provider"', 'id="set-ai-key"', 'id="set-key-hint"', 'id="set-make-primary"', 'id="btn-save-api-key"', 'id="btn-set-test"', 'id="set-failover-enabled"', '>Failover Chain Engine</div>', 'id="set-ai-timeout"', '>Model Response Log<', 'id="set-engine-log"', 'id="medgemma-card"'].map(t => html.indexOf(t));
+assert(aiBoxOrder.every((v, i) => v !== -1 && (i === 0 || v > aiBoxOrder[i - 1])), `Unexpected AI rules and Medgemma layout order: ${aiBoxOrder.join(',')}`);
 assert(html.includes('>Feedback &amp; Version Info</h3>') && html.includes('id="btn-check-updates"'), 'Expected Feedback & Version Info heading and #btn-check-updates button');
 const statsOrder = ['id="an-accuracy"', 'id="an-trend"', 'id="an-domain-bars"', 'id="an-specialty-levels"'].map(t => html.indexOf(t));
 assert(statsOrder.every((v, i) => v !== -1 && (i === 0 || v > statsOrder[i - 1])), 'Expected accuracy before XP on Stats');
@@ -136,7 +138,7 @@ const settingsStart = js.indexOf('const DEFAULT_SETTINGS = {');
 assert(coreStart !== -1 && settingsStart > coreStart, 'Could not locate CORE_QUESTIONS / GENERATORS block');
 
 const { CORE_QUESTIONS, GENERATORS, SPECIALTY_SUBTOPICS } = new Function(
-  js.slice(coreStart, settingsStart) + '\nreturn { CORE_QUESTIONS, GENERATORS, SPECIALTY_SUBTOPICS };'
+  'const state = {};' + js.slice(coreStart, settingsStart) + '\nreturn { CORE_QUESTIONS, GENERATORS, SPECIALTY_SUBTOPICS };'
 )();
 
 const byDomain = {};
@@ -199,6 +201,19 @@ const isTfQuestion = (q) => {
   const lc = new Set(q.options.map(o => String(o || '').toLowerCase().replace(/[^a-z]/g, '')));
   return lc.has('true') && lc.has('false');
 };
+// The right answer must not stand out in the engines by being the longest option
+const engineItems = GENERATORS.flatMap(g => g.items.filter(it => !it.build).map(it => ({ id: `${g.code}: ${it.stem.slice(0, 60)}`, right: it.c.length, wrong: Math.max(...it.d.map(o => (o.text || o).length)) })));
+const standOut = engineItems.filter(x => x.right > x.wrong * 1.11);
+assert(!standOut.length, `Engine answers longer than every wrong option: ${standOut.map(x => x.id).join('; ')}`);
+assert(engineItems.filter(x => x.right > x.wrong).length / engineItems.length < 1 / 3, 'The right answer is the longest option in too many engine questions');
+
+// An engine shows all its questions once before one returns
+for (const g of GENERATORS) {
+  g.usedItems().length = 0;
+  const round = () => new Set(g.items.map((_, i) => g.generate(String(i)).subCategory)).size;
+  assert(round() === 10 && !g.hasUnused() && round() === 10, `Engine ${g.code} repeats a question within a round`);
+}
+
 const tfCore = CORE_QUESTIONS.filter(isTfQuestion);
 assert(tfCore.length === 0, `Non-4-option or T/F Core questions: ${tfCore.map(q => q.id).join(', ')}`);
 for (const g of GENERATORS) {
@@ -1106,7 +1121,7 @@ const runAsyncTests = async () => {
   // MedGemma as primary: offline, one question per request, schema in the prompt, built-in fallback only
   QA.renderSettings();
   assert(makeEl('set-ai-provider').innerHTML.includes('value="medgemma" disabled') && html.includes('Android APK only (12 GB+ RAM)'), 'MedGemma must be disabled with a note on the web');
-  assert(html.includes('>MedGemma2</h3>') && html.includes('huggingface.co/litert-community/medgemma-2-e4b-it-litert-lm'), 'MedGemma2 settings box or download link missing');
+  assert(html.includes('>MedGemma2</h4>') && html.includes('huggingface.co/litert-community/medgemma-2-e4b-it-litert-lm'), 'MedGemma2 settings box or download link missing');
   const mgPrevProvider = cfgSettings.aiProvider;
   const mgPrompts = [], mgToasts = [];
   let mgLoaded = true, mgReply = null;
