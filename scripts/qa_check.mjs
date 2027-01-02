@@ -53,11 +53,11 @@ console.log(`  [PASS 1/8] CSS braces (${openBraces}/${closeBraces}), JS syntax, 
 // 2. DOM ID integrity & removed-section assertions
 // ---------------------------------------------------------------------------
 assert(!html.includes('home-domain'), 'Removed #home-domain reference still present');
-for (const removed of ['set-haptics', 'set-auto-advance', 'set-show-hints', 'set-failover-chain', 'fb-signed-out-panel', 'btn-toggle-key', 'bg-dots', 'set-ai-custom-model', 'set-backup-provider', 'set-backup-model', 'set-backup-key', 'btn-save-backup-key', 'set-remember-keys', 'flag-severity', 'flag-role', 'set-level-toasts', 'meta-eligible-count', 'meta-recycled-count', 'meta-excluded-count', 'Unica One', 'set-ai-key-status', 'btn-prefetch-now', 'Refill AI Queue', 'btn-set-try-gen', 'Test Generate', 'set-ai-queue-badge', 'Quality Gate: Active', 'Recent Engine &amp; Gate Log', 'Hidden &amp; local only', 'automatically assigned as Backup', 'Import Backup (JSON)', 'firebaseAutoSync']) {
+for (const removed of ['set-advanced-ai', 'tab-audit', 'audit-search', 'rq-search', 'btn-home-google-signin', 'home-specialty-grid', 'home-cum-level-panel', 'quiz-controls-card', 'session-progress-banner', 'filter-mode', 'btn-export-stats-csv', 'btn-reset-progress', 'set-haptics', 'set-auto-advance', 'set-show-hints', 'set-failover-chain', 'fb-signed-out-panel', 'btn-toggle-key', 'bg-dots', 'set-ai-custom-model', 'set-backup-provider', 'set-backup-model', 'set-backup-key', 'btn-save-backup-key', 'set-remember-keys', 'flag-severity', 'flag-role', 'set-level-toasts', 'meta-eligible-count', 'meta-recycled-count', 'meta-excluded-count', 'Unica One', 'set-ai-key-status', 'btn-prefetch-now', 'Refill AI Queue', 'btn-set-try-gen', 'Test Generate', 'set-ai-queue-badge', 'Quality Gate: Active', 'Recent Engine &amp; Gate Log', 'Hidden &amp; local only', 'automatically assigned as Backup', 'Import Backup (JSON)', 'firebaseAutoSync']) {
   assert(!html.includes(removed), `Removed UI token "${removed}" still present in HTML`);
 }
 assert(html.includes("font-family: 'Bebas Neue'") && html.includes("--font-skill: 'Bebas Neue', sans-serif;"), 'Expected Bebas Neue embedded inline as --font-skill');
-assert(html.includes('>Custom AI Rules</h3>'), 'Expected Custom AI Rules heading in Settings');
+assert(html.includes('<details id="ai-rules-box" class') && html.includes('>AI rules and Medgemma</h3>'), 'Expected the collapsed AI rules and Medgemma box in Settings');
 assert(html.includes('https://aistudio.google.com/apikey'), 'Expected Google AI Studio API key link in Settings');
 assert(html.indexOf('id="set-test-status"') > html.indexOf('id="btn-set-test"'), 'Expected #set-test-status placed beneath #btn-set-test');
 assert(html.includes('<option value="Other">Other</option>'), 'Expected Other option in #flag-category');
@@ -83,6 +83,8 @@ const dynamicAllowedIds = new Set([
   'btn-edit-flag-banner',
   'btn-keep-core',
   'btn-question-menu',
+  'btn-exit-session',
+  'exam-focus-note',
   'question-menu',
   'answer-result',
   'question-nav',
@@ -121,8 +123,8 @@ assert(html.includes('<option value="5">5</option>') && html.includes('<option v
 assert(html.includes('>Backup/Reset &amp; Account Sync</h3>'), 'Expected Backup/Reset & Account Sync heading');
 assert(html.includes('id="btn-settings-google-signin"') && html.includes('id="set-auto-sync" type="checkbox" />'), 'Expected Settings Google sign-in and Auto-Sync toggle (unchecked)');
 assert(html.includes('id="set-make-primary" type="checkbox" class'), 'Expected unchecked Make Primary checkbox');
-const aiBoxOrder = ['>Custom AI Rules</h3>', 'id="set-ai-provider"', 'id="set-ai-key"', 'id="set-key-hint"', 'id="set-make-primary"', 'id="btn-save-api-key"', 'id="btn-set-test"', 'id="set-advanced-ai"', 'id="set-failover-enabled"', '>Failover Chain Engine</div>', 'id="set-ai-timeout"', '>Model Response Log<', 'id="set-engine-log"'].map(t => html.indexOf(t));
-assert(aiBoxOrder.every((v, i) => v !== -1 && (i === 0 || v > aiBoxOrder[i - 1])), `Unexpected Custom AI Rules layout order: ${aiBoxOrder.join(',')}`);
+const aiBoxOrder = ['>AI rules and Medgemma</h3>', 'id="set-ai-provider"', 'id="set-ai-key"', 'id="set-key-hint"', 'id="set-make-primary"', 'id="btn-save-api-key"', 'id="btn-set-test"', 'id="set-failover-enabled"', '>Failover Chain Engine</div>', 'id="set-ai-timeout"', '>Model Response Log<', 'id="set-engine-log"', 'id="medgemma-card"'].map(t => html.indexOf(t));
+assert(aiBoxOrder.every((v, i) => v !== -1 && (i === 0 || v > aiBoxOrder[i - 1])), `Unexpected AI rules and Medgemma layout order: ${aiBoxOrder.join(',')}`);
 assert(html.includes('>Feedback &amp; Version Info</h3>') && html.includes('id="btn-check-updates"'), 'Expected Feedback & Version Info heading and #btn-check-updates button');
 const statsOrder = ['id="an-accuracy"', 'id="an-trend"', 'id="an-domain-bars"', 'id="an-specialty-levels"'].map(t => html.indexOf(t));
 assert(statsOrder.every((v, i) => v !== -1 && (i === 0 || v > statsOrder[i - 1])), 'Expected accuracy before XP on Stats');
@@ -136,7 +138,7 @@ const settingsStart = js.indexOf('const DEFAULT_SETTINGS = {');
 assert(coreStart !== -1 && settingsStart > coreStart, 'Could not locate CORE_QUESTIONS / GENERATORS block');
 
 const { CORE_QUESTIONS, GENERATORS, SPECIALTY_SUBTOPICS } = new Function(
-  js.slice(coreStart, settingsStart) + '\nreturn { CORE_QUESTIONS, GENERATORS, SPECIALTY_SUBTOPICS };'
+  'const state = {};' + js.slice(coreStart, settingsStart) + '\nreturn { CORE_QUESTIONS, GENERATORS, SPECIALTY_SUBTOPICS };'
 )();
 
 const byDomain = {};
@@ -199,6 +201,19 @@ const isTfQuestion = (q) => {
   const lc = new Set(q.options.map(o => String(o || '').toLowerCase().replace(/[^a-z]/g, '')));
   return lc.has('true') && lc.has('false');
 };
+// The right answer must not stand out in the engines by being the longest option
+const engineItems = GENERATORS.flatMap(g => g.items.filter(it => !it.build).map(it => ({ id: `${g.code}: ${it.stem.slice(0, 60)}`, right: it.c.length, wrong: Math.max(...it.d.map(o => (o.text || o).length)) })));
+const standOut = engineItems.filter(x => x.right > x.wrong * 1.11);
+assert(!standOut.length, `Engine answers longer than every wrong option: ${standOut.map(x => x.id).join('; ')}`);
+assert(engineItems.filter(x => x.right > x.wrong).length / engineItems.length < 1 / 3, 'The right answer is the longest option in too many engine questions');
+
+// An engine shows all its questions once before one returns
+for (const g of GENERATORS) {
+  g.usedItems().length = 0;
+  const round = () => new Set(g.items.map((_, i) => g.generate(String(i)).subCategory)).size;
+  assert(round() === 10 && !g.countUnused() && round() === 10, `Engine ${g.code} repeats a question within a round`);
+}
+
 const tfCore = CORE_QUESTIONS.filter(isTfQuestion);
 assert(tfCore.length === 0, `Non-4-option or T/F Core questions: ${tfCore.map(q => q.id).join(', ')}`);
 for (const g of GENERATORS) {
@@ -355,9 +370,13 @@ vm.runInContext(
     mergeCloudSettings,
     saveState,
     removeFlag,
-    getLiveCheckers,
+    getLiveWriters,
     isExamTopic,
-    checkWithLiveAi,
+    applyRefinement,
+    getOptionKey,
+    buildMedGemmaWriterSpec,
+    buildRefineSpec,
+    writeLiveDrafts,
     getGeneratedEntries,
     keepLiveQuestionInCore,
     removeCustomCoreQuestion,
@@ -533,7 +552,7 @@ const runAsyncTests = async () => {
     return { ok: true, status: 200, json: async () => ({ choices: [{ message: { content: JSON.stringify(payload) } }] }) };
   };
 
-  const retryRes = await QA.generateWithFailover({ setting: 'All', domain: 'Hematology/Oncology' }, true, { cloudOnly: true });
+  const retryRes = await QA.generateWithFailover({ setting: 'All', domain: 'Hematology/Oncology' }, true);
   assert(
     retryRes.q && retryRes.retried && callCount === 2 && retryRes.batch.length === 5 && retryRes.queuedCount === 4,
     `Expected single 5-MCQ batch retry to return 5 & queue 4 (calls=${callCount}, batch=${retryRes.batch?.length}, queued=${retryRes.queuedCount})`
@@ -578,7 +597,7 @@ const runAsyncTests = async () => {
       json: async () => ({ candidates: [{ content: { parts: [{ text: JSON.stringify(makeValidBatch('Gemini')) }] } }] })
     };
   };
-  const gemRes = await QA.generateWithFailover({ setting: 'All', domain: 'Cardiology' }, true, { cloudOnly: true });
+  const gemRes = await QA.generateWithFailover({ setting: 'All', domain: 'Cardiology' }, true);
   assert(
     gemRes.batch.length === 5 &&
     capturedGeminiBody?.generationConfig?.responseJsonSchema?.properties?.questions?.minItems === 5,
@@ -597,7 +616,7 @@ const runAsyncTests = async () => {
       json: async () => ({ content: [{ type: 'text', text: JSON.stringify(makeValidBatch('Claude')) }] })
     };
   };
-  const anthRes = await QA.generateWithFailover({ setting: 'All', domain: 'Cardiology' }, true, { cloudOnly: true });
+  const anthRes = await QA.generateWithFailover({ setting: 'All', domain: 'Cardiology' }, true);
   assert(
     anthRes.batch.length === 5 &&
     capturedAnthBody?.output_config?.format?.type === 'json_schema' &&
@@ -978,7 +997,7 @@ const runAsyncTests = async () => {
   const order = ['btn-question-menu', 'btn-ai-review-current', '${resultHtml}', '${optsHtml}', '${debrief}', 'id="btn-prev-bottom"', 'id="btn-next-bottom"'].map(x => rqFn.indexOf(x));
   assert(order.every((at, i) => at !== -1 && (!i || at > order[i - 1])), `Expected menu, result, options, evidence, then Previous and Next in renderQuiz() (${order})`);
   const optColors = [...html.matchAll(/--opt: (#\w+);/g)].map(m => m[1]).join();
-  assert(optColors === '#eab308,#3b82f6,#ec4899,#8b5cf6', 'Option colors must not be red or green, which mean wrong and right');
+  assert(optColors === '#eab308,#3b82f6,#f97316,#8b5cf6', 'Option colors must not be red or green, which mean wrong and right');
   assert(QA.getIncorrectOptionNote({ optionNotes: ['Incorrect: Higher mortality in MERINO.'] }, 0) === 'Higher mortality in MERINO.' && QA.getIncorrectOptionNote({ optionNotes: ['Incorrect.'] }, 0) === '', 'Only empty notes may be hidden');
 
   // Verify Live badge removed once answered + auto-save-only-live-once & no duplicate missed entry
@@ -1103,10 +1122,15 @@ const runAsyncTests = async () => {
   assert(appPick.modelPath === '/data/m.litertlm' && webPick.success === false && mgCalls.splice(2).join() === 'modelImportProgress,50,removed', 'Model import must report progress, clean up its listener and be unavailable on the web');
   assert(appStatus.isAndroid && appStatus.totalRamGb === 12 && appLoad.backendUsed === 'GPU' && mgCalls.join() === '/m.litertlm,Q?' && appGen.success === false && appGen.error === 'boom', 'MedGemma bridge must pass arguments and convert rejections to errors');
 
+  // Core answers: each letter holds a quarter of them, and no question lists one answer twice
+  const firstCore = QA.CORE_QUESTIONS.filter(q => /^[A-Z]+-\d+$/.test(q.id) && !q.id.startsWith('BCPS-'));
+  const letterCounts = [0, 1, 2, 3].map(a => firstCore.filter(q => q.answer === a).length);
+  assert(firstCore.length === 110 && letterCounts.every(n => n === 27 || n === 28), `Core answers must be spread evenly (${firstCore.length}: ${letterCounts})`);
+  assert([...QA.CORE_QUESTIONS, ...QA.GENERATORS.flatMap(g => g.items.map(t => { const b = t.build ? t.build() : t; return { id: g.code, options: [b.c, ...b.d.map(x => x.text)] }; }))].every(q => new Set(q.options.map(QA.getOptionKey)).size === q.options.length), 'A built-in question lists the same answer twice');
   // MedGemma as primary: offline, one question per request, schema in the prompt, built-in fallback only
   QA.renderSettings();
   assert(makeEl('set-ai-provider').innerHTML.includes('value="medgemma" disabled') && html.includes('Android APK only (12 GB+ RAM)'), 'MedGemma must be disabled with a note on the web');
-  assert(html.includes('>MedGemma2</h3>') && html.includes('huggingface.co/litert-community/medgemma-2-e4b-it-litert-lm'), 'MedGemma2 settings box or download link missing');
+  assert(html.includes('>MedGemma2</h4>') && html.includes('huggingface.co/litert-community/medgemma-2-e4b-it-litert-lm'), 'MedGemma2 settings box or download link missing');
   const mgPrevProvider = cfgSettings.aiProvider;
   const mgPrompts = [], mgToasts = [];
   let mgLoaded = true, mgReply = null;
@@ -1122,7 +1146,7 @@ const runAsyncTests = async () => {
   assert(QA.getFailoverChain().map(n => n.provId).join() === 'medgemma,google-free', 'MedGemma must fall back only to the built-in questions');
   mgReply = { success: true, responseText: 'Here it is:\n```json\n' + mgQuestion + '\n```\nDone.' };
   const mgOk = await QA.generateWithFailover(mgCfg, true);
-  assert(mgOk.q?.stem.startsWith('Synthetic on-device') && !mgOk.failedOver && mgPrompts.length === 1 && mgPrompts[0].includes('EXACTLY 1 distinct') && mgPrompts[0].includes('"optionNotes"'), 'MedGemma must accept fenced JSON from a one-question schema prompt while offline');
+  assert(mgOk.q?.stem.startsWith('Synthetic on-device') && !mgOk.failedOver && mgPrompts.length === 1 && mgPrompts[0].includes('Write 1 multiple-choice') && mgPrompts[0].includes('"optionNotes"'), 'MedGemma must accept fenced JSON from a one-question schema prompt while offline');
   mgReply = { success: true, responseText: '{"questions":[{"stem": oops' };
   const mgBad = await QA.generateWithFailover(mgCfg, true);
   mgReply = { success: false, error: 'native error' };
@@ -1177,34 +1201,40 @@ const runAsyncTests = async () => {
   assert(reviewOnDevice === 'medgemma,groq' && reviewOnline === 'groq', `AI Review must use online models first unless the MedGemma checkbox is on (${reviewOnDevice} / ${reviewOnline})`);
   const chainRows = QA.getSavedApiKeysSummary();
   assert(chainRows[1].providerLabel === 'MedGemma2' && chainRows[1].maskedKey === 'N/A' && !chainRows[1].canRemove && chainRows[0].maskedKey === '***********', 'MedGemma row must show N/A and stay in the chain');
-  // Live AI Check: confirms, corrects or drops a MedGemma question, and shows it unchecked when no online model answers
+  // An online AI writes, and MedGemma refines only the wording
   QA.upsertSavedKeyEntry({ providerId: 'openrouter', modelId: 'default', apiKey: 'sk-or-chain' });
   QA.moveToPrimary(QA.getSavedKeysRegistry().find(e => e.providerId === 'medgemma'));
   QA.moveToPrimary(QA.getSavedKeysRegistry().find(e => e.providerId === 'groq'));
   QA.syncSettingsFromKeyRegistry();
-  assert(QA.getLiveCheckers().map(n => n.provId).join() === 'openrouter,groq', `The check must start with the online model after MedGemma (${QA.getLiveCheckers().map(n => n.provId)})`);
-  const draft = { ...JSON.parse(mgQuestion).questions[0], id: 'AI-MED-77', origin: 'generated' };
-  const fetchBefore = fetchMockImpl;
-  const onLineBefore = sandbox.navigator.onLine;
+  assert(QA.getLiveWriters().map(n => n.provId).join() === 'openrouter,groq', `Writing must start with the online model after MedGemma (${QA.getLiveWriters().map(n => n.provId)})`);
+  const fetchBefore = fetchMockImpl, onLineBefore = sandbox.navigator.onLine, draftQueue = st.aiQueue;
   sandbox.navigator.onLine = true;
-  const checkWith = async (...replies) => {
-    fetchMockImpl = async () => {
-      const r = replies.shift();
-      return { ok: Boolean(r), status: r ? 200 : 401, json: async () => ({ choices: [{ message: { content: JSON.stringify(r) } }] }) };
-    };
-    return QA.checkWithLiveAi(draft);
+  st.aiQueue = [];
+  let writerBody = '';
+  const draftStem = n => `A ${40 + n}-year-old patient who is not pregnant has synthetic condition ${n}. Which option is the most appropriate next step?`;
+  fetchMockImpl = async (u, o) => {
+    writerBody = o.body;
+    const questions = [1, 2, 3].map(n => ({ ...JSON.parse(mgQuestion).questions[0], domain: 'Infectious Diseases', stem: draftStem(n), rationale: `Synthetic reason number ${n} explains why this is the best option here.` }));
+    return { ok: true, status: 200, json: async () => ({ choices: [{ message: { content: JSON.stringify({ questions }) } }] }) };
   };
-  const okCheck = await checkWith({ verdict: 'ok' });
-  assert(okCheck.q.stem === draft.stem && okCheck.q.liveCheck.startsWith('Checked by'), 'A confirmed question must be kept');
-  const fixCheck = (await checkWith({ verdict: 'fixed', question: { ...draft, answer: 2, rationale: 'Corrected rationale.' } })).q;
-  assert(fixCheck.id === draft.id && fixCheck.options[fixCheck.answer] === draft.options[2] && fixCheck.rationale === 'Corrected rationale.' && fixCheck.liveCheck.includes('corrected'), 'A correction must replace the draft and keep its ID');
-  const redone = await checkWith({ verdict: 'fixed', question: { stem: 'x' } }, { verdict: 'fixed', question: { ...draft, stem: 'A completely new question: which option is the most appropriate next step?' } });
-  assert(redone.q?.stem.startsWith('A completely new') && redone.q.id === draft.id, 'The live AI must get a second try, and may rewrite the question');
-  assert((await checkWith({ verdict: 'fixed', question: { stem: 'x' } }, { verdict: 'reject' })).q === null, 'A wrong question without a usable correction must be dropped');
-  assert((await checkWith(null, { verdict: 'ok' })).q.liveCheck.startsWith('Checked by') && (await checkWith()).q.liveCheck.startsWith('Not checked'), 'A failed check must try the next online model, then show the question as unchecked');
+  assert(await QA.writeLiveDrafts({ setting: 'All', domain: 'All', exam: 'BCIDP' }, 3) === 3 && st.aiQueue.every(q => q.exam === 'BCIDP' && q.needsRefine && q.liveCheck.startsWith('Written by')), 'An online AI must write the exam questions that MedGemma refines');
+  assert(writerBody.includes('EXACTLY 3 distinct') && writerBody.includes('BCIDP') && !/Specialty: (?!Infectious Diseases)/.test(writerBody), 'The online AI must be asked for the exam and its topics only');
+  const [liveDraft] = st.aiQueue;
+  const refine = reply => QA.applyRefinement(liveDraft, reply);
+  const better = refine({ stem: liveDraft.stem.replace('A 41-year-old patient', 'A patient aged 41'), rationale: 'This option is best here for synthetic reason 1.', options: ['x'], answer: 3 });
+  assert(better.refined && better.stem.startsWith('A patient aged 41') && better.rationale.startsWith('This option') && better.options === liveDraft.options && better.answer === liveDraft.answer, 'MedGemma may edit the wording, never the options or the answer');
+  for (const stem of [liveDraft.stem.replace('41', '14'), liveDraft.stem.replace('not ', ''), liveDraft.stem.replace('Which option', `Which option besides ${liveDraft.options[liveDraft.answer]}`), 'Which option?', undefined, 7]) {
+    assert(!refine({ stem }).refined && refine({ stem }).stem === liveDraft.stem, `An edit that changes the facts must not be used (${stem})`);
+  }
+  assert(!refine(null).refined && !refine({ rationale: 'Give 500 mg, because that is best for this patient in this case here.' }).refined, 'A new number must not be used');
   cfgSettings.medgemmaLiveCheck = false;
-  assert(!(await checkWith()).q.liveCheck && !QA.getLiveCheckers().length, 'The check must be skipped when it is turned off');
+  assert(!QA.getLiveWriters().length && await QA.writeLiveDrafts({ domain: 'All' }, 1) === 0, 'MedGemma must write alone when the setting is off');
   cfgSettings.medgemmaLiveCheck = true;
+  st.aiQueue = draftQueue;
+  // One drug under two names is one answer
+  const twice = QA.validateLiveAiQuestion({ id: 'x', domain: 'Infectious Diseases', stem: 'Which agent is the most appropriate choice for oral therapy in this patient?', options: ['Clindamycin', 'Trimethoprim-sulfamethoxazole', 'Linezolid', 'TMP-SMX'], answer: 2 });
+  assert(!twice.ok && twice.reasons.join().includes('same drug'), 'TMP-SMX next to trimethoprim-sulfamethoxazole must be rejected');
+  assert(QA.getOptionKey('Oral trimethoprim/sulfamethoxazole (Bactrim)') === QA.getOptionKey('PO TMP-SMX') && QA.getOptionKey('Warfarin (INR 2-3)') !== QA.getOptionKey('Warfarin (INR 3-4)') && QA.getOptionKey('Aspirin 81 mg') !== QA.getOptionKey('ASA 325 mg'), 'Option names are compared wrongly');
   fetchMockImpl = fetchBefore;
   sandbox.navigator.onLine = onLineBefore;
   QA.clearSavedKeysRegistry();
@@ -1219,8 +1249,8 @@ const runAsyncTests = async () => {
       assert(QA.SPECIALTY_SUBTOPICS[d] && (!sub || QA.SPECIALTY_SUBTOPICS[d].includes(sub)), `${exam} uses an unknown topic: ${t}`);
     }
     const topic = QA.pickExamTopic(exam);
-    const examPrompt = QA.buildClinicalBatchPrompt(topic, 1).user;
-    assert(examPrompt.includes(topic.subtopic) && examPrompt.includes(focus.style), `${exam} prompt is missing its topic or style`);
+    const examPrompt = QA.buildMedGemmaWriterSpec(topic).user;
+    assert(QA.buildClinicalBatchPrompt(topic, 1).user.includes(focus.style) && examPrompt.includes(topic.subtopic) && examPrompt.includes(focus.style), `${exam} prompt is missing its topic or style`);
   }
   // Exam focus: the stream only serves questions for that exam
   const queueBefore = st.aiQueue;
@@ -1261,7 +1291,7 @@ const runAsyncTests = async () => {
   QA.setFilters({ setting: 'All', domain: 'All' });
   st.aiQueue = queueBefore;
   const mgToastCount = mgToasts.length;
-  const shortSpec = QA.buildClinicalBatchPrompt(QA.pickExamTopic('BCCP'), 1);
+  const shortSpec = QA.buildMedGemmaWriterSpec(QA.pickExamTopic('BCCP'));
   assert(QA.buildOnDevicePrompt({ ...shortSpec, short: true }).includes('stem under 35 words') && QA.buildOnDevicePrompt(shortSpec).includes('stem under 90 words'), 'Only the first question must be asked for as a short one');
   const mgExam = await QA.generateWithFailover(QA.pickExamTopic('BCCP'), true, { onDeviceOnly: true });
   assert(!mgExam.q && mgExam.deviceError.includes('not loaded') && mgToasts.length === mgToastCount, 'MedGemma2 tab must report its own errors');
@@ -1293,7 +1323,7 @@ const runAsyncTests = async () => {
   assert(fs.existsSync(versionJsonPath), 'Missing version.json in repository root');
   const versionJson = JSON.parse(fs.readFileSync(versionJsonPath, 'utf8'));
   assert(
-    QA.APP_VERSION === '2.3.0' &&
+    QA.APP_VERSION === '2.4.0' &&
     versionJson.version === QA.APP_VERSION &&
     versionJson.lastUpdated === QA.APP_LAST_UPDATED &&
     makeEl('app-version-label').textContent === QA.APP_VERSION &&
@@ -1301,9 +1331,9 @@ const runAsyncTests = async () => {
     `version.json / local constant mismatch: ${JSON.stringify({ local: QA.APP_VERSION, date: QA.APP_LAST_UPDATED, remote: versionJson })}`
   );
   assert(
-    QA.compareAppVersions('2.4.0', '2.3.0') === 1 &&
-    QA.compareAppVersions('2.3.0', '2.3.0') === 0 &&
-    QA.compareAppVersions('2.1.0', '2.3.0') === -1,
+    QA.compareAppVersions('2.5.0', '2.4.0') === 1 &&
+    QA.compareAppVersions('2.4.0', '2.4.0') === 0 &&
+    QA.compareAppVersions('2.1.0', '2.4.0') === -1,
     'compareAppVersions semver comparison failed'
   );
 
@@ -1325,7 +1355,7 @@ const runAsyncTests = async () => {
   fetchMockImpl = async (url, opts) => {
     seenUpdateUrl = String(url);
     seenUpdateOpts = opts;
-    return { ok: true, status: 200, json: async () => ({ version: '2.3.0', lastUpdated: QA.APP_LAST_UPDATED }) };
+    return { ok: true, status: 200, json: async () => ({ version: '2.4.0', lastUpdated: QA.APP_LAST_UPDATED }) };
   };
   resetToast();
   const upToDateManual = await QA.checkForAppUpdates({ silent: false });
@@ -1369,11 +1399,11 @@ const runAsyncTests = async () => {
   // Newer version on Web -> shows reload button
   fetchMockImpl = async () => ({
     ok: true, status: 200,
-    json: async () => ({ version: '2.4.0', lastUpdated: 'Jan 05, 2027', releaseUrl: QA.APP_RELEASE_PAGE_URL })
+    json: async () => ({ version: '2.5.0', lastUpdated: 'Jan 05, 2027', releaseUrl: QA.APP_RELEASE_PAGE_URL })
   });
   const webUpd = await QA.checkForAppUpdates({ silent: true });
   assert(
-    webUpd.ok && webUpd.updateAvailable && webUpd.remoteVersion === '2.4.0' &&
+    webUpd.ok && webUpd.updateAvailable && webUpd.remoteVersion === '2.5.0' &&
     !bannerEl.classList.contains('hidden') && !settingsNoticeEl.classList.contains('hidden') &&
     bannerEl.innerHTML.includes('data-update-reload') && settingsNoticeEl.innerHTML.includes('data-update-reload'),
     `Newer web version check failed: ${JSON.stringify({ webUpd, banner: bannerEl.innerHTML })}`
