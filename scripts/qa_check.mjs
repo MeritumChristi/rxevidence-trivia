@@ -320,7 +320,7 @@ const sandbox = {
 vm.createContext(sandbox);
 vm.runInContext(
   js + `\nthis.__QA__ = {
-    moveToPrimary, getIncorrectOptionNote, normalizeChain, getReviewChain, reviewWithFreeEngine, getFailoverChain, generateWithFailover, renderSettings, EXAM_FOCUS, isExamTopic, pickExamTopic, CORE_QUESTIONS, GENERATORS, SPECIALTY_SUBTOPICS, DEFAULT_SETTINGS, SETTINGS_STORAGE_KEY, AI_PROVIDERS, AI_BATCH_SIZE, AI_PREFETCH_THRESHOLD,
+    moveToPrimary, refreshMedGemmaStatus, getIncorrectOptionNote, normalizeChain, getUsableChain, getFailoverChain, generateWithFailover, renderSettings, EXAM_FOCUS, isExamTopic, pickExamTopic, CORE_QUESTIONS, GENERATORS, SPECIALTY_SUBTOPICS, DEFAULT_SETTINGS, SETTINGS_STORAGE_KEY, AI_PROVIDERS, AI_BATCH_SIZE, AI_PREFETCH_THRESHOLD,
     getState: () => state,
     getSettings: () => settings,
     setQuizMode: (m) => { quizMode = m; },
@@ -644,7 +644,7 @@ const runAsyncTests = async () => {
     json: async () => ({ choices: [{ message: { content: JSON.stringify({ questions: [{ stem: 'True or False: Bad draft?', options: ['True', 'False'], answer: 0 }] }) } }] })
   });
   const failRes = await QA.generateWithFailover({ setting: 'All', domain: 'Cardiology' }, true);
-  assert(failRes.q && failRes.failedOver && failRes.provider.includes('Free Local'), 'Expected automatic failover to local engine after gate rejections');
+  assert(failRes.q && failRes.failedOver && failRes.provider === 'Built-in Questions', 'Expected a built-in question after gate rejections');
 
   // Test strict "only fetch another batch when 2 questions away from the end"
   QA.setQuizMode('stream');
@@ -777,7 +777,7 @@ const runAsyncTests = async () => {
   const keySummary = QA.getSavedApiKeysSummary();
   const keySummaryJson = JSON.stringify(keySummary);
   assert(
-    keySummary.length === 4 && keySummary[3].providerId === 'google-free' && keySummary[3].maskedKey === 'N/A' && !keySummary[3].canRemove &&
+    keySummary.length === 3 && keySummary.every(k => k.canRemove) && !QA.AI_PROVIDERS['google-free'] &&
     keySummary[0].num === 1 &&
     keySummary[0].maskedKey === '***********' &&
     /^\d{2}\/\d{2}\/\d{2}$/.test(keySummary[0].dateSaved) &&
@@ -841,7 +841,7 @@ const runAsyncTests = async () => {
   cfgSettings.backupProvider = 'none';
   cfgSettings.backupApiKey = '';
 
-  // Test Make Primary checkbox + first-key popup
+  // Test Make Primary checkbox
   const click = id => (makeEl(id)._listeners.click || []).forEach(fn => fn({ target: makeEl(id) }));
   const change = (id, props) => { Object.assign(makeEl(id), props); (makeEl(id)._listeners.change || []).forEach(fn => fn({ target: makeEl(id) })); };
   const saveKey = (prov, key, primary) => {
@@ -850,38 +850,24 @@ const runAsyncTests = async () => {
     makeEl('set-make-primary').checked = primary;
     click('btn-save-api-key');
   };
-  const roles = () => QA.getSavedKeysRegistry().map(e => `${e.providerId}:${e.role}`).join(',').replace('google-free', 'free');
-  const choiceOpen = () => makeEl('primary-choice-modal').classList.contains('flex');
+  const roles = () => QA.getSavedKeysRegistry().map(e => `${e.providerId}:${e.role}`).join(',');
   const resetKeys = () => { QA.clearSavedKeysRegistry(); QA.syncSettingsFromKeyRegistry(); };
   assert(QA.DEFAULT_SETTINGS.autoSyncOnLogin === false, 'Auto-sync must default to off');
   resetKeys();
+  assert(roles() === '' && cfgSettings.aiProvider === 'none' && !QA.getFailoverChain().length, `The chain must start empty (${roles()}, ${cfgSettings.aiProvider})`);
+  QA.renderSettings();
+  assert(!makeEl('set-ai-provider').innerHTML.includes('google-free') && makeEl('set-ai-provider').value === 'google-gemini' && makeEl('set-saved-keys-list').innerHTML.includes('No AI added yet'), 'Without an AI, the form must suggest Gemini and the table must say that it is empty');
   saveKey('groq', 'gsk_one', false);
-  assert(choiceOpen() && roles() === 'free:Primary', `First unchecked key must open popup before saving (${roles()})`);
-  click('primary-choice-cancel');
-  assert(!choiceOpen() && roles() === 'free:Primary', 'Cancelling the popup must not save the key');
-  click('btn-save-api-key');
-  click('primary-choice-save');
-  assert(roles() === 'free:Primary,groq:Backup' && cfgSettings.aiProvider === 'google-free', `Free choice must keep free primary (${roles()}, ${cfgSettings.aiProvider})`);
+  assert(roles() === 'groq:Primary' && cfgSettings.aiProvider === 'groq', `The first key must become primary (${roles()})`);
   saveKey('openai', 'sk-two', false);
-  assert(!choiceOpen() && roles() === 'free:Primary,groq:Backup,openai:Saved' && cfgSettings.aiProvider === 'google-free', `Later unchecked key must not prompt or change primary (${roles()})`);
+  assert(roles() === 'groq:Primary,openai:Backup' && cfgSettings.aiProvider === 'groq', `A later unchecked key must not change the primary (${roles()})`);
   saveKey('anthropic', 'sk-ant-three', true);
-  assert(roles() === 'anthropic:Primary,groq:Backup,openai:Saved,free:Saved' && cfgSettings.aiProvider === 'anthropic' && !makeEl('set-make-primary').checked, `Make Primary failed (${roles()})`);
-  saveKey('google-free', '', false);
-  assert(cfgSettings.aiProvider === 'anthropic', 'Free model must not become primary while unchecked');
-  saveKey('google-free', '', true);
-  assert(cfgSettings.aiProvider === 'google-free' && roles() === 'free:Primary,anthropic:Backup,groq:Saved,openai:Saved' && !cfgSettings.aiApiKey, `Free model must become primary when checked (${roles()})`);
-  resetKeys();
-  saveKey('groq', 'gsk_one', false);
-  change('primary-choice-new', { checked: true });
-  assert(makeEl('primary-choice-free').checked === false, 'Popup checkboxes must be mutually exclusive');
-  click('primary-choice-save');
-  assert(roles() === 'groq:Primary,free:Backup' && cfgSettings.aiProvider === 'groq', `New-model choice failed (${roles()})`);
-  saveKey('openai', 'sk-two', true);
-  assert(roles() === 'openai:Primary,groq:Backup,free:Saved', `Previous primary must become backup (${roles()})`);
+  assert(roles() === 'anthropic:Primary,groq:Backup,openai:Saved' && cfgSettings.aiProvider === 'anthropic' && !makeEl('set-make-primary').checked, `Make Primary failed (${roles()})`);
+  saveKey('medgemma', '', true);
+  assert(roles() === 'anthropic:Primary,groq:Backup,openai:Saved' && makeEl('toast').textContent.includes('load MedGemma 2'), `MedGemma must not join the chain before it has loaded (${roles()})`);
   saveKey('groq', '', false);
-  assert(roles() === 'openai:Primary,groq:Backup,free:Saved', `Saving a model for a backup key must keep its role (${roles()})`);
+  assert(roles() === 'anthropic:Primary,groq:Backup,openai:Saved', `Saving a model for a backup key must keep its role (${roles()})`);
   for (const [id, m] of Object.entries(QA.AI_PROVIDERS)) {
-    if (id === 'google-free') continue;
     change('set-ai-provider', { value: id });
     assert(makeEl('set-key-guide').innerHTML.includes(m.guideTitle), `Key guide did not follow provider ${id}`);
   }
@@ -913,7 +899,7 @@ const runAsyncTests = async () => {
     st.genSeq === seqBeforePing && st.generatedCount === genCountBeforePing && st.aiQueue.length === queueLenBeforePing,
     `Lightweight engine ping invalid: res=${JSON.stringify(pingOk)}, body=${JSON.stringify(pingCapturedBody)}`
   );
-  // Also verify HTTP 401 reports failure instead of silently passing via Free Local Engine
+  // Also verify HTTP 401 reports failure instead of silently passing
   fetchMockImpl = async () => ({ ok: false, status: 401, json: async () => ({ error: { message: 'Invalid API key' } }) });
   const pingFail = await QA.testEngineConnectivity();
   assert(!pingFail.ok && /401/.test(pingFail.results[0].error), `Expected 401 ping failure, got ${JSON.stringify(pingFail)}`);
@@ -1149,7 +1135,7 @@ const runAsyncTests = async () => {
   cfgSettings.aiProvider = 'medgemma';
   sandbox.navigator.onLine = false;
   const mgCfg = { setting: 'All', domain: 'Cardiology' };
-  assert(QA.getFailoverChain().map(n => n.provId).join() === 'medgemma,google-free', 'MedGemma must fall back only to the built-in questions');
+  assert(QA.getFailoverChain().map(n => n.provId).join() === 'medgemma', 'MedGemma must fall back only to the built-in questions');
   mgReply = { success: true, responseText: 'Here it is:\n```json\n' + mgQuestion + '\n```\nDone.' };
   const mgOk = await QA.generateWithFailover(mgCfg, true);
   assert(mgOk.q?.stem.startsWith('Synthetic on-device') && !mgOk.failedOver && mgPrompts.length === 1 && mgPrompts[0].includes('Write 1 multiple-choice') && mgPrompts[0].includes('"optionNotes"'), 'MedGemma must accept fenced JSON from a one-question schema prompt while offline');
@@ -1188,26 +1174,36 @@ const runAsyncTests = async () => {
   QA.clearSavedKeysRegistry();
   QA.syncSettingsFromKeyRegistry();
   const chainIds = () => QA.getSavedKeysRegistry().map(e => `${e.providerId}:${e.role}`).join();
-  assert(chainIds() === 'google-free:Primary,medgemma:Backup', `Unexpected default Android chain (${chainIds()})`);
+  const loadedCap = sandbox.window.Capacitor;
+  const setDevice = status => { sandbox.window.Capacitor = { ...loadedCap, Plugins: { MedGemma: { ...loadedCap.Plugins.MedGemma, getDeviceStatus: async () => status } } }; };
+  const device0 = { isAndroid: true, totalRamGb: 12, modelLoaded: false, modelPath: '' };
+  setDevice(device0);
+  await QA.refreshMedGemmaStatus();
+  assert(chainIds() === '', `The Android chain must start empty (${chainIds()})`);
+  setDevice({ ...device0, modelPath: '/m' });
+  await QA.refreshMedGemmaStatus();
+  assert(chainIds() === '', 'An imported model that has not loaded yet must stay out of the chain');
   QA.upsertSavedKeyEntry({ providerId: 'groq', modelId: 'default', apiKey: 'gsk_chain' });
+  setDevice({ ...device0, modelPath: '/m', modelLoaded: true });
+  await QA.refreshMedGemmaStatus();
+  assert(chainIds() === 'groq:Primary,medgemma:Backup', `MedGemma must join the chain once it has loaded (${chainIds()})`);
+  setDevice({ isAndroid: false });
+  await QA.refreshMedGemmaStatus();
+  setDevice({ ...device0, modelPath: '/m' });
+  await QA.refreshMedGemmaStatus();
+  assert(chainIds() === 'groq:Primary,medgemma:Backup', 'MedGemma must stay in the chain after a restart');
   QA.moveToPrimary(QA.getSavedKeysRegistry().find(e => e.providerId === 'medgemma'));
   QA.syncSettingsFromKeyRegistry();
-  assert(chainIds() === 'medgemma:Primary,google-free:Backup,groq:Saved' && cfgSettings.aiProvider === 'medgemma', `MedGemma must move to primary (${chainIds()})`);
-  QA.moveToPrimary(QA.getSavedKeysRegistry().find(e => e.providerId === 'groq'));
-  QA.syncSettingsFromKeyRegistry();
-  assert(QA.getFailoverChain().map(n => n.provId).join() === 'groq,medgemma,google-free', 'Generation must follow the chain order');
-  assert(QA.getReviewChain().map(n => n.provId).join() === 'groq,google-free', 'AI Review must follow the chain and skip MedGemma while it is not imported');
-  const reviewStatus = QA.medGemma.status;
-  QA.medGemma.status = { modelPath: '/m' };
-  const reviewOrder = QA.getReviewChain().map(n => n.provId).join();
-  QA.medGemma.status = reviewStatus;
-  assert(reviewOrder === 'groq,medgemma,google-free', `AI Review must follow the chain order (${reviewOrder})`);
-  const freeReviews = QA.CORE_QUESTIONS.map(q => QA.reviewWithFreeEngine(q));
-  assert(freeReviews.every(x => x.verdict === 'No Mismatch Found' && x.reconsideration.includes('without AI')), 'The free check must find no mismatch in Core questions and say that it is not AI');
-  const swapped = { ...QA.CORE_QUESTIONS[0], optionNotes: ['Incorrect: a', 'Incorrect: b', 'Incorrect: c', 'Incorrect: d'] };
-  assert(QA.reviewWithFreeEngine(swapped).verdict === 'Possible Problem', 'The free check must notice a note that contradicts the keyed answer');
+  assert(chainIds() === 'medgemma:Primary,groq:Backup' && cfgSettings.aiProvider === 'medgemma', `MedGemma must move to primary (${chainIds()})`);
+  setDevice(device0);
+  await QA.refreshMedGemmaStatus();
+  assert(chainIds() === 'groq:Primary' && cfgSettings.aiProvider === 'groq', `MedGemma must leave the chain when its file is removed (${chainIds()})`);
+  setDevice({ ...device0, modelPath: '/m', modelLoaded: true });
+  await QA.refreshMedGemmaStatus();
+  assert(QA.getUsableChain().map(n => n.provId).join() === 'groq,medgemma', 'Questions and AI Review must follow the chain order');
+  sandbox.window.Capacitor = loadedCap;
   const chainRows = QA.getSavedApiKeysSummary();
-  assert(chainRows[1].providerLabel === 'MedGemma2' && chainRows[1].maskedKey === 'N/A' && !chainRows[1].canRemove && chainRows[0].maskedKey === '***********', 'MedGemma row must show N/A and stay in the chain');
+  assert(chainRows[1].providerLabel === 'MedGemma2' && chainRows[1].maskedKey === 'N/A' && !chainRows[1].canRemove && chainRows[0].maskedKey === '***********', 'MedGemma row must show N/A and cannot be removed');
   // An online AI writes, and MedGemma refines only the wording
   QA.upsertSavedKeyEntry({ providerId: 'openrouter', modelId: 'default', apiKey: 'sk-or-chain' });
   QA.moveToPrimary(QA.getSavedKeysRegistry().find(e => e.providerId === 'medgemma'));
@@ -1330,7 +1326,7 @@ const runAsyncTests = async () => {
   assert(fs.existsSync(versionJsonPath), 'Missing version.json in repository root');
   const versionJson = JSON.parse(fs.readFileSync(versionJsonPath, 'utf8'));
   assert(
-    QA.APP_VERSION === '2.5.0' &&
+    QA.APP_VERSION === '2.5.1' &&
     versionJson.version === QA.APP_VERSION &&
     versionJson.lastUpdated === QA.APP_LAST_UPDATED &&
     makeEl('app-version-label').textContent === QA.APP_VERSION &&
@@ -1338,9 +1334,9 @@ const runAsyncTests = async () => {
     `version.json / local constant mismatch: ${JSON.stringify({ local: QA.APP_VERSION, date: QA.APP_LAST_UPDATED, remote: versionJson })}`
   );
   assert(
-    QA.compareAppVersions('2.6.0', '2.5.0') === 1 &&
-    QA.compareAppVersions('2.5.0', '2.5.0') === 0 &&
-    QA.compareAppVersions('2.1.0', '2.5.0') === -1,
+    QA.compareAppVersions('2.7.0', '2.5.1') === 1 &&
+    QA.compareAppVersions('2.5.1', '2.5.1') === 0 &&
+    QA.compareAppVersions('2.1.0', '2.5.1') === -1,
     'compareAppVersions semver comparison failed'
   );
 
@@ -1362,7 +1358,7 @@ const runAsyncTests = async () => {
   fetchMockImpl = async (url, opts) => {
     seenUpdateUrl = String(url);
     seenUpdateOpts = opts;
-    return { ok: true, status: 200, json: async () => ({ version: '2.5.0', lastUpdated: QA.APP_LAST_UPDATED }) };
+    return { ok: true, status: 200, json: async () => ({ version: '2.5.1', lastUpdated: QA.APP_LAST_UPDATED }) };
   };
   resetToast();
   const upToDateManual = await QA.checkForAppUpdates({ silent: false });
@@ -1406,11 +1402,11 @@ const runAsyncTests = async () => {
   // Newer version on Web -> shows reload button
   fetchMockImpl = async () => ({
     ok: true, status: 200,
-    json: async () => ({ version: '2.6.0', lastUpdated: 'Jan 05, 2027', releaseUrl: QA.APP_RELEASE_PAGE_URL })
+    json: async () => ({ version: '2.7.0', lastUpdated: 'Jan 05, 2027', releaseUrl: QA.APP_RELEASE_PAGE_URL })
   });
   const webUpd = await QA.checkForAppUpdates({ silent: true });
   assert(
-    webUpd.ok && webUpd.updateAvailable && webUpd.remoteVersion === '2.6.0' &&
+    webUpd.ok && webUpd.updateAvailable && webUpd.remoteVersion === '2.7.0' &&
     !bannerEl.classList.contains('hidden') && !settingsNoticeEl.classList.contains('hidden') &&
     bannerEl.innerHTML.includes('data-update-reload') && settingsNoticeEl.innerHTML.includes('data-update-reload'),
     `Newer web version check failed: ${JSON.stringify({ webUpd, banner: bannerEl.innerHTML })}`
