@@ -782,7 +782,7 @@
                 <h3 class="shrink-0 text-sm sm:text-base font-semibold tracking-tight">AI Rules &amp; Medgemma2</h3>
                 <span id="set-active-badge" class="inline-block px-2 py-0.5 rounded-full border text-[10.5px] sm:text-xs font-semibold truncate min-w-0"
                       style="background: color-mix(in srgb, var(--success) 13%, transparent); border-color: color-mix(in srgb, var(--success) 35%, transparent); color: var(--success);">
-                  Active: Free Engine
+                  Built-in Questions Only
                 </span>
               </span>
               <span id="set-medgemma-badge-row" class="hidden text-right"><span id="set-medgemma-badge" class="inline-block px-2 py-0.5 rounded-full border text-[10.5px] sm:text-xs font-semibold"></span></span>
@@ -830,7 +830,7 @@
           <div id="set-saved-keys-box" class="rounded-xl border border-[var(--border)] bg-[var(--content)] p-2.5 sm:p-3 text-xs space-y-2">
             <div class="font-semibold text-[var(--foreground)]">Failover Chain Engine</div>
             <div id="set-saved-keys-list" class="overflow-x-auto"></div>
-            <p class="text-[10.5px] text-[var(--muted-foreground)] leading-snug">New questions try these from top to bottom and stop at Free Local, which always works. AI Review goes in the same order, and can also ask the models below Free Local.</p>
+            <p class="text-[10.5px] text-[var(--muted-foreground)] leading-snug">New questions and AI Review try these from top to bottom. If no AI answers, you get built-in questions. MedGemma 2 joins the list once it has loaded.</p>
             <div class="pt-2 border-t border-[var(--card-border)] flex items-center justify-end gap-2">
               <span id="chain-unsaved" class="hidden mr-auto font-medium" style="color: var(--warning);">Not saved yet</span>
               <button id="btn-clear-keys" type="button" class="danger-btn px-2.5 py-1 rounded-lg text-[11px] font-medium cursor-pointer">Clear Saved Keys</button>
@@ -962,7 +962,7 @@
           </div>
           <div class="pt-2.5 border-t border-[var(--card-border)] flex flex-wrap items-center justify-between gap-2 text-xs">
             <div class="flex flex-wrap items-center gap-x-2.5 gap-y-1 text-[var(--muted-foreground)]">
-              <span>Version <strong id="app-version-label" class="text-[var(--foreground)] tabular-nums">2.5.0</strong></span>
+              <span>Version <strong id="app-version-label" class="text-[var(--foreground)] tabular-nums">2.5.1</strong></span>
               <span aria-hidden="true" class="opacity-40">•</span>
               <span>Updated <strong id="app-updated-label" class="text-[var(--foreground)]">Jan 2, 2027</strong></span>
             </div>
@@ -1123,35 +1123,6 @@
     </div>
   </div>
 
-  <!-- ==================== PRIMARY MODEL CHOICE MODAL ==================== -->
-  <div id="primary-choice-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-3 sm:p-4" role="dialog" aria-modal="true" aria-labelledby="primary-choice-title" style="background: rgba(0,0,0,0.58);">
-    <div class="bg-[var(--card)] card-box rounded-xl w-full max-w-md p-4 sm:p-5 space-y-3.5 fade-in">
-      <div class="flex items-start justify-between gap-3">
-        <div>
-          <h2 id="primary-choice-title" class="text-sm sm:text-base font-semibold">Choose Your Primary Model</h2>
-          <p class="text-xs text-[var(--muted-foreground)] mt-0.5">Which model should be used first?</p>
-        </div>
-        <button id="primary-choice-close" type="button" aria-label="Close" class="p-1.5 rounded-lg border border-[var(--border)] bg-[var(--content)] text-[var(--muted-foreground)] cursor-pointer hover:text-[var(--foreground)]">
-          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
-        </button>
-      </div>
-      <div class="space-y-2 text-xs">
-        <label class="flex items-center gap-2 rounded-lg border border-[var(--border)] bg-[var(--content)] px-3 py-2.5 font-medium cursor-pointer">
-          <input id="primary-choice-free" type="checkbox" class="shrink-0 accent-[#d4a017] cursor-pointer" checked />
-          <span>Make the free model primary</span>
-        </label>
-        <label class="flex items-center gap-2 rounded-lg border border-[var(--border)] bg-[var(--content)] px-3 py-2.5 font-medium cursor-pointer">
-          <input id="primary-choice-new" type="checkbox" class="shrink-0 accent-[#d4a017] cursor-pointer" />
-          <span id="primary-choice-new-label">Make the just-added model primary</span>
-        </label>
-      </div>
-      <div class="flex flex-wrap items-center justify-end gap-2 pt-2 border-t border-[var(--card-border)]">
-        <button id="primary-choice-cancel" type="button" class="px-3 py-1.5 rounded-lg text-xs font-medium cursor-pointer">Cancel</button>
-        <button id="primary-choice-save" type="button" class="cta-primary px-3.5 py-1.5 rounded-lg text-xs font-semibold cursor-pointer">Save</button>
-      </div>
-    </div>
-  </div>
-
   <!-- ==================== ONE-TIME CLINICAL DISCLAIMER MODAL ==================== -->
   <div id="clinical-disclaimer-modal" class="fixed inset-0 z-[60] hidden items-center justify-center p-3 sm:p-4" role="dialog" aria-modal="true" aria-labelledby="disclaimer-modal-title" style="background: rgba(0,0,0,0.82);">
     <div class="bg-[var(--card)] card-box rounded-xl w-full max-w-md p-4 sm:p-5 space-y-3.5 fade-in">
@@ -1184,7 +1155,7 @@
         </button>
       </div>
       <div id="ai-chain-list" class="overflow-x-auto rounded-xl border border-[var(--border)] bg-[var(--content)] px-1.5 py-1"></div>
-      <p class="text-[10.5px] text-[var(--muted-foreground)] leading-snug">New questions try these from top to bottom and stop at Free Local, which always works. AI Review goes in the same order, and can also ask the models below Free Local.</p>
+      <p class="text-[10.5px] text-[var(--muted-foreground)] leading-snug">New questions and AI Review try these from top to bottom. If no AI answers, you get built-in questions. MedGemma 2 joins the list once it has loaded.</p>
       <div class="flex justify-end pt-2 border-t border-[var(--card-border)]">
         <button id="ai-chain-save" type="button" class="cta-primary px-4 py-2 rounded-lg text-xs font-semibold cursor-pointer">Save</button>
       </div>
@@ -5865,17 +5836,6 @@
     const SESSION_LENGTH = 10;
     const SETTINGS_STORAGE_KEY = 'rxevidence_trivia_settings_v1';
     const AI_PROVIDERS = {
-      'google-free': {
-        label: 'Google Free (Built-in Core Engines — No API Key)',
-        shortLabel: 'Free Local Engine',
-        needsKey: false,
-        kind: 'local',
-        defaultModel: 'builtin-22',
-        defaultCandidates: ['builtin-22'],
-        models: [
-          { id: 'default', label: 'Provider Default (22 Built-in Core Engines)' }
-        ]
-      },
       'medgemma': {
         label: 'MedGemma 2 (On-Device Offline)',
         shortLabel: 'MedGemma 2 (On-Device)',
@@ -5883,8 +5843,8 @@
         kind: 'device',
         guideTitle: 'Use MedGemma 2 Offline (No API Key)',
         guideSteps: [
-          'Import the model in the <strong>MedGemma2</strong> box below. It then loads by itself.',
-          'Move <strong>MedGemma2</strong> to the top of the Failover Chain Engine below with the ↑ arrow.'
+          'Import and load the model in the <strong>MedGemma2</strong> box below. It then joins the Failover Chain Engine.',
+          'To use it first, move it to the top of the chain with the ↑ arrow.'
         ],
         defaultModel: 'medgemma-2-e4b-it',
         defaultCandidates: ['medgemma-2-e4b-it'],
@@ -6036,7 +5996,7 @@
     };
 
     const DEFAULT_SETTINGS = {
-      aiProvider: 'google-free',
+      aiProvider: 'none', // the first model of the Failover Chain
       aiModel: 'default',
       modelDefaultMigratedV1: true,
       aiCustomModel: '',
@@ -6098,7 +6058,7 @@
         merged.rememberKeys = true;
         merged.aiCustomModel = '';
         merged.showLevelUpToasts = Boolean(merged.soundEffects);
-        if (!AI_PROVIDERS[merged.aiProvider]) merged.aiProvider = 'google-free';
+        if (!AI_PROVIDERS[merged.aiProvider]) merged.aiProvider = 'none';
         if (!p.modelDefaultMigratedV1) {
           if (!merged.aiModel || LEGACY_DEFAULT_MODELS.has(merged.aiModel)) merged.aiModel = 'default';
           merged.modelDefaultMigratedV1 = true;
@@ -6144,7 +6104,7 @@
       if (custom) return custom;
       const meta = AI_PROVIDERS[provId];
       if (!meta) return '';
-      if (!modelVal || modelVal === 'default' || (provId !== 'google-free' && modelVal === 'builtin-22')) {
+      if (!modelVal || modelVal === 'default') {
         return meta.defaultModel || meta.models[0].id;
       }
       if (meta.models.some(m => m.id === modelVal && m.id !== 'default')) return modelVal;
@@ -6187,6 +6147,15 @@
       return `${mm}/${dd}/${yy}`;
     }
 
+    // MedGemma joins the chain once it has loaded successfully, and leaves it when its file is removed
+    const MEDGEMMA_LOADED_KEY = 'titrate_medgemma_loaded_v1';
+    let medGemmaInChain = false;
+    try { medGemmaInChain = localStorage.getItem(MEDGEMMA_LOADED_KEY) === '1'; } catch {}
+    function setMedGemmaInChain(on) {
+      medGemmaInChain = on;
+      try { localStorage.setItem(MEDGEMMA_LOADED_KEY, on ? '1' : '0'); } catch {}
+    }
+
     function loadSavedKeysRegistry() {
       let arr = [];
       try {
@@ -6200,7 +6169,7 @@
       const migrateIfMissing = (apiKey, provId, modelId, role) => {
         const k = String(apiKey || '').trim();
         if (!k) return;
-        const p = (provId && provId !== 'google-free' && provId !== 'none' && AI_PROVIDERS[provId]) ? provId : detectProviderFromApiKey(k);
+        const p = AI_PROVIDERS[provId] ? provId : detectProviderFromApiKey(k);
         if (!arr.some(e => e.apiKey === k && e.providerId === p)) {
           arr.push({
             id: `KEY-${Date.now()}-${Math.floor(Math.random() * 1e5)}`,
@@ -6212,38 +6181,36 @@
           });
         }
       };
-      migrateIfMissing(settings.aiApiKey, settings.aiProvider !== 'google-free' ? settings.aiProvider : settings.aiKeyProvider, settings.aiKeyModel || settings.aiModel, 'Primary');
+      migrateIfMissing(settings.aiApiKey, settings.aiProvider !== 'none' ? settings.aiProvider : settings.aiKeyProvider, settings.aiKeyModel || settings.aiModel, 'Primary');
       migrateIfMissing(settings.backupApiKey, settings.backupProvider !== 'none' ? settings.backupProvider : settings.backupKeyProvider, settings.backupKeyModel || settings.backupModel, 'Backup');
-      if (arr.some(e => e.providerId === 'google-free')) return arr;
       // Older versions stored roles instead of an order, and left out models without a key
       const rank = { Primary: 0, Backup: 1 };
       arr.sort((a, b) => (rank[a.role] ?? 2) - (rank[b.role] ?? 2));
-      if (settings.aiProvider === 'google-free') return [newChainEntry('google-free'), ...arr];
-      // MedGemma never used a cloud backup before, so the free engine stays right behind it
-      if (settings.aiProvider === 'medgemma') return [newChainEntry('medgemma'), newChainEntry('google-free'), ...arr];
+      // Before 2.5.1 MedGemma was always listed. Whoever had put it first was using it, so it keeps its place.
+      if (settings.aiProvider === 'medgemma') {
+        if (!arr.some(e => e.providerId === 'medgemma')) arr.unshift(newChainEntry('medgemma'));
+        if (!medGemmaInChain) setMedGemmaInChain(true);
+      }
       if (settings.aiProvider === 'custom' && !arr.some(e => e.providerId === 'custom')) return [newChainEntry('custom', settings.aiModel), ...arr];
       return arr;
     }
 
-    // Models that are always in the chain and can be moved, but not removed
-    const BUILT_IN_CHAIN_PROVIDERS = ['google-free', 'medgemma'];
-
     function newChainEntry(providerId, modelId = 'default', apiKey = '') {
-      const builtIn = BUILT_IN_CHAIN_PROVIDERS.includes(providerId);
+      const onDevice = providerId === 'medgemma';
       return {
-        id: builtIn ? providerId : `KEY-${Date.now()}-${Math.floor(Math.random() * 1e5)}`,
+        id: onDevice ? providerId : `KEY-${Date.now()}-${Math.floor(Math.random() * 1e5)}`,
         providerId,
         modelId,
-        savedAt: builtIn ? '' : new Date().toISOString(),
+        savedAt: onDevice ? '' : new Date().toISOString(),
         apiKey
       };
     }
 
     // The order is the failover chain: first is Primary, second is Backup
     function normalizeChain(list) {
-      const builtIn = BUILT_IN_CHAIN_PROVIDERS.filter(id => AI_PROVIDERS[id].kind !== 'device' || isNativeAndroidApk());
-      const chain = list.filter(e => !BUILT_IN_CHAIN_PROVIDERS.includes(e.providerId) || builtIn.includes(e.providerId));
-      builtIn.forEach(id => { if (!chain.some(e => e.providerId === id)) chain.push(newChainEntry(id)); });
+      const withDevice = medGemmaInChain && isNativeAndroidApk();
+      const chain = list.filter(e => withDevice || e.providerId !== 'medgemma');
+      if (withDevice && !chain.some(e => e.providerId === 'medgemma')) chain.push(newChainEntry('medgemma'));
       chain.forEach((e, i) => { e.role = ['Primary', 'Backup'][i] || 'Saved'; });
       return chain;
     }
@@ -6256,18 +6223,18 @@
       } catch {}
     }
 
-    // Copies the first two models in the chain into the settings
+    // Copies the first two models in the chain into the settings. The chain is empty until an AI is added.
     function syncSettingsFromKeyRegistry() {
       savedKeysRegistry = normalizeChain(savedKeysRegistry);
       const [prim, back] = savedKeysRegistry;
       const modelOf = e => (AI_PROVIDERS[e.providerId].models.some(m => m.id === e.modelId) ? e.modelId : 'default');
-      settings.aiProvider = prim.providerId;
-      settings.aiModel = modelOf(prim);
+      settings.aiProvider = prim ? prim.providerId : 'none';
+      settings.aiModel = prim ? modelOf(prim) : 'default';
       settings.aiCustomModel = '';
-      settings.aiApiKey = prim.apiKey;
-      settings.aiKeyProvider = prim.apiKey ? prim.providerId : '';
-      settings.aiKeyModel = prim.apiKey ? settings.aiModel : '';
-      sessionMemoryKeys.primary = prim.apiKey;
+      settings.aiApiKey = prim ? prim.apiKey : '';
+      settings.aiKeyProvider = prim?.apiKey ? prim.providerId : '';
+      settings.aiKeyModel = prim?.apiKey ? settings.aiModel : '';
+      sessionMemoryKeys.primary = settings.aiApiKey;
       settings.backupProvider = back ? back.providerId : 'none';
       settings.backupModel = back ? modelOf(back) : '';
       settings.backupApiKey = back ? back.apiKey : '';
@@ -6279,37 +6246,27 @@
     saveSavedKeysRegistry();
 
     function moveToPrimary(entry) {
-      const chain = savedKeysRegistry.filter(e => e !== entry);
-      // The free engine never fails, so leaving it second would hide every key behind it
-      if (chain[0]?.providerId === 'google-free' && entry.apiKey) {
-        const free = chain.shift();
-        chain.splice(chain.findLastIndex(e => e.apiKey) + 1, 0, free);
-      }
-      savedKeysRegistry = normalizeChain([entry, ...chain]);
+      savedKeysRegistry = normalizeChain([entry, ...savedKeysRegistry.filter(e => e !== entry)]);
     }
 
     function upsertSavedKeyEntry({ providerId, modelId = '', apiKey }) {
       const k = String(apiKey || '').trim();
-      const p = AI_PROVIDERS[providerId] && !BUILT_IN_CHAIN_PROVIDERS.includes(providerId) ? providerId : detectProviderFromApiKey(k);
+      const p = AI_PROVIDERS[providerId] && providerId !== 'medgemma' ? providerId : detectProviderFromApiKey(k);
       const existing = savedKeysRegistry.find(e => e.apiKey === k && e.providerId === p);
       if (existing) {
         existing.modelId = String(modelId || '').trim();
         existing.savedAt = new Date().toISOString();
         return existing;
       }
-      // New keys go last, but ahead of the free engine unless that is the primary
-      const chain = normalizeChain(savedKeysRegistry);
       const entry = newChainEntry(p, String(modelId || '').trim(), k);
-      const freeIdx = chain.findIndex(e => e.providerId === 'google-free');
-      chain.splice(freeIdx > 0 ? freeIdx : chain.findLastIndex(e => !BUILT_IN_CHAIN_PROVIDERS.includes(e.providerId)) + 1 || 1, 0, entry);
-      savedKeysRegistry = normalizeChain(chain);
+      savedKeysRegistry = normalizeChain([...savedKeysRegistry, entry]);
       return entry;
     }
 
     function formatCompactKeyModel(providerId, modelId) {
       const raw = String(modelId || '').trim();
       if (!raw) return '—';
-      if (raw === 'default' || raw === 'builtin-22') return 'Default';
+      if (raw === 'default') return 'Default';
       const meta = AI_PROVIDERS[providerId];
       const found = meta?.models?.find(m => m.id === raw);
       if (found) return found.label.replace(/\s*\([^)]*\)\s*/g, '').trim() || raw;
@@ -6317,19 +6274,18 @@
     }
 
     function getSavedApiKeysSummary(list = savedKeysRegistry) {
-      const shortNames = { 'google-free': 'Free Local', medgemma: 'MedGemma2' };
       return normalizeChain(list).map((e, idx) => ({
         num: idx + 1,
         id: e.id,
         role: e.role,
         providerId: e.providerId,
-        providerLabel: shortNames[e.providerId] || AI_PROVIDERS[e.providerId].shortLabel,
+        providerLabel: e.providerId === 'medgemma' ? 'MedGemma2' : AI_PROVIDERS[e.providerId].shortLabel,
         modelId: String(e.modelId || '').trim(),
         modelLabel: formatCompactKeyModel(e.providerId, e.modelId),
         dateSaved: formatShortKeyDate(e.savedAt),
         savedAt: e.savedAt,
         maskedKey: e.apiKey ? '***********' : 'N/A',
-        canRemove: !BUILT_IN_CHAIN_PROVIDERS.includes(e.providerId)
+        canRemove: e.providerId !== 'medgemma'
       }));
     }
 
@@ -6373,22 +6329,16 @@
     }
 
     // Build ordered failover chain of configured providers
-    // everyRow: all rows of the table, also those that question generation would never reach
+    // everyRow: all rows of the table, also when Auto-Failover is off
     function getFailoverChain(everyRow = false) {
       const chain = [];
       const addNode = (provId, model, apiKey, customModel, baseUrl, role) => {
-        if (!provId || provId === 'none' || !AI_PROVIDERS[provId]) return;
-        // The free engine always works, so nothing after it is needed
-        if (!everyRow && chain.some(c => c.provId === 'google-free')) return;
         const meta = AI_PROVIDERS[provId];
-        if (meta.kind === 'local') {
-          chain.push({ provId: 'google-free', model: 'builtin-22', apiKey: '', baseUrl: '', role, label: meta.shortLabel, useProviderDefault: true });
-          return;
-        }
+        if (!meta) return;
         chain.push({
           provId,
           model: getEffectiveModel(provId, model, customModel),
-          useProviderDefault: !customModel && (!model || model === 'default' || model === 'builtin-22'),
+          useProviderDefault: !customModel && (!model || model === 'default'),
           apiKey: String(apiKey || '').trim(),
           baseUrl: String(baseUrl || meta.endpoint || '').trim(),
           role,
@@ -6400,10 +6350,11 @@
         addNode(settings.backupProvider, settings.backupModel, getBackupKey(), '', settings.backupProvider === 'custom' ? settings.aiBaseUrl : '', 'Backup');
         savedKeysRegistry.slice(2).forEach(e => addNode(e.providerId, e.modelId, e.apiKey, '', e.providerId === 'custom' ? settings.aiBaseUrl : '', 'Saved'));
       }
-      // MedGemma can be unloaded at any time, so it always has the built-in questions behind it
-      if (!everyRow && (settings.autoFailover || settings.aiProvider === 'medgemma')) addNode('google-free', '', '', '', '', 'Auto-Fallback');
       return chain;
     }
+
+    // The models that write new questions and review them, in chain order
+    const getUsableChain = () => getFailoverChain().filter(n => !AI_PROVIDERS[n.provId].needsKey || n.apiKey);
 
     const PHARMACOTHERAPY_ANGLES = [
       'first-line empiric or initial drug therapy selection',
@@ -7169,7 +7120,7 @@ Output only this JSON object:
     // ----- An online AI writes the questions that MedGemma 2 prepares, and MedGemma 2 refines their wording.
     // It writes alone when this is off or no online AI can be reached. -----
 
-    const isOnlineAi = n => !['local', 'device'].includes(AI_PROVIDERS[n.provId].kind) && Boolean(!AI_PROVIDERS[n.provId].needsKey || n.apiKey);
+    const isOnlineAi = n => AI_PROVIDERS[n.provId].kind !== 'device' && Boolean(!AI_PROVIDERS[n.provId].needsKey || n.apiKey);
 
     // Online models in chain order, starting with the one after MedGemma
     function getLiveWriters() {
@@ -7356,7 +7307,8 @@ Output only this JSON object: {"stem":"...","rationale":"..."}`
     }
 
     async function generateWithFailover(cfg = filters, bypassCooldown = false, opts = {}) {
-      // onDeviceOnly: the MedGemma2 tab shows its own errors instead of serving a built-in question
+      // When no AI of the chain works, a built-in question steps in. opts.chain and onDeviceOnly (the MedGemma2
+      // tab shows its own errors) leave it out.
       const chain = opts.onDeviceOnly
         ? [{ provId: 'medgemma', model: getEffectiveModel('medgemma'), label: AI_PROVIDERS.medgemma.shortLabel }]
         : opts.chain || getFailoverChain();
@@ -7368,17 +7320,6 @@ Output only this JSON object: {"stem":"...","rationale":"..."}`
       for (let i = 0; i < chain.length; i++) {
         const node = chain[i];
         const t0 = Date.now();
-        if (node.provId === 'google-free') {
-          const q = generateNewQuestion(false, cfg);
-          const ms = Date.now() - t0;
-          if (q) {
-            linkAiCalls([q], calls);
-            logEngineEvent({ provider: node.label, model: 'builtin-22', status: 'OK', ms, detail: triedFailed ? 'Served after failover' : 'Local core engine', failedOver: triedFailed });
-            return { q, batch: [q], queuedCount: 0, provider: node.label, failedOver: triedFailed, primaryError };
-          }
-          logEngineEvent({ provider: node.label, model: 'builtin-22', status: 'EMPTY', ms, detail: 'No matching local engine template', failedOver: triedFailed });
-          return { q: null, batch: [], queuedCount: 0, provider: node.label, failedOver: triedFailed };
-        }
         const h = providerHealth[node.provId] || { failures: 0, pausedUntil: 0 };
         if (!bypassCooldown && h.pausedUntil > Date.now()) {
           logEngineEvent({ provider: node.label, model: node.model, status: 'SKIP', ms: 0, detail: 'Cooling down after repeated errors', failedOver: true });
@@ -7442,6 +7383,11 @@ Output only this JSON object: {"stem":"...","rationale":"..."}`
           }
         }
       }
+      const q = opts.onDeviceOnly || opts.chain ? null : generateNewQuestion(false, cfg);
+      if (q) {
+        linkAiCalls([q], calls);
+        return { q, batch: [q], queuedCount: 0, provider: 'Built-in Questions', failedOver: triedFailed, primaryError };
+      }
       return { q: null, batch: [], queuedCount: 0, provider: 'none', failedOver: triedFailed, primaryError, deviceError };
     }
 
@@ -7460,9 +7406,7 @@ Output only this JSON object: {"stem":"...","rationale":"..."}`
         const res = { role: i ? 'Backup' : 'Primary', provider: node.label, model: node.model, ok: true, reply: '', error: '', ms: 0 };
         results.push(res);
         try {
-          if (node.provId === 'google-free') {
-            if (!GENERATORS.length) throw new Error('Local engine unavailable');
-          } else if (i && node.provId === 'medgemma' && !(await MedGemma.getDeviceStatus()).modelPath) {
+          if (i && node.provId === 'medgemma' && !(await MedGemma.getDeviceStatus()).modelPath) {
             res.skipped = true;
             continue;
           } else {
@@ -7859,17 +7803,6 @@ Output only this JSON object: {"stem":"...","rationale":"..."}`
 
     syncCustomCoreIntoBank();
 
-    function hasConfiguredCloudProvider() {
-      // With the free model as primary, saved keys are not used for automatic generation
-      if (settings.aiProvider === 'google-free') return false;
-      const chain = getFailoverChain();
-      return chain.some(n => {
-        if (n.provId === 'google-free') return false;
-        const meta = AI_PROVIDERS[n.provId];
-        return meta && (!meta.needsKey || Boolean(n.apiKey));
-      });
-    }
-
     function getQueuedAiCount(cfg = { setting: 'All', domain: 'All' }) {
       if (!Array.isArray(state.aiQueue)) return 0;
       return state.aiQueue.filter(q => q && !isBlockedTopic(q) && !isExcludedFromRotation(q.id) && itemMatchesCfg(q, cfg)).length;
@@ -7898,9 +7831,7 @@ Output only this JSON object: {"stem":"...","rationale":"..."}`
         return unansweredInSession + getFreshRemainingCount(targetCfg, sesIds) + getQueuedAiCount(targetCfg);
       }
       if (quizMode === 'stream' && filters.generate) {
-        // With the free engine as primary, its own questions come first
-        const own = settings.aiProvider === 'google-free' && !filters.subtopic ? GENERATORS.find(g => g.domain === filters.domain).countUnused() : 0;
-        return getQueuedAiCount(targetCfg) + own;
+        return getQueuedAiCount(targetCfg);
       }
       const curEntry = (quizMode === 'stream' && state.streamPos >= 0) ? state.streamHistory[state.streamPos] : null;
       const curIdSet = (curEntry?.q?.id) ? new Set([curEntry.q.id]) : new Set();
@@ -7940,13 +7871,6 @@ Output only this JSON object: {"stem":"...","rationale":"..."}`
       abortBackgroundWriting();
     }
 
-    // Models that go on writing after Generate. With the free engine as primary, its own questions come first,
-    // and then the other models in the chain take over.
-    function getGenerateModels() {
-      if (settings.aiProvider !== 'google-free') return hasConfiguredCloudProvider() ? getFailoverChain().filter(n => n.provId !== 'google-free') : [];
-      return getFailoverChain(true).filter(n => n.provId === 'medgemma' ? medGemma.status?.modelPath : isOnlineAi(n));
-    }
-
     const needsPreparing = cfg => getQueuedAiCount(cfg) < AI_QUEUE_TARGET ||
       Boolean(medGemma.status?.modelLoaded && !(cfg.exam && examStopped) && getDraftToRefine(cfg));
 
@@ -7960,7 +7884,7 @@ Output only this JSON object: {"stem":"...","rationale":"..."}`
       const generate = Boolean(!exam && cfg?.generate);
       const topic = exam || (generate ? getTopicKey(cfg) : ''); // what this run is for
       const targetCfg = { setting: 'All', domain: cfg?.domain || 'All', ...(exam ? { exam } : {}), ...(generate ? { generate } : {}), ...(generate && cfg.subtopic ? { subtopic: cfg.subtopic } : {}) };
-      const models = exam ? [] : generate ? getGenerateModels() : hasConfiguredCloudProvider() ? getFailoverChain().filter(n => n.provId !== 'google-free') : [];
+      const models = exam ? [] : getUsableChain();
       const onDevice = Boolean(exam) || models[0]?.provId === 'medgemma';
       const nearEnd = () => models.length > 0 && (Boolean(opts.force) || (
         (generate || getGeneralQueueCount() < AI_QUEUE_MAX) &&
@@ -8460,7 +8384,7 @@ Output only this JSON object: {"stem":"...","rationale":"..."}`
         const gen = matchingGens[0];
         const recentStems = new Set(state.streamHistory.slice(-10).map(e => normalizeCoreStem(e.q.stem)));
         const core = unansweredCore.filter(q => !recentStems.has(normalizeCoreStem(q.stem)));
-        const q = dequeueAiQuestion(cfg) || (opts.builtIn || !getGenerateModels().length
+        const q = dequeueAiQuestion(cfg) || (opts.builtIn || !getUsableChain().length
           ? (gen.countUnused(cfg.subtopic) && generateNewQuestion(false, cfg)) || (core.length && pick(core)) : null);
         if (!q) return null;
         chosen = { q, reason: q.origin === 'generated' ? 'generated' : 'core' };
@@ -8474,7 +8398,7 @@ Output only this JSON object: {"stem":"...","rationale":"..."}`
         const core = unansweredCore.filter(q => !recentStems.has(normalizeCoreStem(q.stem)));
         const ready = dequeueAiQuestion(cfg);
         const startsOver = !ready && !opts.fromEngine && !core.length && !matchingGens.some(g => g.countUnused());
-        if (startsOver && !getGenerateModels().length) showToast(`That was every built-in ${cfg.domain} question, so they start over. Add an AI in Settings for new ones.`, 6000);
+        if (startsOver && !getUsableChain().length) showToast(`That was every built-in ${cfg.domain} question, so they start over. Add an AI in Settings for new ones.`, 6000);
         const q = ready ||
           ((opts.fromEngine || matchingGens.some(g => g.countUnused())) && fromEngine()) ||
           (core.length ? pick(core) : fromEngine());
@@ -9537,55 +9461,11 @@ Output only this JSON object: {"stem":"...","rationale":"..."}`
     // { [qid]: { open, loading, userNote (not sent yet), sentNote, result, error } }
     const aiReviewState = {};
 
-    // The models of the Failover Chain in table order. MedGemma needs its imported file. Free Local always
-    // answers, so the ones after it are asked with the "Ask" button.
-    const canReview = n => n.provId === 'medgemma' ? Boolean(medGemma.status?.modelPath) : !AI_PROVIDERS[n.provId].needsKey || Boolean(n.apiKey);
-    const getReviewChain = () => getFailoverChain().filter(canReview);
-    const getLiveReviewChain = () => getFailoverChain(true).filter(n => n.provId !== 'google-free' && canReview(n));
-
-    // The review of the free engine. It has no language model, so it only checks the question against its own
-    // explanation, option notes and source, and says so.
-    function reviewWithFreeEngine(q, userNote = '') {
-      const letters = ['A', 'B', 'C', 'D'];
-      const notes = letters.map((_, i) => String(q.optionNotes?.[i] || '').trim());
-      const problems = q.aiProvider ? validateLiveAiQuestion(q, { checkDuplicate: false }).reasons.slice(0, 3) : [];
-      notes.forEach((n, i) => {
-        if (i === q.answer ? /^incorrect\b/i.test(n) : /^correct\b/i.test(n)) problems.push(`The note for ${letters[i]} does not match the keyed answer`);
-      });
-      const text = [`The keyed answer is ${letters[q.answer]}: ${q.options[q.answer]}.`];
-      const note = String(userNote).trim();
-      if (note) {
-        const words = o => new Set(String(o).toLowerCase().match(/[a-z][a-z-]{4,}/g) || []);
-        const optionWords = q.options.map(words);
-        const asked = words(note);
-        const named = letters.map((_, i) => i).filter(i =>
-          new RegExp(`\\b(?:options?|answers?|choices?)\\s+${letters[i]}\\b|\\(${letters[i]}\\)`, 'i').test(note) ||
-          [...optionWords[i]].some(w => asked.has(w) && !optionWords.some((o, k) => k !== i && o.has(w))));
-        text.push(named.length
-          ? named.map(i => i === q.answer ? `${letters[i]} is the keyed answer.` : `About ${letters[i]}: ${notes[i] || 'no note is stored.'}`).join('\n')
-          : 'The free engine cannot answer your question in its own words.');
-      }
-      text.push(q.rationale || '');
-      text.push(problems.length ? `Found: ${problems.join('; ')}.` : 'The answer, the option notes and the explanation agree with each other.');
-      const year = Math.max(0, ...(String(q.citation || '').match(/\b20\d\d\b/g) || []).map(Number));
-      text.push(!q.citation ? 'No source is stored.' : `Source: ${q.citation}.${year && year <= new Date().getFullYear() - 5 ? ` It is from ${year}, so look for a newer version.` : ''}`);
-      text.push('This is a rule check without AI. It cannot tell whether the medicine is right.');
-      return {
-        builtIn: true,
-        verdict: problems.length ? 'Possible Problem' : 'No Mismatch Found',
-        recommendedAnswer: null,
-        reconsideration: text.filter(Boolean).join('\n\n'),
-        optionBreakdown: notes.map((n, i) => n && `${letters[i]}: ${n}`).filter(Boolean),
-        updatedRationale: '',
-        providerLabel: AI_PROVIDERS['google-free'].shortLabel
-      };
-    }
-
     // previous: the review that userNote replies to
-    async function requestAiQuestionReview(q, userNote = '', rec = null, previous = null, liveOnly = false) {
-      const chain = liveOnly ? getLiveReviewChain() : getReviewChain();
+    async function requestAiQuestionReview(q, userNote = '', rec = null, previous = null) {
+      const chain = getUsableChain();
       if (!chain.length) {
-        throw new Error('No model in the Failover Chain can review. Add an API key or move Free Local up.');
+        throw new Error('AI Review needs an AI. Add an API key in Settings.');
       }
       const letters = ['A', 'B', 'C', 'D'];
       const optBlock = (q.options || []).map((o, i) => `${letters[i]}. ${o}`).join('\n');
@@ -9607,12 +9487,6 @@ Be brief. Each optionBreakdown line has at most 12 words${userNote ? ', and the 
       let lastErr = null;
       for (const node of chain) {
         const t0 = Date.now();
-        if (node.provId === 'google-free') {
-          const result = reviewWithFreeEngine(q, userNote);
-          if (lastErr) result.reconsideration = `The AI did not answer (${lastErr.message || lastErr}), so the free engine checked the question.\n\n${result.reconsideration}`;
-          logEngineEvent({ provider: node.label, model: node.model, status: 'OK', ms: Date.now() - t0, detail: `Free check: ${result.verdict}`, failedOver: Boolean(lastErr) });
-          return result;
-        }
         const spec = specFor(node.provId === 'medgemma');
         try {
           if (node.provId === 'medgemma' && !(await ensureMedGemmaLoaded())) throw new Error('MedGemma 2 could not load');
@@ -9652,8 +9526,8 @@ Be brief. Each optionBreakdown line has at most 12 words${userNote ? ', and the 
     }
 
     // Sends the text in the box, if any. After a first review, that text is a reply to it.
-    async function runAiReview(q, rec, liveOnly = false) {
-      if ((liveOnly ? getLiveReviewChain() : getReviewChain())[0]?.provId === 'medgemma' && !(await confirmMedGemmaNotice())) return;
+    async function runAiReview(q, rec) {
+      if (getUsableChain()[0]?.provId === 'medgemma' && !(await confirmMedGemmaNotice())) return;
       const before = aiReviewState[q.id];
       if (before?.loading) return;
       const note = String(before?.userNote || '').trim();
@@ -9661,7 +9535,7 @@ Be brief. Each optionBreakdown line has at most 12 words${userNote ? ', and the 
       renderQuiz();
       const t0 = Date.now();
       try {
-        const result = await requestAiQuestionReview(q, note, rec, before?.result, liveOnly);
+        const result = await requestAiQuestionReview(q, note, rec, before?.result);
         Object.assign(result, { question: note, seconds: Math.round((Date.now() - t0) / 1000) });
         Object.assign(aiReviewState[q.id], { loading: false, result });
       } catch (err) {
@@ -9850,16 +9724,14 @@ Be brief. Each optionBreakdown line has at most 12 words${userNote ? ', and the 
         : rec ? 'Next Question →' : 'Skip →';
 
       const revSt = aiReviewState[q.id] || { open: false, loading: false, userNote: '', result: null, error: null };
-      const revChain = getReviewChain();
-      const revFree = revChain[0]?.provId === 'google-free';
-      const revLive = revFree ? getLiveReviewChain()[0] : null; // a model below Free Local
-      const revVerdictColor = revSt.result?.verdict === 'No Mismatch Found' ? 'var(--chart-1)' : revSt.result?.verdict === 'Key Confirmed' ? 'var(--success)' : (revSt.result?.verdict === 'Key Reconsidered' ? 'var(--error)' : 'var(--warning)');
+      const revChain = getUsableChain();
+      const revVerdictColor = revSt.result?.verdict === 'Key Confirmed' ? 'var(--success)' : (revSt.result?.verdict === 'Key Reconsidered' ? 'var(--error)' : 'var(--warning)');
       const revCanApply = Boolean(revSt.result && ((Number.isInteger(revSt.result.recommendedAnswer) && revSt.result.recommendedAnswer >= 0 && revSt.result.recommendedAnswer < 4 && revSt.result.recommendedAnswer !== q.answer) || revSt.result.updatedRationale));
       const aiReviewPanelHtml = revSt.open ? `
         <div id="ai-review-panel" class="mt-3 rounded-xl border border-[var(--border)] bg-[var(--content)] p-3 space-y-2.5 text-xs fade-in">
           <div class="flex flex-wrap items-center justify-between gap-2">
             <div class="font-semibold text-[var(--foreground)]">✦ AI Question Review &amp; Reconsideration</div>
-            <span class="px-2 py-0.5 rounded-full border text-[10.5px] font-medium" style="border-color: color-mix(in srgb, var(--chart-4) 45%, transparent); color: var(--chart-4); background: color-mix(in srgb, var(--chart-4) 12%, transparent);">${revChain.length ? esc(revChain[0].provId === 'medgemma' || revFree ? revChain[0].label : `${revChain[0].label} · ${revChain[0].model}`) : 'No AI Model'}</span>
+            <span class="px-2 py-0.5 rounded-full border text-[10.5px] font-medium" style="border-color: color-mix(in srgb, var(--chart-4) 45%, transparent); color: var(--chart-4); background: color-mix(in srgb, var(--chart-4) 12%, transparent);">${revChain.length ? esc(revChain[0].provId === 'medgemma' ? revChain[0].label : `${revChain[0].label} · ${revChain[0].model}`) : 'No AI Model'}</span>
           </div>
           ${revSt.error ? `<div class="rounded-lg border px-2.5 py-2" style="background: color-mix(in srgb, var(--warning) 10%, transparent); border-color: color-mix(in srgb, var(--warning) 35%, transparent); color: var(--warning);">${esc(revSt.error)}</div>` : ''}
           ${revSt.result ? `
@@ -9879,24 +9751,22 @@ Be brief. Each optionBreakdown line has at most 12 words${userNote ? ', and the 
             </div>
           ` : ''}
           ${revChain.length ? `
-            ${revFree ? `<p class="text-[var(--muted-foreground)] leading-snug">Free Local is first in your chain. It has no AI, so it checks the question against its stored explanation and source. ${revLive ? `You can also ask ${esc(revLive.label)}.` : 'For the opinion of an AI, add a free Google Gemini key in Settings.'}</p>` : ''}
-            <textarea id="ai-review-note" rows="2" placeholder="${revFree ? 'Name an option to see its note, such as &quot;option B&quot; (optional)...' : revSt.result || revSt.loading ? 'Clarify or ask a follow-up (added to AI prompt)...' : 'Explain why this question or answer might be wrong, ambiguous, or missing context (added to AI prompt)...'}" class="w-full rounded-lg border border-[var(--border)] bg-[var(--card)] text-[var(--foreground)] px-2.5 py-2 text-xs">${esc(revSt.userNote || '')}</textarea>
-            <div class="${revFree ? 'hidden' : 'grid'} grid-cols-3 gap-1">
+            <textarea id="ai-review-note" rows="2" placeholder="${revSt.result || revSt.loading ? 'Clarify or ask a follow-up (added to AI prompt)...' : 'Explain why this question or answer might be wrong, ambiguous, or missing context (added to AI prompt)...'}" class="w-full rounded-lg border border-[var(--border)] bg-[var(--card)] text-[var(--foreground)] px-2.5 py-2 text-xs">${esc(revSt.userNote || '')}</textarea>
+            <div class="grid grid-cols-3 gap-1">
               <button type="button" data-ai-quick="Verify whether the keyed answer is clinically accurate per current US guidelines." class="px-1.5 py-1 rounded-md text-[9.5px] sm:text-[11px] font-medium cursor-pointer whitespace-nowrap truncate text-center">Verify answer</button>
               <button type="button" data-ai-quick="Explain clearly why each of the 4 options is right or wrong." class="px-1.5 py-1 rounded-md text-[9.5px] sm:text-[11px] font-medium cursor-pointer whitespace-nowrap truncate text-center">Explain answers</button>
               <button type="button" data-ai-quick="Check for any guideline nuances, caveats, or ambiguity in the stem." class="px-1.5 py-1 rounded-md text-[9.5px] sm:text-[11px] font-medium cursor-pointer whitespace-nowrap truncate text-center">Check guidelines</button>
             </div>
-            <div class="flex flex-wrap justify-end gap-2">
-              ${revLive ? `<button id="btn-ask-live-ai" type="button" ${revSt.loading ? 'disabled' : ''} class="px-3 py-1.5 rounded-lg text-xs font-semibold cursor-pointer">Ask ${esc(revLive.label)}</button>` : ''}
-              <button id="btn-run-ai-review" type="button" ${revSt.loading ? 'disabled' : ''} class="cta-primary px-3 py-1.5 rounded-lg text-xs font-semibold cursor-pointer">${revSt.loading ? (revChain[0].provId === 'medgemma' ? 'Reviewing (about a minute)…' : 'Reviewing with AI…') : revFree ? 'Run Free Check' : revSt.result ? 'Review Again' : 'Run AI Review'}</button>
+            <div class="flex justify-end">
+              <button id="btn-run-ai-review" type="button" ${revSt.loading ? 'disabled' : ''} class="cta-primary px-3 py-1.5 rounded-lg text-xs font-semibold cursor-pointer">${revSt.loading ? (revChain[0].provId === 'medgemma' ? 'Reviewing (about a minute)…' : 'Reviewing with AI…') : revSt.result ? 'Review Again' : 'Run AI Review'}</button>
             </div>
           ` : `
             <div class="flex flex-wrap items-center justify-between gap-2 text-[var(--muted-foreground)]">
-              <span>No model in your chain can review. Add an API key in Settings, or change the chain below.</span>
+              <span>AI Review needs an AI. Add a free Google Gemini key in Settings.</span>
               <button id="btn-ai-review-open-settings" type="button" class="px-2.5 py-1 rounded-lg text-xs font-semibold cursor-pointer shrink-0">Open AI Settings</button>
             </div>
           `}
-          <button id="btn-modify-ai-chain" type="button" class="w-full px-3 py-2 rounded-lg text-xs font-semibold cursor-pointer">Modify AI Chain</button>
+          ${revChain.length ? '<button id="btn-modify-ai-chain" type="button" class="w-full px-3 py-2 rounded-lg text-xs font-semibold cursor-pointer">Modify AI Chain</button>' : ''}
         </div>` : '';
 
       stage.innerHTML = `
@@ -10009,7 +9879,6 @@ Be brief. Each optionBreakdown line has at most 12 words${userNote ? ', and the 
         renderQuiz();
       }));
       document.getElementById('btn-run-ai-review')?.addEventListener('click', () => runAiReview(q, rec));
-      document.getElementById('btn-ask-live-ai')?.addEventListener('click', () => runAiReview(q, rec, true));
       document.getElementById('btn-ai-apply-fix')?.addEventListener('click', () => {
         const r = aiReviewState[q.id]?.result;
         if (!r) return;
@@ -10359,7 +10228,7 @@ Be brief. Each optionBreakdown line has at most 12 words${userNote ? ', and the 
 
     function startTopicSession(gen, subtopic) {
       const topic = { setting: 'All', domain: gen.domain, subtopic };
-      const live = getGenerateModels().length > 0 || getQueuedAiCount(topic) > 0;
+      const live = getUsableChain().length > 0 || getQueuedAiCount(topic) > 0;
       if (!live && !hasBuiltInOn(topic)) {
         openConfirmModal({
           title: 'This Subtopic Needs a Live AI',
@@ -10404,7 +10273,7 @@ Be brief. Each optionBreakdown line has at most 12 words${userNote ? ', and the 
     }
 
     function renderTopicWait(stage) {
-      const models = getGenerateModels();
+      const models = getUsableChain();
       const gen = GENERATORS.find(g => g.domain === filters.domain);
       const waiting = models.length > 0 && !topicProblem;
       const builtIn = models.length > 0 && Boolean(gen.countUnused(filters.subtopic));
@@ -10435,7 +10304,7 @@ Be brief. Each optionBreakdown line has at most 12 words${userNote ? ', and the 
     async function generateFromEngine(gen, btn) {
       const topic = { setting: 'All', domain: gen.domain };
       let res = null;
-      if (!getQueuedAiCount(topic) && hasConfiguredCloudProvider() && getFailoverChain()[0].provId !== 'medgemma') {
+      if (!getQueuedAiCount(topic) && getUsableChain().length && getUsableChain()[0].provId !== 'medgemma') {
         btn.disabled = true;
         btn.textContent = 'Generating…';
         try {
@@ -10445,7 +10314,7 @@ Be brief. Each optionBreakdown line has at most 12 words${userNote ? ', and the 
           btn.textContent = 'Generate';
         }
       }
-      if (getGenerateModels()[0]?.provId === 'medgemma') stopOtherPrefetch(gen.domain);
+      if (getUsableChain()[0]?.provId === 'medgemma') stopOtherPrefetch(gen.domain);
       filters = { ...topic, generate: true };
       quizMode = 'stream';
       if (state.streamSession?.showSummary) state.streamSession = createStreamSession();
@@ -10904,17 +10773,15 @@ Be brief. Each optionBreakdown line has at most 12 words${userNote ? ', and the 
       const expModal = document.getElementById('export-backup-modal');
       if (!settings.keyboardShortcuts && e.key !== 'Escape') return;
       if (e.key === 'Escape' && expModal && !expModal.classList.contains('hidden')) { closeExportBackupModal(); return; }
-      const choiceModal = document.getElementById('primary-choice-modal');
       const chainModal = document.getElementById('ai-chain-modal');
       if (e.key === 'Escape' && isQuestionMenuOpen()) { toggleQuestionMenu(false); document.getElementById('btn-question-menu').focus(); return; }
       if (e.key === 'Escape' && !chainModal.classList.contains('hidden')) { closeAiChainModal(); return; }
       if (e.key === 'Escape' && !document.getElementById('medgemma-notice-modal').classList.contains('hidden')) { closeMedGemmaNotice(false); return; }
-      if (e.key === 'Escape' && !choiceModal.classList.contains('hidden')) { closePrimaryChoiceModal(); return; }
       if (e.key === 'Escape' && !document.getElementById('discard-modal').classList.contains('hidden')) { closeDiscardModal(); return; }
       if (e.key === 'Escape' && !document.getElementById('reset-confirm-modal').classList.contains('hidden')) { closeResetConfirmModal(); return; }
       if (e.key === 'Escape' && !document.getElementById('feedback-github-modal').classList.contains('hidden')) { closeFeedbackModal(); return; }
       if (e.key === 'Escape' && !document.getElementById('flag-modal').classList.contains('hidden')) { closeFlagModal(); return; }
-      if (activeTab !== 'quiz' || ['INPUT', 'TEXTAREA', 'SELECT'].includes(document.activeElement?.tagName) || !document.getElementById('flag-modal').classList.contains('hidden') || !document.getElementById('discard-modal').classList.contains('hidden') || !document.getElementById('feedback-github-modal').classList.contains('hidden') || !document.getElementById('reset-confirm-modal').classList.contains('hidden') || !choiceModal.classList.contains('hidden') || !chainModal.classList.contains('hidden') || (expModal && !expModal.classList.contains('hidden'))) return;
+      if (activeTab !== 'quiz' || ['INPUT', 'TEXTAREA', 'SELECT'].includes(document.activeElement?.tagName) || !document.getElementById('flag-modal').classList.contains('hidden') || !document.getElementById('discard-modal').classList.contains('hidden') || !document.getElementById('feedback-github-modal').classList.contains('hidden') || !document.getElementById('reset-confirm-modal').classList.contains('hidden') || !chainModal.classList.contains('hidden') || (expModal && !expModal.classList.contains('hidden'))) return;
       if ((quizMode === 'session' && state.session?.showSummary) || (quizMode === 'stream' && state.streamSession?.showSummary)) {
         if (e.key === 'ArrowLeft') handlePrev();
         return;
@@ -10950,8 +10817,8 @@ Be brief. Each optionBreakdown line has at most 12 words${userNote ? ', and the 
     function populateModelSelect(selectEl, provId, currentVal) {
       if (!selectEl) return;
       const meta = AI_PROVIDERS[provId];
-      if (!meta) { selectEl.innerHTML = '<option value="default">Provider Default (Built-in Free Local)</option>'; selectEl.disabled = true; return; }
-      selectEl.disabled = meta.kind === 'local' || meta.kind === 'device';
+      if (!meta) { selectEl.innerHTML = '<option value="default">Provider Default</option>'; selectEl.disabled = true; return; }
+      selectEl.disabled = meta.kind === 'device';
       selectEl.innerHTML = meta.models.map(m => `<option value="${esc(m.id)}">${esc(m.label)}</option>`).join('');
       selectEl.value = (currentVal && meta.models.some(m => m.id === currentVal)) ? currentVal : 'default';
     }
@@ -11005,6 +10872,10 @@ Be brief. Each optionBreakdown line has at most 12 words${userNote ? ', and the 
         const tone = role === 'Primary' ? 'var(--success)' : 'var(--chart-1)';
         return `<span class="inline-block px-1 rounded-full border text-[8.5px] sm:text-[10px] font-semibold" style="background: color-mix(in srgb, ${tone} 13%, transparent); border-color: color-mix(in srgb, ${tone} 40%, transparent); color: ${tone};">${role}</span>`;
       };
+      if (!entries.length) {
+        box.innerHTML = '<p class="py-1 text-[var(--muted-foreground)] leading-snug">No AI added yet, so you get built-in questions. Save an API key to add one.</p>';
+        return;
+      }
       box.innerHTML = `
         <table class="w-full text-left border-collapse text-[10px] sm:text-xs">
           <thead>
@@ -11072,8 +10943,7 @@ Be brief. Each optionBreakdown line has at most 12 words${userNote ? ', and the 
     function renderKeyGuide(provId) {
       const box = document.getElementById('set-key-guide');
       if (!box) return;
-      // The free model needs no key, so suggest the free Gemini key there
-      const meta = AI_PROVIDERS[provId]?.guideSteps ? AI_PROVIDERS[provId] : AI_PROVIDERS['google-gemini'];
+      const meta = AI_PROVIDERS[provId];
       box.innerHTML = `
         <div>
           <strong class="text-[var(--foreground)]">${esc(meta.guideTitle)}${meta.keyUrl ? ':' : ''}</strong>
@@ -11084,30 +10954,13 @@ Be brief. Each optionBreakdown line has at most 12 words${userNote ? ', and the 
         </ol>`;
     }
 
-    let pendingPrimaryChoice = null;
-    function openPrimaryChoiceModal(providerLabel, onChoose) {
-      const m = document.getElementById('primary-choice-modal');
-      if (!m) return;
-      document.getElementById('primary-choice-new-label').textContent = `Make the just-added model primary (${providerLabel})`;
-      document.getElementById('primary-choice-free').checked = true;
-      document.getElementById('primary-choice-new').checked = false;
-      pendingPrimaryChoice = onChoose;
-      m.classList.remove('hidden');
-      m.classList.add('flex');
-    }
-    function closePrimaryChoiceModal() {
-      pendingPrimaryChoice = null;
-      const m = document.getElementById('primary-choice-modal');
-      if (m) { m.classList.add('hidden'); m.classList.remove('flex'); }
-    }
-
     function renderSettings(opts = {}) {
       const primInp = document.getElementById('set-ai-key');
       const draftKey = opts.preserveDraftKey && primInp ? primInp.value : '';
       populateProviderSelects();
-      const primMeta = AI_PROVIDERS[settings.aiProvider] || AI_PROVIDERS['google-free'];
-      const shownProvider = (stagedProvider && AI_PROVIDERS[stagedProvider]) ? stagedProvider : settings.aiProvider;
-      const shownMeta = AI_PROVIDERS[shownProvider] || primMeta;
+      // Without an AI, the form suggests Google Gemini, which has free keys
+      const shownProvider = [stagedProvider, settings.aiProvider].find(id => AI_PROVIDERS[id]) || 'google-gemini';
+      const shownMeta = AI_PROVIDERS[shownProvider];
       const shownModel = stagedProvider
         ? (stagedModel && shownMeta.models.some(m => m.id === stagedModel) ? stagedModel : 'default')
         : (settings.aiModel || 'default');
@@ -11165,14 +11018,13 @@ Be brief. Each optionBreakdown line has at most 12 words${userNote ? ', and the 
       const meta = AI_PROVIDERS[settings.aiProvider];
       const { status, busy } = medGemma;
       const running = Boolean(status?.modelLoaded);
-      const isPrimary = meta.kind === 'device';
+      const isPrimary = meta?.kind === 'device';
       const badge = document.getElementById('set-active-badge');
       if (isPrimary) {
         paintTag(badge, busy === 'loading' ? 'MedGemma2 Loading...' : running ? 'Active: MedGemma2' : 'MedGemma2 Not Loaded', running || busy === 'loading' ? 'var(--medgemma)' : 'var(--muted-foreground)');
       } else {
-        paintTag(badge, meta.kind === 'local' ? 'Active: Free Engine'
-          : !meta.needsKey || getPrimaryKey() ? `Active: ${meta.shortLabel}`
-          : `${meta.shortLabel}: No Key`, meta.kind === 'local' || !meta.needsKey || getPrimaryKey() ? 'var(--success)' : 'var(--warning)');
+        const ready = meta && (!meta.needsKey || getPrimaryKey());
+        paintTag(badge, !meta ? 'Built-in Questions Only' : ready ? `Active: ${meta.shortLabel}` : `${meta.shortLabel}: No Key`, ready ? 'var(--success)' : meta ? 'var(--warning)' : 'var(--muted-foreground)');
       }
       document.getElementById('set-medgemma-badge-row').classList.toggle('hidden', isPrimary || !running);
       paintTag(document.getElementById('set-medgemma-badge'), `MedGemma2 Running (${status?.backendUsed || 'CPU'})`, 'var(--medgemma)');
@@ -11208,16 +11060,27 @@ Be brief. Each optionBreakdown line has at most 12 words${userNote ? ', and the 
         : !imported ? 'No model imported yet.'
         : !ready ? 'Model imported. Tap Load Model to use it.'
         : settings.aiProvider === 'medgemma' ? 'Writing new questions offline.'
-        : 'Ready to use in the MedGemma2 tab.';
+        : 'Ready to use in the MedGemma2 tab and in the Failover Chain Engine.';
       document.getElementById('btn-medgemma-import').disabled = Boolean(busy);
       document.getElementById('btn-medgemma-load').disabled = Boolean(busy) || !imported || ready;
       document.getElementById('btn-medgemma-remove').disabled = Boolean(busy) || !imported;
       renderPriorityExam();
     }
 
+    async function updateMedGemmaStatus() {
+      const status = medGemma.status = await MedGemma.getDeviceStatus();
+      const inChain = Boolean(status.modelPath && (status.modelLoaded || medGemmaInChain));
+      // A status that could not be read changes nothing
+      if (!status.isAndroid || inChain === medGemmaInChain) return;
+      setMedGemmaInChain(inChain);
+      syncSettingsFromKeyRegistry();
+      saveSavedKeysRegistry();
+      saveSettings();
+    }
+
     async function refreshMedGemmaStatus() {
       if (!isNativeAndroidApk()) return;
-      medGemma.status = await MedGemma.getDeviceStatus();
+      await updateMedGemmaStatus();
       if (activeTab === 'settings') renderSettings({ preserveDraftKey: true });
       else renderMedGemmaTab();
       resumeExamQueues();
@@ -11264,7 +11127,7 @@ Be brief. Each optionBreakdown line has at most 12 words${userNote ? ', and the 
     }
 
     async function ensureMedGemmaLoaded() {
-      medGemma.status = await MedGemma.getDeviceStatus();
+      await updateMedGemmaStatus();
       return medGemma.status.modelLoaded || loadMedGemmaModel();
     }
 
@@ -11472,23 +11335,16 @@ Be brief. Each optionBreakdown line has at most 12 words${userNote ? ', and the 
         renderSettings({ preserveDraftKey: true });
       });
       document.getElementById('set-ai-model').addEventListener('change', e => {
-        if (!stagedProvider) stagedProvider = settings.aiProvider;
+        if (!stagedProvider) stagedProvider = document.getElementById('set-ai-provider').value;
         stagedModel = e.target.value;
         renderSettings({ preserveDraftKey: true });
       });
-      // primaryChoice: null = use the Make Primary checkbox; 'new' / 'free' = answer from the popup
-      const saveApiKeySettings = (primaryChoice = null) => {
+      const saveApiKeySettings = () => {
         const val = String(document.getElementById('set-ai-key')?.value || '').trim();
-        const uiProv = stagedProvider || document.getElementById('set-ai-provider')?.value || settings.aiProvider;
+        const uiProv = stagedProvider || document.getElementById('set-ai-provider').value;
         const uiModel = stagedModel || document.getElementById('set-ai-model')?.value || settings.aiModel || 'default';
         const primaryBox = document.getElementById('set-make-primary');
-        const makePrimary = primaryChoice ? primaryChoice === 'new' : Boolean(primaryBox?.checked);
-        const needsPrimaryChoice = !makePrimary && !primaryChoice &&
-          settings.aiProvider === 'google-free' && savedKeysRegistry.every(e => BUILT_IN_CHAIN_PROVIDERS.includes(e.providerId));
-        const askPrimaryChoice = (prov) => {
-          openPrimaryChoiceModal(AI_PROVIDERS[prov].shortLabel, choice => saveApiKeySettings(choice));
-          return false;
-        };
+        const makePrimary = Boolean(primaryBox?.checked);
         const saveCustomUrl = (prov) => {
           if (prov !== 'custom') return;
           settings.aiBaseUrl = stagedBaseUrl !== null
@@ -11514,7 +11370,7 @@ Be brief. Each optionBreakdown line has at most 12 words${userNote ? ', and the 
 
         if (!AI_PROVIDERS[uiProv]) return false;
         let prov = uiProv;
-        if (val && BUILT_IN_CHAIN_PROVIDERS.includes(uiProv)) {
+        if (val && uiProv === 'medgemma') {
           prov = detectProviderFromApiKey(val);
         } else if (val && uiProv !== 'custom' && hasExplicitKeyPrefix(val) && uiProv === settings.aiProvider && getPrimaryKey()) {
           prov = detectProviderFromApiKey(val);
@@ -11524,8 +11380,8 @@ Be brief. Each optionBreakdown line has at most 12 words${userNote ? ', and the 
         if (chainDraft && (val || savedKeysRegistry.some(x => x.providerId === prov))) commitChain(chainDraft);
         const existing = val ? null : savedKeysRegistry.find(x => x.providerId === prov);
         if (existing) {
-          if (BUILT_IN_CHAIN_PROVIDERS.includes(prov) && !makePrimary && existing.role !== 'Primary') {
-            showToast(`Check "Make Primary" to use ${prov === 'medgemma' ? 'MedGemma 2' : 'the free model'} first`);
+          if (prov === 'medgemma' && !makePrimary && existing.role !== 'Primary') {
+            showToast('Check "Make Primary" to use MedGemma 2 first');
             return false;
           }
           saveCustomUrl(prov);
@@ -11533,34 +11389,18 @@ Be brief. Each optionBreakdown line has at most 12 words${userNote ? ', and the 
           return saveEntry(existing);
         }
         if (!val && prov !== 'custom') {
-          showToast('Enter an API key first');
+          showToast(prov === 'medgemma' ? 'Import and load MedGemma 2 in the box below first' : 'Enter an API key first');
           return false;
         }
-        if (needsPrimaryChoice) return askPrimaryChoice(prov);
         saveCustomUrl(prov);
         return saveEntry(upsertSavedKeyEntry({ providerId: prov, modelId, apiKey: val }));
       };
-      const freeChoice = document.getElementById('primary-choice-free');
-      const newChoice = document.getElementById('primary-choice-new');
-      freeChoice.addEventListener('change', () => { newChoice.checked = !freeChoice.checked; });
-      newChoice.addEventListener('change', () => { freeChoice.checked = !newChoice.checked; });
-      document.getElementById('primary-choice-close').addEventListener('click', closePrimaryChoiceModal);
-      document.getElementById('primary-choice-cancel').addEventListener('click', closePrimaryChoiceModal);
-      document.getElementById('primary-choice-modal').addEventListener('click', e => {
-        if (e.target.id === 'primary-choice-modal') closePrimaryChoiceModal();
-      });
-      document.getElementById('primary-choice-save').addEventListener('click', () => {
-        const choose = pendingPrimaryChoice;
-        const choice = newChoice.checked ? 'new' : 'free';
-        closePrimaryChoiceModal();
-        if (choose) choose(choice);
-      });
       document.getElementById('btn-save-api-key').addEventListener('click', () => saveApiKeySettings());
       document.getElementById('set-ai-key').addEventListener('keydown', e => {
         if (e.key === 'Enter') { e.preventDefault(); saveApiKeySettings(); }
       });
       document.getElementById('set-ai-base-url').addEventListener('input', e => {
-        if (!stagedProvider) stagedProvider = settings.aiProvider;
+        if (!stagedProvider) stagedProvider = document.getElementById('set-ai-provider').value;
         stagedBaseUrl = e.target.value.trim();
       });
       document.getElementById('set-failover-enabled').addEventListener('change', e => sync(() => { settings.autoFailover = e.target.checked; }));
@@ -11569,13 +11409,13 @@ Be brief. Each optionBreakdown line has at most 12 words${userNote ? ', and the 
         openConfirmModal({
           title: 'Clear Saved API Keys?',
           subtitle: 'This action cannot be undone.',
-          body: 'Are you sure you want to remove all saved API keys from this device? Models that need no key stay in the chain.',
+          body: 'Are you sure you want to remove all saved API keys from this device? MedGemma 2 stays in the chain if it has been loaded.',
           confirmLabel: 'Clear Saved Keys',
           onConfirm: () => {
             stagedProvider = null;
             stagedModel = null;
             stagedBaseUrl = null;
-            commitChain(savedKeysRegistry.filter(e => BUILT_IN_CHAIN_PROVIDERS.includes(e.providerId)));
+            commitChain([]);
             applySettingsToUI();
             renderSettings();
             closeResetConfirmModal();
@@ -11658,6 +11498,7 @@ Be brief. Each optionBreakdown line has at most 12 words${userNote ? ', and the 
         }
       });
       document.getElementById('btn-set-test').addEventListener('click', async () => {
+        if (!savedKeysRegistry.length) { showSetStatus(false, 'There is no AI to test yet. Save an API key first.'); return; }
         const remMs = getTestEngineCooldownRemainingMs();
         if (testEngineInFlight || remMs > 0) {
           if (!testEngineInFlight && remMs > 0) {
@@ -11759,7 +11600,7 @@ Be brief. Each optionBreakdown line has at most 12 words${userNote ? ', and the 
           if (parsed.settings) {
             const deviceOnly = pickSettings(settings, PROVIDER_SETTING_KEYS);
             settings = { ...DEFAULT_SETTINGS, ...parsed.settings, rememberKeys: true, aiCustomModel: '', ...deviceOnly };
-            if (!AI_PROVIDERS[settings.aiProvider]) settings.aiProvider = 'google-free';
+            if (!AI_PROVIDERS[settings.aiProvider]) settings.aiProvider = 'none';
             if (settings.theme !== 'light' && settings.theme !== 'dark') settings.theme = 'dark';
             if (Number(settings.aiTimeoutSec) === 12 || Number(settings.aiTimeoutSec) === 25) settings.aiTimeoutSec = 45;
             settings.showLevelUpToasts = Boolean(settings.soundEffects);
@@ -11778,14 +11619,14 @@ Be brief. Each optionBreakdown line has at most 12 words${userNote ? ', and the 
         openConfirmModal({
           title: 'Reset Settings?',
           subtitle: 'This action cannot be undone.',
-          body: 'Are you sure you want to reset all preferences, theme, and saved API keys back to the Free Local defaults? Your study progress and XP will be kept.',
+          body: 'Are you sure you want to reset all preferences, theme, and saved API keys back to the defaults? Your study progress and XP will be kept.',
           confirmLabel: 'Reset Settings',
           onConfirm: () => {
             settings = { ...DEFAULT_SETTINGS }; sessionMemoryKeys = { primary: '', backup: '' }; stagedProvider = null; stagedModel = null; stagedBaseUrl = null;
             try { localStorage.removeItem(SAVED_KEYS_REGISTRY_KEY); localStorage.removeItem(MEDGEMMA_NOTICE_KEY); } catch {}
             commitChain([]); applySettingsToUI(); renderSettings();
             closeResetConfirmModal();
-            showToast('Settings reset to Free Local defaults');
+            showToast('Settings reset to the defaults');
           }
         });
       });
@@ -12229,7 +12070,7 @@ Be brief. Each optionBreakdown line has at most 12 words${userNote ? ', and the 
       });
     }
 
-    const APP_VERSION = '2.5.0';
+    const APP_VERSION = '2.5.1';
     const APP_LAST_UPDATED = 'Jan 2, 2027';
     const APP_VERSION_JSON_URL = 'https://meritumchristi.github.io/rxevidence-trivia/version.json';
     const APP_RELEASE_PAGE_URL = 'https://github.com/MeritumChristi/rxevidence-trivia/releases/latest';
@@ -12293,7 +12134,7 @@ Be brief. Each optionBreakdown line has at most 12 words${userNote ? ', and the 
     function notifyOnDeviceProblem(reason, background, next = null) {
       if (background && (medGemma.busy || reason === lastOnDeviceProblem)) return;
       lastOnDeviceProblem = reason;
-      notifyAndroid(`MedGemma 2: ${reason}. ${next && next.provId !== 'google-free' ? `Trying ${next.label}` : 'Using built-in questions'}.`);
+      notifyAndroid(`MedGemma 2: ${reason}. ${next ? `Trying ${next.label}` : 'Using built-in questions'}.`);
     }
 
     function parseSemverParts(ver) {
@@ -12477,11 +12318,6 @@ Be brief. Each optionBreakdown line has at most 12 words${userNote ? ', and the 
             }
             if (!document.getElementById('medgemma-notice-modal').classList.contains('hidden')) {
               closeMedGemmaNotice(false);
-              return;
-            }
-            const choiceModal = document.getElementById('primary-choice-modal');
-            if (choiceModal && !choiceModal.classList.contains('hidden')) {
-              closePrimaryChoiceModal();
               return;
             }
             const flagModal = document.getElementById('flag-modal');
