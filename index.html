@@ -91,7 +91,7 @@
       z-index: 40;
       border-radius: 22px;
       background: color-mix(in srgb, var(--card) 82%, transparent);
-      border: 1px solid color-mix(in srgb, var(--border) 88%, transparent);
+      border: 1px solid var(--outline);
       backdrop-filter: blur(22px) saturate(165%);
       -webkit-backdrop-filter: blur(22px) saturate(165%);
       box-shadow:
@@ -146,13 +146,24 @@
         font-size: 11px;
       }
     }
+    /* White gold outlines. The lines inside a box are softer, so that the box itself stands out. */
+    html {
+      --border: var(--outline);
+      --box-border: var(--outline);
+      --card-border: color-mix(in srgb, var(--outline) 38%, transparent);
+      --btn-quiet-bg: var(--btn-main-bg);
+      --btn-quiet-border: var(--btn-main-bg);
+      --btn-quiet-hover-bg: var(--btn-main-hover);
+      --btn-quiet-hover-border: var(--btn-main-hover);
+    }
     html[data-theme="light"] {
       color-scheme: light;
       --background: #e9eef7;
       --card: #ffffff;
       --content: #eaf0f8;
-      --border: #b9c6da;
-      --card-border: #d0d9e7;
+      --outline: #cdb067;
+      --btn-text-strong: #ffffff;
+      --btn-text-soft: #d8dce3;
       --foreground: #0b1120;
       --muted-foreground: #3b475a;
       --primary: #1d4ed8;
@@ -168,37 +179,34 @@
       --chart-4: #6d28d9;
       --chart-5: #be185d;
       --chart-6: #4338ca;
-      --box-border: color-mix(in srgb, var(--muted-foreground) 42%, transparent);
       --btn-main-bg: #3a3f47;
       --btn-main-hover: #525963;
       --btn-main-border: #3a3f47;
       --btn-main-fg: #ffffff;
-      --btn-quiet-bg: var(--btn-main-bg);
-      --btn-quiet-border: var(--btn-main-bg);
-      --btn-quiet-hover-bg: var(--btn-main-hover);
-      --btn-quiet-hover-border: var(--btn-main-hover);
     }
-    /* Every button is graphite in the light theme, so the text inside it turns light as well */
-    html[data-theme="light"] :is(button, .cta-ghost):not(.engine-toggle, .nav-tab, .option-btn, .strike-btn, .question-menu button) {
-      --foreground: #ffffff;
-      --muted-foreground: #d8dce3;
+    /* Buttons are graphite in the light theme and white in the dark one, so the text inside follows */
+    html[data-theme] :is(button, .cta-ghost):not(.engine-toggle, .nav-tab, .option-btn, .strike-btn, .question-menu button) {
+      --foreground: var(--btn-text-strong);
+      --muted-foreground: var(--btn-text-soft);
     }
     html[data-theme="light"] .plain-btn .specialty-icon { background: #ffffff !important; }
+    html[data-theme="dark"] .plain-btn .specialty-icon { background: #18223a !important; }
     html[data-theme="dark"] {
       color-scheme: dark;
       --background: #000000;
-      --card: #0f172a;
+      --card: #18223a;
       --content: #0b1222;
-      --border: #233047;
-      --card-border: #1a2538;
+      --outline: #f5e6b8;
+      --btn-text-strong: #000000;
+      --btn-text-soft: #334155;
       --foreground: #f1f5f9;
       --muted-foreground: #94a3b8;
-      --primary: #3b82f6;
+      --primary: #4c8df8;
       --primary-foreground: #ffffff;
       --success: #10b981;
       --warning: #f59e0b;
       --medgemma: #fbb524;
-      --error: #ef4444;
+      --error: #f87171;
       --link: #60a5fa;
       --chart-1: #38bdf8;
       --chart-2: #2dd4bf;
@@ -209,11 +217,7 @@
       --btn-main-bg: #ffffff;
       --btn-main-hover: #e2e8f0;
       --btn-main-border: #ffffff;
-      --btn-main-fg: #0b0f19;
-      --btn-quiet-bg: var(--content);
-      --btn-quiet-border: color-mix(in srgb, var(--muted-foreground) 45%, transparent);
-      --btn-quiet-hover-bg: var(--content);
-      --btn-quiet-hover-border: var(--primary);
+      --btn-main-fg: #000000;
     }
     html[data-font-scale="compact"] { font-size: 94%; }
     html[data-font-scale="default"] { font-size: 100%; }
@@ -238,9 +242,9 @@
       position: absolute; top: 3px; left: 3px; width: 18px; height: 18px; border-radius: 9999px;
       background: #ffffff; box-shadow: 0 1px 3px rgba(0,0,0,0.28); transition: transform 150ms ease;
     }
-    .toggle-switch input:checked ~ .toggle-track { background: #d4a017; border-color: #b8860b; }
+    .toggle-switch input:checked ~ .toggle-track { background: linear-gradient(135deg, #6d28d9 0%, #9333ea 100%); border-color: rgba(233, 213, 255, 0.72); }
     .toggle-switch input:checked ~ .toggle-thumb { transform: translateX(18px); }
-    .toggle-switch input:focus-visible ~ .toggle-track { outline: 2px solid #d4a017; outline-offset: 2px; }
+    .toggle-switch input:focus-visible ~ .toggle-track { outline: 2px solid #a855f7; outline-offset: 2px; }
     .fade-in { animation: fadeIn 220ms cubic-bezier(0.2, 0.85, 0.3, 1); }
     @keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
     .tabular-nums { font-variant-numeric: lining-nums tabular-nums; }
@@ -296,7 +300,7 @@
     .strike-btn {
       background: transparent;
       color: var(--muted-foreground);
-      border: 1px solid color-mix(in srgb, var(--muted-foreground) 30%, transparent);
+      border: 1px solid var(--outline);
       transition: background 140ms ease, border-color 140ms ease, color 140ms ease, transform 120ms ease;
     }
     .strike-btn:hover, .strike-btn.is-active {
@@ -304,7 +308,6 @@
       color: var(--foreground);
     }
     .strike-btn:active { transform: scale(0.92); }
-    :root { --box-border: color-mix(in srgb, var(--muted-foreground) 32%, transparent); }
     .plain-btn {
       background: var(--btn-quiet-bg);
       color: var(--foreground);
@@ -321,7 +324,7 @@
       padding: 4px;
       border-radius: 14px;
       background: var(--card);
-      border: 1px solid color-mix(in srgb, var(--muted-foreground) 45%, transparent);
+      border: 1px solid var(--outline);
       box-shadow: 0 18px 40px -12px rgba(0, 0, 0, 0.55);
     }
     .question-menu button { width: 100%; min-height: 48px; padding: 6px 12px; border-radius: 10px; text-align: left; border-color: transparent; background: transparent; }
@@ -354,6 +357,32 @@
       border: 1px solid var(--box-border);
       overflow: hidden;
     }
+    .home-header-art { position: relative; overflow: hidden; background: #05060f; }
+    /* Plays when the app opens or comes back to Home: the header settles, a band of light crosses it and the
+       rest rises into place */
+    .home-wake .home-hero { animation: wakeCard 700ms cubic-bezier(0.16, 1, 0.3, 1) both; }
+    .home-wake .home-header-art img { animation: wakeArt 1200ms cubic-bezier(0.16, 1, 0.3, 1) both; }
+    .home-wake .home-header-art::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      background: linear-gradient(105deg, transparent 38%, rgba(245, 230, 184, 0.10) 44%, rgba(255, 250, 235, 0.55) 50%, rgba(245, 230, 184, 0.10) 56%, transparent 62%);
+      transform: translateX(-75%);
+      animation: wakeLight 950ms cubic-bezier(0.45, 0, 0.2, 1) 220ms both;
+    }
+    .home-wake .home-hero-inner > * { animation: wakeRise 620ms cubic-bezier(0.16, 1, 0.3, 1) both; animation-delay: calc(160ms + var(--wake-i, 0) * 65ms); }
+    .home-hero-inner > :nth-child(2) { --wake-i: 1; }
+    .home-hero-inner > :nth-child(3) { --wake-i: 2; }
+    .home-hero-inner > :nth-child(4) { --wake-i: 3; }
+    .home-hero-inner > :nth-child(5) { --wake-i: 4; }
+    .home-hero-inner > :nth-child(6) { --wake-i: 5; }
+    @keyframes wakeCard { from { opacity: 0; transform: translateY(14px) scale(0.985); } to { opacity: 1; transform: none; } }
+    @keyframes wakeArt { from { opacity: 0; transform: scale(1.14); filter: blur(7px); } to { opacity: 1; transform: none; filter: none; } }
+    @keyframes wakeLight { from { transform: translateX(-75%); } to { transform: translateX(75%); } }
+    @keyframes wakeRise { from { opacity: 0; transform: translateY(18px); } to { opacity: 1; transform: none; } }
+    @media (prefers-reduced-motion: reduce) { .home-wake, .home-wake *, .home-wake *::after { animation: none !important; } .home-wake .home-header-art::after { content: none; } }
+    html[data-reduced-motion="true"] .home-wake .home-header-art::after { content: none; }
     .home-hero-inner {
       background:
         radial-gradient(ellipse 70% 62% at 96% -8%, color-mix(in srgb, var(--primary) 18%, transparent), transparent 72%),
@@ -409,7 +438,6 @@
       opacity: 0.45 !important;
       cursor: not-allowed;
     }
-    html[data-theme="dark"] .danger-btn { --btn-text: var(--error); }
     .danger-btn .danger-label { color: var(--error); }
     .xp-pop { animation: xpPop 320ms cubic-bezier(0.2, 0.9, 0.3, 1.15); }
     @keyframes xpPop {
@@ -440,7 +468,9 @@
       <!-- ==================== HOME TAB ==================== -->
       <section id="tab-home" class="space-y-4 sm:space-y-5 fade-in">
         <div class="home-hero">
+          <div class="home-header-art">
           <img src="./icons/home-header.jpg" alt="Titrate. Reach steady state." width="1600" height="900" class="block w-full h-auto sm:h-[320px] object-cover" style="object-position: center 62%;" />
+          </div>
           <div class="home-hero-inner p-5 sm:p-8 space-y-3.5">
             <h2 class="home-display text-3xl sm:text-5xl font-bold leading-[1.08]">
               Master Pharmacotherapy.<br />
@@ -451,7 +481,7 @@
             <button id="btn-resume-session" type="button" class="cta-primary hidden w-full min-h-[52px] px-4 py-2 rounded-2xl text-sm font-semibold cursor-pointer"></button>
             <div class="flex items-center gap-2">
               <label for="home-exam" class="shrink-0 text-[15.5px] sm:text-base font-semibold">I am studying for the</label>
-              <select id="home-exam" class="flex-1 min-w-0 h-10 rounded-xl border bg-[var(--content)] text-[var(--foreground)] px-2.5 text-sm cursor-pointer" style="border-color: color-mix(in srgb, var(--muted-foreground) 45%, transparent);"></select>
+              <select id="home-exam" class="flex-1 min-w-0 h-10 rounded-xl border bg-[var(--content)] text-[var(--foreground)] px-2.5 text-sm cursor-pointer" style="border-color: var(--outline);"></select>
             </div>
             <button id="btn-start-session" type="button" class="cta-primary w-full min-h-[52px] px-4 py-2 rounded-2xl text-sm font-semibold cursor-pointer">Get started with 10 Questions. →</button>
             <button id="btn-practice-missed" type="button" class="plain-btn hidden w-full min-h-[48px] px-4 py-2 rounded-2xl text-sm font-semibold cursor-pointer"></button>
@@ -583,6 +613,14 @@
           <h3 class="text-sm font-semibold">Recent Attempt History (Last 10)</h3>
           <div id="an-recent-log" class="text-xs"></div>
         </div>
+
+        <div class="bg-[var(--card)] card-box rounded-xl p-4 space-y-3">
+          <div>
+            <h3 class="text-sm font-semibold">Question Logs (Last 25)</h3>
+            <p class="text-xs text-[var(--muted-foreground)] leading-snug mt-0.5">The prompts and responses behind each question, kept on this device only. Older logs are deleted.</p>
+          </div>
+          <div id="an-question-logs" class="text-xs"></div>
+        </div>
       </section>
 
       <!-- ==================== SETTINGS TAB ==================== -->
@@ -694,7 +732,7 @@
         </div>
 
         <!-- Box 3: AI rules and MedGemma -->
-        <details id="ai-rules-box" class="sleek-surface card-box">
+        <details id="ai-rules-box" open class="sleek-surface card-box">
           <summary class="min-h-[56px] p-3 sm:p-4 flex items-center justify-between gap-3 cursor-pointer list-none">
             <span class="min-w-0 flex-1 space-y-1.5">
               <span class="flex items-center justify-between gap-2">
@@ -880,7 +918,7 @@
           </div>
           <div class="pt-2.5 border-t border-[var(--card-border)] flex flex-wrap items-center justify-between gap-2 text-xs">
             <div class="flex flex-wrap items-center gap-x-2.5 gap-y-1 text-[var(--muted-foreground)]">
-              <span>Version <strong id="app-version-label" class="text-[var(--foreground)] tabular-nums">2.4.1</strong></span>
+              <span>Version <strong id="app-version-label" class="text-[var(--foreground)] tabular-nums">2.4.2</strong></span>
               <span aria-hidden="true" class="opacity-40">•</span>
               <span>Updated <strong id="app-updated-label" class="text-[var(--foreground)]">Jan 2, 2027</strong></span>
             </div>
@@ -5567,7 +5605,7 @@
                       <stop offset="100%" stop-color="var(--chart-4)"/>
                     </linearGradient>
                   </defs>
-                  <circle cx="28" cy="28" r="${r}" fill="none" stroke="color-mix(in srgb, var(--border) 75%, transparent)" stroke-width="5"/>
+                  <circle cx="28" cy="28" r="${r}" fill="none" stroke="color-mix(in srgb, var(--muted-foreground) 25%, transparent)" stroke-width="5"/>
                   <circle cx="28" cy="28" r="${r}" fill="none" stroke="url(#${gradId})" stroke-width="5" stroke-linecap="round"
                           stroke-dasharray="${circ.toFixed(2)}" stroke-dashoffset="${dashOffset.toFixed(2)}"/>
                 </svg>
@@ -6903,6 +6941,110 @@ Output only this JSON object:
       return [...chain.slice(at + 1), ...chain.slice(0, Math.max(at, 0))].filter(isOnlineAi);
     }
 
+    // ----- Question logs: everything that was sent to an AI, and its reply, for the last questions shown.
+    // They stay on this device, apart from the progress that is backed up and synced. -----
+    const QUESTION_LOG_KEY = 'titrate_question_log_v1';
+    const QUESTION_LOG_MAX = 25;
+    const QUESTION_LOG_MAX_CHARS = 800000;
+    const QUESTION_LOG_WAIT_MS = 10 * 60 * 1000;
+    // calls: call id -> call. links: question id -> { at, ids }. shown: newest question first.
+    let questionLog = { calls: {}, links: {}, shown: [] };
+    try {
+      const saved = JSON.parse(localStorage.getItem(QUESTION_LOG_KEY));
+      if (saved?.calls && saved.links && Array.isArray(saved.shown)) questionLog = saved;
+    } catch {}
+
+    const makeAiCall = (step, node, spec, startedAt, response, problem = '') => ({
+      step, provider: node.label, model: node.model, at: startedAt, ms: Date.now() - startedAt,
+      prompt: `${spec.system}\n\n${spec.user}`, response: String(response || ''), problem
+    });
+
+    // One call can write several questions, so it is stored once and linked to each of them
+    function linkAiCalls(questions, calls) {
+      if (!questions.length || !calls.length) return;
+      const ids = calls.map(c => {
+        const id = `${c.at.toString(36)}-${Math.random().toString(36).slice(2, 8)}`;
+        questionLog.calls[id] = c;
+        return id;
+      });
+      questions.forEach(q => {
+        questionLog.links[q.id] = { at: Date.now(), ids: [...(questionLog.links[q.id]?.ids || []), ...ids] };
+      });
+      saveQuestionLog();
+    }
+
+    function logQuestionShown(q) {
+      questionLog.shown = [
+        { id: q.id, stem: q.stem, domain: q.domain, ai: Boolean(q.aiProvider), at: Date.now() },
+        ...questionLog.shown.filter(x => x.id !== q.id)
+      ];
+      saveQuestionLog();
+    }
+
+    // Keeps the last questions shown and those still waiting to be shown, and deletes everything else
+    function saveQuestionLog() {
+      const log = questionLog;
+      log.shown = log.shown.slice(0, QUESTION_LOG_MAX);
+      const waiting = new Set([...(state.aiQueue || []), ...(state.session?.items || []).filter(it => !it.seenRecorded).map(it => it.q)].map(q => q?.id));
+      const prune = () => {
+        const shown = new Set(log.shown.map(x => x.id));
+        for (const [id, link] of Object.entries(log.links)) {
+          if (!shown.has(id) && !waiting.has(id) && Date.now() - link.at > QUESTION_LOG_WAIT_MS) delete log.links[id];
+        }
+        const used = new Set(Object.values(log.links).flatMap(l => l.ids));
+        for (const id of Object.keys(log.calls)) if (!used.has(id)) delete log.calls[id];
+      };
+      prune();
+      let text = JSON.stringify(log);
+      while (text.length > QUESTION_LOG_MAX_CHARS && log.shown.length > 1) {
+        delete log.links[log.shown.pop().id];
+        prune();
+        text = JSON.stringify(log);
+      }
+      try { localStorage.setItem(QUESTION_LOG_KEY, text); } catch {}
+    }
+
+    function clearQuestionLog() {
+      questionLog = { calls: {}, links: {}, shown: [] };
+      try { localStorage.removeItem(QUESTION_LOG_KEY); } catch {}
+    }
+
+    function renderQuestionLogBody(id) {
+      const entry = questionLog.shown.find(x => x.id === id);
+      const calls = (questionLog.links[id]?.ids || []).map(c => questionLog.calls[c]).filter(Boolean);
+      if (!calls.length) {
+        return `<p class="text-[var(--muted-foreground)]">${entry?.ai ? 'Written by AI earlier. Its prompt is no longer stored.' : 'Built-in question. No AI was asked.'}</p>`;
+      }
+      const block = (title, text) => `<div class="space-y-1"><div class="font-semibold text-[var(--muted-foreground)]">${title}</div>
+        <pre tabindex="0" class="m-0 max-h-56 overflow-auto whitespace-pre-wrap break-words rounded-lg bg-[var(--card)] border border-[var(--card-border)] p-2 text-[11px] leading-snug font-mono select-text">${esc(text)}</pre></div>`;
+      return calls.map((c, i) => `<div class="space-y-1.5 ${i ? 'pt-2.5 border-t border-[var(--card-border)]' : ''}">
+          <div class="font-semibold">${i + 1}. ${esc(c.step)} · ${esc(c.provider)}</div>
+          <div class="text-[var(--muted-foreground)] break-words">${esc(c.model)} · ${(c.ms / 1000).toFixed(1)}s</div>
+          ${c.problem ? `<div class="break-words" style="color: var(--warning);">${esc(c.problem)}</div>` : ''}
+          ${block('Prompt', c.prompt)}
+          ${block('Response', c.response || 'No response.')}
+        </div>`).join('');
+    }
+
+    // The text of a log is added when it is opened
+    function renderQuestionLogs() {
+      const el = document.getElementById('an-question-logs');
+      el.innerHTML = questionLog.shown.length ? `<div class="space-y-1.5">${questionLog.shown.map(x => {
+        const n = (questionLog.links[x.id]?.ids || []).length;
+        return `<details data-question-log="${esc(x.id)}" class="rounded-lg border border-[var(--border)] bg-[var(--content)]">
+          <summary class="px-3 py-2 min-h-[44px] cursor-pointer list-none flex items-center justify-between gap-2">
+            <span class="min-w-0"><span class="flex items-center gap-1.5"><span class="font-mono font-semibold shrink-0">${esc(x.id)}</span><span class="text-[var(--muted-foreground)] truncate">${n ? `${n} prompt${n === 1 ? '' : 's'}` : x.ai ? 'AI' : 'Built-in'} · ${esc(new Date(x.at).toLocaleString([], { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' }))}</span></span>
+            <span class="block truncate text-[var(--muted-foreground)]">${esc(x.stem)}</span></span>
+            <span class="adv-chev shrink-0" aria-hidden="true">▾</span>
+          </summary>
+          <div data-log-body class="px-3 pb-3 space-y-2.5"></div>
+        </details>`;
+      }).join('')}</div>` : `<div class="rounded-lg border border-[var(--border)] bg-[var(--content)] p-4 text-center text-[var(--muted-foreground)]">Questions you get from now on are listed here with their AI prompts and responses.</div>`;
+      el.querySelectorAll('[data-question-log]').forEach(d => d.addEventListener('toggle', () => {
+        if (d.open) d.querySelector('[data-log-body]').innerHTML = renderQuestionLogBody(d.dataset.questionLog);
+      }));
+    }
+
     // Resolves to the number of questions that were added. They can be used at once, refined or not.
     async function writeLiveDrafts(cfg, count) {
       const chain = getLiveWriters();
@@ -6951,11 +7093,16 @@ Output only this JSON object: {"stem":"...","rationale":"..."}`
       const t0 = Date.now();
       const node = { provId: 'medgemma', model: getEffectiveModel('medgemma'), label: AI_PROVIDERS.medgemma.shortLabel };
       const log = (status, detail) => logEngineEvent({ provider: node.label, model: node.model, status, ms: Date.now() - t0, detail, failedOver: false });
+      const spec = buildRefineSpec(q);
+      const keep = (reply, problem) => linkAiCalls([q], [makeAiCall('Refining the wording', node, spec, t0, reply, problem)]);
       let raw;
       try {
-        raw = String(await callCloudProvider(node, buildRefineSpec(q), ON_DEVICE_TIMEOUT_MS) || '');
+        raw = String(await callCloudProvider(node, spec, ON_DEVICE_TIMEOUT_MS) || '');
       } catch (err) {
-        if (!err?.aborted) log('FAIL', `Refining: ${err?.message || err}`);
+        if (!err?.aborted) {
+          log('FAIL', `Refining: ${err?.message || err}`);
+          keep('', `Failed: ${err?.message || err}`);
+        }
         throw err;
       }
       let reply = null;
@@ -6964,6 +7111,7 @@ Output only this JSON object: {"stem":"...","rationale":"..."}`
       log(reply ? 'OK' : 'GATE', done.refined ? 'Refined the wording' : reply ? 'Kept the wording as it was' : 'The edit was not readable, so the wording was kept');
       // The question may have been shown meanwhile
       const at = state.aiQueue.findIndex(x => x.id === q.id && x.stem === q.stem);
+      keep(raw, at === -1 ? 'Not used: the question was already on screen' : done.refined ? '' : 'Not used: the wording was kept as it was');
       if (at === -1) return;
       state.aiQueue[at] = { ...done, liveCheck: `Written by ${q.aiProvider}${done.refined ? ', refined by MedGemma 2' : ''}` };
       saveState();
@@ -6978,6 +7126,7 @@ Output only this JSON object: {"stem":"...","rationale":"..."}`
       let triedFailed = false;
       let primaryError = '';
       let deviceError = '';
+      const calls = []; // also the failed ones, for the question log
       for (let i = 0; i < chain.length; i++) {
         const node = chain[i];
         const t0 = Date.now();
@@ -6985,6 +7134,7 @@ Output only this JSON object: {"stem":"...","rationale":"..."}`
           const q = generateNewQuestion(false, cfg);
           const ms = Date.now() - t0;
           if (q) {
+            linkAiCalls([q], calls);
             logEngineEvent({ provider: node.label, model: 'builtin-22', status: 'OK', ms, detail: triedFailed ? 'Served after failover' : 'Local core engine', failedOver: triedFailed });
             return { q, batch: [q], queuedCount: 0, provider: node.label, failedOver: triedFailed, primaryError };
           }
@@ -7004,8 +7154,10 @@ Output only this JSON object: {"stem":"...","rationale":"..."}`
         let attemptSpec = baseSpec;
         for (let retry = 0; retry <= maxRetries; retry++) {
           const a0 = Date.now();
+          const step = retry ? `Writing, try ${retry + 1}` : 'Writing';
+          let raw = '';
           try {
-            const raw = await callCloudProvider(node, attemptSpec, timeoutMs);
+            raw = await callCloudProvider(node, attemptSpec, timeoutMs);
             let batch = parseAndValidateAiBatch(raw, attemptSpec, node, cfg);
             state.genSeq += batch.length;
             if (onDevice) {
@@ -7018,6 +7170,7 @@ Output only this JSON object: {"stem":"...","rationale":"..."}`
             if (onDevice) lastOnDeviceProblem = '';
             const toQueue = opts.enqueueAll ? batch : batch.slice(1);
             const queuedCount = enqueueValidatedAiQuestions(toQueue);
+            linkAiCalls(batch, [...calls, makeAiCall(step, node, attemptSpec, a0, raw)]);
             saveState();
             const note = retry > 0
               ? `Batch OK on retry (${batch.length} vetted, ${queuedCount} queued)`
@@ -7027,6 +7180,7 @@ Output only this JSON object: {"stem":"...","rationale":"..."}`
           } catch (err) {
             if (err?.aborted) return { q: null, batch: [], queuedCount: 0, provider: node.label, aborted: true };
             const msg = err?.name === 'AbortError' ? `Timed out (${Math.round(timeoutMs / 1000)}s)` : String(err?.message || err);
+            calls.push(makeAiCall(step, node, attemptSpec, a0, raw, `${err?.isQualityGate ? 'Not used' : 'Failed'}: ${msg}`));
             if (err?.isQualityGate && retry < maxRetries) {
               logEngineEvent({ provider: node.label, model: node.model, status: 'GATE', ms: Date.now() - a0, detail: `${msg} (retrying)`, failedOver: false });
               const fixLines = (err.gateReasons || [msg]).slice(0, 8).map(r => `- ${r}`).join('\n');
@@ -7970,6 +8124,7 @@ Output only this JSON object: {"stem":"...","rationale":"..."}`
       if (q.origin === 'generated') nextSt.snapshot = q;
       else delete nextSt.snapshot;
       state.itemStats[q.id] = nextSt;
+      logQuestionShown(q);
     }
 
     function getRecentIds(cooldown = 4) {
@@ -8315,7 +8470,7 @@ Output only this JSON object: {"stem":"...","rationale":"..."}`
       savePlace();
     }
 
-    // Opens the AI box in Settings, which is closed at first
+    // Opens the AI box in Settings, in case it was closed
     function openAiSettings(part = 'ai-rules-box') {
       switchTab('settings');
       document.getElementById('ai-rules-box').open = true;
@@ -8344,6 +8499,17 @@ Output only this JSON object: {"stem":"...","rationale":"..."}`
       } else if (p.tab === 'quiz') return;
       if (p.tab !== 'home') switchTab(p.tab);
       window.scrollTo?.(0, Number(p.y) || 0);
+    }
+
+    let homeWakeTimer = null;
+    function playHomeWake() {
+      if (activeTab !== 'home') return;
+      const home = document.getElementById('tab-home');
+      home.classList.remove('home-wake');
+      void home.offsetWidth; // restarts the animation
+      home.classList.add('home-wake');
+      clearTimeout(homeWakeTimer);
+      homeWakeTimer = setTimeout(() => home.classList.remove('home-wake'), 1500);
     }
 
     function renderHome() {
@@ -9114,9 +9280,11 @@ Be brief. Each optionBreakdown line has at most 12 words${userNote ? ', and the 
       let lastErr = null;
       for (const node of chain) {
         const t0 = Date.now();
+        const spec = specFor(node.provId === 'medgemma');
         try {
           if (node.provId === 'medgemma' && !(await ensureMedGemmaLoaded())) throw new Error('MedGemma 2 could not load');
-          const raw = await callCloudProvider(node, specFor(node.provId === 'medgemma'), timeoutMs);
+          const raw = await callCloudProvider(node, spec, timeoutMs);
+          linkAiCalls([q], [makeAiCall('AI Review', node, spec, t0, raw)]);
           const cleaned = String(raw || '').trim().replace(/^```(?:json)?\s*/i, '').replace(/\s*```$/i, '').trim();
           let parsed = null;
           const fb = cleaned.indexOf('{');
@@ -9143,6 +9311,7 @@ Be brief. Each optionBreakdown line has at most 12 words${userNote ? ', and the 
           return result;
         } catch (err) {
           lastErr = err;
+          linkAiCalls([q], [makeAiCall('AI Review', node, spec, t0, '', `Failed: ${err?.message || err}`)]);
           logEngineEvent({ provider: node.label, model: node.model, status: 'FAIL', ms: Date.now() - t0, detail: `AI Review failed: ${err?.message || err}`, failedOver: true });
         }
       }
@@ -10088,6 +10257,8 @@ Be brief. Each optionBreakdown line has at most 12 words${userNote ? ', and the 
       renderTrend(attempts);
       document.getElementById('an-domain-bars').innerHTML = renderSpecialtyAccuracy(attempts);
 
+      renderQuestionLogs();
+
       // Recent Attempt History (Last 10)
       const recent = attempts.slice(-10).reverse();
       document.getElementById('an-recent-log').innerHTML = recent.length ? `
@@ -10163,6 +10334,7 @@ Be brief. Each optionBreakdown line has at most 12 words${userNote ? ', and the 
           const keptCore = state.customCore || [];
           const keptMeta = getSyncMeta();
           state = structuredClone(DEFAULT_STATE);
+          clearQuestionLog();
           state.syncMeta = { ...keptMeta, resetAt: Date.now() };
           state.flags = keptFlags;
           state.customCore = keptCore;
@@ -11579,7 +11751,7 @@ Be brief. Each optionBreakdown line has at most 12 words${userNote ? ', and the 
       });
     }
 
-    const APP_VERSION = '2.4.1';
+    const APP_VERSION = '2.4.2';
     const APP_LAST_UPDATED = 'Jan 2, 2027';
     const APP_VERSION_JSON_URL = 'https://meritumchristi.github.io/rxevidence-trivia/version.json';
     const APP_RELEASE_PAGE_URL = 'https://github.com/MeritumChristi/rxevidence-trivia/releases/latest';
@@ -11864,7 +12036,12 @@ Be brief. Each optionBreakdown line has at most 12 words${userNote ? ', and the 
     initCapacitorAndroidHooks();
     initClinicalDisclaimerModal();
     restorePlace();
-    document.addEventListener('visibilitychange', () => { if (document.hidden) savePlace(); else resumeExamQueues(); });
+    playHomeWake();
+    document.addEventListener('visibilitychange', () => {
+      if (document.hidden) { savePlace(); return; }
+      playHomeWake();
+      resumeExamQueues();
+    });
     checkForAppUpdates({ silent: true }).catch(() => {});
   </script>
 </body>
