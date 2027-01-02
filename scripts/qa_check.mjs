@@ -379,6 +379,9 @@ vm.runInContext(
     buildMedGemmaWriterSpec,
     buildRefineSpec,
     writeLiveDrafts,
+    fillOnDeviceQueue,
+    providerHealth,
+    getQuestionLog: () => questionLog,
     getGeneratedEntries,
     keepLiveQuestionInCore,
     removeCustomCoreQuestion,
@@ -1233,6 +1236,49 @@ const runAsyncTests = async () => {
   cfgSettings.medgemmaLiveCheck = false;
   assert(!QA.getLiveWriters().length && await QA.writeLiveDrafts({ domain: 'All' }, 1) === 0, 'MedGemma must write alone when the setting is off');
   cfgSettings.medgemmaLiveCheck = true;
+  // One failed call must not leave the rest to MedGemma, and the log must name every failed call
+  const liveStream = st.streamHistory, setTimeoutBefore = sandbox.setTimeout, capBefore = sandbox.window.Capacitor;
+  sandbox.setTimeout = (fn, ms) => { if (ms === 3000) queueMicrotask(fn); return 0; };
+  QA.setFilters({ setting: 'All', domain: 'All', exam: 'BCIDP' });
+  const runLive = async isUp => {
+    const asked = [];
+    let serial = 0;
+    st.aiQueue = [];
+    Object.keys(QA.providerHealth).forEach(k => delete QA.providerHealth[k]);
+    sandbox.window.Capacitor = { ...loadedCap, Plugins: { MedGemma: { ...loadedCap.Plugins.MedGemma,
+      getDeviceStatus: async () => ({ ...device0, modelPath: '/m', modelLoaded: true }),
+      generateQuestion: async ({ prompt }) => {
+        const refining = prompt.includes('REFINE');
+        asked.push(refining ? 'refine' : 'alone');
+        if (refining) return { success: true, responseText: '{}' };
+        // As if the pause after repeated errors ended while MedGemma was writing
+        Object.keys(QA.providerHealth).forEach(k => delete QA.providerHealth[k]);
+        const q = JSON.parse(mgQuestion).questions[0];
+        return { success: true, responseText: JSON.stringify({ questions: [{ ...q, stem: `On-device case ${++serial}: which option is the most appropriate next step?` }] }) };
+      } } } };
+    fetchMockImpl = async (u, o) => {
+      asked.push('online');
+      if (!isUp(asked)) return { ok: false, status: 503, json: async () => ({ error: { message: 'overloaded' } }) };
+      const count = Number(/EXACTLY (\d+) distinct/.exec(JSON.parse(o.body).messages[1].content)[1]);
+      const questions = Array.from({ length: count }, () => ({ ...JSON.parse(mgQuestion).questions[0], domain: 'Infectious Diseases', stem: draftStem(++serial), rationale: `Synthetic reason number ${serial} explains why this is the best option here.` }));
+      return { ok: true, status: 200, json: async () => ({ choices: [{ message: { content: JSON.stringify({ questions }) } }] }) };
+    };
+    await QA.fillOnDeviceQueue({ setting: 'All', domain: 'All', exam: 'BCIDP' }, { stopped: false });
+    return asked;
+  };
+  const afterOneFailure = await runLive(asked => asked.filter(x => x === 'online').length > 2); // both online models fail once
+  assert(!afterOneFailure.includes('alone') && st.aiQueue.length === 5 && st.aiQueue.every(q => !q.needsRefine && !q.liveCheck.includes('alone')), `The online AI must be asked again after a failure, and MedGemma must refine (${afterOneFailure})`);
+  const afterOutage = await runLive(asked => asked.includes('alone'));
+  assert(afterOutage.filter(x => x === 'alone').length === 1 && afterOutage.indexOf('online') === 0 && st.aiQueue.length === 5, `The online AI must take over again once it answers (${afterOutage})`);
+  const neverUp = await runLive(() => false);
+  const aloneLogs = st.aiQueue.map(q => QA.getQuestionLog().links[q.id].ids.map(id => QA.getQuestionLog().calls[id]));
+  assert(neverUp.filter(x => x === 'alone').length === 5 && neverUp.filter(x => x === 'online').length <= 8, `MedGemma must write alone during an outage, without endless calls (${neverUp})`);
+  assert(aloneLogs.length === 5 && aloneLogs.every(calls => calls.some(c => c.problem.includes('503')) && calls.at(-1).provider.includes('MedGemma')) && st.aiQueue.every(q => q.liveCheck.includes('no online AI')), 'The log of a question by MedGemma alone must show the failed online calls');
+  Object.keys(QA.providerHealth).forEach(k => delete QA.providerHealth[k]);
+  QA.setFilters({ setting: 'All', domain: 'All' });
+  sandbox.setTimeout = setTimeoutBefore;
+  sandbox.window.Capacitor = capBefore;
+  st.streamHistory = liveStream;
   st.aiQueue = draftQueue;
   // One drug under two names is one answer
   const twice = QA.validateLiveAiQuestion({ id: 'x', domain: 'Infectious Diseases', stem: 'Which agent is the most appropriate choice for oral therapy in this patient?', options: ['Clindamycin', 'Trimethoprim-sulfamethoxazole', 'Linezolid', 'TMP-SMX'], answer: 2 });
@@ -1326,7 +1372,7 @@ const runAsyncTests = async () => {
   assert(fs.existsSync(versionJsonPath), 'Missing version.json in repository root');
   const versionJson = JSON.parse(fs.readFileSync(versionJsonPath, 'utf8'));
   assert(
-    QA.APP_VERSION === '2.5.1' &&
+    QA.APP_VERSION === '2.5.2' &&
     versionJson.version === QA.APP_VERSION &&
     versionJson.lastUpdated === QA.APP_LAST_UPDATED &&
     makeEl('app-version-label').textContent === QA.APP_VERSION &&
@@ -1334,9 +1380,9 @@ const runAsyncTests = async () => {
     `version.json / local constant mismatch: ${JSON.stringify({ local: QA.APP_VERSION, date: QA.APP_LAST_UPDATED, remote: versionJson })}`
   );
   assert(
-    QA.compareAppVersions('2.7.0', '2.5.1') === 1 &&
-    QA.compareAppVersions('2.5.1', '2.5.1') === 0 &&
-    QA.compareAppVersions('2.1.0', '2.5.1') === -1,
+    QA.compareAppVersions('2.7.0', '2.5.2') === 1 &&
+    QA.compareAppVersions('2.5.2', '2.5.2') === 0 &&
+    QA.compareAppVersions('2.1.0', '2.5.2') === -1,
     'compareAppVersions semver comparison failed'
   );
 
@@ -1358,7 +1404,7 @@ const runAsyncTests = async () => {
   fetchMockImpl = async (url, opts) => {
     seenUpdateUrl = String(url);
     seenUpdateOpts = opts;
-    return { ok: true, status: 200, json: async () => ({ version: '2.5.1', lastUpdated: QA.APP_LAST_UPDATED }) };
+    return { ok: true, status: 200, json: async () => ({ version: '2.5.2', lastUpdated: QA.APP_LAST_UPDATED }) };
   };
   resetToast();
   const upToDateManual = await QA.checkForAppUpdates({ silent: false });

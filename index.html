@@ -962,7 +962,7 @@
           </div>
           <div class="pt-2.5 border-t border-[var(--card-border)] flex flex-wrap items-center justify-between gap-2 text-xs">
             <div class="flex flex-wrap items-center gap-x-2.5 gap-y-1 text-[var(--muted-foreground)]">
-              <span>Version <strong id="app-version-label" class="text-[var(--foreground)] tabular-nums">2.5.1</strong></span>
+              <span>Version <strong id="app-version-label" class="text-[var(--foreground)] tabular-nums">2.5.2</strong></span>
               <span aria-hidden="true" class="opacity-40">•</span>
               <span>Updated <strong id="app-updated-label" class="text-[var(--foreground)]">Jan 2, 2027</strong></span>
             </div>
@@ -6380,6 +6380,9 @@
     const ON_DEVICE_GATE_MAX_RETRIES = 1;
     const ON_DEVICE_TIMEOUT_MS = 75000;
     const EXAM_RETRIES = 3;
+    const LIVE_WRITER_TRIES = 4; // failed batches in a row, in one background run
+    const LIVE_RETRY_DELAY_MS = 3000;
+    const LIVE_RETRY_COUNT = 2; // a smaller batch is less likely to time out
     const AI_QUEUE_TARGET = 5;
     const AI_QUEUE_LOW_WATER = 2;
     const AI_QUEUE_MAX = 15; // questions for an exam come on top, 5 for each
@@ -7110,10 +7113,12 @@ Output only this JSON object:
       return added;
     }
 
-    function noteProviderFailure(provId) {
+    // A busy server, a rate limit or a timeout often passes within a minute. A wrong key does not.
+    const isTemporaryFailure = err => err?.httpStatus ? err.httpStatus === 408 || err.httpStatus === 429 || err.httpStatus >= 500 : true;
+    function noteProviderFailure(provId, err) {
       const h = providerHealth[provId] || { failures: 0, pausedUntil: 0 };
       h.failures = (h.failures || 0) + 1;
-      if (h.failures >= 2) h.pausedUntil = Date.now() + 5 * 60 * 1000;
+      if (h.failures >= 2) h.pausedUntil = Date.now() + (isTemporaryFailure(err) ? 1 : 5) * 60 * 1000;
       providerHealth[provId] = h;
     }
 
@@ -7152,6 +7157,8 @@ Output only this JSON object:
     function linkAiCalls(questions, calls) {
       if (!questions.length || !calls.length) return;
       const ids = calls.map(c => {
+        const known = Object.keys(questionLog.calls).find(k => questionLog.calls[k] === c);
+        if (known) return known;
         const id = `${c.at.toString(36)}-${Math.random().toString(36).slice(2, 8)}`;
         questionLog.calls[id] = c;
         return id;
@@ -7234,11 +7241,17 @@ Output only this JSON object:
       }));
     }
 
+    // The failed calls of the last batch. They go in the log of each question that MedGemma then writes alone.
+    let failedLiveCalls = [];
+    const canAskLiveWriter = () => getLiveWriters().some(n => !(providerHealth[n.provId]?.pausedUntil > Date.now()));
+
     // Resolves to the number of questions that were added. They can be used at once, refined or not.
     async function writeLiveDrafts(cfg, count) {
       const chain = getLiveWriters();
-      if (!chain.length || (typeof navigator !== 'undefined' && navigator.onLine === false)) return 0;
-      return (await generateWithFailover(cfg, false, { chain, count, enqueueAll: true, toRefine: true })).queuedCount;
+      if (!chain.length) return 0;
+      const res = await generateWithFailover(cfg, false, { chain, count, enqueueAll: true, toRefine: true });
+      failedLiveCalls = res.q ? [] : res.calls;
+      return res.queuedCount;
     }
 
     const getDraftToRefine = cfg => state.aiQueue.find(q => q.needsRefine && !isBlockedTopic(q) && itemMatchesCfg(q, cfg));
@@ -7316,7 +7329,7 @@ Output only this JSON object: {"stem":"...","rationale":"..."}`
       let triedFailed = false;
       let primaryError = '';
       let deviceError = '';
-      const calls = []; // also the failed ones, for the question log
+      const calls = [...(opts.earlierCalls || [])]; // also the failed ones, for the question log
       for (let i = 0; i < chain.length; i++) {
         const node = chain[i];
         const t0 = Date.now();
@@ -7341,7 +7354,7 @@ Output only this JSON object: {"stem":"...","rationale":"..."}`
             state.genSeq += batch.length;
             if (onDevice) {
               batch = batch.slice(0, 1);
-              batch[0].liveCheck = 'Written by MedGemma 2 alone';
+              batch[0].liveCheck = `Written by MedGemma 2 alone${opts.earlierCalls?.length ? ', because no online AI gave a usable question' : ''}`;
             }
             if (opts.toRefine) batch = batch.map(q => ({ ...q, needsRefine: true, liveCheck: `Written by ${node.label}` }));
             state.generatedCount += batch.length;
@@ -7373,8 +7386,8 @@ Output only this JSON object: {"stem":"...","rationale":"..."}`
             if (onDevice) {
               deviceError = err?.isQualityGate ? 'the draft did not pass the quality checks' : msg;
               if (!opts.onDeviceOnly) notifyOnDeviceProblem(deviceError, Boolean(opts.enqueueAll), chain[i + 1]);
-            } else if (!err?.isQualityGate) {
-              noteProviderFailure(node.provId);
+            } else if (!err?.isQualityGate && (typeof navigator === 'undefined' || navigator.onLine !== false)) {
+              noteProviderFailure(node.provId, err);
             }
             if (!primaryError) primaryError = `${node.label} (${node.model}): ${msg}`;
             triedFailed = true;
@@ -7388,7 +7401,7 @@ Output only this JSON object: {"stem":"...","rationale":"..."}`
         linkAiCalls([q], calls);
         return { q, batch: [q], queuedCount: 0, provider: 'Built-in Questions', failedOver: triedFailed, primaryError };
       }
-      return { q: null, batch: [], queuedCount: 0, provider: 'none', failedOver: triedFailed, primaryError, deviceError };
+      return { q: null, batch: [], queuedCount: 0, provider: 'none', failedOver: triedFailed, primaryError, deviceError, calls };
     }
 
     // Tests the primary and then the backup
@@ -8010,12 +8023,14 @@ Output only this JSON object: {"stem":"...","rationale":"..."}`
     const examsWritten = new Set(); // exams with a question written since the app started
 
     // Keeps enough questions ready. An online AI writes them together, and MedGemma refines them one at a time.
-    // Without an online AI, MedGemma writes them itself, until too many in a row fail.
+    // After a failed batch, the online AI is asked once more. Then MedGemma writes one question itself, and the
+    // online AI is asked again before the next one. Without an online AI, MedGemma writes them all, until too
+    // many in a row fail.
     async function fillOnDeviceQueue(cfg, control) {
       let added = 0, failed = 0, problem = '';
       // In a regular quiz, online questions are only needed near the end unless MedGemma is running
       if (!cfg.exam && !cfg.generate && !(await MedGemma.getDeviceStatus()).modelLoaded) return { added, problem: medGemma.error || MEDGEMMA_NOT_LOADED };
-      let writing = null, writersLeft = getLiveWriters().length > 0;
+      let writing = null, liveFailures = 0, deviceTurn = false;
       const focused = () => getOpenExam() === cfg.exam;
       const generating = () => quizMode === 'stream' && filters.generate && getTopicKey(filters) === getTopicKey(cfg);
       const prioritized = () => getPriorityExam() === cfg.exam && !isPriorityOnHold() && !prefetchNext && !document.hidden;
@@ -8033,17 +8048,21 @@ Output only this JSON object: {"stem":"...","rationale":"..."}`
       const succeed = () => { failed = 0; problem = ''; };
       while (!control.stopped) {
         const missing = countMissing();
-        if (missing > 0 && writersLeft && !writing) {
-          writing = writeLiveDrafts(cfg, missing).catch(() => 0).then(n => {
-            added += n;
-            // A short batch is topped up. An empty one means that no online AI works right now.
-            if (!n) writersLeft = false;
+        if (missing > 0 && !writing && !deviceTurn && liveFailures < LIVE_WRITER_TRIES && canAskLiveWriter()) {
+          const retrying = liveFailures > 0;
+          writing = (async () => {
+            if (liveFailures === 1) await new Promise(resolve => setTimeout(resolve, LIVE_RETRY_DELAY_MS));
+            return control.stopped ? 0 : writeLiveDrafts(cfg, retrying ? Math.min(missing, LIVE_RETRY_COUNT) : missing);
+          })().catch(() => 0).then(n => {
+            added += n; // a short batch is topped up
+            liveFailures = n ? 0 : liveFailures + 1;
+            deviceTurn = liveFailures > 1;
             writing = null;
             refreshExamFocus();
           });
         }
         const draft = active() && failed < maxFailures ? getDraftToRefine(cfg) : null;
-        if (!draft && (writersLeft || missing <= 0 || failed >= maxFailures)) {
+        if (!draft && (writing || missing <= 0 || failed >= maxFailures)) {
           if (!writing) break;
           await writing;
           continue;
@@ -8070,7 +8089,8 @@ Output only this JSON object: {"stem":"...","rationale":"..."}`
         }
         // The first question for an exam is a short one, so that it is ready sooner
         const short = Boolean(cfg.exam) && !examsWritten.has(cfg.exam) && !getQueuedAiCount(cfg);
-        const res = await generateWithFailover(cfg.exam ? pickExamTopic(cfg.exam) : cfg, true, { onDeviceOnly: true, background: true, short });
+        deviceTurn = false;
+        const res = await generateWithFailover(cfg.exam ? pickExamTopic(cfg.exam) : cfg, true, { onDeviceOnly: true, background: true, short, earlierCalls: getLiveWriters().length ? failedLiveCalls : [] });
         if (res.aborted) break;
         if (!res.q) {
           fail(res.deviceError);
@@ -12070,7 +12090,7 @@ Be brief. Each optionBreakdown line has at most 12 words${userNote ? ', and the 
       });
     }
 
-    const APP_VERSION = '2.5.1';
+    const APP_VERSION = '2.5.2';
     const APP_LAST_UPDATED = 'Jan 2, 2027';
     const APP_VERSION_JSON_URL = 'https://meritumchristi.github.io/rxevidence-trivia/version.json';
     const APP_RELEASE_PAGE_URL = 'https://github.com/MeritumChristi/rxevidence-trivia/releases/latest';
