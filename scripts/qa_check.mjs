@@ -57,7 +57,7 @@ for (const removed of ['set-recycle-rate', 'set-cooldown-days', 'home-exam-note'
   assert(!html.includes(removed), `Removed UI token "${removed}" still present in HTML`);
 }
 assert(html.includes("font-family: 'Bebas Neue'") && html.includes("--font-skill: 'Bebas Neue', sans-serif;"), 'Expected Bebas Neue embedded inline as --font-skill');
-assert(html.includes('<details id="ai-rules-box" class') && html.includes('>AI Rules &amp; Medgemma2</h3>'), 'Expected the collapsed AI Rules & Medgemma2 box in Settings');
+assert(html.includes('<details id="ai-rules-box" open class') && html.includes('>AI Rules &amp; Medgemma2</h3>'), 'Expected the open AI Rules & Medgemma2 box in Settings');
 assert(html.includes('https://aistudio.google.com/apikey'), 'Expected Google AI Studio API key link in Settings');
 assert(html.indexOf('id="set-test-status"') > html.indexOf('id="btn-set-test"'), 'Expected #set-test-status placed beneath #btn-set-test');
 assert(html.includes('<option value="Other">Other</option>'), 'Expected Other option in #flag-category');
@@ -1321,7 +1321,7 @@ const runAsyncTests = async () => {
   assert(fs.existsSync(versionJsonPath), 'Missing version.json in repository root');
   const versionJson = JSON.parse(fs.readFileSync(versionJsonPath, 'utf8'));
   assert(
-    QA.APP_VERSION === '2.4.1' &&
+    QA.APP_VERSION === '2.4.2' &&
     versionJson.version === QA.APP_VERSION &&
     versionJson.lastUpdated === QA.APP_LAST_UPDATED &&
     makeEl('app-version-label').textContent === QA.APP_VERSION &&
@@ -1329,9 +1329,9 @@ const runAsyncTests = async () => {
     `version.json / local constant mismatch: ${JSON.stringify({ local: QA.APP_VERSION, date: QA.APP_LAST_UPDATED, remote: versionJson })}`
   );
   assert(
-    QA.compareAppVersions('2.5.0', '2.4.1') === 1 &&
-    QA.compareAppVersions('2.4.1', '2.4.1') === 0 &&
-    QA.compareAppVersions('2.1.0', '2.4.1') === -1,
+    QA.compareAppVersions('2.5.0', '2.4.2') === 1 &&
+    QA.compareAppVersions('2.4.2', '2.4.2') === 0 &&
+    QA.compareAppVersions('2.1.0', '2.4.2') === -1,
     'compareAppVersions semver comparison failed'
   );
 
@@ -1353,7 +1353,7 @@ const runAsyncTests = async () => {
   fetchMockImpl = async (url, opts) => {
     seenUpdateUrl = String(url);
     seenUpdateOpts = opts;
-    return { ok: true, status: 200, json: async () => ({ version: '2.4.1', lastUpdated: QA.APP_LAST_UPDATED }) };
+    return { ok: true, status: 200, json: async () => ({ version: '2.4.2', lastUpdated: QA.APP_LAST_UPDATED }) };
   };
   resetToast();
   const upToDateManual = await QA.checkForAppUpdates({ silent: false });
