@@ -21,23 +21,25 @@ public class NativeFileExportPlugin extends Plugin {
     private String pendingContent = "";
     private String pendingFilename = "titrate_backup.json";
 
-    private String sanitizeFilename(String raw) {
+    private String sanitizeFilename(String raw, String extension) {
         String clean = raw == null ? "" : raw.trim().replaceAll("[\\\\/:*?\"<>|]+", "_");
         if (clean.isEmpty()) {
-            clean = "titrate_backup.json";
+            clean = "titrate_backup" + extension;
         }
-        if (!clean.toLowerCase().endsWith(".json")) {
-            clean = clean + ".json";
+        if (!clean.toLowerCase().endsWith(extension)) {
+            clean = clean + extension;
         }
         return clean;
     }
 
     @PluginMethod
     public void saveJsonFile(PluginCall call) {
-        String filename = sanitizeFilename(call.getString("filename", "titrate_backup.json"));
+        // Also saves the CSV export of the Review tab
+        boolean csv = "text/csv".equals(call.getString("mimeType", "application/json"));
+        String filename = sanitizeFilename(call.getString("filename", ""), csv ? ".csv" : ".json");
         String content = call.getString("content", "");
         if (content == null || content.isEmpty()) {
-            call.reject("Backup content is empty.", "EMPTY_CONTENT");
+            call.reject("The file to save is empty.", "EMPTY_CONTENT");
             return;
         }
         pendingFilename = filename;
@@ -45,7 +47,7 @@ public class NativeFileExportPlugin extends Plugin {
 
         Intent intent = new Intent(Intent.ACTION_CREATE_DOCUMENT);
         intent.addCategory(Intent.CATEGORY_OPENABLE);
-        intent.setType("application/json");
+        intent.setType(csv ? "text/csv" : "application/json");
         intent.putExtra(Intent.EXTRA_TITLE, filename);
         startActivityForResult(call, intent, "handleSaveJsonResult");
     }
@@ -83,7 +85,7 @@ public class NativeFileExportPlugin extends Plugin {
             ret.put("uri", uri.toString());
             call.resolve(ret);
         } catch (Exception e) {
-            call.reject("Failed to write backup file: " + e.getMessage(), "WRITE_FAILED", e);
+            call.reject("Failed to write the file: " + e.getMessage(), "WRITE_FAILED", e);
         } finally {
             pendingContent = "";
         }
@@ -91,7 +93,7 @@ public class NativeFileExportPlugin extends Plugin {
 
     @PluginMethod
     public void shareJsonFile(PluginCall call) {
-        String filename = sanitizeFilename(call.getString("filename", "titrate_backup.json"));
+        String filename = sanitizeFilename(call.getString("filename", "titrate_backup.json"), ".json");
         String content = call.getString("content", "");
         if (content == null || content.isEmpty()) {
             call.reject("Backup content is empty.", "EMPTY_CONTENT");

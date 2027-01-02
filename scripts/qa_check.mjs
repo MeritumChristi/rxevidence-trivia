@@ -123,7 +123,7 @@ assert(html.includes('<option value="5">5</option>') && html.includes('<option v
 assert(html.includes('>Backup/Reset &amp; Account Sync</h3>'), 'Expected Backup/Reset & Account Sync heading');
 assert(html.includes('id="btn-settings-google-signin"') && html.includes('id="set-auto-sync" type="checkbox" />'), 'Expected Settings Google sign-in and Auto-Sync toggle (unchecked)');
 assert(html.includes('id="set-make-primary" type="checkbox" class'), 'Expected unchecked Make Primary checkbox');
-const aiBoxOrder = ['>AI Rules &amp; Medgemma2</h3>', 'id="set-ai-provider"', 'id="set-ai-key"', 'id="set-key-hint"', 'id="set-make-primary"', 'id="btn-save-api-key"', 'id="btn-set-test"', 'id="set-failover-enabled"', '>Failover Chain Engine</div>', 'id="set-ai-timeout"', '>Model Response Log<', 'id="set-engine-log"', 'id="medgemma-card"'].map(t => html.indexOf(t));
+const aiBoxOrder = ['>AI Rules &amp; Medgemma2</h3>', 'id="set-ai-provider"', 'id="set-ai-key"', 'id="set-key-hint"', 'id="set-make-primary"', 'id="btn-save-api-key"', 'id="set-key-guide"', '>Failover Chain Engine</div>', 'id="btn-set-test"', 'id="set-failover-enabled"', 'id="set-ai-timeout"', '>Model Response Log<', 'id="set-engine-log"', 'id="medgemma-card"', '>Set Up (about', 'id="btn-medgemma-import"'].map(t => html.indexOf(t));
 assert(aiBoxOrder.every((v, i) => v !== -1 && (i === 0 || v > aiBoxOrder[i - 1])), `Unexpected AI Rules & Medgemma2 layout order: ${aiBoxOrder.join(',')}`);
 assert(html.includes('>Feedback &amp; Version Info</h3>') && html.includes('id="btn-check-updates"'), 'Expected Feedback & Version Info heading and #btn-check-updates button');
 const statsOrder = ['id="an-accuracy"', 'id="an-trend"', 'id="an-domain-bars"', 'id="an-specialty-levels"'].map(t => html.indexOf(t));
@@ -186,13 +186,15 @@ assert(longestCount <= 25, `The right answer is the longest option in ${longestC
 assert(Math.abs(mean(rightLengths) / mean(wrongLengths) - 1) < 0.1, 'Right and wrong BCPS options differ in average length');
 assert(GENERATORS.length === 22, `Expected 22 Live Engines, found ${GENERATORS.length}`);
 for (const g of GENERATORS) {
-  assert(Array.isArray(g.subtopics) && g.subtopics.length === 10 && new Set(g.subtopics).size === 10, `Engine ${g.code} must have 10 unique subtopics`);
+  assert(Array.isArray(g.subtopics) && g.subtopics.length === 15 && new Set(g.subtopics).size === 15, `Engine ${g.code} must have 15 unique subtopics`);
+  assert(g.subtopics.every(st => g.getGuideline(st)), `Engine ${g.code} has a subtopic without a guideline`);
+  assert(g.sources.length >= 10 && g.sources.every(x => x.citation && /^https:\/\//.test(x.sourceUrl)), `Engine ${g.code} has an incomplete guideline source`);
   assert(Array.isArray(g.items) && g.items.length === 10, `Engine ${g.code} must have 10 subtopic templates`);
-  assert(Array.isArray(SPECIALTY_SUBTOPICS[g.domain]) && SPECIALTY_SUBTOPICS[g.domain].length === 10, `SPECIALTY_SUBTOPICS missing 10 subtopics for ${g.domain}`);
+  assert(Array.isArray(SPECIALTY_SUBTOPICS[g.domain]) && SPECIALTY_SUBTOPICS[g.domain].length === 15, `SPECIALTY_SUBTOPICS missing 15 subtopics for ${g.domain}`);
 }
 assert(domains.includes('Evidence-Based Medicine'), 'Missing Evidence-Based Medicine specialty');
 assert(!domains.includes('Evidence Based Pharmacotherapy'), 'Old Evidence Based Pharmacotherapy domain still present');
-console.log(`  [PASS 3/8] 210 unique Core questions (100 BCPS-level, no giveaways) & 22 Live Engines (22 x 10 = ${GENERATORS.reduce((s, g) => s + g.items.length, 0)} subtopics/templates)`);
+console.log(`  [PASS 3/8] 210 unique Core questions (100 BCPS-level, no giveaways) & 22 Live Engines (${GENERATORS.reduce((s, g) => s + g.subtopics.length, 0)} subtopics, ${GENERATORS.reduce((s, g) => s + g.items.length, 0)} built-in questions)`);
 
 // 4. Zero True/False
 const isTfQuestion = (q) => {
@@ -318,7 +320,7 @@ const sandbox = {
 vm.createContext(sandbox);
 vm.runInContext(
   js + `\nthis.__QA__ = {
-    moveToPrimary, getIncorrectOptionNote, normalizeChain, getReviewChain, setReviewWithMedGemma: (on) => { reviewWithMedGemma = on; }, getFailoverChain, generateWithFailover, renderSettings, EXAM_FOCUS, isExamTopic, pickExamTopic, CORE_QUESTIONS, GENERATORS, SPECIALTY_SUBTOPICS, DEFAULT_SETTINGS, SETTINGS_STORAGE_KEY, AI_PROVIDERS, AI_BATCH_SIZE, AI_PREFETCH_THRESHOLD,
+    moveToPrimary, getIncorrectOptionNote, normalizeChain, getReviewChain, reviewWithFreeEngine, getFailoverChain, generateWithFailover, renderSettings, EXAM_FOCUS, isExamTopic, pickExamTopic, CORE_QUESTIONS, GENERATORS, SPECIALTY_SUBTOPICS, DEFAULT_SETTINGS, SETTINGS_STORAGE_KEY, AI_PROVIDERS, AI_BATCH_SIZE, AI_PREFETCH_THRESHOLD,
     getState: () => state,
     getSettings: () => settings,
     setQuizMode: (m) => { quizMode = m; },
@@ -420,7 +422,13 @@ let totalTemplatesChecked = 0;
 for (const g of QA.GENERATORS) {
   for (const subtopic of g.subtopics) {
     const matching = g.items.filter(it => it.subCategory === subtopic);
-    assert(matching.length >= 1, `Generator ${g.code} missing item for subtopic "${subtopic}"`);
+    if (!matching.length) {
+      // Written by a live AI only: the engine must not answer with another subtopic
+      assert(g.generate('0', { domain: g.domain, subtopic }) === null, `Generator ${g.code} served another subtopic for "${subtopic}"`);
+      const spec = QA.buildClinicalPrompt({ setting: 'All', domain: g.domain, subtopic });
+      assert(spec.slots.every(s => s.subtopic === subtopic) && spec.user.includes(`Guideline: ${g.getGuideline(subtopic)}`), `The prompt for "${subtopic}" leaves its subtopic or guideline out`);
+      continue;
+    }
     const draws = matching.some(it => typeof it.build === 'function') ? 20 : 1;
     for (let i = 0; i < draws; i++) {
       const q = g.generate(String(i), { domain: g.domain, subtopic });
@@ -434,9 +442,9 @@ for (const g of QA.GENERATORS) {
     totalTemplatesChecked += 1;
   }
 }
-assert(totalTemplatesChecked === 220, `Expected 220 subtopics checked, got ${totalTemplatesChecked}`);
+assert(totalTemplatesChecked === 220, `Expected 220 built-in subtopics checked, got ${totalTemplatesChecked}`);
 
-// Verify buildClinicalPrompt randomly picks among 22 skills and 10 subtopics
+// Verify buildClinicalPrompt randomly picks among 22 skills and 15 subtopics
 const seenPromptSkills = new Set();
 const seenNephSubs = new Set();
 for (let i = 0; i < 400; i++) {
@@ -447,13 +455,13 @@ for (let i = 0; i < 400; i++) {
   seenPromptSkills.add(spec.domain);
 }
 assert(seenPromptSkills.size === 22, `Expected random skill prompt to cover all 22 skills over 400 draws (got ${seenPromptSkills.size})`);
-for (let i = 0; i < 120; i++) {
+for (let i = 0; i < 240; i++) {
   const spec = QA.buildClinicalPrompt({ setting: 'All', domain: 'Nephrology' });
   assert(spec.domain === 'Nephrology' && QA.SPECIALTY_SUBTOPICS['Nephrology'].includes(spec.subtopic), 'Focused Nephrology prompt picked invalid skill/subtopic');
   seenNephSubs.add(spec.subtopic);
 }
-assert(seenNephSubs.size === 10, `Expected focused Nephrology prompt to cover all 10 subtopics over 120 draws (got ${seenNephSubs.size})`);
-console.log('  [PASS 7/8] All 210 Core + all 220 Live Engine subtopics & random 22x10 AI prompt routing pass quality gate');
+assert(seenNephSubs.size === 15, `Expected focused Nephrology prompt to cover all 15 subtopics over 240 draws (got ${seenNephSubs.size})`);
+console.log('  [PASS 7/8] All 210 Core + all 220 built-in engine questions & random 22x15 AI prompt routing pass quality gate');
 
 // 8A. AI Quality Gate negative tests (must REJECT every bad pattern!)
 const validSample = {
@@ -1188,15 +1196,16 @@ const runAsyncTests = async () => {
   QA.moveToPrimary(QA.getSavedKeysRegistry().find(e => e.providerId === 'groq'));
   QA.syncSettingsFromKeyRegistry();
   assert(QA.getFailoverChain().map(n => n.provId).join() === 'groq,medgemma,google-free', 'Generation must follow the chain order');
-  assert(QA.getReviewChain().map(n => n.provId).join() === 'groq', 'AI Review must use online models while MedGemma is not imported');
+  assert(QA.getReviewChain().map(n => n.provId).join() === 'groq,google-free', 'AI Review must follow the chain and skip MedGemma while it is not imported');
   const reviewStatus = QA.medGemma.status;
   QA.medGemma.status = { modelPath: '/m' };
-  const reviewOnline = QA.getReviewChain().map(n => n.provId).join();
-  QA.setReviewWithMedGemma(true);
-  const reviewOnDevice = QA.getReviewChain().map(n => n.provId).join();
-  QA.setReviewWithMedGemma(false);
+  const reviewOrder = QA.getReviewChain().map(n => n.provId).join();
   QA.medGemma.status = reviewStatus;
-  assert(reviewOnDevice === 'medgemma,groq' && reviewOnline === 'groq', `AI Review must use online models first unless the MedGemma checkbox is on (${reviewOnDevice} / ${reviewOnline})`);
+  assert(reviewOrder === 'groq,medgemma,google-free', `AI Review must follow the chain order (${reviewOrder})`);
+  const freeReviews = QA.CORE_QUESTIONS.map(q => QA.reviewWithFreeEngine(q));
+  assert(freeReviews.every(x => x.verdict === 'No Mismatch Found' && x.reconsideration.includes('without AI')), 'The free check must find no mismatch in Core questions and say that it is not AI');
+  const swapped = { ...QA.CORE_QUESTIONS[0], optionNotes: ['Incorrect: a', 'Incorrect: b', 'Incorrect: c', 'Incorrect: d'] };
+  assert(QA.reviewWithFreeEngine(swapped).verdict === 'Possible Problem', 'The free check must notice a note that contradicts the keyed answer');
   const chainRows = QA.getSavedApiKeysSummary();
   assert(chainRows[1].providerLabel === 'MedGemma2' && chainRows[1].maskedKey === 'N/A' && !chainRows[1].canRemove && chainRows[0].maskedKey === '***********', 'MedGemma row must show N/A and stay in the chain');
   // An online AI writes, and MedGemma refines only the wording
@@ -1321,7 +1330,7 @@ const runAsyncTests = async () => {
   assert(fs.existsSync(versionJsonPath), 'Missing version.json in repository root');
   const versionJson = JSON.parse(fs.readFileSync(versionJsonPath, 'utf8'));
   assert(
-    QA.APP_VERSION === '2.4.2' &&
+    QA.APP_VERSION === '2.5.0' &&
     versionJson.version === QA.APP_VERSION &&
     versionJson.lastUpdated === QA.APP_LAST_UPDATED &&
     makeEl('app-version-label').textContent === QA.APP_VERSION &&
@@ -1329,9 +1338,9 @@ const runAsyncTests = async () => {
     `version.json / local constant mismatch: ${JSON.stringify({ local: QA.APP_VERSION, date: QA.APP_LAST_UPDATED, remote: versionJson })}`
   );
   assert(
-    QA.compareAppVersions('2.5.0', '2.4.2') === 1 &&
-    QA.compareAppVersions('2.4.2', '2.4.2') === 0 &&
-    QA.compareAppVersions('2.1.0', '2.4.2') === -1,
+    QA.compareAppVersions('2.6.0', '2.5.0') === 1 &&
+    QA.compareAppVersions('2.5.0', '2.5.0') === 0 &&
+    QA.compareAppVersions('2.1.0', '2.5.0') === -1,
     'compareAppVersions semver comparison failed'
   );
 
@@ -1353,7 +1362,7 @@ const runAsyncTests = async () => {
   fetchMockImpl = async (url, opts) => {
     seenUpdateUrl = String(url);
     seenUpdateOpts = opts;
-    return { ok: true, status: 200, json: async () => ({ version: '2.4.2', lastUpdated: QA.APP_LAST_UPDATED }) };
+    return { ok: true, status: 200, json: async () => ({ version: '2.5.0', lastUpdated: QA.APP_LAST_UPDATED }) };
   };
   resetToast();
   const upToDateManual = await QA.checkForAppUpdates({ silent: false });
@@ -1397,11 +1406,11 @@ const runAsyncTests = async () => {
   // Newer version on Web -> shows reload button
   fetchMockImpl = async () => ({
     ok: true, status: 200,
-    json: async () => ({ version: '2.5.0', lastUpdated: 'Jan 05, 2027', releaseUrl: QA.APP_RELEASE_PAGE_URL })
+    json: async () => ({ version: '2.6.0', lastUpdated: 'Jan 05, 2027', releaseUrl: QA.APP_RELEASE_PAGE_URL })
   });
   const webUpd = await QA.checkForAppUpdates({ silent: true });
   assert(
-    webUpd.ok && webUpd.updateAvailable && webUpd.remoteVersion === '2.5.0' &&
+    webUpd.ok && webUpd.updateAvailable && webUpd.remoteVersion === '2.6.0' &&
     !bannerEl.classList.contains('hidden') && !settingsNoticeEl.classList.contains('hidden') &&
     bannerEl.innerHTML.includes('data-update-reload') && settingsNoticeEl.innerHTML.includes('data-update-reload'),
     `Newer web version check failed: ${JSON.stringify({ webUpd, banner: bannerEl.innerHTML })}`

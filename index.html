@@ -352,38 +352,94 @@
       background-clip: text;
       color: transparent;
     }
+    /* A glow moves slowly around the edge of the Home box. Only the layer behind it turns, which costs little. */
     .home-hero {
-      border-radius: 24px;
-      border: 1px solid var(--box-border);
+      position: relative;
       overflow: hidden;
+      overflow: clip; /* the turning layer is wider than the box, and hidden would let taps scroll to it */
+      border-radius: 26px;
+      padding: 3px;
+      background: color-mix(in srgb, var(--outline) 55%, var(--card));
+      box-shadow:
+        0 0 20px -3px color-mix(in srgb, var(--chart-4) 55%, transparent),
+        0 0 9px -2px color-mix(in srgb, var(--primary) 45%, transparent);
     }
-    .home-header-art { position: relative; overflow: hidden; background: #05060f; }
-    /* Plays when the app opens or comes back to Home: the header settles, a band of light crosses it and the
-       rest rises into place */
-    .home-wake .home-hero { animation: wakeCard 700ms cubic-bezier(0.16, 1, 0.3, 1) both; }
-    .home-wake .home-header-art img { animation: wakeArt 1200ms cubic-bezier(0.16, 1, 0.3, 1) both; }
+    .home-hero::before {
+      content: '';
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      width: 260%;
+      aspect-ratio: 1 / 1;
+      background: conic-gradient(
+        from 0deg,
+        var(--chart-4) 0deg,
+        var(--chart-2) 52deg,
+        color-mix(in srgb, var(--chart-2) 0%, transparent) 96deg,
+        color-mix(in srgb, var(--primary) 0%, transparent) 264deg,
+        var(--primary) 308deg,
+        var(--chart-4) 360deg
+      );
+      transform: translate3d(-50%, -50%, 0);
+      will-change: transform;
+      animation: heroGlowTurn 8s linear infinite;
+      pointer-events: none;
+    }
+    @keyframes heroGlowTurn {
+      from { transform: translate3d(-50%, -50%, 0) rotate(0deg); }
+      to { transform: translate3d(-50%, -50%, 0) rotate(360deg); }
+    }
+    @media (prefers-reduced-motion: reduce) { .home-hero::before { animation: none; } }
+    .home-header-art { position: relative; z-index: 1; overflow: hidden; border-radius: 23px 23px 0 0; background: #05060f; }
+    /* Plays when the app opens or comes back: the box rises out of the dark while its edge lights up and spins
+       once, the picture sharpens, a band of light crosses it, and the rest follows line by line */
+    .home-wait > * { opacity: 0; }
+    .home-wake > * { animation: wakeRise 900ms cubic-bezier(0.16, 1, 0.3, 1) 900ms both; }
+    .home-wake > .home-hero { animation: wakeCard 1300ms cubic-bezier(0.16, 1, 0.3, 1) both, wakeFlare 2400ms ease-out both; }
+    .home-wake .home-hero::before { animation: wakeSpin 2400ms cubic-bezier(0.2, 0.7, 0.2, 1) both; }
+    .home-wake .home-header-art img { animation: wakeArt 1900ms cubic-bezier(0.16, 1, 0.3, 1) both; }
     .home-wake .home-header-art::after {
       content: '';
       position: absolute;
       inset: 0;
       pointer-events: none;
-      background: linear-gradient(105deg, transparent 38%, rgba(245, 230, 184, 0.10) 44%, rgba(255, 250, 235, 0.55) 50%, rgba(245, 230, 184, 0.10) 56%, transparent 62%);
-      transform: translateX(-75%);
-      animation: wakeLight 950ms cubic-bezier(0.45, 0, 0.2, 1) 220ms both;
+      background: linear-gradient(105deg, transparent 30%, rgba(245, 230, 184, 0.22) 41%, rgba(255, 252, 240, 0.9) 50%, rgba(245, 230, 184, 0.22) 59%, transparent 70%);
+      transform: translateX(-85%);
+      animation: wakeLight 1300ms cubic-bezier(0.45, 0, 0.2, 1) 450ms both;
     }
-    .home-wake .home-hero-inner > * { animation: wakeRise 620ms cubic-bezier(0.16, 1, 0.3, 1) both; animation-delay: calc(160ms + var(--wake-i, 0) * 65ms); }
+    .home-wake .home-hero-inner > * { animation: wakeRise 900ms cubic-bezier(0.16, 1, 0.3, 1) both; animation-delay: calc(500ms + var(--wake-i, 0) * 130ms); }
     .home-hero-inner > :nth-child(2) { --wake-i: 1; }
     .home-hero-inner > :nth-child(3) { --wake-i: 2; }
     .home-hero-inner > :nth-child(4) { --wake-i: 3; }
     .home-hero-inner > :nth-child(5) { --wake-i: 4; }
     .home-hero-inner > :nth-child(6) { --wake-i: 5; }
-    @keyframes wakeCard { from { opacity: 0; transform: translateY(14px) scale(0.985); } to { opacity: 1; transform: none; } }
-    @keyframes wakeArt { from { opacity: 0; transform: scale(1.14); filter: blur(7px); } to { opacity: 1; transform: none; filter: none; } }
-    @keyframes wakeLight { from { transform: translateX(-75%); } to { transform: translateX(75%); } }
-    @keyframes wakeRise { from { opacity: 0; transform: translateY(18px); } to { opacity: 1; transform: none; } }
-    @media (prefers-reduced-motion: reduce) { .home-wake, .home-wake *, .home-wake *::after { animation: none !important; } .home-wake .home-header-art::after { content: none; } }
+    @keyframes wakeCard { from { opacity: 0; transform: translateY(70px) scale(0.86); } 45% { opacity: 1; } to { opacity: 1; transform: none; } }
+    @keyframes wakeFlare {
+      0%, 15% { box-shadow: 0 0 0 0 transparent, 0 0 0 0 transparent; }
+      45% { box-shadow: 0 0 70px 10px color-mix(in srgb, var(--chart-4) 85%, transparent), 0 0 26px 4px color-mix(in srgb, var(--primary) 80%, transparent); }
+    }
+    @keyframes wakeSpin { from { transform: translate3d(-50%, -50%, 0) rotate(0deg); } to { transform: translate3d(-50%, -50%, 0) rotate(720deg); } }
+    @keyframes wakeArt { from { opacity: 0; transform: scale(1.4); filter: blur(16px) brightness(0.4); } to { opacity: 1; transform: none; filter: none; } }
+    @keyframes wakeLight { from { transform: translateX(-85%); } to { transform: translateX(85%); } }
+    @keyframes wakeRise { from { opacity: 0; transform: translateY(44px); } to { opacity: 1; transform: none; } }
+    @keyframes wakeFade { from { opacity: 0; } to { opacity: 1; } }
+    /* Phones with animations turned off get a slow fade with the glow, and nothing moves */
+    @media (prefers-reduced-motion: reduce) {
+      .home-wake > *, .home-wake .home-hero-inner > * { animation: wakeFade 1100ms ease-out both; animation-delay: 0ms; }
+      .home-wake > .home-hero { animation: wakeFade 1100ms ease-out both, wakeFlare 2400ms ease-out both; }
+      .home-wake .home-hero::before, .home-wake .home-header-art img { animation: none; }
+      .home-wake .home-header-art::after { content: none; }
+    }
     html[data-reduced-motion="true"] .home-wake .home-header-art::after { content: none; }
+    .topic-dots { display: flex; justify-content: center; gap: 7px; }
+    .topic-dots i { width: 9px; height: 9px; border-radius: 50%; background: var(--primary); animation: topicDot 1.2s ease-in-out infinite; }
+    .topic-dots i:nth-child(2) { animation-delay: 160ms; }
+    .topic-dots i:nth-child(3) { animation-delay: 320ms; }
+    @keyframes topicDot { 0%, 70%, 100% { opacity: 0.25; } 35% { opacity: 1; } }
     .home-hero-inner {
+      position: relative;
+      z-index: 1;
+      border-radius: 0 0 23px 23px;
       background:
         radial-gradient(ellipse 70% 62% at 96% -8%, color-mix(in srgb, var(--primary) 18%, transparent), transparent 72%),
         radial-gradient(ellipse 56% 52% at 4% 110%, color-mix(in srgb, var(--chart-4) 15%, transparent), transparent 70%),
@@ -499,7 +555,7 @@
       <!-- ==================== REVIEW TAB: flagged questions, engines and the core bank ==================== -->
       <section id="tab-review" class="hidden space-y-4 fade-in">
         <input id="review-search" type="search" aria-label="Search the Review tab" placeholder="Search questions, drugs, or guidelines..." class="w-full h-12 rounded-xl card-box bg-[var(--card)] text-[var(--foreground)] px-4 text-sm" />
-        <div id="rq-counts" class="grid grid-cols-2 sm:grid-cols-5 gap-3 items-stretch">
+        <div id="rq-counts" class="grid grid-cols-2 sm:grid-cols-4 gap-3 items-stretch">
           <div class="bg-[var(--card)] card-box rounded-xl p-3.5">
             <div class="text-xs text-[var(--muted-foreground)]">Flagged (Open)</div>
             <div id="rq-open" class="text-xl font-semibold tabular-nums mt-1">0</div>
@@ -513,18 +569,15 @@
             <div id="rq-discarded" class="text-xl font-semibold tabular-nums mt-1" style="color: var(--error);">0</div>
           </div>
           <div class="bg-[var(--card)] card-box rounded-xl p-3.5">
-            <div class="text-xs text-[var(--muted-foreground)]">Resolved (Active)</div>
-            <div id="rq-resolved" class="text-xl font-semibold tabular-nums mt-1" style="color: var(--success);">0</div>
-          </div>
-          <div class="col-span-2 sm:col-span-1 bg-[var(--card)] card-box rounded-xl p-3.5">
             <div class="text-xs text-[var(--muted-foreground)]">Generated (Saved to Core)</div>
             <div id="rq-generated" class="text-xl font-semibold tabular-nums mt-1" style="color: var(--medgemma);">0</div>
           </div>
         </div>
 
-        <div id="rq-tools" class="bg-[var(--card)] card-box rounded-xl p-3 sm:p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-          <div class="flex flex-wrap items-center gap-2">
-            <select id="rq-status-filter" class="rounded-lg border border-[var(--border)] bg-[var(--content)] text-[var(--foreground)] px-2.5 py-1.5 text-xs">
+
+        <div id="rq-box" class="bg-[var(--card)] card-box rounded-xl p-3 sm:p-4">
+          <div class="flex items-center gap-1.5 sm:gap-2 pb-3 border-b border-[var(--card-border)]">
+            <select id="rq-status-filter" aria-label="Show questions with this status" class="flex-1 min-w-0 sm:flex-none rounded-lg border border-[var(--border)] bg-[var(--content)] text-[var(--foreground)] px-2 py-1.5 text-xs">
               <option value="All">All Statuses</option>
               <option value="Open">Open (Active)</option>
               <option value="Under Review">Under Review (Paused)</option>
@@ -532,33 +585,23 @@
               <option value="Resolved">Resolved (Active)</option>
               <option value="Generated">Generated (Saved to Core)</option>
             </select>
+            <button id="btn-export-csv" type="button" aria-label="Export CSV" class="sm:ml-auto shrink-0 px-2 sm:px-3 py-1.5 rounded-lg text-xs font-medium whitespace-nowrap cursor-pointer"><span class="hidden sm:inline">Export </span>CSV</button>
+            <button id="btn-export-json" type="button" aria-label="Export JSON" class="shrink-0 px-2 sm:px-3 py-1.5 rounded-lg text-xs font-medium whitespace-nowrap cursor-pointer"><span class="hidden sm:inline">Export </span>JSON</button>
+            <button id="btn-clear-flags" type="button" class="danger-btn shrink-0 px-2 sm:px-3 py-1.5 rounded-lg text-xs font-medium whitespace-nowrap cursor-pointer">Clear Flags</button>
           </div>
-          <div class="flex flex-wrap items-center gap-2">
-            <button id="btn-export-csv" type="button" class="px-3 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--content)] text-xs font-medium cursor-pointer hover:border-[var(--primary)]">
-              Export CSV
-            </button>
-            <button id="btn-export-json" type="button" class="px-3 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--content)] text-xs font-medium cursor-pointer hover:border-[var(--primary)]">
-              Export JSON
-            </button>
-            <button id="btn-clear-flags" type="button" class="danger-btn px-3 py-1.5 rounded-lg border text-xs font-medium cursor-pointer"
-                    style="border-color: color-mix(in srgb, var(--error) 35%, transparent); color: var(--error); background: color-mix(in srgb, var(--error) 8%, transparent);">
-              Clear Flags
-            </button>
-          </div>
+          <div id="review-queue-list" class="pt-3 space-y-3"></div>
         </div>
-
-        <div id="review-queue-list" class="space-y-3"></div>
 
         <div id="engines-box" class="bg-[var(--card)] card-box rounded-xl p-3 sm:p-4 space-y-3">
           <div>
-            <h3 class="text-sm font-semibold">Core Evidence-Locked Generators (22 Engines · 220 Subtopics)</h3>
-            <p class="text-xs text-[var(--muted-foreground)]">Generate keeps writing questions from that engine until you exit the session.</p>
+            <h3 class="text-sm font-semibold">Engines</h3>
+            <p class="text-xs text-[var(--muted-foreground)]">Generate keeps writing questions from that engine until you exit the session. Open an engine and tap a subtopic to have live AI write about exactly that.</p>
           </div>
           <div id="generator-audit-grid" class="grid grid-cols-1 md:grid-cols-2 gap-2 items-start text-xs"></div>
         </div>
 
         <h3 id="audit-heading" class="text-sm font-semibold px-1">Core Questions</h3>
-        <div id="audit-list"></div>
+        <div id="audit-list" class="space-y-2"></div>
       </section>
 
       <!-- ==================== ANALYTICS TAB ==================== -->
@@ -784,33 +827,34 @@
 
           <div id="set-key-guide" class="rounded-xl border border-[var(--border)] bg-[var(--content)] px-3 py-2 text-[11px] leading-snug space-y-1"></div>
 
+          <div id="set-saved-keys-box" class="rounded-xl border border-[var(--border)] bg-[var(--content)] p-2.5 sm:p-3 text-xs space-y-2">
+            <div class="font-semibold text-[var(--foreground)]">Failover Chain Engine</div>
+            <div id="set-saved-keys-list" class="overflow-x-auto"></div>
+            <p class="text-[10.5px] text-[var(--muted-foreground)] leading-snug">New questions try these from top to bottom and stop at Free Local, which always works. AI Review goes in the same order, and can also ask the models below Free Local.</p>
+            <div class="pt-2 border-t border-[var(--card-border)] flex items-center justify-end gap-2">
+              <span id="chain-unsaved" class="hidden mr-auto font-medium" style="color: var(--warning);">Not saved yet</span>
+              <button id="btn-clear-keys" type="button" class="danger-btn px-2.5 py-1 rounded-lg text-[11px] font-medium cursor-pointer">Clear Saved Keys</button>
+              <button id="btn-save-chain" type="button" class="cta-primary px-4 py-1.5 rounded-lg text-xs font-semibold cursor-pointer disabled:opacity-45">Save</button>
+            </div>
+          </div>
+
           <div class="flex flex-wrap items-center gap-2">
             <button id="btn-set-test" type="button" class="px-3 py-1.5 rounded-xl text-xs font-semibold cursor-pointer">Test Engine</button>
           </div>
 
           <div id="set-test-status" class="hidden rounded-xl border px-3 py-2 text-xs whitespace-pre-line break-words"></div>
 
-          <div class="pt-3 border-t border-[var(--card-border)] space-y-3">
+          <div class="space-y-3">
               <div class="flex items-center justify-between gap-3">
                 <div>
                   <div class="text-xs font-semibold">Auto-Failover Chain</div>
-                  <div class="text-xs text-[var(--muted-foreground)]">If a model fails, try the next one in the chain below.</div>
+                  <div class="text-xs text-[var(--muted-foreground)]">If a model fails, try the next one in the chain above.</div>
                 </div>
                 <label class="toggle-switch" aria-label="Enable auto-failover">
                   <input id="set-failover-enabled" type="checkbox" checked />
                   <span class="toggle-track"></span>
                   <span class="toggle-thumb"></span>
                 </label>
-              </div>
-              <div id="set-saved-keys-box" class="rounded-xl border border-[var(--border)] bg-[var(--content)] p-2.5 sm:p-3 text-xs space-y-2">
-                <div class="font-semibold text-[var(--foreground)]">Failover Chain Engine</div>
-                <div id="set-saved-keys-list" class="overflow-x-auto"></div>
-                <p class="text-[10.5px] text-[var(--muted-foreground)] leading-snug">New questions try these from top to bottom and stop at Free Local, which always works. AI Review uses the online models, unless you tick MedGemma2 there.</p>
-                <div class="pt-2 border-t border-[var(--card-border)] flex items-center justify-end gap-2">
-                  <span id="chain-unsaved" class="hidden mr-auto font-medium" style="color: var(--warning);">Not saved yet</span>
-                  <button id="btn-clear-keys" type="button" class="danger-btn px-2.5 py-1 rounded-lg text-[11px] font-medium cursor-pointer">Clear Saved Keys</button>
-                  <button id="btn-save-chain" type="button" class="cta-primary px-4 py-1.5 rounded-lg text-xs font-semibold cursor-pointer disabled:opacity-45">Save</button>
-                </div>
               </div>
               <label class="flex items-center gap-2 text-xs sm:max-w-xs">
                 <span class="text-[var(--muted-foreground)] font-medium whitespace-nowrap shrink-0">Request Timeout</span>
@@ -839,6 +883,17 @@
             <span id="medgemma-status" role="status" class="px-2 py-0.5 rounded-full border text-[10.5px] sm:text-xs font-semibold whitespace-nowrap">Not Loaded</span>
           </div>
           <p class="text-[var(--muted-foreground)] leading-snug">MedGemma 2 is an open AI model from Google, trained on medical content. Titrate runs it on your phone to write practice questions and review answers, with no internet or API key needed. It can make mistakes, so check its answers.</p>
+          <div class="rounded-xl border border-[var(--border)] bg-[var(--content)] px-3 py-2 text-[11px] leading-snug space-y-1">
+            <strong class="text-[var(--foreground)]">Set Up (about 10 GB of free space needed)</strong>
+            <ol class="list-decimal list-inside text-[var(--muted-foreground)] space-y-0.5">
+              <li>Open the <a href="https://huggingface.co/litert-community/medgemma-2-e4b-it-litert-lm" target="_blank" rel="noopener noreferrer" class="underline font-semibold" style="color: var(--link);">MedGemma 2 download page ↗</a>, sign in to Hugging Face and accept Google's terms.</li>
+              <li>Under <strong>Files</strong>, download <strong>medgemma-2-e4b-it.litertlm</strong> (4.7 GB). Use Wi-Fi.</li>
+              <li>Tap <strong>Import .litertlm Model</strong>, and choose the file. The model then loads by itself. On phones with less than 12 GB of RAM, tap <strong>Load Model</strong>.</li>
+              <li>Open the <strong>MedGemma2</strong> tab, choose an exam and tap <strong>Generate Question</strong>.</li>
+              <li><strong>Free up 4.7 GB:</strong> after importing, delete the file from your Downloads folder. Titrate keeps its own copy.</li>
+            </ol>
+            <p class="text-[var(--muted-foreground)]">To use MedGemma 2 for new questions in regular quizzes too, move it to the top of the <strong>Failover Chain Engine</strong> above. Restarting Titrate unloads the model, but keeps it imported. The MedGemma2 tab and AI Review load it again when needed. <a href="https://developers.google.com/edge/litert-lm/models/medgemma-2" target="_blank" rel="noopener noreferrer" class="underline" style="color: var(--link);">Google's MedGemma 2 guide ↗</a></p>
+          </div>
           <div class="flex flex-wrap items-center gap-2">
             <span id="medgemma-ram" class="font-semibold"></span>
             <span id="medgemma-ram-warning" class="hidden px-2 py-0.5 rounded-full border text-[10.5px] font-semibold" style="background: color-mix(in srgb, var(--warning) 13%, transparent); border-color: color-mix(in srgb, var(--warning) 40%, transparent); color: var(--warning);">⚠ Below 12 GB: may not load</span>
@@ -856,17 +911,6 @@
               <button id="btn-save-priority-exam" type="button" class="px-3 py-1.5 rounded-xl font-semibold cursor-pointer disabled:opacity-45">Save</button>
             </div>
             <p id="priority-exam-detail" class="text-[11px] text-[var(--muted-foreground)] leading-snug break-words"></p>
-          </div>
-          <div class="rounded-xl border border-[var(--border)] bg-[var(--content)] px-3 py-2 text-[11px] leading-snug space-y-1">
-            <strong class="text-[var(--foreground)]">Set Up (about 10 GB of free space needed)</strong>
-            <ol class="list-decimal list-inside text-[var(--muted-foreground)] space-y-0.5">
-              <li>Open the <a href="https://huggingface.co/litert-community/medgemma-2-e4b-it-litert-lm" target="_blank" rel="noopener noreferrer" class="underline font-semibold" style="color: var(--link);">MedGemma 2 download page ↗</a>, sign in to Hugging Face and accept Google's terms.</li>
-              <li>Under <strong>Files</strong>, download <strong>medgemma-2-e4b-it.litertlm</strong> (4.7 GB). Use Wi-Fi.</li>
-              <li>Tap <strong>Import .litertlm Model</strong>, and choose the file. The model then loads by itself. On phones with less than 12 GB of RAM, tap <strong>Load Model</strong>.</li>
-              <li>Open the <strong>MedGemma2</strong> tab, choose an exam and tap <strong>Generate Question</strong>.</li>
-              <li><strong>Free up 4.7 GB:</strong> after importing, delete the file from your Downloads folder. Titrate keeps its own copy.</li>
-            </ol>
-            <p class="text-[var(--muted-foreground)]">To use MedGemma 2 for new questions in regular quizzes too, move it to the top of the <strong>Failover Chain Engine</strong> above. Restarting Titrate unloads the model, but keeps it imported. The MedGemma2 tab and AI Review load it again when needed. <a href="https://developers.google.com/edge/litert-lm/models/medgemma-2" target="_blank" rel="noopener noreferrer" class="underline" style="color: var(--link);">Google's MedGemma 2 guide ↗</a></p>
           </div>
         </div>
           </div>
@@ -918,7 +962,7 @@
           </div>
           <div class="pt-2.5 border-t border-[var(--card-border)] flex flex-wrap items-center justify-between gap-2 text-xs">
             <div class="flex flex-wrap items-center gap-x-2.5 gap-y-1 text-[var(--muted-foreground)]">
-              <span>Version <strong id="app-version-label" class="text-[var(--foreground)] tabular-nums">2.4.2</strong></span>
+              <span>Version <strong id="app-version-label" class="text-[var(--foreground)] tabular-nums">2.5.0</strong></span>
               <span aria-hidden="true" class="opacity-40">•</span>
               <span>Updated <strong id="app-updated-label" class="text-[var(--foreground)]">Jan 2, 2027</strong></span>
             </div>
@@ -1001,6 +1045,27 @@
           </div>
         </div>
       </form>
+    </div>
+  </div>
+
+  <!-- ==================== DISCARD REASON POPUP ==================== -->
+  <div id="discard-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-3 sm:p-4" role="dialog" aria-modal="true" aria-labelledby="discard-title" style="background: rgba(0,0,0,0.58);">
+    <div class="bg-[var(--card)] card-box rounded-xl w-full max-w-md max-h-full overflow-y-auto p-4 sm:p-5 space-y-3 fade-in text-xs">
+      <div class="flex items-start justify-between gap-3">
+        <div>
+          <h2 id="discard-title" class="text-sm sm:text-base font-semibold">Why Discard This Question?</h2>
+          <p id="discard-subtitle" class="text-[var(--muted-foreground)] mt-0.5"></p>
+        </div>
+        <button id="discard-close" type="button" aria-label="Close without discarding" class="p-1.5 rounded-lg cursor-pointer"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button>
+      </div>
+      <div id="discard-reasons" role="radiogroup" aria-labelledby="discard-title" class="space-y-1.5"></div>
+      <div id="discard-extra" class="space-y-3">
+        <textarea id="discard-note" rows="2" aria-label="Note" placeholder="Add a note (optional)..." class="w-full rounded-lg border border-[var(--border)] bg-[var(--content)] text-[var(--foreground)] px-3 py-2 text-xs"></textarea>
+        <div class="flex items-center justify-end gap-2">
+          <button id="discard-cancel" type="button" class="px-3 py-2 rounded-lg font-medium cursor-pointer">Cancel</button>
+          <button id="discard-confirm" type="button" class="cta-primary px-4 py-2 rounded-lg font-semibold cursor-pointer">Discard</button>
+        </div>
+      </div>
     </div>
   </div>
 
@@ -1119,7 +1184,7 @@
         </button>
       </div>
       <div id="ai-chain-list" class="overflow-x-auto rounded-xl border border-[var(--border)] bg-[var(--content)] px-1.5 py-1"></div>
-      <p class="text-[10.5px] text-[var(--muted-foreground)] leading-snug">New questions try these from top to bottom and stop at Free Local, which always works. AI Review uses the online models, unless you tick MedGemma2 there.</p>
+      <p class="text-[10.5px] text-[var(--muted-foreground)] leading-snug">New questions try these from top to bottom and stop at Free Local, which always works. AI Review goes in the same order, and can also ask the models below Free Local.</p>
       <div class="flex justify-end pt-2 border-t border-[var(--card-border)]">
         <button id="ai-chain-save" type="button" class="cta-primary px-4 py-2 rounded-lg text-xs font-semibold cursor-pointer">Save</button>
       </div>
@@ -1464,6 +1529,11 @@
       const subtopics = Array.isArray(def.subtopics) && def.subtopics.length
         ? [...def.subtopics]
         : Array.from(new Set(items.map(it => it.subCategory).filter(Boolean)));
+      const more = MORE_TOPICS[def.code].map(([subtopic, citation, sourceUrl]) => ({ subtopic, citation, sourceUrl }));
+      subtopics.push(...more.map(t => t.subtopic));
+      const ownSources = items.map(it => ({ subtopic: it.subCategory, citation: it.citation || def.citation, sourceUrl: it.sourceUrl || def.sourceUrl }));
+      const sources = [{ citation: def.citation, sourceUrl: def.sourceUrl }, ...ownSources, ...more]
+        .filter((x, i, all) => all.findIndex(y => y.citation === x.citation) === i);
       return {
         code: def.code,
         name: def.name,
@@ -1472,9 +1542,15 @@
         citation: def.citation,
         sourceUrl: def.sourceUrl,
         subtopics,
+        sources,
+        getGuideline: subtopic => [...ownSources, ...more].find(t => t.subtopic === subtopic)?.citation || '',
         items,
         usedItems() { return (state.enginesUsed ??= {})[def.code] ??= []; },
-        countUnused() { return this.items.length - this.usedItems().length; },
+        // Built-in questions, of one subtopic if given, that are still to come in this round
+        countUnused(subtopic = '') {
+          const used = this.usedItems();
+          return this.items.filter((it, i) => !used.includes(i) && (!subtopic || it.subCategory === subtopic)).length;
+        },
         generate(seq, cfg = null) {
           if (cfg && cfg.domain && cfg.domain !== 'All' && cfg.domain !== this.domain) return null;
           if (!this.items.length) return null;
@@ -1482,6 +1558,7 @@
           const used = this.usedItems();
           const own = this.items.map((_, i) => i);
           const wanted = cfg?.subtopic ? own.filter(i => this.items[i].subCategory === cfg.subtopic) : [];
+          if (cfg?.subtopic && !wanted.length) return null; // only a live AI writes about this one
           const choices = wanted.length ? wanted : own;
           let unused = choices.filter(i => !used.includes(i));
           if (!unused.length) {
@@ -1511,7 +1588,7 @@
       };
     }
 
-    // Re-imagined 22 Live Engines: 10 high-yield disease states/subtopics per skill (220 total)
+    // 22 engines. Each has 10 subtopics with a built-in question here, and 5 more in MORE_TOPICS.
     const ENGINE_DEFS = [
     // 1. Allergy
       {
@@ -1519,7 +1596,7 @@
         name: 'Allergy Core Engine',
         domain: 'Allergy',
         defaultSub: 'Allergic Rhinitis',
-        ruleSummary: '10 subtopics: allergic rhinitis, anaphylaxis, beta-lactam cross-reactivity, urticaria, angioedema, allergic conjunctivitis, food allergy, contact dermatitis, SCARs, and contrast/NSAID hypersensitivity.',
+        ruleSummary: 'Built-in questions: allergic rhinitis, anaphylaxis, beta-lactam cross-reactivity, urticaria, angioedema, allergic conjunctivitis, food allergy, contact dermatitis, SCARs, and contrast/NSAID hypersensitivity.',
         citation: 'AAAAI/ACAAI Practice Parameters & Drug Allergy Guidance',
         sourceUrl: 'https://www.aaaai.org/practice-resources/statements-and-practice-parameters',
         subtopics: [
@@ -1692,7 +1769,7 @@
         name: 'Anticoagulation Core Engine',
         domain: 'Anticoagulation',
         defaultSub: 'Nonvalvular Atrial Fibrillation Anticoagulation',
-        ruleSummary: '10 subtopics: NVAF DOACs, acute DVT/PE, warfarin interactions/INR, perioperative bridging, major bleed reversal, cancer-associated VTE, mechanical valves/APS, HIT, CKD/obesity dosing, and AF + PCI.',
+        ruleSummary: 'Built-in questions: NVAF DOACs, acute DVT/PE, warfarin interactions/INR, perioperative bridging, major bleed reversal, cancer-associated VTE, mechanical valves/APS, HIT, CKD/obesity dosing, and AF + PCI.',
         citation: 'ACC/AHA AF, CHEST VTE, ASH HIT & FDA Labeling',
         sourceUrl: 'https://pubmed.ncbi.nlm.nih.gov/38033089/',
         subtopics: [
@@ -1890,7 +1967,7 @@
         name: 'Cardiology Core Engine',
         domain: 'Cardiology',
         defaultSub: 'Hypertension & Resistant Hypertension',
-        ruleSummary: '10 subtopics: resistant hypertension, non-statin lipids, HFrEF, HFpEF/HFmrEF, ACS/DAPT, chronic coronary disease, AF rhythm/rate control, ventricular arrhythmias, PAD, and acute decompensated HF.',
+        ruleSummary: 'Built-in questions: resistant hypertension, non-statin lipids, HFrEF, HFpEF/HFmrEF, ACS/DAPT, chronic coronary disease, AF rhythm/rate control, ventricular arrhythmias, PAD, and acute decompensated HF.',
         citation: 'AHA/ACC Guidelines & Landmark Cardiology RCTs (SPRINT, FINEARTS-HF, LoDoCo2, COMPASS)',
         sourceUrl: 'https://pubmed.ncbi.nlm.nih.gov/35363499/',
         subtopics: [
@@ -2045,7 +2122,7 @@
         name: 'Critical Care Core Engine',
         domain: 'Critical Care',
         defaultSub: 'Sepsis & Septic Shock Resuscitation',
-        ruleSummary: '10 subtopics: sepsis resuscitation/steroids, ICU sedation/delirium, ARDS/NMBAs, stress ulcer prophylaxis, ICU VTE prophylaxis, hypertensive emergencies, DKA/HHS, electrolyte crises, toxicology antidotes, and ICU alcohol withdrawal.',
+        ruleSummary: 'Built-in questions: sepsis resuscitation/steroids, ICU sedation/delirium, ARDS/NMBAs, stress ulcer prophylaxis, ICU VTE prophylaxis, hypertensive emergencies, DKA/HHS, electrolyte crises, toxicology antidotes, and ICU alcohol withdrawal.',
         citation: 'SSC 2026, SCCM PADIS 2025, CLOVERS, RECOVERY & Critical Care Consensus',
         sourceUrl: 'https://www.sccm.org/clinical-resources/guidelines/guidelines/surviving-sepsis-campaign-international-guidelines-for-management-of-sepsis-and-septic-shock-2026',
         subtopics: [
@@ -2222,7 +2299,7 @@
         name: 'Dermatology Core Engine',
         domain: 'Dermatology',
         defaultSub: 'Acne Vulgaris',
-        ruleSummary: '10 subtopics: acne vulgaris, atopic dermatitis, plaque psoriasis, rosacea, superficial mycoses/onychomycosis, topical steroid potency, seborrheic dermatitis, hidradenitis suppurativa, impetigo/folliculitis, and scabies/photosensitivity.',
+        ruleSummary: 'Built-in questions: acne vulgaris, atopic dermatitis, plaque psoriasis, rosacea, superficial mycoses/onychomycosis, topical steroid potency, seborrheic dermatitis, hidradenitis suppurativa, impetigo/folliculitis, and scabies/photosensitivity.',
         citation: 'AAD Clinical Guidelines (2019–2024) & FDA Dermatology Labeling',
         sourceUrl: 'https://pubmed.ncbi.nlm.nih.gov/38300170/',
         subtopics: [
@@ -2377,7 +2454,7 @@
         name: 'Endocrinology Core Engine',
         domain: 'Endocrinology',
         defaultSub: 'Type 2 Diabetes First-Line & Cardiorenal-Guided Therapy',
-        ruleSummary: '10 subtopics: T2DM cardiorenal care, T1DM insulin, hypothyroidism, hyperthyroidism, osteoporosis, adrenal insufficiency/steroid taper, hypoglycemia rescue, PCOS, male hypogonadism, and calcium/vitamin D disorders.',
+        ruleSummary: 'Built-in questions: T2DM cardiorenal care, T1DM insulin, hypothyroidism, hyperthyroidism, osteoporosis, adrenal insufficiency/steroid taper, hypoglycemia rescue, PCOS, male hypogonadism, and calcium/vitamin D disorders.',
         citation: 'ADA Standards of Care, Endocrine Society, ATA & AACE Guidelines',
         sourceUrl: 'https://diabetesjournals.org/care/issue/48/Supplement_1',
         subtopics: [
@@ -2532,7 +2609,7 @@
         name: 'Evidence-Based Medicine Core Engine',
         domain: 'Evidence-Based Medicine',
         defaultSub: 'Randomized Controlled Trial Design & Blinding',
-        ruleSummary: '10 subtopics: RCT design/blinding, RR/ARR/NNT, CIs & p-values, ITT vs per-protocol, non-inferiority, composite/surrogate endpoints, bias/confounding, meta-analysis heterogeneity, subgroup/early stopping, and diagnostic test metrics.',
+        ruleSummary: 'Built-in questions: RCT design/blinding, RR/ARR/NNT, CIs & p-values, ITT vs per-protocol, non-inferiority, composite/surrogate endpoints, bias/confounding, meta-analysis heterogeneity, subgroup/early stopping, and diagnostic test metrics.',
         citation: 'JAMA Users’ Guides to the Medical Literature & CONSORT/PRISMA Standards',
         sourceUrl: 'https://pubmed.ncbi.nlm.nih.gov/20332406/',
         subtopics: [
@@ -2709,7 +2786,7 @@
         name: 'GI Core Engine',
         domain: 'GI',
         defaultSub: 'GERD & Long-Term PPI Stewardship',
-        ruleSummary: '10 subtopics: GERD/PPI stewardship, PUD/NSAID gastroprotection, H. pylori, IBD, IBS, constipation/OIC, diarrhea, cirrhosis complications, nausea/gastroparesis, and MASLD/viral hepatitis.',
+        ruleSummary: 'Built-in questions: GERD/PPI stewardship, PUD/NSAID gastroprotection, H. pylori, IBD, IBS, constipation/OIC, diarrhea, cirrhosis complications, nausea/gastroparesis, and MASLD/viral hepatitis.',
         citation: 'ACG Clinical Guidelines (2020–2024) & AASLD Liver Guidance',
         sourceUrl: 'https://pubmed.ncbi.nlm.nih.gov/34807007/',
         subtopics: [
@@ -2886,7 +2963,7 @@
         name: 'General Core Engine',
         domain: 'General',
         defaultSub: 'Cytochrome P450 & P-Glycoprotein Drug Interactions',
-        ruleSummary: '10 subtopics: CYP/P-gp interactions, modified-release & enteral tubes, tobacco cessation, geriatric deprescribing, pharmacogenomics, OTC self-care, herbal/nutrient interactions, adherence/devices, clinical PK/TDM, and pharmacy law/MedWatch.',
+        ruleSummary: 'Built-in questions: CYP/P-gp interactions, modified-release & enteral tubes, tobacco cessation, geriatric deprescribing, pharmacogenomics, OTC self-care, herbal/nutrient interactions, adherence/devices, clinical PK/TDM, and pharmacy law/MedWatch.',
         citation: 'FDA Clinical Pharmacology, CPIC, AGS Beers & US Preventive/Clinical Standards',
         sourceUrl: 'https://www.fda.gov/drugs/drug-interactions-labeling/drug-development-and-drug-interactions-table-substrates-inhibitors-and-inducers',
         subtopics: [
@@ -3041,7 +3118,7 @@
         name: 'Hematology/Oncology Core Engine',
         domain: 'Hematology/Oncology',
         defaultSub: 'Chemotherapy-Induced Nausea and Vomiting (CINV)',
-        ruleSummary: '10 subtopics: CINV, febrile neutropenia/G-CSF, tumor lysis syndrome, checkpoint irAEs, targeted therapy organ toxicities, breast cancer, NSCLC, myeloma/lymphoma supportive care, nutritional anemias, and sickle cell disease.',
+        ruleSummary: 'Built-in questions: CINV, febrile neutropenia/G-CSF, tumor lysis syndrome, checkpoint irAEs, targeted therapy organ toxicities, breast cancer, NSCLC, myeloma/lymphoma supportive care, nutritional anemias, and sickle cell disease.',
         citation: 'NCCN Supportive Care/Disease Guidelines, ASCO & ASH Guidelines',
         sourceUrl: 'https://pubmed.ncbi.nlm.nih.gov/32658626/',
         subtopics: [
@@ -3196,7 +3273,7 @@
         name: 'Infectious Diseases Core Engine',
         domain: 'Infectious Diseases',
         defaultSub: 'Community-Acquired Pneumonia (CAP)',
-        ruleSummary: '10 subtopics: CAP, UTI/pyelonephritis, SSTIs, C. difficile, intra-abdominal infections, AMR Gram-negatives, MRSA bacteremia & oral step-down, STIs, invasive fungal infections, and perioperative surgical antibiotic prophylaxis.',
+        ruleSummary: 'Built-in questions: CAP, UTI/pyelonephritis, SSTIs, C. difficile, intra-abdominal infections, AMR Gram-negatives, MRSA bacteremia & oral step-down, STIs, invasive fungal infections, and perioperative surgical antibiotic prophylaxis.',
         citation: 'IDSA/ATS/ASHP Guidelines (2010–2026), CDC STI & POET/OVIVA Trials',
         sourceUrl: 'https://www.idsociety.org/practice-guideline/practice-guidelines/',
         subtopics: [
@@ -3350,7 +3427,7 @@
         name: 'Medication Safety Core Engine',
         domain: 'Medication Safety',
         defaultSub: 'High-Alert Medications (Insulin, Anticoagulants & Electrolytes)',
-        ruleSummary: '10 subtopics: high-alert medications, LASA & Tall Man lettering, error-prone abbreviations/metric dosing, weekly methotrexate, med rec/TOC, FDA REMS, USP <800> hazardous drugs, BCMA/smart pumps, RCA/Just Culture, and wrong-route safeguards.',
+        ruleSummary: 'Built-in questions: high-alert medications, LASA & Tall Man lettering, error-prone abbreviations/metric dosing, weekly methotrexate, med rec/TOC, FDA REMS, USP <800> hazardous drugs, BCMA/smart pumps, RCA/Just Culture, and wrong-route safeguards.',
         citation: 'ISMP Targeted Medication Safety Best Practices, USP <800> & The Joint Commission',
         sourceUrl: 'https://www.ismp.org/guidelines/best-practices-hospitals',
         subtopics: [
@@ -3505,7 +3582,7 @@
         name: 'Nephrology Core Engine',
         domain: 'Nephrology',
         defaultSub: 'Acute Kidney Injury (AKI) Prevention & Drug Stewardship',
-        ruleSummary: '10 subtopics: AKI stewardship (KDIGO 2012), CKD cardiorenal protection, kidney stones, nephrotoxins/pseudo-AKI, CKD anemia, CKD-MBD, hyperkalemia/acidosis, renal/dialysis dosing, contrast AKI, and glomerular/proteinuric disease.',
+        ruleSummary: 'Built-in questions: AKI stewardship (KDIGO 2012), CKD cardiorenal protection, kidney stones, nephrotoxins/pseudo-AKI, CKD anemia, CKD-MBD, hyperkalemia/acidosis, renal/dialysis dosing, contrast AKI, and glomerular/proteinuric disease.',
         citation: 'KDIGO 2012 AKI, KDIGO 2024 CKD, AUA Stone Guideline & DAPA-CKD/CREDENCE/FLOW',
         sourceUrl: 'https://kdigo.org/guidelines/',
         subtopics: [
@@ -3682,7 +3759,7 @@
         name: 'Neurology Core Engine',
         domain: 'Neurology',
         defaultSub: 'Acute Migraine Treatment & Medication-Overuse Headache',
-        ruleSummary: '10 subtopics: acute migraine/MOH, migraine prevention, epilepsy PK/safety, acute ischemic stroke, Parkinson disease, multiple sclerosis, Alzheimer disease, status epilepticus, myasthenia gravis, and tremor/RLS.',
+        ruleSummary: 'Built-in questions: acute migraine/MOH, migraine prevention, epilepsy PK/safety, acute ischemic stroke, Parkinson disease, multiple sclerosis, Alzheimer disease, status epilepticus, myasthenia gravis, and tremor/RLS.',
         citation: 'AAN Guidelines, AHS 2024 Migraine Consensus, AHA/ASA Stroke & Neurocritical Care',
         sourceUrl: 'https://pubmed.ncbi.nlm.nih.gov/38466028/',
         subtopics: [
@@ -3837,7 +3914,7 @@
         name: 'Pain and Sedation Core Engine',
         domain: 'Pain and Sedation',
         defaultSub: 'Acute Non-Opioid & Multimodal Analgesia',
-        ruleSummary: '10 subtopics: acute multimodal analgesia, neuropathic pain, opioid safety/naloxone, OUD/buprenorphine, cancer pain/rotation, procedural sedation/reversals, osteoarthritis pain, fibromyalgia, muscle relaxants, and insomnia.',
+        ruleSummary: 'Built-in questions: acute multimodal analgesia, neuropathic pain, opioid safety/naloxone, OUD/buprenorphine, cancer pain/rotation, procedural sedation/reversals, osteoarthritis pain, fibromyalgia, muscle relaxants, and insomnia.',
         citation: 'CDC 2022 Opioid Guideline, AAN, ACR, AASM & Clinical Pain Consensus',
         sourceUrl: 'https://www.cdc.gov/mmwr/volumes/71/rr/rr7103a1.htm',
         subtopics: [
@@ -3992,7 +4069,7 @@
         name: 'Pediatrics Core Engine',
         domain: 'Pediatrics',
         defaultSub: 'Acute Otitis Media (2013 AAP Guideline)',
-        ruleSummary: '10 subtopics: 2013 AAP AOM, 2012 IDSA GAS pharyngitis, pediatric asthma/croup, fever/Reye syndrome, pediatric CAP/UTI, ADHD, pediatric contraindications, atopic/diaper dermatitis, constipation/ORS/GERD, and liquid metric safety.',
+        ruleSummary: 'Built-in questions: 2013 AAP AOM, 2012 IDSA GAS pharyngitis, pediatric asthma/croup, fever/Reye syndrome, pediatric CAP/UTI, ADHD, pediatric contraindications, atopic/diaper dermatitis, constipation/ORS/GERD, and liquid metric safety.',
         citation: 'AAP 2013 AOM, IDSA 2012 Pharyngitis, AAP ADHD & Pediatric Pharmacotherapy',
         sourceUrl: 'https://pubmed.ncbi.nlm.nih.gov/23439909/',
         subtopics: [
@@ -4169,7 +4246,7 @@
         name: 'Psychiatry Core Engine',
         domain: 'Psychiatry',
         defaultSub: 'Major Depressive Disorder',
-        ruleSummary: '10 subtopics: MDD switching/selection, GAD/panic, bipolar mood stabilizers, schizophrenia/clozapine, antipsychotic EPS/TD/NMS, serotonin syndrome/MAOIs, OCD/PTSD, alcohol use disorder, benzodiazepine tapering, and antidepressant discontinuation.',
+        ruleSummary: 'Built-in questions: MDD switching/selection, GAD/panic, bipolar mood stabilizers, schizophrenia/clozapine, antipsychotic EPS/TD/NMS, serotonin syndrome/MAOIs, OCD/PTSD, alcohol use disorder, benzodiazepine tapering, and antidepressant discontinuation.',
         citation: 'APA Practice Guidelines, VA/DoD & Clinical Psychopharmacology Standards',
         sourceUrl: 'https://www.psychiatry.org/psychiatrists/practice/clinical-practice-guidelines',
         subtopics: [
@@ -4346,7 +4423,7 @@
         name: 'Pulmonology Core Engine',
         domain: 'Pulmonology',
         defaultSub: 'Asthma Maintenance & Reliever Therapy (MART)',
-        ruleSummary: '10 subtopics: asthma MART/stepwise care, acute asthma exacerbations, COPD maintenance, acute COPD exacerbations, inhaler devices/spacers, PAH, IPF antifibrotics, cystic fibrosis CFTR modulators, asthma biologics, and bronchiectasis/drug-induced lung toxicity.',
+        ruleSummary: 'Built-in questions: asthma MART/stepwise care, acute asthma exacerbations, COPD maintenance, acute COPD exacerbations, inhaler devices/spacers, PAH, IPF antifibrotics, cystic fibrosis CFTR modulators, asthma biologics, and bronchiectasis/drug-induced lung toxicity.',
         citation: 'GINA 2026, GOLD 2026, ATS/ERS PAH & IPF Guidelines',
         sourceUrl: 'https://ginasthma.org/reports/',
         subtopics: [
@@ -4501,7 +4578,7 @@
         name: 'Rheumatology Core Engine',
         domain: 'Rheumatology',
         defaultSub: 'Rheumatoid Arthritis (csDMARDs & Biologics)',
-        ruleSummary: '10 subtopics: rheumatoid arthritis DMARDs, acute gout flare, chronic gout ULT, SLE/hydroxychloroquine, PsA/axSpA, osteoarthritis, JAK inhibitor safety, GCA/PMR, pre-biologic TB/HBV screening, and methotrexate/leflunomide safety.',
+        ruleSummary: 'Built-in questions: rheumatoid arthritis DMARDs, acute gout flare, chronic gout ULT, SLE/hydroxychloroquine, PsA/axSpA, osteoarthritis, JAK inhibitor safety, GCA/PMR, pre-biologic TB/HBV screening, and methotrexate/leflunomide safety.',
         citation: 'ACR 2020–2021 Guidelines, EULAR & ORAL Surveillance RCT',
         sourceUrl: 'https://pubmed.ncbi.nlm.nih.gov/34101376/',
         subtopics: [
@@ -4656,7 +4733,7 @@
         name: 'Urology Core Engine',
         domain: 'Urology',
         defaultSub: 'Benign Prostatic Hyperplasia (BPH)',
-        ruleSummary: '10 subtopics: BPH alpha-blockers/5-ARIs, OAB antimuscarinics/beta-3 agonists, ED/PDE-5 interactions, kidney stone MET, bacterial prostatitis, recurrent UTI prevention, urinary incontinence, interstitial cystitis, drug-induced urinary retention, and 5-ARI PSA interpretation.',
+        ruleSummary: 'Built-in questions: BPH alpha-blockers/5-ARIs, OAB antimuscarinics/beta-3 agonists, ED/PDE-5 interactions, kidney stone MET, bacterial prostatitis, recurrent UTI prevention, urinary incontinence, interstitial cystitis, drug-induced urinary retention, and 5-ARI PSA interpretation.',
         citation: 'AUA Guidelines (2019–2024), IDSA & AGS Beers Criteria',
         sourceUrl: 'https://www.auanet.org/guidelines-and-quality/guidelines',
         subtopics: [
@@ -4811,7 +4888,7 @@
         name: 'Weight Loss Core Engine',
         domain: 'Weight Loss',
         defaultSub: 'GLP-1 Receptor Agonists (Semaglutide & Cardiovascular Outcomes)',
-        ruleSummary: '10 subtopics: semaglutide/SELECT, tirzepatide/SURMOUNT, phentermine/topiramate ER, naltrexone/bupropion ER, orlistat, phentermine monotherapy, incretin GI titration, perioperative gastric emptying, drug-induced weight gain, and weight maintenance/lean mass.',
+        ruleSummary: 'Built-in questions: semaglutide/SELECT, tirzepatide/SURMOUNT, phentermine/topiramate ER, naltrexone/bupropion ER, orlistat, phentermine monotherapy, incretin GI titration, perioperative gastric emptying, drug-induced weight gain, and weight maintenance/lean mass.',
         citation: 'AGA 2022 Obesity Guideline, SELECT, SURMOUNT-1, STEP-HFpEF & ASA Consensus',
         sourceUrl: 'https://pubmed.ncbi.nlm.nih.gov/36273831/',
         subtopics: [
@@ -4966,7 +5043,7 @@
         name: "Women's Health Core Engine",
         domain: "Women's Health",
         defaultSub: 'Hypertensive Disorders of Pregnancy & Preeclampsia Prevention',
-        ruleSummary: '10 subtopics: pregnancy hypertension/preeclampsia, gestational diabetes, nausea/vomiting of pregnancy, VVC/BV in pregnancy, pregnancy ASB/UTI, menopausal vasomotor symptoms, GSM, postpartum depression, lactation safety, and prenatal nutrition/teratogens.',
+        ruleSummary: 'Built-in questions: pregnancy hypertension/preeclampsia, gestational diabetes, nausea/vomiting of pregnancy, VVC/BV in pregnancy, pregnancy ASB/UTI, menopausal vasomotor symptoms, GSM, postpartum depression, lactation safety, and prenatal nutrition/teratogens.',
         citation: 'ACOG Practice Bulletins, USPSTF, The Menopause Society (NAMS) & LactMed',
         sourceUrl: 'https://www.acog.org/clinical',
         subtopics: [
@@ -5115,6 +5192,165 @@
         ]
       }
     ];
+
+    // Five more subtopics for each engine: [subtopic, guideline, link]. They have no built-in question of their
+    // own. A live AI writes them, starting from this guideline.
+    const MORE_TOPICS = {
+      ALG_ENG: [
+        ['Eosinophilic Esophagitis', 'ACG Clinical Guideline: Eosinophilic Esophagitis, 2025', 'https://pubmed.ncbi.nlm.nih.gov/39745304/'],
+        ['Allergen Immunotherapy (SCIT & SLIT)', 'AAAAI/ACAAI Sublingual Immunotherapy Practice Parameter Update, 2017', 'https://pubmed.ncbi.nlm.nih.gov/28284533/'],
+        ['Venom (Hymenoptera) Allergy', 'AAAAI/ACAAI Stinging Insect Hypersensitivity Practice Parameter Update, 2016', 'https://pubmed.ncbi.nlm.nih.gov/28007086/'],
+        ['Vaccine Allergy & Excipient Reactions', 'CDC/ACIP Seasonal Influenza Vaccine Recommendations, 2025–26', 'https://pubmed.ncbi.nlm.nih.gov/40879559/'],
+        ['Aspirin-Exacerbated Respiratory Disease (AERD)', 'AAAAI Work Group Report: Aspirin Desensitization in AERD, 2021', 'https://pubmed.ncbi.nlm.nih.gov/33307116/']
+      ],
+      ANT_ENG: [
+        ['Direct Oral Anticoagulant Dosing & Administration', 'EHRA Practical Guide on NOACs in Atrial Fibrillation, 2021', 'https://pubmed.ncbi.nlm.nih.gov/33895845/'],
+        ['Superficial Vein Thrombosis & Distal DVT', 'CHEST Antithrombotic Therapy for VTE Disease, 2nd Update, 2021', 'https://pubmed.ncbi.nlm.nih.gov/34352278/'],
+        ['Pregnancy & Postpartum Anticoagulation', 'ASH VTE Guidelines: Pregnancy, 2018', 'https://pubmed.ncbi.nlm.nih.gov/30482767/'],
+        ['Left Ventricular Thrombus', 'AHA Scientific Statement: Left Ventricular Thrombus, 2022', 'https://pubmed.ncbi.nlm.nih.gov/36106537/'],
+        ['Injectable Anticoagulant Monitoring (UFH, LMWH & Bivalirudin)', 'ACCP Parenteral Anticoagulants Guideline, 9th Edition, 2012', 'https://pubmed.ncbi.nlm.nih.gov/22315264/']
+      ],
+      CARD_ENG: [
+        ['Hypertrophic Cardiomyopathy', 'AHA/ACC Hypertrophic Cardiomyopathy Guideline, 2024', 'https://pubmed.ncbi.nlm.nih.gov/38718139/'],
+        ['Pericarditis & Myocarditis', 'ESC Myocarditis and Pericarditis Guideline, 2025', 'https://pubmed.ncbi.nlm.nih.gov/40878297/'],
+        ['Valvular Heart Disease', 'ACC/AHA Valvular Heart Disease Guideline, 2020', 'https://pubmed.ncbi.nlm.nih.gov/33332150/'],
+        ['Orthostatic Hypotension & Syncope', 'ACC/AHA/HRS Syncope Guideline, 2017', 'https://pubmed.ncbi.nlm.nih.gov/28280231/'],
+        ['Cardio-Oncology & Drug-Induced Cardiotoxicity', 'ESC Cardio-Oncology Guideline, 2022', 'https://pubmed.ncbi.nlm.nih.gov/36017568/']
+      ],
+      CC_ENG: [
+        ['Cardiac Arrest & Advanced Life Support', 'AHA Adult Advanced Life Support Guidelines, 2025', 'https://pubmed.ncbi.nlm.nih.gov/41122884/'],
+        ['Nutrition Support', 'ASPEN Consensus Recommendations for Refeeding Syndrome, 2020', 'https://pubmed.ncbi.nlm.nih.gov/32115791/'],
+        ['Cardiogenic Shock & Inotropes', 'ACC Expert Consensus Statement: Cardiogenic Shock, 2025', 'https://pubmed.ncbi.nlm.nih.gov/40100174/'],
+        ['Raised Intracranial Pressure', 'Neurocritical Care Society Cerebral Edema Guideline, 2020', 'https://pubmed.ncbi.nlm.nih.gov/32227294/'],
+        ['Trauma & Hemorrhagic Shock', 'European Guideline on Major Bleeding After Trauma, 6th Edition, 2023', 'https://pubmed.ncbi.nlm.nih.gov/36859355/']
+      ],
+      DERM_ENG: [
+        ['Alopecia (Androgenetic & Areata)', 'European S3 Guideline: Androgenetic Alopecia, 2018', 'https://pubmed.ncbi.nlm.nih.gov/29178529/'],
+        ['Actinic Keratosis', 'AAD Guidelines of Care for Actinic Keratosis, 2021', 'https://pubmed.ncbi.nlm.nih.gov/33820677/'],
+        ['Vitiligo & Pigment Disorders', 'Worldwide Expert Recommendations for Vitiligo, 2023', 'https://pubmed.ncbi.nlm.nih.gov/37715487/'],
+        ['Herpes Zoster & Viral Skin Infections', 'IDSA-Endorsed Recommendations for Herpes Zoster, 2007', 'https://pubmed.ncbi.nlm.nih.gov/17143845/'],
+        ['Hyperhidrosis', 'Consensus Statement on Primary Focal Hyperhidrosis, 2004', 'https://pubmed.ncbi.nlm.nih.gov/15280848/']
+      ],
+      END_ENG: [
+        ['Primary Aldosteronism & Cushing Syndrome', 'Endocrine Society Primary Aldosteronism Guideline, 2025', 'https://pubmed.ncbi.nlm.nih.gov/40658480/'],
+        ['Diabetes Technology (CGM & Insulin Pumps)', 'ADA Standards of Care: Diabetes Technology, 2027', 'https://pubmed.ncbi.nlm.nih.gov/43183002/'],
+        ['Hyperprolactinemia & Pituitary Disorders', 'Endocrine Society Hyperprolactinemia Guideline, 2011', 'https://pubmed.ncbi.nlm.nih.gov/21296991/'],
+        ['Diabetes in Older Adults', 'ADA Standards of Care: Older Adults, 2027', 'https://pubmed.ncbi.nlm.nih.gov/43183001/'],
+        ['Diabetic Retinopathy, Neuropathy & Foot Care', 'ADA Standards of Care: Retinopathy, Neuropathy, and Foot Care, 2027', 'https://pubmed.ncbi.nlm.nih.gov/43182999/']
+      ],
+      EBP_ENG: [
+        ['Statistical Test Selection', 'Choosing Statistical Tests (du Prel et al.), 2010', 'https://pubmed.ncbi.nlm.nih.gov/20532129/'],
+        ['Pharmacoeconomics', 'CHEERS 2022 Reporting Standards for Health Economic Evaluations', 'https://pubmed.ncbi.nlm.nih.gov/35031096/'],
+        ['Sample Size, Power & Type I/II Errors', 'CONSORT 2025 Statement for Randomized Trials', 'https://pubmed.ncbi.nlm.nih.gov/40228833/'],
+        ['Survival Analysis & Hazard Ratios', 'Survival Analysis and Time-to-Event Data (Schober & Vetter), 2018', 'https://pubmed.ncbi.nlm.nih.gov/30015653/'],
+        ['Grading Evidence & Guideline Appraisal (GRADE)', 'GRADE Working Group Consensus, 2008', 'https://pubmed.ncbi.nlm.nih.gov/18436948/']
+      ],
+      GI_ENG: [
+        ['Acute Pancreatitis', 'ACG Guideline: Acute Pancreatitis, 2024', 'https://pubmed.ncbi.nlm.nih.gov/38857482/'],
+        ['Exocrine Pancreatic Insufficiency', 'AGA Clinical Practice Update: Exocrine Pancreatic Insufficiency, 2023', 'https://pubmed.ncbi.nlm.nih.gov/37737818/'],
+        ['Upper GI Bleeding', 'ACG Guideline: Upper Gastrointestinal and Ulcer Bleeding, 2021', 'https://pubmed.ncbi.nlm.nih.gov/33929377/'],
+        ['Bowel Preparation for Colonoscopy', 'US Multi-Society Task Force on Bowel Preparation, 2025', 'https://pubmed.ncbi.nlm.nih.gov/40035345/'],
+        ['Primary Biliary Cholangitis & Autoimmune Hepatitis', 'AASLD/AGA Primary Biliary Cholangitis Guideline, 2026', 'https://pubmed.ncbi.nlm.nih.gov/42910434/']
+      ],
+      GEN_ENG: [
+        ['Adult Immunization', 'CDC/ACIP Herpes Zoster Vaccine Recommendations, 2018', 'https://pubmed.ncbi.nlm.nih.gov/29370152/'],
+        ['Hepatic Drug Dosing', 'Dose Adjustment in Hepatic Dysfunction (Verbeeck), 2008', 'https://pubmed.ncbi.nlm.nih.gov/18762933/'],
+        ['Fluids, Electrolytes & Acid-Base', 'Mechanism of Hypokalemia in Magnesium Deficiency (Huang & Kuo), 2007', 'https://pubmed.ncbi.nlm.nih.gov/17804670/'],
+        ['Poisoning & Antidote Basics', 'US and Canadian Consensus on Acetaminophen Poisoning, 2023', 'https://pubmed.ncbi.nlm.nih.gov/37552484/'],
+        ['Travel Medicine & Malaria Prevention', 'CDC Yellow Book 2026: Malaria', 'https://www.cdc.gov/yellow-book/hcp/travel-associated-infections-diseases/malaria.html']
+      ],
+      ONC_ENG: [
+        ['High-Dose Methotrexate Safety', 'Consensus Guideline for Glucarpidase Use, 2018', 'https://pubmed.ncbi.nlm.nih.gov/29079637/'],
+        ['Chemotherapy Extravasation', 'ESMO-EONS Extravasation Guideline, 2012', 'https://pubmed.ncbi.nlm.nih.gov/22997449/'],
+        ['Fluoropyrimidines & DPD Deficiency', 'CPIC Guideline: DPYD and Fluoropyrimidines, 2018', 'https://pubmed.ncbi.nlm.nih.gov/29152729/'],
+        ['Prostate Cancer Pharmacotherapy', 'AUA/SUO Advanced Prostate Cancer Guideline, 2023 Amendment', 'https://pubmed.ncbi.nlm.nih.gov/37096583/'],
+        ['Chronic Myeloid Leukemia & Kinase Inhibitor Counseling', 'European LeukemiaNet Recommendations for CML, 2025', 'https://pubmed.ncbi.nlm.nih.gov/40646132/']
+      ],
+      ID_ENG: [
+        ['Hospital-Acquired & Ventilator-Associated Pneumonia', 'IDSA/ATS HAP and VAP Guideline, 2016', 'https://pubmed.ncbi.nlm.nih.gov/27418577/'],
+        ['Bacterial Meningitis', 'IDSA Bacterial Meningitis Guideline, 2004', 'https://pubmed.ncbi.nlm.nih.gov/15494903/'],
+        ['Tuberculosis', 'NTCA/CDC Latent Tuberculosis Treatment Guideline, 2020', 'https://pubmed.ncbi.nlm.nih.gov/32053584/'],
+        ['HIV & Antiretroviral Therapy', 'IAS-USA Antiretroviral Recommendations, 2026', 'https://pubmed.ncbi.nlm.nih.gov/43117133/'],
+        ['Vancomycin Dosing & Antimicrobial Stewardship', 'ASHP/IDSA/PIDS/SIDP Vancomycin Monitoring Guideline, 2020', 'https://pubmed.ncbi.nlm.nih.gov/32191793/']
+      ],
+      SAF_ENG: [
+        ['Medication Error Reporting & Classification', 'NCC MERP Index for Categorizing Medication Errors', 'https://www.nccmerp.org/types-medication-errors'],
+        ['Opioid & PCA Safety', 'ASPMN Guidelines: Monitoring for Opioid-Induced Sedation and Respiratory Depression, 2020', 'https://pubmed.ncbi.nlm.nih.gov/31377031/'],
+        ['Sterile Compounding (USP <797>)', 'USP General Chapter <797> Sterile Preparations', 'https://www.usp.org/compounding/general-chapter-797'],
+        ['Drug Shortages & Product Substitution', 'ASHP Guidelines on Managing Drug Product Shortages, 2018', 'https://pubmed.ncbi.nlm.nih.gov/30061155/'],
+        ['Automated Dispensing Cabinets & Overrides', 'ASHP Guidelines on the Safe Use of Automated Dispensing Cabinets, 2022', 'https://pubmed.ncbi.nlm.nih.gov/34453436/']
+      ],
+      NEPH_ENG: [
+        ['Kidney Transplant Pharmacotherapy', 'KDIGO Guideline: Care of Kidney Transplant Recipients, 2009', 'https://pubmed.ncbi.nlm.nih.gov/19845597/'],
+        ['Polycystic Kidney Disease (Tolvaptan)', 'KDIGO Guideline: Autosomal Dominant Polycystic Kidney Disease, 2025', 'https://pubmed.ncbi.nlm.nih.gov/39848759/'],
+        ['Hyponatremia & SIADH', 'European Hyponatraemia Guideline, 2014', 'https://pubmed.ncbi.nlm.nih.gov/24569125/'],
+        ['Diuretic Therapy & Edema', 'Clinical Pharmacology in Diuretic Use (Ellison), 2019', 'https://pubmed.ncbi.nlm.nih.gov/30936153/'],
+        ['Blood Pressure Management in CKD', 'KDIGO Blood Pressure in CKD Guideline, 2021', 'https://pubmed.ncbi.nlm.nih.gov/33637192/']
+      ],
+      NEU_ENG: [
+        ['Subarachnoid Hemorrhage', 'AHA/ASA Aneurysmal Subarachnoid Hemorrhage Guideline, 2023', 'https://pubmed.ncbi.nlm.nih.gov/37212182/'],
+        ['Intracerebral Hemorrhage', 'AHA/ASA Spontaneous Intracerebral Hemorrhage Guideline, 2022', 'https://pubmed.ncbi.nlm.nih.gov/35579034/'],
+        ['Trigeminal Neuralgia & Cluster Headache', 'EAN Trigeminal Neuralgia Guideline, 2019', 'https://pubmed.ncbi.nlm.nih.gov/30860637/'],
+        ['Huntington Disease & VMAT2 Inhibitors', 'AAN Guideline: Chorea in Huntington Disease, 2012', 'https://pubmed.ncbi.nlm.nih.gov/23460621/'],
+        ['Traumatic Brain Injury & Seizure Prophylaxis', 'Brain Trauma Foundation Severe TBI Guideline, 4th Edition, 2017', 'https://pubmed.ncbi.nlm.nih.gov/27654000/']
+      ],
+      PAIN_ENG: [
+        ['Opioid Tapering & Withdrawal', 'CDC Clinical Practice Guideline for Prescribing Opioids for Pain, 2022', 'https://pubmed.ncbi.nlm.nih.gov/36327391/'],
+        ['Low Back Pain', 'ACP Guideline: Noninvasive Treatments for Low Back Pain, 2017', 'https://pubmed.ncbi.nlm.nih.gov/28192789/'],
+        ['Postoperative Pain & Enhanced Recovery', 'APS/ASRA/ASA Postoperative Pain Guideline, 2016', 'https://pubmed.ncbi.nlm.nih.gov/26827847/'],
+        ['Local Anesthetic Systemic Toxicity', 'ASRA Local Anesthetic Systemic Toxicity Checklist, 2020', 'https://pubmed.ncbi.nlm.nih.gov/33148630/'],
+        ['Sickle Cell Pain', 'ASH Sickle Cell Disease Pain Guideline, 2020', 'https://pubmed.ncbi.nlm.nih.gov/32559294/']
+      ],
+      PED_ENG: [
+        ['Childhood Immunization Timing', 'CDC/ACIP Rotavirus Vaccine Recommendations, 2009', 'https://pubmed.ncbi.nlm.nih.gov/19194371/'],
+        ['Respiratory Syncytial Virus Prevention', 'CDC/ACIP Nirsevimab Recommendations, 2023', 'https://pubmed.ncbi.nlm.nih.gov/37616235/'],
+        ['Pediatric Fluids & Electrolytes', 'AAP Guideline: Maintenance Intravenous Fluids in Children, 2018', 'https://pubmed.ncbi.nlm.nih.gov/30478247/'],
+        ['Neonatal Sepsis & Neonatal Drug Safety', 'AAP Clinical Report: Early-Onset Bacterial Sepsis in Neonates ≥35 Weeks, 2018', 'https://pubmed.ncbi.nlm.nih.gov/30455342/'],
+        ['Kawasaki Disease', 'AHA Scientific Statement: Kawasaki Disease Update, 2024', 'https://pubmed.ncbi.nlm.nih.gov/39534969/']
+      ],
+      PSY_ENG: [
+        ['Treatment-Resistant Depression (Esketamine)', 'VA/DoD Major Depressive Disorder Guideline, 2022', 'https://pubmed.ncbi.nlm.nih.gov/36122380/'],
+        ['Agitation & Psychiatric Emergencies', 'Project BETA Psychopharmacology of Agitation Consensus, 2012', 'https://pubmed.ncbi.nlm.nih.gov/22461918/'],
+        ['Eating Disorders', 'APA Eating Disorders Practice Guideline, 2023', 'https://pubmed.ncbi.nlm.nih.gov/36722117/'],
+        ['Agitation in Dementia & Antipsychotic Risk', 'APA Guideline: Antipsychotics for Agitation or Psychosis in Dementia, 2016', 'https://pubmed.ncbi.nlm.nih.gov/27133416/'],
+        ['Stimulant Use Disorder', 'ASAM/AAAP Stimulant Use Disorder Guideline, 2024', 'https://pubmed.ncbi.nlm.nih.gov/38669101/']
+      ],
+      PULM_ENG: [
+        ['Sarcoidosis', 'ERS Guideline: Treatment of Sarcoidosis, 2021', 'https://pubmed.ncbi.nlm.nih.gov/34140301/'],
+        ['Alpha-1 Antitrypsin Deficiency', 'Alpha-1 Foundation Clinical Practice Guideline, 2016', 'https://pubmed.ncbi.nlm.nih.gov/28848891/'],
+        ['Nontuberculous Mycobacterial Lung Disease', 'ATS/ERS/ESCMID/IDSA Nontuberculous Mycobacteria Guideline, 2020', 'https://pubmed.ncbi.nlm.nih.gov/32636299/'],
+        ['Oxygen Therapy & Acute Respiratory Failure', 'BTS Guideline for Oxygen Use in Adults, 2017', 'https://pubmed.ncbi.nlm.nih.gov/28507176/'],
+        ['Exercise-Induced Bronchoconstriction', 'ATS Exercise-Induced Bronchoconstriction Guideline, 2013', 'https://pubmed.ncbi.nlm.nih.gov/23634861/']
+      ],
+      RHE_ENG: [
+        ['Glucocorticoid-Induced Osteoporosis', 'ACR Glucocorticoid-Induced Osteoporosis Guideline, 2022', 'https://pubmed.ncbi.nlm.nih.gov/37845798/'],
+        ['ANCA-Associated Vasculitis', 'ACR/Vasculitis Foundation ANCA-Associated Vasculitis Guideline, 2021', 'https://pubmed.ncbi.nlm.nih.gov/34235894/'],
+        ['Sjögren Disease & Dry Mouth', 'EULAR Recommendations for Sjögren Syndrome, 2020', 'https://pubmed.ncbi.nlm.nih.gov/31672775/'],
+        ['Systemic Sclerosis & Raynaud Phenomenon', 'EULAR Recommendations for Systemic Sclerosis, 2023 Update', 'https://pubmed.ncbi.nlm.nih.gov/39874231/'],
+        ['Perioperative DMARD Management', 'ACR/AAHKS Perioperative Antirheumatic Medication Guideline, 2022', 'https://pubmed.ncbi.nlm.nih.gov/35718887/']
+      ],
+      URO_ENG: [
+        ['Nocturia & Desmopressin Safety', 'ICS Consensus on Nocturia, 2019', 'https://pubmed.ncbi.nlm.nih.gov/30779378/'],
+        ['Catheter-Associated Urinary Tract Infection', 'IDSA Catheter-Associated Urinary Tract Infection Guideline, 2010', 'https://pubmed.ncbi.nlm.nih.gov/20175247/'],
+        ['Androgen Deprivation Therapy & Bone Health', 'AUA/SUO Advanced Prostate Cancer Guideline, 2023 Amendment', 'https://pubmed.ncbi.nlm.nih.gov/37096583/'],
+        ['Bladder Cancer & Intravesical BCG', 'AUA/SUO Non-Muscle Invasive Bladder Cancer Guideline, 2024 Amendment', 'https://pubmed.ncbi.nlm.nih.gov/38265030/'],
+        ['Premature Ejaculation', 'AUA/SMSNA Disorders of Ejaculation Guideline, 2022', 'https://pubmed.ncbi.nlm.nih.gov/34961344/']
+      ],
+      WL_ENG: [
+        ['Medication & Nutrition After Bariatric Surgery', 'AACE/TOS/ASMBS Bariatric Surgery Guideline, 2019', 'https://pubmed.ncbi.nlm.nih.gov/32202076/'],
+        ['Obesity Treatment in Adolescents', 'AAP Childhood and Adolescent Obesity Guideline, 2023', 'https://pubmed.ncbi.nlm.nih.gov/36622115/'],
+        ['Obesity with Type 2 Diabetes', 'ADA Standards of Care: Obesity and Weight Management, 2027', 'https://pubmed.ncbi.nlm.nih.gov/43183000/'],
+        ['Drug Interactions & Absorption with Weight-Loss Drugs', 'Zepbound (Tirzepatide) Prescribing Information', 'https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=487cd7e7-434c-4925-99fa-aa80b1cc776b'],
+        ['Judging Response & Stopping Rules', 'Endocrine Society: Pharmacological Management of Obesity, 2015', 'https://pubmed.ncbi.nlm.nih.gov/25590212/']
+      ],
+      WH_ENG: [
+        ['Syphilis in Pregnancy', 'CDC STI Treatment Guidelines, 2021', 'https://pubmed.ncbi.nlm.nih.gov/34292926/'],
+        ['Preeclampsia & Eclampsia Management', 'ACOG Practice Bulletin 222: Gestational Hypertension and Preeclampsia, 2020', 'https://pubmed.ncbi.nlm.nih.gov/32443079/'],
+        ['Postpartum Hemorrhage & Uterotonics', 'ACOG Practice Bulletin 183: Postpartum Hemorrhage, 2017', 'https://pubmed.ncbi.nlm.nih.gov/28937571/'],
+        ['Preterm Labor & Antenatal Corticosteroids', 'ACOG Committee Opinion 713: Antenatal Corticosteroids, 2017', 'https://pubmed.ncbi.nlm.nih.gov/28742678/'],
+        ['Premenstrual Disorders (PMS & PMDD)', 'ACOG Clinical Practice Guideline 7: Premenstrual Disorders, 2023', 'https://pubmed.ncbi.nlm.nih.gov/37973069/']
+      ]
+    };
 
     const GENERATORS = ENGINE_DEFS.map(makeCategoryEngine);
     const SPECIALTY_SUBTOPICS = Object.fromEntries(GENERATORS.map(g => [g.domain, g.subtopics]));
@@ -6273,7 +6509,7 @@
           : [domain];
         let pool = shuffleArray(subList);
         if (cfg.subtopic && subList.includes(cfg.subtopic)) {
-          pool = [cfg.subtopic, ...pool.filter(s => s !== cfg.subtopic)];
+          pool = [cfg.subtopic];
         } else if (pool.length > 1 && `${domain}::${pool[0]}` === lastPromptPair) {
           pool.push(pool.shift());
         }
@@ -6341,9 +6577,10 @@
     function buildClinicalBatchPrompt(cfg = filters, count = AI_BATCH_SIZE) {
       const { isFocused, slots } = pickBatchSlots(cfg, count);
       const first = slots[0];
-      const slotLines = slots.map((s, idx) =>
-        `${idx + 1}. Specialty: ${s.domain} | Subtopic: ${s.subtopic} | Focus: ${s.angle}`
-      ).join('\n');
+      const slotLines = slots.map((s, idx) => {
+        const guideline = GENERATORS.find(g => g.domain === s.domain).getGuideline(s.subtopic);
+        return `${idx + 1}. Specialty: ${s.domain} | Subtopic: ${s.subtopic} | Focus: ${s.angle}${guideline ? ` | Guideline: ${guideline}` : ''}`;
+      }).join('\n');
       const hasOnc = slots.some(s => s.domain === 'Hematology/Oncology');
       const hasWh = slots.some(s => s.domain === "Women's Health");
       const specialRules = [
@@ -6361,12 +6598,13 @@
         geminiSchema: { ...MCQ_BATCH_GEMINI_SCHEMA, properties: { questions: { ...MCQ_BATCH_GEMINI_SCHEMA.properties.questions, minItems: count, maxItems: count } } },
         system: `You are a US board-certified clinical pharmacology question writer for pharmacists. Output ONLY valid JSON matching the exact JSON schema requested (object with a "questions" array of exactly ${count} distinct MCQ${count === 1 ? '' : 's'}). No markdown fences or prose.`,
         user: `Write EXACTLY ${count} distinct, high-yield 4-option clinical pharmacotherapy multiple-choice questions — patient case vignettes or direct clinical questions (NO True/False questions, NO math/dosing calculations, NO trivial brand-name recall, NO PrEP).
-${isFocused ? `Focused Specialty: ${first.domain}` : cfg?.exam ? 'Each question covers the topic of its slot.' : 'Each question covers a distinct clinical specialty randomly selected from 22 specialties.'}
+${isFocused ? `Focused Specialty: ${first.domain}${cfg.subtopic ? ` | Every question is about: ${first.subtopic}` : ''}` : cfg?.exam ? 'Each question covers the topic of its slot.' : 'Each question covers a distinct clinical specialty randomly selected from 22 specialties.'}
 Required slot assignments (1 question per slot, in order):
 ${slotLines}
 ${cfg?.exam ? `Exam style: write for ${EXAM_FOCUS[cfg.exam].style}.\n` : ''}
 Rules for EVERY question:
 - Focus squarely on each slot's assigned specialty and subtopic, testing diverse pharmacotherapeutic reasoning (drug selection, interactions, toxicity/monitoring, dosing safeguards, pharmacology/mechanism, duration/washouts, counseling, or clinical outcomes).
+- The guideline in a slot is the place to start, not a limit. Use a newer edition if you know one, and cite the source that supports your answer.
 - Keep all ${count} stems clinically distinct (no duplicate concepts or repeated drugs as the primary answer).
 - Keep the evidence base broad and balanced: draw freely from current US clinical practice guidelines (including slightly older foundational guidelines that remain current standards, such as 2013 AAP acute otitis media, 2012 IDSA GAS pharyngitis, or 2012 KDIGO AKI), landmark or recent high-profile RCTs, FDA labeling/REMS, or core clinical pharmacology.
 - Never imply a pharmacist can unilaterally alter therapy without prescriber approval; write "Ask the provider to..." or "Hold dispensing and contact the provider...".
@@ -6601,7 +6839,7 @@ Output only this JSON object:
           qualityGatePassed: true,
           generatorCode: 'AI',
           domain: resolvedDomain,
-          subCategory: String(obj.subCategory || slot?.subtopic || spec.subtopic || resolvedDomain).trim(),
+          subCategory: String(cfg?.subtopic || obj.subCategory || slot?.subtopic || spec.subtopic || resolvedDomain).trim(),
           stem: obj.stem.trim(),
           options: obj.options.map(o => String(o || '').trim()),
           answer: ans,
@@ -6907,7 +7145,7 @@ Output only this JSON object:
         if (!upgraded) {
           if (!q.exam && getGeneralQueueCount() >= AI_QUEUE_MAX) {
             // An open Generate session needs its own topic, so the oldest question on another one makes room
-            const old = filters.generate && q.domain === filters.domain ? state.aiQueue.findIndex(x => !x.exam && x.domain !== q.domain) : -1;
+            const old = filters.generate && itemMatchesCfg(q, filters) ? state.aiQueue.findIndex(x => !x.exam && !itemMatchesCfg(x, filters)) : -1;
             if (old === -1) break;
             state.aiQueue.splice(old, 1);
           }
@@ -7644,7 +7882,7 @@ Output only this JSON object: {"stem":"...","rationale":"..."}`
     }
 
     function getQuestionsAwayFromEnd(cfg = filters) {
-      const targetCfg = { setting: 'All', domain: cfg?.domain || 'All' };
+      const targetCfg = { setting: 'All', domain: cfg?.domain || 'All', ...(cfg?.subtopic ? { subtopic: cfg.subtopic } : {}) };
       if (quizMode === 'session' && state.session && !state.session.showSummary && Array.isArray(state.session.items)) {
         const curIdx = Math.max(0, state.session.index || 0);
         const firstLocalGenIdx = state.session.items.findIndex((it, idx) =>
@@ -7661,7 +7899,7 @@ Output only this JSON object: {"stem":"...","rationale":"..."}`
       }
       if (quizMode === 'stream' && filters.generate) {
         // With the free engine as primary, its own questions come first
-        const own = settings.aiProvider === 'google-free' ? GENERATORS.find(g => g.domain === filters.domain).countUnused() : 0;
+        const own = settings.aiProvider === 'google-free' && !filters.subtopic ? GENERATORS.find(g => g.domain === filters.domain).countUnused() : 0;
         return getQueuedAiCount(targetCfg) + own;
       }
       const curEntry = (quizMode === 'stream' && state.streamPos >= 0) ? state.streamHistory[state.streamPos] : null;
@@ -7712,12 +7950,16 @@ Output only this JSON object: {"stem":"...","rationale":"..."}`
     const needsPreparing = cfg => getQueuedAiCount(cfg) < AI_QUEUE_TARGET ||
       Boolean(medGemma.status?.modelLoaded && !(cfg.exam && examStopped) && getDraftToRefine(cfg));
 
+    // What a Generate session is about: a specialty, or one subtopic of it
+    const getTopicKey = cfg => cfg.subtopic ? `${cfg.domain}: ${cfg.subtopic}` : cfg.domain;
+    let writeProblem = ''; // why the last background run gave nothing
+
     async function maybePrefetchAiQueue(cfg = filters, opts = {}) {
       if (!Array.isArray(state.aiQueue)) state.aiQueue = [];
       const exam = cfg?.exam || '';
       const generate = Boolean(!exam && cfg?.generate);
-      const topic = exam || (generate ? cfg.domain : ''); // what this run is for
-      const targetCfg = { setting: 'All', domain: cfg?.domain || 'All', ...(exam ? { exam } : {}), ...(generate ? { generate } : {}) };
+      const topic = exam || (generate ? getTopicKey(cfg) : ''); // what this run is for
+      const targetCfg = { setting: 'All', domain: cfg?.domain || 'All', ...(exam ? { exam } : {}), ...(generate ? { generate } : {}), ...(generate && cfg.subtopic ? { subtopic: cfg.subtopic } : {}) };
       const models = exam ? [] : generate ? getGenerateModels() : hasConfiguredCloudProvider() ? getFailoverChain().filter(n => n.provId !== 'google-free') : [];
       const onDevice = Boolean(exam) || models[0]?.provId === 'medgemma';
       const nearEnd = () => models.length > 0 && (Boolean(opts.force) || (
@@ -7750,7 +7992,7 @@ Output only this JSON object: {"stem":"...","rationale":"..."}`
           const fill = await fillOnDeviceQueue(targetCfg, control);
           added = fill.added;
           if (control.stopped) return added;
-          problem = fill.problem;
+          problem = writeProblem = fill.problem;
           if (exam && !(problem && wasStopped)) noteExamProblem(exam, problem);
           if (exam || added || !fill.problem || !nearEnd()) return added;
           notifyOnDeviceProblem(fill.problem, true, models[1]);
@@ -7758,6 +8000,7 @@ Output only this JSON object: {"stem":"...","rationale":"..."}`
         }
         const res = await generateWithFailover(targetCfg, Boolean(opts.force), { chain: models.filter(n => !onDevice || n.provId !== 'medgemma'), enqueueAll: true });
         problem = res.q ? '' : 'failed';
+        writeProblem = res.primaryError || res.deviceError || '';
         return res.queuedCount || 0;
       })();
       aiPrefetchRun = run.catch(() => 0);
@@ -7850,7 +8093,7 @@ Output only this JSON object: {"stem":"...","rationale":"..."}`
       if (!cfg.exam && !cfg.generate && !(await MedGemma.getDeviceStatus()).modelLoaded) return { added, problem: medGemma.error || MEDGEMMA_NOT_LOADED };
       let writing = null, writersLeft = getLiveWriters().length > 0;
       const focused = () => getOpenExam() === cfg.exam;
-      const generating = () => quizMode === 'stream' && filters.generate && filters.domain === cfg.domain;
+      const generating = () => quizMode === 'stream' && filters.generate && getTopicKey(filters) === getTopicKey(cfg);
       const prioritized = () => getPriorityExam() === cfg.exam && !isPriorityOnHold() && !prefetchNext && !document.hidden;
       const active = () => cfg.exam ? focused() || prioritized() : !cfg.generate || generating();
       const countMissing = () => !active() ? 0 : Math.min(AI_QUEUE_TARGET - getQueuedAiCount(cfg),
@@ -8085,6 +8328,7 @@ Output only this JSON object: {"stem":"...","rationale":"..."}`
       if (cfg.exam && item.exam !== cfg.exam) return false;
       if (cfg.topicsOf && !isExamTopic(item, cfg.topicsOf)) return false;
       if (cfg.domain && cfg.domain !== 'All' && item.domain !== cfg.domain) return false;
+      if (cfg.subtopic && getSubCategory(item) !== cfg.subtopic) return false;
       return true;
     }
 
@@ -8111,7 +8355,7 @@ Output only this JSON object: {"stem":"...","rationale":"..."}`
 
     function describeFilters(cfg = filters) {
       if (cfg.missed) return 'Missed Questions';
-      return cfg.exam || cfg.topicsOf || ((cfg.domain && cfg.domain !== 'All') ? cfg.domain : 'All Specialties');
+      return cfg.exam || cfg.topicsOf || cfg.subtopic || ((cfg.domain && cfg.domain !== 'All') ? cfg.domain : 'All Specialties');
     }
 
     function recordSeen(q) {
@@ -8144,7 +8388,8 @@ Output only this JSON object: {"stem":"...","rationale":"..."}`
       const gen = pick(pref.length ? pref : pool);
       const excludedStems = getExcludedStems();
       const coreStems = new Set(CORE_QUESTIONS.map(x => normalizeCoreStem(x?.stem)));
-      let q = null;
+      const lastStem = normalizeCoreStem(state.streamHistory.at(-1)?.q.stem);
+      let q = null, sameAgain = null;
       for (let attempt = 0; attempt < 16; attempt++) {
         state.genSeq += 1;
         const gPick = attempt < 6 ? gen : pick(pool);
@@ -8153,9 +8398,11 @@ Output only this JSON object: {"stem":"...","rationale":"..."}`
         if (!isUnfilteredCfg(activeCfg) && !itemMatchesCfg(cand, activeCfg)) continue;
         const norm = normalizeCoreStem(cand.stem);
         if (excludedStems.has(norm)) continue;
+        if (norm === lastStem) { sameAgain = cand; continue; }
         q ??= cand;
         if (!coreStems.has(norm)) { q = cand; break; }
       }
+      q ??= sameAgain;
       if (!q) return null;
       state.generatedCount += 1;
       q.subCategory = getSubCategory(q);
@@ -8208,9 +8455,20 @@ Output only this JSON object: {"stem":"...","rationale":"..."}`
       const unansweredCore = unansweredAll.filter(q => !isSameAsLast(q));
       const matchingGens = GENERATORS.filter(g => generatorMatchesCfg(g, cfg));
 
+      // A subtopic gets its questions from a live AI. Built-in ones only step in without one, or when asked for.
+      if (cfg.generate && cfg.subtopic) {
+        const gen = matchingGens[0];
+        const recentStems = new Set(state.streamHistory.slice(-10).map(e => normalizeCoreStem(e.q.stem)));
+        const core = unansweredCore.filter(q => !recentStems.has(normalizeCoreStem(q.stem)));
+        const q = dequeueAiQuestion(cfg) || (opts.builtIn || !getGenerateModels().length
+          ? (gen.countUnused(cfg.subtopic) && generateNewQuestion(false, cfg)) || (core.length && pick(core)) : null);
+        if (!q) return null;
+        chosen = { q, reason: q.origin === 'generated' ? 'generated' : 'core' };
+      }
+
       // After Generate, every question comes from that engine's specialty: prepared AI questions first, then the
       // engine's own. Once those have all been shown, new built-in ones follow before the engine starts over.
-      if (cfg.generate) {
+      if (cfg.generate && !chosen) {
         const fromEngine = () => generateNewQuestion(false, cfg);
         const recentStems = new Set(state.streamHistory.slice(-10).map(e => normalizeCoreStem(e.q.stem)));
         const core = unansweredCore.filter(q => !recentStems.has(normalizeCoreStem(q.stem)));
@@ -8459,7 +8717,10 @@ Output only this JSON object: {"stem":"...","rationale":"..."}`
       const changed = tab !== activeTab;
       if (tab === 'home' || tab === 'quiz') homeShowsQuiz = tab === 'quiz';
       activeTab = tab; updateNavTabs();
-      if (tab === 'home') renderHome();
+      if (tab === 'home') {
+        renderHome();
+        if (homeWakeDue) playHomeWake();
+      }
       if (tab === 'quiz') renderQuiz();
       if (tab === 'review') renderReviewTab();
       if (tab === 'analytics') renderAnalytics();
@@ -8494,22 +8755,28 @@ Output only this JSON object: {"stem":"...","rationale":"..."}`
       if (p.homeShowsQuiz && quizOpen) {
         homeShowsQuiz = true;
         quizMode = p.quizMode;
-        filters = { setting: 'All', domain: p.filters?.domain || 'All', ...(isExamAvailable(p.filters?.exam) && isNativeAndroidApk() ? { exam: p.filters.exam } : {}), ...(p.filters?.generate ? { generate: true } : {}) };
+        filters = { setting: 'All', domain: p.filters?.domain || 'All', ...(isExamAvailable(p.filters?.exam) && isNativeAndroidApk() ? { exam: p.filters.exam } : {}), ...(p.filters?.generate ? { generate: true } : {}), ...(p.filters?.generate && SPECIALTY_SUBTOPICS[p.filters.domain]?.includes(p.filters.subtopic) ? { subtopic: p.filters.subtopic } : {}) };
         bankIndex = Number(p.bankIndex) || 0;
       } else if (p.tab === 'quiz') return;
       if (p.tab !== 'home') switchTab(p.tab);
       window.scrollTo?.(0, Number(p.y) || 0);
     }
 
+    const HOME_WAKE_MS = 2700;
     let homeWakeTimer = null;
-    function playHomeWake() {
-      if (activeTab !== 'home') return;
+    let homeWakeDue = false; // the app woke on another tab, so Home plays it when it opens
+    // delay: until the splash screen, or Android's picture of the app, is out of the way
+    function playHomeWake(delay = 0) {
       const home = document.getElementById('tab-home');
-      home.classList.remove('home-wake');
-      void home.offsetWidth; // restarts the animation
-      home.classList.add('home-wake');
       clearTimeout(homeWakeTimer);
-      homeWakeTimer = setTimeout(() => home.classList.remove('home-wake'), 1500);
+      home.classList.remove('home-wake', 'home-wait');
+      homeWakeDue = activeTab !== 'home';
+      if (homeWakeDue) return;
+      home.classList.add('home-wait');
+      homeWakeTimer = setTimeout(() => {
+        home.classList.replace('home-wait', 'home-wake');
+        homeWakeTimer = setTimeout(() => home.classList.remove('home-wake'), HOME_WAKE_MS);
+      }, delay);
     }
 
     function renderHome() {
@@ -8824,6 +9091,24 @@ Output only this JSON object: {"stem":"...","rationale":"..."}`
       playChime('levelup');
     }
 
+    function confirmExitSession() {
+      const isSession = quizMode === 'session';
+      const items = (isSession ? state.session?.items : state.streamSession?.items) || [];
+      const answered = items.filter(it => it.answerRecord).length;
+      const left = items.length - answered;
+      openConfirmModal({
+        title: 'Exit This Session?',
+        subtitle: isSession ? `${answered} of ${items.length} questions answered` : `${answered} question${answered === 1 ? '' : 's'} answered`,
+        body: `This ends the session and shows your summary. Your answers and XP are saved.${isSession && left ? ` The ${left === 1 ? 'question' : `${left} questions`} you have not answered will not be scored.` : ''}`,
+        confirmLabel: 'Exit Session',
+        cancelLabel: 'Keep Going',
+        onConfirm: () => {
+          closeResetConfirmModal();
+          endActiveSession();
+        }
+      });
+    }
+
     function endActiveSession() {
       if (quizMode === 'session' && state.session) {
         if (!state.session.showSummary) {
@@ -9071,21 +9356,55 @@ Output only this JSON object: {"stem":"...","rationale":"..."}`
       stage.querySelectorAll('[data-sum-flag]').forEach(b => b.addEventListener('click', () => openFlagModal(b.dataset.sumFlag)));
     }
 
-    function quickDiscard(q) {
-      if (settings.confirmBeforeDiscard && typeof confirm === 'function' && !confirm(`Discard ${q.id} and exclude it from future recycling?`)) return;
+    // ----- Discarding asks for the reason, which becomes the question's tag on the Review tab -----
+    let discardDraft = null; // { q, notes, suggestion, severity }
+    function openDiscardModal(q, { category = '', notes = '', suggestion = '', severity = '' } = {}) {
+      if (!q?.id) return;
+      discardDraft = { q, notes, suggestion, severity };
+      const chosen = category || state.flags[q.id]?.category;
+      document.getElementById('discard-subtitle').textContent = `${q.id} • ${q.domain}`;
+      document.getElementById('discard-reasons').innerHTML = Array.from(document.getElementById('flag-category').options).map(({ value }) => `
+        <label class="flex items-center gap-2.5 min-h-[40px] px-3 rounded-lg border border-[var(--card-border)] bg-[var(--content)] cursor-pointer">
+          <input type="radio" name="discard-reason" value="${esc(value)}" class="shrink-0 cursor-pointer" style="accent-color: #7e22ce;" ${value === chosen ? 'checked' : ''} />
+          <span>${esc(value)}</span>
+        </label>`).join('');
+      document.getElementById('discard-note').value = '';
+      // Without "Confirm Before Discard", a tap on the reason is enough
+      document.getElementById('discard-extra').classList.toggle('hidden', !settings.confirmBeforeDiscard);
+      updateDiscardButton();
+      const m = document.getElementById('discard-modal');
+      m.classList.remove('hidden');
+      m.classList.add('flex');
+    }
+    function closeDiscardModal() {
+      discardDraft = null;
+      const m = document.getElementById('discard-modal');
+      m.classList.add('hidden');
+      m.classList.remove('flex');
+    }
+    const getDiscardReason = () => document.querySelector('input[name="discard-reason"]:checked')?.value || '';
+    function updateDiscardButton() {
+      document.getElementById('discard-confirm').disabled = !getDiscardReason();
+    }
+    function confirmDiscard() {
+      const category = getDiscardReason();
+      if (!discardDraft || !category) return;
+      const { q, notes, suggestion, severity } = discardDraft;
+      const typed = document.getElementById('discard-note').value.trim();
       const now = new Date().toISOString();
       const prev = state.flags[q.id];
       state.flags[q.id] = {
-        id: q.id, status: 'Discarded',
-        category: prev?.category || 'Unhelpful Explanation',
-        severity: prev?.severity || 'Medium',
+        id: q.id, status: 'Discarded', category,
+        severity: severity || prev?.severity || 'Medium',
         role: prev?.role || 'Pharmacist',
-        notes: prev?.notes || 'Manually discarded during practice; excluded from future recycling.',
-        suggestion: prev?.suggestion || '',
+        notes: [typed, notes || prev?.notes].filter(Boolean).join(' | ') || 'Discarded during practice.',
+        suggestion: suggestion || prev?.suggestion || '',
         createdAt: prev?.createdAt || now, updatedAt: now, snapshot: q
       };
+      closeDiscardModal();
       saveState();
-      showToast(`Discarded ${q.id} — excluded from recycling`);
+      updateHeaderMetrics();
+      showToast(`Discarded ${q.id}: ${category}`);
       handleNext();
     }
 
@@ -9218,47 +9537,55 @@ Output only this JSON object: {"stem":"...","rationale":"..."}`
     // { [qid]: { open, loading, userNote (not sent yet), sentNote, result, error } }
     const aiReviewState = {};
 
-    let reviewWithMedGemma = false; // checkbox in the AI Review panel, off at every app start
+    // The models of the Failover Chain in table order. MedGemma needs its imported file. Free Local always
+    // answers, so the ones after it are asked with the "Ask" button.
+    const canReview = n => n.provId === 'medgemma' ? Boolean(medGemma.status?.modelPath) : !AI_PROVIDERS[n.provId].needsKey || Boolean(n.apiKey);
+    const getReviewChain = () => getFailoverChain().filter(canReview);
+    const getLiveReviewChain = () => getFailoverChain(true).filter(n => n.provId !== 'google-free' && canReview(n));
 
-    // Online models in chain order. The checkbox puts MedGemma before them.
-    function getReviewChain() {
-      const useDevice = reviewWithMedGemma && Boolean(medGemma.status?.modelPath);
-      const chain = [];
-      const seen = new Set();
-      const add = (provId, modelId, apiKey, baseUrl, label) => {
-        if (!provId || provId === 'google-free' || provId === 'none' || !AI_PROVIDERS[provId]) return;
-        if (provId === 'medgemma' && !useDevice) return;
-        const meta = AI_PROVIDERS[provId];
-        const k = String(apiKey || '').trim();
-        if (meta.needsKey && !k) return;
-        const effModel = getEffectiveModel(provId, modelId, '');
-        const sig = `${provId}:${effModel}:${k.slice(-6)}`;
-        if (seen.has(sig)) return;
-        seen.add(sig);
-        chain.push({
-          provId,
-          model: effModel,
-          useProviderDefault: (!modelId || modelId === 'default' || modelId === 'builtin-22'),
-          apiKey: k,
-          baseUrl: String(baseUrl || meta.endpoint || '').trim(),
-          label: label || meta.shortLabel
-        });
-      };
-      add(settings.aiProvider, settings.aiCustomModel || settings.aiModel, getPrimaryKey(), settings.aiProvider === 'custom' ? settings.aiBaseUrl : '', AI_PROVIDERS[settings.aiProvider]?.shortLabel);
-      if (settings.backupProvider && settings.backupProvider !== 'none') {
-        add(settings.backupProvider, settings.backupModel, getBackupKey(), settings.backupProvider === 'custom' ? settings.aiBaseUrl : '', AI_PROVIDERS[settings.backupProvider]?.shortLabel);
-      }
-      savedKeysRegistry.forEach(e => {
-        add(e.providerId, e.modelId || 'default', e.apiKey, e.providerId === 'custom' ? settings.aiBaseUrl : '');
+    // The review of the free engine. It has no language model, so it only checks the question against its own
+    // explanation, option notes and source, and says so.
+    function reviewWithFreeEngine(q, userNote = '') {
+      const letters = ['A', 'B', 'C', 'D'];
+      const notes = letters.map((_, i) => String(q.optionNotes?.[i] || '').trim());
+      const problems = q.aiProvider ? validateLiveAiQuestion(q, { checkDuplicate: false }).reasons.slice(0, 3) : [];
+      notes.forEach((n, i) => {
+        if (i === q.answer ? /^incorrect\b/i.test(n) : /^correct\b/i.test(n)) problems.push(`The note for ${letters[i]} does not match the keyed answer`);
       });
-      return chain.sort((a, b) => (b.provId === 'medgemma') - (a.provId === 'medgemma'));
+      const text = [`The keyed answer is ${letters[q.answer]}: ${q.options[q.answer]}.`];
+      const note = String(userNote).trim();
+      if (note) {
+        const words = o => new Set(String(o).toLowerCase().match(/[a-z][a-z-]{4,}/g) || []);
+        const optionWords = q.options.map(words);
+        const asked = words(note);
+        const named = letters.map((_, i) => i).filter(i =>
+          new RegExp(`\\b(?:options?|answers?|choices?)\\s+${letters[i]}\\b|\\(${letters[i]}\\)`, 'i').test(note) ||
+          [...optionWords[i]].some(w => asked.has(w) && !optionWords.some((o, k) => k !== i && o.has(w))));
+        text.push(named.length
+          ? named.map(i => i === q.answer ? `${letters[i]} is the keyed answer.` : `About ${letters[i]}: ${notes[i] || 'no note is stored.'}`).join('\n')
+          : 'The free engine cannot answer your question in its own words.');
+      }
+      text.push(q.rationale || '');
+      text.push(problems.length ? `Found: ${problems.join('; ')}.` : 'The answer, the option notes and the explanation agree with each other.');
+      const year = Math.max(0, ...(String(q.citation || '').match(/\b20\d\d\b/g) || []).map(Number));
+      text.push(!q.citation ? 'No source is stored.' : `Source: ${q.citation}.${year && year <= new Date().getFullYear() - 5 ? ` It is from ${year}, so look for a newer version.` : ''}`);
+      text.push('This is a rule check without AI. It cannot tell whether the medicine is right.');
+      return {
+        builtIn: true,
+        verdict: problems.length ? 'Possible Problem' : 'No Mismatch Found',
+        recommendedAnswer: null,
+        reconsideration: text.filter(Boolean).join('\n\n'),
+        optionBreakdown: notes.map((n, i) => n && `${letters[i]}: ${n}`).filter(Boolean),
+        updatedRationale: '',
+        providerLabel: AI_PROVIDERS['google-free'].shortLabel
+      };
     }
 
     // previous: the review that userNote replies to
-    async function requestAiQuestionReview(q, userNote = '', rec = null, previous = null) {
-      const chain = getReviewChain();
+    async function requestAiQuestionReview(q, userNote = '', rec = null, previous = null, liveOnly = false) {
+      const chain = liveOnly ? getLiveReviewChain() : getReviewChain();
       if (!chain.length) {
-        throw new Error('Add an online AI API key in Settings to run AI question reviews.');
+        throw new Error('No model in the Failover Chain can review. Add an API key or move Free Local up.');
       }
       const letters = ['A', 'B', 'C', 'D'];
       const optBlock = (q.options || []).map((o, i) => `${letters[i]}. ${o}`).join('\n');
@@ -9280,6 +9607,12 @@ Be brief. Each optionBreakdown line has at most 12 words${userNote ? ', and the 
       let lastErr = null;
       for (const node of chain) {
         const t0 = Date.now();
+        if (node.provId === 'google-free') {
+          const result = reviewWithFreeEngine(q, userNote);
+          if (lastErr) result.reconsideration = `The AI did not answer (${lastErr.message || lastErr}), so the free engine checked the question.\n\n${result.reconsideration}`;
+          logEngineEvent({ provider: node.label, model: node.model, status: 'OK', ms: Date.now() - t0, detail: `Free check: ${result.verdict}`, failedOver: Boolean(lastErr) });
+          return result;
+        }
         const spec = specFor(node.provId === 'medgemma');
         try {
           if (node.provId === 'medgemma' && !(await ensureMedGemmaLoaded())) throw new Error('MedGemma 2 could not load');
@@ -9319,8 +9652,8 @@ Be brief. Each optionBreakdown line has at most 12 words${userNote ? ', and the 
     }
 
     // Sends the text in the box, if any. After a first review, that text is a reply to it.
-    async function runAiReview(q, rec) {
-      if (getReviewChain()[0]?.provId === 'medgemma' && !(await confirmMedGemmaNotice())) return;
+    async function runAiReview(q, rec, liveOnly = false) {
+      if ((liveOnly ? getLiveReviewChain() : getReviewChain())[0]?.provId === 'medgemma' && !(await confirmMedGemmaNotice())) return;
       const before = aiReviewState[q.id];
       if (before?.loading) return;
       const note = String(before?.userNote || '').trim();
@@ -9328,7 +9661,7 @@ Be brief. Each optionBreakdown line has at most 12 words${userNote ? ', and the 
       renderQuiz();
       const t0 = Date.now();
       try {
-        const result = await requestAiQuestionReview(q, note, rec, before?.result);
+        const result = await requestAiQuestionReview(q, note, rec, before?.result, liveOnly);
         Object.assign(result, { question: note, seconds: Math.round((Date.now() - t0) / 1000) });
         Object.assign(aiReviewState[q.id], { loading: false, result });
       } catch (err) {
@@ -9403,6 +9736,7 @@ Be brief. Each optionBreakdown line has at most 12 words${userNote ? ', and the 
         }
         const cur = state.streamHistory[state.streamPos];
         const e = (cur && cur.q && matchesFilters(cur.q)) ? cur : pushNextStreamCard();
+        if (!e && filters.generate && filters.subtopic) { renderTopicWait(stage); return; }
         if (!e) {
           stage.innerHTML = `<div class="bg-[var(--card)] card-box rounded-xl p-8 text-center space-y-3"><div class="text-sm font-semibold">No active questions match ${esc(describeFilters(filters))}</div><p class="text-xs text-[var(--muted-foreground)]">Try selecting a different specialty.</p><button id="empty-rst" type="button" class="cta-primary px-4 py-1.5 rounded-lg text-xs font-medium cursor-pointer" style="background: var(--primary); color: var(--primary-foreground);">Reset Filters</button></div>`;
           document.getElementById('empty-rst').addEventListener('click', () => { filters = { setting: 'All', domain: 'All' }; bankIndex = 0; pushNextStreamCard(); renderQuiz(); });
@@ -9461,7 +9795,7 @@ Be brief. Each optionBreakdown line has at most 12 words${userNote ? ', and the 
             noteText = getIncorrectOptionNote(q, idx);
           }
           if (noteText) {
-            note = `<div class="text-[13px] sm:text-[14px] mt-1 leading-snug ${idx === displaySelectedIdx || idx === q.answer ? '' : 'text-[var(--muted-foreground)]'}"${idx === q.answer ? ' id="correct-explanation" style="color: var(--success);"' : ''}>${esc(noteText)}</div>`;
+            note = `<div class="text-[13px] sm:text-[14px] mt-1 leading-snug ${idx === q.answer ? '' : 'text-[var(--muted-foreground)]'}"${idx === q.answer ? ' id="correct-explanation" style="color: var(--success);"' : ''}>${esc(noteText)}</div>`;
           }
           return `<button type="button" data-option="${idx}" disabled class="option-btn w-full text-left rounded-xl border px-2.5 py-2 sm:p-2.5 flex items-start gap-2 cursor-default" style="${styleStr}">${badge}<div class="min-w-0 flex-1"><div class="option-text text-[14px] sm:text-[15px] leading-snug font-medium">${esc(opt)}</div>${note}</div></button>`;
         }
@@ -9517,19 +9851,16 @@ Be brief. Each optionBreakdown line has at most 12 words${userNote ? ', and the 
 
       const revSt = aiReviewState[q.id] || { open: false, loading: false, userNote: '', result: null, error: null };
       const revChain = getReviewChain();
-      const revVerdictColor = revSt.result?.verdict === 'Key Confirmed' ? 'var(--success)' : (revSt.result?.verdict === 'Key Reconsidered' ? 'var(--error)' : 'var(--warning)');
+      const revFree = revChain[0]?.provId === 'google-free';
+      const revLive = revFree ? getLiveReviewChain()[0] : null; // a model below Free Local
+      const revVerdictColor = revSt.result?.verdict === 'No Mismatch Found' ? 'var(--chart-1)' : revSt.result?.verdict === 'Key Confirmed' ? 'var(--success)' : (revSt.result?.verdict === 'Key Reconsidered' ? 'var(--error)' : 'var(--warning)');
       const revCanApply = Boolean(revSt.result && ((Number.isInteger(revSt.result.recommendedAnswer) && revSt.result.recommendedAnswer >= 0 && revSt.result.recommendedAnswer < 4 && revSt.result.recommendedAnswer !== q.answer) || revSt.result.updatedRationale));
       const aiReviewPanelHtml = revSt.open ? `
         <div id="ai-review-panel" class="mt-3 rounded-xl border border-[var(--border)] bg-[var(--content)] p-3 space-y-2.5 text-xs fade-in">
           <div class="flex flex-wrap items-center justify-between gap-2">
             <div class="font-semibold text-[var(--foreground)]">✦ AI Question Review &amp; Reconsideration</div>
-            <span class="px-2 py-0.5 rounded-full border text-[10.5px] font-medium" style="border-color: color-mix(in srgb, var(--chart-4) 45%, transparent); color: var(--chart-4); background: color-mix(in srgb, var(--chart-4) 12%, transparent);">${revChain.length ? esc(revChain[0].provId === 'medgemma' ? revChain[0].label : `${revChain[0].label} · ${revChain[0].model}`) : 'No AI Model'}</span>
+            <span class="px-2 py-0.5 rounded-full border text-[10.5px] font-medium" style="border-color: color-mix(in srgb, var(--chart-4) 45%, transparent); color: var(--chart-4); background: color-mix(in srgb, var(--chart-4) 12%, transparent);">${revChain.length ? esc(revChain[0].provId === 'medgemma' || revFree ? revChain[0].label : `${revChain[0].label} · ${revChain[0].model}`) : 'No AI Model'}</span>
           </div>
-          ${isNativeAndroidApk() ? `
-            <label class="flex items-center gap-2 cursor-pointer">
-              <input id="ai-review-medgemma" type="checkbox" class="shrink-0" ${reviewWithMedGemma && medGemma.status?.modelPath ? 'checked' : ''} ${revSt.loading || !medGemma.status?.modelPath ? 'disabled' : ''} />
-              <span>Prefer MedGemma2 <span class="text-[var(--muted-foreground)]">(${medGemma.status?.modelPath ? 'very slow' : 'very slow, import the model in Settings first'})</span></span>
-            </label>` : ''}
           ${revSt.error ? `<div class="rounded-lg border px-2.5 py-2" style="background: color-mix(in srgb, var(--warning) 10%, transparent); border-color: color-mix(in srgb, var(--warning) 35%, transparent); color: var(--warning);">${esc(revSt.error)}</div>` : ''}
           ${revSt.result ? `
             <div class="rounded-lg border border-[var(--border)] bg-[var(--card)] p-2.5 space-y-2">
@@ -9538,7 +9869,7 @@ Be brief. Each optionBreakdown line has at most 12 words${userNote ? ', and the 
                 <span class="text-[10.5px] text-[var(--muted-foreground)]">${esc(revSt.result.providerLabel || '')} &middot; ${revSt.result.seconds}s</span>
               </div>
               ${revSt.result.question ? `<p class="text-[11.5px] text-[var(--muted-foreground)] break-words"><strong>You asked:</strong> ${esc(revSt.result.question)}</p>` : ''}
-              <p class="leading-relaxed text-[var(--foreground)]">${esc(revSt.result.reconsideration)}</p>
+              <p class="leading-relaxed text-[var(--foreground)] whitespace-pre-line">${esc(revSt.result.reconsideration)}</p>
               ${revSt.result.optionBreakdown?.length ? `<ul class="space-y-1 text-[11.5px] text-[var(--muted-foreground)] border-t border-[var(--card-border)] pt-2">${revSt.result.optionBreakdown.map(line => `<li>${esc(line)}</li>`).join('')}</ul>` : ''}
               <div class="flex flex-wrap items-center gap-1.5 pt-1 border-t border-[var(--card-border)]">
                 ${revCanApply ? `<button id="btn-ai-apply-fix" type="button" class="cta-primary px-2.5 py-1 rounded-lg text-[11.5px] font-semibold cursor-pointer">Apply AI Update</button>` : ''}
@@ -9548,18 +9879,20 @@ Be brief. Each optionBreakdown line has at most 12 words${userNote ? ', and the 
             </div>
           ` : ''}
           ${revChain.length ? `
-            <textarea id="ai-review-note" rows="2" placeholder="${revSt.result || revSt.loading ? 'Clarify or ask a follow-up (added to AI prompt)...' : 'Explain why this question or answer might be wrong, ambiguous, or missing context (added to AI prompt)...'}" class="w-full rounded-lg border border-[var(--border)] bg-[var(--card)] text-[var(--foreground)] px-2.5 py-2 text-xs">${esc(revSt.userNote || '')}</textarea>
-            <div class="grid grid-cols-3 gap-1">
+            ${revFree ? `<p class="text-[var(--muted-foreground)] leading-snug">Free Local is first in your chain. It has no AI, so it checks the question against its stored explanation and source. ${revLive ? `You can also ask ${esc(revLive.label)}.` : 'For the opinion of an AI, add a free Google Gemini key in Settings.'}</p>` : ''}
+            <textarea id="ai-review-note" rows="2" placeholder="${revFree ? 'Name an option to see its note, such as &quot;option B&quot; (optional)...' : revSt.result || revSt.loading ? 'Clarify or ask a follow-up (added to AI prompt)...' : 'Explain why this question or answer might be wrong, ambiguous, or missing context (added to AI prompt)...'}" class="w-full rounded-lg border border-[var(--border)] bg-[var(--card)] text-[var(--foreground)] px-2.5 py-2 text-xs">${esc(revSt.userNote || '')}</textarea>
+            <div class="${revFree ? 'hidden' : 'grid'} grid-cols-3 gap-1">
               <button type="button" data-ai-quick="Verify whether the keyed answer is clinically accurate per current US guidelines." class="px-1.5 py-1 rounded-md text-[9.5px] sm:text-[11px] font-medium cursor-pointer whitespace-nowrap truncate text-center">Verify answer</button>
               <button type="button" data-ai-quick="Explain clearly why each of the 4 options is right or wrong." class="px-1.5 py-1 rounded-md text-[9.5px] sm:text-[11px] font-medium cursor-pointer whitespace-nowrap truncate text-center">Explain answers</button>
               <button type="button" data-ai-quick="Check for any guideline nuances, caveats, or ambiguity in the stem." class="px-1.5 py-1 rounded-md text-[9.5px] sm:text-[11px] font-medium cursor-pointer whitespace-nowrap truncate text-center">Check guidelines</button>
             </div>
-            <div class="flex justify-end">
-              <button id="btn-run-ai-review" type="button" ${revSt.loading ? 'disabled' : ''} class="cta-primary px-3 py-1.5 rounded-lg text-xs font-semibold cursor-pointer">${revSt.loading ? (revChain[0].provId === 'medgemma' ? 'Reviewing (about a minute)…' : 'Reviewing with AI…') : revSt.result ? 'Review Again' : 'Run AI Review'}</button>
+            <div class="flex flex-wrap justify-end gap-2">
+              ${revLive ? `<button id="btn-ask-live-ai" type="button" ${revSt.loading ? 'disabled' : ''} class="px-3 py-1.5 rounded-lg text-xs font-semibold cursor-pointer">Ask ${esc(revLive.label)}</button>` : ''}
+              <button id="btn-run-ai-review" type="button" ${revSt.loading ? 'disabled' : ''} class="cta-primary px-3 py-1.5 rounded-lg text-xs font-semibold cursor-pointer">${revSt.loading ? (revChain[0].provId === 'medgemma' ? 'Reviewing (about a minute)…' : 'Reviewing with AI…') : revFree ? 'Run Free Check' : revSt.result ? 'Review Again' : 'Run AI Review'}</button>
             </div>
           ` : `
             <div class="flex flex-wrap items-center justify-between gap-2 text-[var(--muted-foreground)]">
-              <span>Add an online AI API key in Settings to use AI review.</span>
+              <span>No model in your chain can review. Add an API key in Settings, or change the chain below.</span>
               <button id="btn-ai-review-open-settings" type="button" class="px-2.5 py-1 rounded-lg text-xs font-semibold cursor-pointer shrink-0">Open AI Settings</button>
             </div>
           `}
@@ -9639,8 +9972,12 @@ Be brief. Each optionBreakdown line has at most 12 words${userNote ? ', and the 
       });
       document.getElementById('btn-feedback-current').addEventListener('click', () => openFeedbackModal(q));
       document.getElementById('btn-flag-current').addEventListener('click', () => quickMarkForReview(q));
-      document.getElementById('btn-discard-quick').addEventListener('click', () => quickDiscard(q));
-      document.getElementById('btn-exit-session').addEventListener('click', () => quizMode === 'bank' ? switchTab('review') : endActiveSession());
+      document.getElementById('btn-discard-quick').addEventListener('click', () => { toggleQuestionMenu(false); openDiscardModal(q); });
+      document.getElementById('btn-exit-session').addEventListener('click', () => {
+        toggleQuestionMenu(false);
+        if (quizMode === 'bank') switchTab('review');
+        else confirmExitSession();
+      });
       renderExamFocusNote();
       const eb = document.getElementById('btn-edit-flag-banner');
       if (eb) eb.addEventListener('click', () => openFlagModal(q));
@@ -9660,10 +9997,6 @@ Be brief. Each optionBreakdown line has at most 12 words${userNote ? ', and the 
       });
       document.getElementById('btn-modify-ai-chain')?.addEventListener('click', openAiChainModal);
       document.getElementById('btn-ai-review-open-settings')?.addEventListener('click', () => openAiSettings());
-      document.getElementById('ai-review-medgemma')?.addEventListener('change', e => {
-        reviewWithMedGemma = e.target.checked;
-        renderQuiz();
-      });
       const revNoteEl = document.getElementById('ai-review-note');
       if (revNoteEl) revNoteEl.addEventListener('input', () => {
         aiReviewState[q.id] = { ...(aiReviewState[q.id] || { open: true }), userNote: revNoteEl.value };
@@ -9676,6 +10009,7 @@ Be brief. Each optionBreakdown line has at most 12 words${userNote ? ', and the 
         renderQuiz();
       }));
       document.getElementById('btn-run-ai-review')?.addEventListener('click', () => runAiReview(q, rec));
+      document.getElementById('btn-ask-live-ai')?.addEventListener('click', () => runAiReview(q, rec, true));
       document.getElementById('btn-ai-apply-fix')?.addEventListener('click', () => {
         const r = aiReviewState[q.id]?.result;
         if (!r) return;
@@ -9700,7 +10034,7 @@ Be brief. Each optionBreakdown line has at most 12 words${userNote ? ', and the 
           category: st?.result?.verdict === 'Key Reconsidered' ? 'Inaccurate / Outdated Fact' : 'Needs Review',
           severity: st?.result?.verdict === 'Key Reconsidered' ? 'High' : 'Medium',
           role: 'Pharmacist',
-          notes: [st?.sentNote || st?.userNote ? `User: ${st.sentNote || st.userNote}` : '', st?.result ? `AI (${st.result.verdict}): ${st.result.reconsideration}` : ''].filter(Boolean).join(' | ') || 'Flagged via AI Review.',
+          notes: [st?.sentNote || st?.userNote ? `User: ${st.sentNote || st.userNote}` : '', st?.result ? `${st.result.builtIn ? 'Free check' : 'AI'} (${st.result.verdict}): ${st.result.reconsideration}` : ''].filter(Boolean).join(' | ') || 'Flagged via AI Review.',
           suggestion: st?.result?.updatedRationale || '',
           createdAt: state.flags[q.id]?.createdAt || now,
           updatedAt: now,
@@ -9711,22 +10045,13 @@ Be brief. Each optionBreakdown line has at most 12 words${userNote ? ', and the 
       });
       document.getElementById('btn-ai-discard-q')?.addEventListener('click', () => {
         const st = aiReviewState[q.id];
-        const now = new Date().toISOString();
-        state.flags[q.id] = {
-          id: q.id,
-          status: 'Discarded',
-          category: 'Inaccurate / Outdated Fact',
-          severity: 'High',
-          role: 'Pharmacist',
-          notes: [st?.sentNote || st?.userNote ? `User: ${st.sentNote || st.userNote}` : '', st?.result ? `AI (${st.result.verdict}): ${st.result.reconsideration}` : ''].filter(Boolean).join(' | ') || 'Discarded after AI Review.',
-          suggestion: st?.result?.updatedRationale || '',
-          createdAt: state.flags[q.id]?.createdAt || now,
-          updatedAt: now,
-          snapshot: q
-        };
-        saveState(); updateHeaderMetrics();
-        showToast(`Discarded ${q.id} after AI review`);
-        handleNext();
+        const wrongKey = st?.result?.verdict === 'Key Reconsidered';
+        openDiscardModal(q, {
+          category: wrongKey ? 'Inaccurate / Outdated Fact' : '',
+          severity: wrongKey ? 'High' : '',
+          notes: [st?.sentNote || st?.userNote ? `User: ${st.sentNote || st.userNote}` : '', st?.result ? `${st.result.builtIn ? 'Free check' : 'AI'} (${st.result.verdict}): ${st.result.reconsideration}` : ''].filter(Boolean).join(' | '),
+          suggestion: st?.result?.updatedRationale || ''
+        });
       });
     }
 
@@ -9839,7 +10164,8 @@ Be brief. Each optionBreakdown line has at most 12 words${userNote ? ', and the 
       } else if (quizMode === 'stream') {
         if (state.streamSession?.showSummary) { state.streamSession.showSummary = false; }
         if (state.streamPos < state.streamHistory.length - 1 && matchesFilters(state.streamHistory[state.streamPos + 1]?.q)) state.streamPos += 1;
-        else pushNextStreamCard();
+        // Past the end: the screen waits for the next live question on the subtopic
+        else if (!pushNextStreamCard() && filters.subtopic) state.streamPos = state.streamHistory.length;
         saveState(); renderQuiz();
       } else { bankIndex += 1; renderQuiz(); }
     }
@@ -9893,7 +10219,6 @@ Be brief. Each optionBreakdown line has at most 12 words${userNote ? ', and the 
       document.getElementById('rq-open').textContent = String(all.filter(f => f.status === 'Open').length);
       document.getElementById('rq-reviewing').textContent = String(all.filter(f => f.status === 'Under Review').length);
       document.getElementById('rq-discarded').textContent = String(all.filter(f => f.status === 'Discarded').length);
-      document.getElementById('rq-resolved').textContent = String(all.filter(f => f.status === 'Resolved').length);
 
       const sf = document.getElementById('rq-status-filter').value;
       const filtered = all.filter(f => {
@@ -9906,22 +10231,21 @@ Be brief. Each optionBreakdown line has at most 12 words${userNote ? ', and the 
       // A search goes straight to what it finds
       const nothingFound = Boolean(qtxt) && sf === 'All' && !filtered.length;
       document.getElementById('rq-counts').classList.toggle('hidden', Boolean(qtxt));
-      document.getElementById('rq-tools').classList.toggle('hidden', nothingFound);
-      list.classList.toggle('hidden', nothingFound);
+      document.getElementById('rq-box').classList.toggle('hidden', nothingFound);
       if (all.length === 0) {
-        list.innerHTML = `<div class="bg-[var(--card)] card-box rounded-xl p-8 text-center space-y-2.5"><div class="text-sm font-semibold">No flagged or discarded questions</div><p class="text-xs text-[var(--muted-foreground)] max-w-md mx-auto">All questions are assumed valid and eligible to recycle until you manually flag, pause, or discard them here. Live and MG2 questions saved to Core are also listed here.</p></div>`;
+        list.innerHTML = `<div class="p-5 text-center space-y-2.5"><div class="text-sm font-semibold">No flagged or discarded questions</div><p class="text-xs text-[var(--muted-foreground)] max-w-md mx-auto">All questions are assumed valid and eligible to recycle until you manually flag, pause, or discard them here. Live and MG2 questions saved to Core are also listed here.</p></div>`;
         return;
       }
-      if (filtered.length === 0) { list.innerHTML = `<div class="bg-[var(--card)] card-box rounded-xl p-6 text-center text-xs text-[var(--muted-foreground)]">No items match this filter.</div>`; return; }
+      if (filtered.length === 0) { list.innerHTML = `<div class="p-5 text-center text-xs text-[var(--muted-foreground)]">No items match this filter.</div>`; return; }
 
       list.innerHTML = filtered.map(f => {
         const q = f.snapshot || findQuestionById(f.id);
         const isGen = f.status === 'Generated';
         const tone = !isGen ? 'var(--chart-5)' : f.category === 'MG2' ? 'var(--medgemma)' : 'var(--primary)';
-        return `<div class="bg-[var(--card)] card-box rounded-xl p-4 space-y-2.5 text-xs">
+        return `<div class="bg-[var(--content)] card-box rounded-xl p-3 space-y-2.5 text-xs">
           <div class="flex flex-wrap items-center justify-between gap-2">
             <div class="flex flex-wrap items-center gap-1.5">
-              <span class="font-mono font-semibold px-2 py-0.5 rounded border border-[var(--border)] bg-[var(--content)]">${esc(f.id)}</span>
+              <span class="font-mono font-semibold px-2 py-0.5 rounded border border-[var(--border)] bg-[var(--card)]">${esc(f.id)}</span>
               <span class="px-2 py-0.5 rounded-full border font-medium" style="background: color-mix(in srgb, ${tone} 13%, transparent); border-color: color-mix(in srgb, ${tone} 38%, transparent); color: ${tone};">${esc(f.category)}</span>
             </div>
             <select data-rq-st="${esc(f.id)}" class="rounded-lg border px-2 py-1 text-xs font-medium cursor-pointer" style="${statusStyle(f.status)}">
@@ -9929,9 +10253,9 @@ Be brief. Each optionBreakdown line has at most 12 words${userNote ? ', and the 
             </select>
           </div>
           ${q ? `<div class="text-[var(--muted-foreground)] leading-snug"><strong class="text-[var(--foreground)]">Stem:</strong> ${formatRich(q.stem)}</div>` : ''}
-          <div class="rounded-lg border border-[var(--border)] bg-[var(--content)] p-2.5">${isGen ? `<strong>Answer:</strong> ${esc(q.options[q.answer])}${q.rationale ? ` &middot; ${esc(q.rationale)}` : ''}` : `<strong>Note:</strong> ${esc(f.notes)}`}${f.suggestion ? ` &middot; <strong>Fix:</strong> ${esc(f.suggestion)}` : ''}</div>
+          <div class="rounded-lg border border-[var(--border)] bg-[var(--card)] p-2.5">${isGen ? `<strong>Answer:</strong> ${esc(q.options[q.answer])}${q.rationale ? ` &middot; ${esc(q.rationale)}` : ''}` : `<strong>Note:</strong> ${esc(f.notes)}`}${f.suggestion ? ` &middot; <strong>Fix:</strong> ${esc(f.suggestion)}` : ''}</div>
           <div class="flex justify-end gap-2">
-            <button type="button" data-rq-edit="${esc(f.id)}" class="px-2.5 py-1 rounded-lg border border-[var(--border)] bg-[var(--content)] font-medium cursor-pointer">Edit</button>
+            <button type="button" data-rq-edit="${esc(f.id)}" class="px-2.5 py-1 rounded-lg border border-[var(--border)] bg-[var(--card)] font-medium cursor-pointer">Edit</button>
             ${isGen ? `<button type="button" data-rq-uncore="${esc(f.id)}" class="px-2.5 py-1 rounded-lg border font-medium cursor-pointer" style="border-color: color-mix(in srgb, var(--error) 35%, transparent); color: var(--error); background: color-mix(in srgb, var(--error) 8%, transparent);">Remove from Core</button>` : `<button type="button" data-rq-restore="${esc(f.id)}" class="px-2.5 py-1 rounded-lg border font-medium cursor-pointer" style="border-color: color-mix(in srgb, var(--success) 35%, transparent); color: var(--success); background: color-mix(in srgb, var(--success) 8%, transparent);">Restore &amp; Clear</button>`}
           </div>
         </div>`;
@@ -9961,6 +10285,51 @@ Be brief. Each optionBreakdown line has at most 12 words${userNote ? ', and the 
       document.body.appendChild(a); a.click(); a.remove();
     }
 
+    // The save dialog of Android or of the browser asks for the folder. A browser without one uses its download folder.
+    async function saveTextFile({ filename, data, mime, description }) {
+      const native = window.Capacitor?.isNativePlatform?.() ? window.Capacitor.Plugins?.NativeFileExport : null;
+      if (native) {
+        const res = await native.saveJsonFile({ filename, content: data, mimeType: mime });
+        return res?.cancelled ? 'cancelled' : 'native-picker';
+      }
+      if (typeof window.showSaveFilePicker === 'function') {
+        try {
+          const handle = await window.showSaveFilePicker({
+            suggestedName: filename,
+            types: [{ description, accept: { [mime]: [filename.slice(filename.lastIndexOf('.'))] } }]
+          });
+          const writable = await handle.createWritable();
+          await writable.write(data);
+          await writable.close();
+          return 'fs-picker';
+        } catch (err) {
+          if (err?.name === 'AbortError') return 'cancelled';
+        }
+      }
+      downloadFile(filename, data, mime);
+      return 'download';
+    }
+
+    async function exportReviewList(type) {
+      const entries = getFlaggedTabEntries();
+      if (!entries.length) { showToast('There are no questions to export yet'); return; }
+      const cell = v => `"${String(v ?? '').replace(/"/g, '""')}"`;
+      const data = type === 'json'
+        ? JSON.stringify({ exportedAt: new Date().toISOString(), items: entries }, null, 2)
+        // The mark at the start makes Excel read the symbols correctly
+        : '\ufeff' + ['ID,Status,Category,Notes,Suggestion,Citation', ...entries.map(f => {
+          const q = f.snapshot || findQuestionById(f.id);
+          return [f.id, f.status, f.category, f.notes, f.suggestion, q?.citation].map(cell).join(',');
+        })].join('\r\n');
+      const filename = `titrate_review_${new Date().toISOString().slice(0, 10)}.${type}`;
+      try {
+        const how = await saveTextFile({ filename, data, mime: type === 'json' ? 'application/json' : 'text/csv', description: `${type.toUpperCase()} file` });
+        if (how !== 'cancelled') showToast(how === 'download' ? `Saved ${filename} to your download folder` : `Saved ${filename}`, 4000);
+      } catch (err) {
+        showToast(`Could not save the file: ${err?.message || err}`, 5000);
+      }
+    }
+
     // Per-Specialty Quick-Reference Pearls (derived directly from vetted Core bank)
     function classifyPearlTag(q) {
       const hay = `${q.stem || ''} ${q.rationale || ''} ${getSubCategory(q)}`;
@@ -9984,6 +10353,85 @@ Be brief. Each optionBreakdown line has at most 12 words${userNote ? ', and the 
 
     // Keeps the stream on this engine's specialty until the session ends. An online AI writes the first question
     // while the user waits. MedGemma is slow, so it writes in the background behind a built-in question.
+    // ----- One subtopic: a live AI writes every question on it until the session ends -----
+    const hasBuiltInOn = cfg => GENERATORS.find(g => g.domain === cfg.domain).items.some(it => it.subCategory === cfg.subtopic) ||
+      CORE_QUESTIONS.some(q => !isBlockedTopic(q) && !isExcludedFromRotation(q.id) && !isCoreAnswered(q.id) && itemMatchesCfg(q, cfg));
+
+    function startTopicSession(gen, subtopic) {
+      const topic = { setting: 'All', domain: gen.domain, subtopic };
+      const live = getGenerateModels().length > 0 || getQueuedAiCount(topic) > 0;
+      if (!live && !hasBuiltInOn(topic)) {
+        openConfirmModal({
+          title: 'This Subtopic Needs a Live AI',
+          subtitle: subtopic,
+          body: 'It has no built-in questions. Add a free Google Gemini key in Settings, or import MedGemma 2 in the Android app, and the AI writes questions on it.',
+          confirmLabel: 'Open AI Settings',
+          cancelLabel: 'Not Now',
+          onConfirm: () => { closeResetConfirmModal(); openAiSettings(); }
+        });
+        return;
+      }
+      // Built-in questions on it start over in a new session
+      const used = gen.usedItems();
+      if (!gen.countUnused(subtopic)) used.splice(0, used.length, ...used.filter(i => gen.items[i].subCategory !== subtopic));
+      stopOtherPrefetch(getTopicKey(topic));
+      filters = { ...topic, generate: true };
+      quizMode = 'stream';
+      if (state.streamSession?.showSummary) state.streamSession = createStreamSession();
+      state.streamPos = state.streamHistory.length; // starts with a new question
+      topicProblem = '';
+      switchTab('quiz');
+      showToast(live ? `Live AI questions on ${subtopic} until you exit the session` : 'These are built-in questions. Add an AI in Settings for live ones on this subtopic.', live ? 2500 : 5000);
+    }
+
+    let topicWaitKey = ''; // the subtopic whose next question the screen waits for
+    let topicProblem = '';
+    async function waitForTopicQuestion() {
+      const cfg = { ...filters };
+      const key = getTopicKey(cfg);
+      if (topicWaitKey === key) return;
+      topicWaitKey = key;
+      const isOpen = () => topicWaitKey === key && quizMode === 'stream' && filters.generate && getTopicKey(filters) === key && !state.streamSession?.showSummary;
+      const isWriting = () => (aiPrefetchInFlight && prefetchExam === key) || (prefetchNext && getTopicKey(prefetchNext.cfg) === key);
+      writeProblem = '';
+      maybePrefetchAiQueue(cfg, { force: true });
+      while (isOpen() && !getQueuedAiCount(cfg) && isWriting()) await new Promise(resolve => setTimeout(resolve, 200));
+      const open = isOpen();
+      if (topicWaitKey === key) topicWaitKey = '';
+      if (!open) return;
+      if (!getQueuedAiCount(cfg)) topicProblem = writeProblem || (navigator.onLine === false ? 'You are offline' : 'The AI gave no usable question');
+      if (activeTab === 'quiz') renderQuiz();
+    }
+
+    function renderTopicWait(stage) {
+      const models = getGenerateModels();
+      const gen = GENERATORS.find(g => g.domain === filters.domain);
+      const waiting = models.length > 0 && !topicProblem;
+      const builtIn = models.length > 0 && Boolean(gen.countUnused(filters.subtopic));
+      stage.innerHTML = `<article id="topic-wait" role="status" class="bg-[var(--card)] card-box rounded-xl p-6 sm:p-8 text-center space-y-3 fade-in">
+        ${waiting ? '<div class="topic-dots" aria-hidden="true"><i></i><i></i><i></i></div>' : ''}
+        <h2 class="text-base font-semibold">${waiting ? 'Writing Your Question' : models.length ? 'No Question Came Back' : 'No More Built-in Questions'}</h2>
+        <p class="text-sm font-medium">${esc(filters.subtopic)}</p>
+        <p class="text-xs text-[var(--muted-foreground)] leading-snug break-words">${waiting
+          ? `${esc(models[0].label)} is writing on this subtopic. ${models[0].provId === 'medgemma' ? 'On the phone this takes a minute or two.' : 'This usually takes less than 30 seconds.'}`
+          : models.length ? esc(topicProblem) : 'Add an AI in Settings for new questions on this subtopic.'}</p>
+        <div class="flex flex-wrap items-center justify-center gap-2 pt-1">
+          ${waiting ? '' : models.length ? '<button id="topic-retry" type="button" class="cta-primary px-4 py-2 rounded-xl text-xs font-semibold cursor-pointer">Try Again</button>' : ''}
+          ${builtIn ? '<button id="topic-builtin" type="button" class="px-4 py-2 rounded-xl text-xs font-semibold cursor-pointer">Use a Built-in Question</button>' : ''}
+          ${waiting ? '' : '<button id="topic-settings" type="button" class="px-4 py-2 rounded-xl text-xs font-semibold cursor-pointer">Open AI Settings</button>'}
+          ${previousStreamPos() >= 0 ? '<button id="topic-prev" type="button" class="px-4 py-2 rounded-xl text-xs font-semibold cursor-pointer">← Previous</button>' : ''}
+          <button id="topic-exit" type="button" class="px-4 py-2 rounded-xl text-xs font-semibold cursor-pointer">Exit Session</button>
+        </div>
+      </article>`;
+      const on = (id, run) => document.getElementById(id)?.addEventListener('click', run);
+      on('topic-retry', () => { topicProblem = ''; renderQuiz(); });
+      on('topic-builtin', () => { topicProblem = ''; pushNextStreamCard({ builtIn: true }); renderQuiz(); });
+      on('topic-settings', () => openAiSettings());
+      on('topic-prev', handlePrev);
+      on('topic-exit', confirmExitSession);
+      if (waiting) waitForTopicQuestion();
+    }
+
     async function generateFromEngine(gen, btn) {
       const topic = { setting: 'All', domain: gen.domain };
       let res = null;
@@ -10018,6 +10466,14 @@ Be brief. Each optionBreakdown line has at most 12 words${userNote ? ', and the 
     }
 
     const openEngines = new Set(); // engines with their subtopics shown
+    const openCoreGroups = new Set(); // categories with their Core questions shown
+    function toggleReviewGroup(btn, openGroups, key) {
+      const open = btn.getAttribute('aria-expanded') !== 'true';
+      btn.setAttribute('aria-expanded', String(open));
+      document.getElementById(btn.getAttribute('aria-controls')).classList.toggle('hidden', !open);
+      openGroups[open ? 'add' : 'delete'](key);
+    }
+
     function renderEngines(qtxt) {
       const has = text => text.toLowerCase().includes(qtxt);
       const shown = GENERATORS.filter(g => !qtxt || [g.name, g.domain, ...g.subtopics].some(has));
@@ -10037,16 +10493,18 @@ Be brief. Each optionBreakdown line has at most 12 words${userNote ? ', and the 
             <button type="button" data-try-gen="${esc(g.code)}" class="shrink-0 min-h-[40px] px-3 rounded-lg text-xs font-semibold cursor-pointer">Generate</button>
           </div>
           <div id="engine-${esc(g.code)}" class="${open ? '' : 'hidden'} px-3 pb-3 space-y-2">
-            <ul class="flex flex-wrap gap-1">${g.subtopics.map(st => `<li class="px-1.5 py-0.5 rounded-md border border-[var(--border)] bg-[var(--card)] text-[11px] leading-tight">${esc(st)}</li>`).join('')}</ul>
-            <a href="${esc(g.sourceUrl)}" target="_blank" rel="noopener noreferrer" class="underline block truncate" style="color: var(--link);">${esc(g.citation)} ↗</a>
+            <ul class="flex flex-wrap gap-1.5">${g.subtopics.map((st, i) => `<li class="max-w-full"><button type="button" data-engine="${esc(g.code)}" data-topic="${i}" class="min-h-[36px] max-w-full px-2.5 py-1 rounded-lg text-left text-[11.5px] font-medium leading-tight cursor-pointer">${esc(st)}</button></li>`).join('')}</ul>
+            <details>
+              <summary class="min-h-[36px] flex items-center font-semibold cursor-pointer">Guideline Sources (${g.sources.length})</summary>
+              <ul class="space-y-1.5">${g.sources.map(src => `<li><a href="${esc(src.sourceUrl)}" target="_blank" rel="noopener noreferrer" class="underline leading-snug" style="color: var(--link);">${esc(src.citation)} ↗</a></li>`).join('')}</ul>
+            </details>
           </div>
         </div>`;
       }).join('');
-      grid.querySelectorAll('[data-engine-toggle]').forEach(btn => btn.addEventListener('click', () => {
-        const open = btn.getAttribute('aria-expanded') !== 'true';
-        btn.setAttribute('aria-expanded', String(open));
-        document.getElementById(btn.getAttribute('aria-controls')).classList.toggle('hidden', !open);
-        openEngines[open ? 'add' : 'delete'](btn.dataset.engineToggle);
+      grid.querySelectorAll('[data-engine-toggle]').forEach(btn => btn.addEventListener('click', () => toggleReviewGroup(btn, openEngines, btn.dataset.engineToggle)));
+      grid.querySelectorAll('[data-topic]').forEach(btn => btn.addEventListener('click', () => {
+        const gen = GENERATORS.find(g => g.code === btn.dataset.engine);
+        startTopicSession(gen, gen.subtopics[Number(btn.dataset.topic)]);
       }));
       grid.querySelectorAll('[data-try-gen]').forEach(btn => btn.addEventListener('click', () =>
         generateFromEngine(GENERATORS.find(g => g.code === btn.dataset.tryGen), btn)));
@@ -10064,28 +10522,42 @@ Be brief. Each optionBreakdown line has at most 12 words${userNote ? ', and the 
       const items = CORE_QUESTIONS.filter(q => !qtxt || `${q.id} ${q.domain} ${getSubCategory(q)} ${q.stem} ${q.citation}`.toLowerCase().includes(qtxt));
 
       document.getElementById('audit-heading').textContent = `Core Questions (${items.length})`;
-      document.getElementById('audit-list').innerHTML = items.length ? `
-        <div class="grid grid-cols-1 md:grid-cols-2 gap-2.5 text-xs">
-          ${items.map(q => {
-            const f = state.flags[q.id];
-            return `<div class="bg-[var(--card)] card-box rounded-xl p-3.5 space-y-2">
-              <div class="flex flex-wrap items-center justify-between gap-1.5">
-                <div class="flex flex-wrap gap-1 items-center">
-                  <span class="font-mono font-semibold px-1.5 py-0.5 rounded border border-[var(--border)] bg-[var(--content)]">${esc(q.id)}</span>
-                  <span class="px-1.5 py-0.5 rounded-full border font-medium" style="background: color-mix(in srgb, var(--chart-2) 13%, transparent); border-color: color-mix(in srgb, var(--chart-2) 38%, transparent); color: var(--chart-2);">${esc(getSubCategory(q))}</span>
-                </div>
-                ${f ? `<span class="px-1.5 py-0.5 rounded-full border font-medium" style="${statusStyle(f.status)}">${esc(f.status)}</span>` : ''}
-              </div>
-              <p class="leading-relaxed">${formatRich(q.stem)}</p>
-              <a href="${esc(q.sourceUrl)}" target="_blank" rel="noopener noreferrer" class="underline block truncate" style="color: var(--link);">${esc(q.citation)} ↗</a>
-              <div class="flex justify-end gap-1.5">
-                ${(q.promotedFromLive && !BASE_CORE_IDS.has(q.id)) ? `<button type="button" data-aud-rem="${esc(q.id)}" class="px-2 py-1 rounded border font-medium cursor-pointer" style="border-color: color-mix(in srgb, var(--error) 32%, transparent); color: var(--error); background: color-mix(in srgb, var(--error) 7%, transparent);">Remove</button>` : ''}
-                <button type="button" data-aud-go="${esc(q.id)}" class="px-2 py-1 rounded border border-[var(--border)] bg-[var(--content)] font-medium cursor-pointer">Open</button>
-                <button type="button" data-aud-fl="${esc(q.id)}" class="px-2 py-1 rounded border border-[var(--border)] bg-[var(--card)] font-medium cursor-pointer">${f ? 'Edit Flag' : 'Flag / Discard'}</button>
-              </div>
-            </div>`;
-          }).join('')}
-        </div>` : `<div class="bg-[var(--card)] card-box rounded-xl p-6 text-center text-xs text-[var(--muted-foreground)]">No core questions match.</div>`;
+      const card = q => {
+        const f = state.flags[q.id];
+        return `<div class="bg-[var(--content)] card-box rounded-xl p-3 space-y-2">
+          <div class="flex flex-wrap items-center justify-between gap-1.5">
+            <div class="flex flex-wrap gap-1 items-center">
+              <span class="font-mono font-semibold px-1.5 py-0.5 rounded border border-[var(--border)] bg-[var(--card)]">${esc(q.id)}</span>
+              <span class="px-1.5 py-0.5 rounded-full border font-medium" style="background: color-mix(in srgb, var(--chart-2) 13%, transparent); border-color: color-mix(in srgb, var(--chart-2) 38%, transparent); color: var(--chart-2);">${esc(getSubCategory(q))}</span>
+            </div>
+            ${f ? `<span class="px-1.5 py-0.5 rounded-full border font-medium" style="${statusStyle(f.status)}">${esc(f.status)}</span>` : ''}
+          </div>
+          <p class="leading-relaxed">${formatRich(q.stem)}</p>
+          <a href="${esc(q.sourceUrl)}" target="_blank" rel="noopener noreferrer" class="underline block truncate" style="color: var(--link);">${esc(q.citation)} ↗</a>
+          <div class="flex justify-end gap-1.5">
+            ${(q.promotedFromLive && !BASE_CORE_IDS.has(q.id)) ? `<button type="button" data-aud-rem="${esc(q.id)}" class="px-2 py-1 rounded border font-medium cursor-pointer" style="border-color: color-mix(in srgb, var(--error) 32%, transparent); color: var(--error); background: color-mix(in srgb, var(--error) 7%, transparent);">Remove</button>` : ''}
+            <button type="button" data-aud-go="${esc(q.id)}" class="px-2 py-1 rounded border border-[var(--border)] bg-[var(--card)] font-medium cursor-pointer">Open</button>
+            <button type="button" data-aud-fl="${esc(q.id)}" class="px-2 py-1 rounded border border-[var(--border)] bg-[var(--card)] font-medium cursor-pointer">${f ? 'Edit Flag' : 'Flag / Discard'}</button>
+          </div>
+        </div>`;
+      };
+      const groups = GENERATORS.map(g => g.domain).sort()
+        .map(domain => ({ domain, id: domain.replace(/\W+/g, '-'), list: items.filter(q => q.domain === domain) }))
+        .filter(g => g.list.length);
+      document.getElementById('audit-list').innerHTML = groups.map(({ domain, id, list }) => {
+        const open = openCoreGroups.has(domain) || Boolean(qtxt);
+        return `<div class="bg-[var(--card)] card-box rounded-xl min-w-0">
+          <button type="button" data-core-group="${esc(domain)}" aria-expanded="${open}" aria-controls="core-${id}" class="engine-toggle w-full min-h-[48px] px-3 flex items-center gap-2 text-left cursor-pointer">
+            <span class="chev text-base leading-none" aria-hidden="true">▸</span>
+            ${specialtyIconHtml(domain, 28, 17)}
+            <span class="min-w-0 flex-1 text-sm font-semibold leading-tight">${esc(domain)}</span>
+            <span class="shrink-0 text-xs tabular-nums text-[var(--muted-foreground)]">${list.length}</span>
+          </button>
+          <div id="core-${id}" class="${open ? '' : 'hidden'} px-3 pb-3 grid grid-cols-1 md:grid-cols-2 gap-2.5 text-xs">${list.map(card).join('')}</div>
+        </div>`;
+      }).join('') || `<div class="bg-[var(--card)] card-box rounded-xl p-6 text-center text-xs text-[var(--muted-foreground)]">No core questions match.</div>`;
+
+      document.querySelectorAll('[data-core-group]').forEach(btn => btn.addEventListener('click', () => toggleReviewGroup(btn, openCoreGroups, btn.dataset.coreGroup)));
 
       document.querySelectorAll('[data-aud-go]').forEach(b => b.addEventListener('click', () => {
         quizMode = 'bank';
@@ -10300,15 +10772,27 @@ Be brief. Each optionBreakdown line has at most 12 words${userNote ? ', and the 
     renderStartButton();
     document.getElementById('rq-status-filter').addEventListener('change', renderReviewTab);
     document.getElementById('review-search').addEventListener('input', renderReviewTab);
-    document.getElementById('btn-export-json').addEventListener('click', () => { downloadFile('titrate_review_queue.json', JSON.stringify({ exportedAt: new Date().toISOString(), items: getFlaggedTabEntries() }, null, 2), 'application/json'); showToast('Exported JSON'); });
-    document.getElementById('btn-export-csv').addEventListener('click', () => {
-      const c = v => `"${String(v ?? '').replace(/"/g, '""')}"`;
-      const rows = getFlaggedTabEntries().map(f => { const q = f.snapshot || findQuestionById(f.id); return [f.id, f.status, f.category, f.notes, f.suggestion, q?.citation].map(c).join(','); });
-      downloadFile('titrate_review_queue.csv', ['ID,Status,Category,Notes,Suggestion,Citation', ...rows].join('\n'), 'text/csv'); showToast('Exported CSV');
+    document.getElementById('btn-export-json').addEventListener('click', () => exportReviewList('json'));
+    document.getElementById('btn-export-csv').addEventListener('click', () => exportReviewList('csv'));
+    document.getElementById('btn-clear-flags').addEventListener('click', () => {
+      const flags = Object.values(state.flags);
+      if (!flags.length) { showToast('There are no flags to clear'); return; }
+      const discarded = flags.filter(f => f.status === 'Discarded').length;
+      openConfirmModal({
+        title: 'Clear All Flags?',
+        subtitle: `${flags.length} flagged question${flags.length === 1 ? '' : 's'}. This cannot be undone.`,
+        body: `This deletes every flag with its reason and notes.${discarded ? ` ${discarded === 1 ? 'The discarded question comes' : `The ${discarded} discarded questions come`} back into your quizzes.` : ''} Generated questions stay saved. To keep a copy, export first.`,
+        confirmLabel: 'Clear Flags',
+        onConfirm: () => {
+          closeResetConfirmModal();
+          Object.keys(state.flags).forEach(removeFlag);
+          saveState(); updateHeaderMetrics(); renderReviewTab();
+          showToast('Flags cleared');
+        }
+      });
     });
-    document.getElementById('btn-clear-flags').addEventListener('click', () => { Object.keys(state.flags).forEach(removeFlag); saveState(); updateHeaderMetrics(); renderReviewTab(); showToast('Cleared flags'); });
     let pendingConfirmAction = null;
-    function openConfirmModal({ title, subtitle = 'This action cannot be undone.', body, confirmLabel = 'Confirm', onConfirm }) {
+    function openConfirmModal({ title, subtitle = 'This action cannot be undone.', body, confirmLabel = 'Confirm', cancelLabel = 'Cancel', onConfirm }) {
       const m = document.getElementById('reset-confirm-modal');
       if (!m) return;
       const tEl = document.getElementById('reset-modal-title');
@@ -10319,6 +10803,7 @@ Be brief. Each optionBreakdown line has at most 12 words${userNote ? ', and the 
       if (sEl) sEl.textContent = subtitle;
       if (bEl) bEl.textContent = body;
       if (yEl) yEl.textContent = confirmLabel;
+      document.getElementById('reset-confirm-cancel').textContent = cancelLabel;
       pendingConfirmAction = typeof onConfirm === 'function' ? onConfirm : null;
       m.classList.remove('hidden');
       m.classList.add('flex');
@@ -10367,6 +10852,16 @@ Be brief. Each optionBreakdown line has at most 12 words${userNote ? ', and the 
       else closeResetConfirmModal();
     });
 
+    document.getElementById('discard-close').addEventListener('click', closeDiscardModal);
+    document.getElementById('discard-cancel').addEventListener('click', closeDiscardModal);
+    document.getElementById('discard-confirm').addEventListener('click', confirmDiscard);
+    document.getElementById('discard-modal').addEventListener('click', e => { if (e.target.id === 'discard-modal') closeDiscardModal(); });
+    // A click also fires for a reason that was already chosen
+    document.getElementById('discard-reasons').addEventListener('click', e => {
+      if (e.target.name !== 'discard-reason') return;
+      updateDiscardButton();
+      if (!settings.confirmBeforeDiscard) confirmDiscard();
+    });
     document.getElementById('flag-modal-close').addEventListener('click', closeFlagModal);
     document.getElementById('flag-cancel-btn').addEventListener('click', closeFlagModal);
     document.getElementById('flag-modal').addEventListener('click', e => { if (e.target.id === 'flag-modal') closeFlagModal(); });
@@ -10415,10 +10910,11 @@ Be brief. Each optionBreakdown line has at most 12 words${userNote ? ', and the 
       if (e.key === 'Escape' && !chainModal.classList.contains('hidden')) { closeAiChainModal(); return; }
       if (e.key === 'Escape' && !document.getElementById('medgemma-notice-modal').classList.contains('hidden')) { closeMedGemmaNotice(false); return; }
       if (e.key === 'Escape' && !choiceModal.classList.contains('hidden')) { closePrimaryChoiceModal(); return; }
+      if (e.key === 'Escape' && !document.getElementById('discard-modal').classList.contains('hidden')) { closeDiscardModal(); return; }
       if (e.key === 'Escape' && !document.getElementById('reset-confirm-modal').classList.contains('hidden')) { closeResetConfirmModal(); return; }
       if (e.key === 'Escape' && !document.getElementById('feedback-github-modal').classList.contains('hidden')) { closeFeedbackModal(); return; }
       if (e.key === 'Escape' && !document.getElementById('flag-modal').classList.contains('hidden')) { closeFlagModal(); return; }
-      if (activeTab !== 'quiz' || ['INPUT', 'TEXTAREA', 'SELECT'].includes(document.activeElement?.tagName) || !document.getElementById('flag-modal').classList.contains('hidden') || !document.getElementById('feedback-github-modal').classList.contains('hidden') || !document.getElementById('reset-confirm-modal').classList.contains('hidden') || !choiceModal.classList.contains('hidden') || !chainModal.classList.contains('hidden') || (expModal && !expModal.classList.contains('hidden'))) return;
+      if (activeTab !== 'quiz' || ['INPUT', 'TEXTAREA', 'SELECT'].includes(document.activeElement?.tagName) || !document.getElementById('flag-modal').classList.contains('hidden') || !document.getElementById('discard-modal').classList.contains('hidden') || !document.getElementById('feedback-github-modal').classList.contains('hidden') || !document.getElementById('reset-confirm-modal').classList.contains('hidden') || !choiceModal.classList.contains('hidden') || !chainModal.classList.contains('hidden') || (expModal && !expModal.classList.contains('hidden'))) return;
       if ((quizMode === 'session' && state.session?.showSummary) || (quizMode === 'stream' && state.streamSession?.showSummary)) {
         if (e.key === 'ArrowLeft') handlePrev();
         return;
@@ -10919,26 +11415,9 @@ Be brief. Each optionBreakdown line has at most 12 words${userNote ? ', and the 
         }
       }
 
-      if (destination === 'picker' || (destination === 'downloads' && capNativeExport)) {
-        if (capNativeExport && typeof capNativeExport.saveJsonFile === 'function') {
-          const res = await capNativeExport.saveJsonFile({ filename: cleanName, content: data });
-          if (res?.cancelled) return { ok: false, cancelled: true, filename: cleanName };
-          return { ok: true, mode: 'native-picker', filename: cleanName };
-        }
-        if (destination === 'picker' && typeof window !== 'undefined' && typeof window.showSaveFilePicker === 'function') {
-          try {
-            const handle = await window.showSaveFilePicker({
-              suggestedName: cleanName,
-              types: [{ description: 'JSON Backup File', accept: { 'application/json': ['.json'] } }]
-            });
-            const writable = await handle.createWritable();
-            await writable.write(data);
-            await writable.close();
-            return { ok: true, mode: 'fs-picker', filename: cleanName };
-          } catch (err) {
-            if (err?.name === 'AbortError') return { ok: false, cancelled: true, filename: cleanName };
-          }
-        }
+      if (destination === 'picker' || capNativeExport) {
+        const mode = await saveTextFile({ filename: cleanName, data, mime: 'application/json', description: 'JSON Backup File' });
+        return mode === 'cancelled' ? { ok: false, cancelled: true, filename: cleanName } : { ok: true, mode, filename: cleanName };
       }
 
       downloadFile(cleanName, data, 'application/json');
@@ -11304,7 +11783,6 @@ Be brief. Each optionBreakdown line has at most 12 words${userNote ? ', and the 
           onConfirm: () => {
             settings = { ...DEFAULT_SETTINGS }; sessionMemoryKeys = { primary: '', backup: '' }; stagedProvider = null; stagedModel = null; stagedBaseUrl = null;
             try { localStorage.removeItem(SAVED_KEYS_REGISTRY_KEY); localStorage.removeItem(MEDGEMMA_NOTICE_KEY); } catch {}
-            reviewWithMedGemma = false;
             commitChain([]); applySettingsToUI(); renderSettings();
             closeResetConfirmModal();
             showToast('Settings reset to Free Local defaults');
@@ -11751,7 +12229,7 @@ Be brief. Each optionBreakdown line has at most 12 words${userNote ? ', and the 
       });
     }
 
-    const APP_VERSION = '2.4.2';
+    const APP_VERSION = '2.5.0';
     const APP_LAST_UPDATED = 'Jan 2, 2027';
     const APP_VERSION_JSON_URL = 'https://meritumchristi.github.io/rxevidence-trivia/version.json';
     const APP_RELEASE_PAGE_URL = 'https://github.com/MeritumChristi/rxevidence-trivia/releases/latest';
@@ -11993,6 +12471,10 @@ Be brief. Each optionBreakdown line has at most 12 words${userNote ? ', and the 
               closeAiChainModal();
               return;
             }
+            if (!document.getElementById('discard-modal').classList.contains('hidden')) {
+              closeDiscardModal();
+              return;
+            }
             if (!document.getElementById('medgemma-notice-modal').classList.contains('hidden')) {
               closeMedGemmaNotice(false);
               return;
@@ -12009,7 +12491,7 @@ Be brief. Each optionBreakdown line has at most 12 words${userNote ? ', and the 
               return;
             }
             if (resetModal && !resetModal.classList.contains('hidden')) {
-              resetModal.classList.add('hidden');
+              closeResetConfirmModal();
               return;
             }
             if (activeTab !== 'home') {
@@ -12036,10 +12518,11 @@ Be brief. Each optionBreakdown line has at most 12 words${userNote ? ', and the 
     initCapacitorAndroidHooks();
     initClinicalDisclaimerModal();
     restorePlace();
-    playHomeWake();
+    // Android fades its splash screen out first
+    playHomeWake(window.Capacitor?.isNativePlatform?.() ? 650 : 120);
     document.addEventListener('visibilitychange', () => {
       if (document.hidden) { savePlace(); return; }
-      playHomeWake();
+      playHomeWake(280);
       resumeExamQueues();
     });
     checkForAppUpdates({ silent: true }).catch(() => {});
